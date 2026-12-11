@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "mobius",
+  "name": "Mobius System",
+  "short_name": "Mobius",
+  "code": 694,
+  "color": "#8a9a5b",
+  "government": "Authoritarian republic",
+  "capital_system_id": "mobius",
+  "capital_planet": "Mobius Beta",
+  "capital_city": "Landing",
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "SI4",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Mobius_System_(star_nation)"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "The single-system Mobian star nation in the Verge, governed from Landing on Mobius Beta, with a Presidential Guard."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "mobius",
+        "name": "Mobius System",
+        "role": "capital",
+        "canon": true,
+        "source": "SI4"
+      }
+    ]
+  }
+}

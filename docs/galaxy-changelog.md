@@ -9,6 +9,66 @@ Maintained by the `expand-galaxy` skill: every expansion appends an entry.
 
 ---
 
+## 2026-12-11 — Canon systems batch 2: bounds, the rest of Talbott, off-map systems, three junctions (Sprint 048)
+
+The second leg of loading every canon system (#5331, following #5306).
+**31 systems, 5 nations, three junctions and two hyper bridges** were added.
+Contract unchanged (v0.8.0); the golden dump did not change.
+
+- **Bound-only systems** (canon gives a limit, not a value; each bound checked
+  after framing): `tequila` (canon <55 ly from Haven; the map's ~60 broke it, so
+  it sits at 54 ly on the map bearing), `cerberus` (>168 from Barnett: 170.5;
+  >135 from Trevor's Star: 162), `secour` and `zanzibar` (>150 apart: 165),
+  `san-miguel` (<130 from New Tuscany: 80).
+- **Talbott Cluster remainder** (map-placed off the nearest built system):
+  `rembrandt`, `dresden`, `marian`, `pequod`, `prairie`, `redoubt`, `mainwaring`,
+  `talbott`, `taylor` (Monica), and south of the Cluster `zale`, `howard` (Madras
+  Sector) and `saltash`. `nuncio` (the map's "Nunico") is 75 ly from `celebrant`
+  (canon). **Celebrant and Tillerman are 400 ly apart** (canon) instead of the
+  map's ~213: Celebrant keeps its map position, and Tillerman was moved alone
+  along the line joining them to 400 ly (overseer ruling). It still sits nearest
+  Monica, at 43.7 ly.
+- **Off-map systems with canon distances:** `kumang` (64 ly from Montana),
+  `mobius` (~190 from Montana), `mcintosh` (~50 S of Meyers), `lytton` (within
+  "a few" ly of Sasebo: placed at 4).
+- **Visigoth Wormhole Junction** (new): host `visigoth` (~60 ly from Beowulf),
+  termini `mesa` (568 ly, carried by the link: the frame gives 446) and
+  `epsilon-virgo` (stub).
+- **Yildun Wormhole Junction** (new): host `yildun` (183 ly from Sol), termini
+  `templar` (69.5 ly from Sol, 135 from Yildun: both hold), `dickerson` and
+  `mascot` (stubs).
+- **Felix Wormhole Junction** (new): host `felix` (10 ly from `mannerheim`, which
+  is ~500 ly south of the Maya Sector), termini `darius` (130 ly) and
+  `sgc-902-36-g` (stub); its two unnamed termini are not modelled.
+- **Hyper bridges** (new, `class: bridge`, the built end as nexus): Idaho–Zunker
+  (`idaho` ~188 ly from Sol and 152 from Beowulf; `zunker` a stub, the span only
+  ">400") and Mannerheim–Warner (`warner` a stub).
+- **Nations** (new): Caliphate of Zanzibar, Chotěbořian Republika, Mobius,
+  Republic of Mannerheim, Visigoth. Tequila, Cerberus and Secour join Haven;
+  Zale, Howard, McIntosh, Yildun and Templar the League; Taylor joins Monica;
+  Darius is recorded under Mesa; the Cluster systems join the Star Empire
+  (Talbott Quadrant). Saltash, Lytton and Idaho are unaffiliated.
+
+Stubs left on purpose (canon gives no distance and the map has no row):
+`epsilon-virgo`, `dickerson`, `mascot`, `sgc-902-36-g`, `zunker`, `warner`.
+The twelve other known bridges are not captured: neither end is anchored.
+Routing: Sol → Mesa now goes through Visigoth, and Mesa → Darius through
+Visigoth and Felix.
+
+```
+- **Contract** v0.8.0
+- **Systems** 78 — built (71): all-the-vibes, asgard, barnett, basilisk, candor, casca, celebrant, cerberus, darius, dresden, durandel, endicott, erewhon, felix, gregor, haven, hennesy, howard, idaho, isaac, joshua, kumang, lynx, lytton, mainwaring, mannerheim, manticore, marian, matapan, maya, mcintosh, mesa, meyers, midgard, mobius, monica, montana, mq-l-1792-46a, murray, new-berlin, new-tuscany, nuncio, pequod, poul, prairie, redoubt, rembrandt, robert, saltash, san-miguel, sasebo, scarlet, secour, sigma-draconis, sol, spindle, split, sprague, talbott, taylor, templar, tequila, terra-haute, tiberian, tillerman, trevors-star, visigoth, yeltsins-star, yildun, zale, zanzibar
+  - stubbed (7): dickerson, epsilon-virgo, mascot, sgc-902-36-g, silesia, warner, zunker
+- **Stars** 74 · **Bodies** 99 · **Belts** 16 · **Places** 39
+- **Nations** 23
+- **Ship classes** 15: atlas-manticore, courageous, dromedary, edward-saganami, honor-harrington, invictus, nevada, nike, raoul-courvosier-ii, reliant, star-knight, starhauler, starterkit, sultan, warlord
+- **Ships** 40
+- **Wormhole** junctions 8, links 23
+- **Hyperspace** bands 10, hyper-limits 44
+```
+
+---
+
 ## 2026-12-11 — Canon systems batch 1: the termini and the canon-located systems (Sprint 047)
 
 The first leg of loading every canon system (#5306). **27 systems, 7 nations and

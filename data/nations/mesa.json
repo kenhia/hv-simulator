@@ -34,6 +34,14 @@
         "role": "capital",
         "canon": true,
         "source": "SI2"
+      },
+      {
+        "system_id": "darius",
+        "name": "Darius System",
+        "role": "covert",
+        "notes": "The Mesan Alignment Navy's secret yard and training system (HH12).",
+        "source": "HH12",
+        "canon": true
       }
     ]
   }

@@ -1,0 +1,91 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "felix",
+  "name": "Felix System",
+  "aliases": [],
+  "star_nation_id": "republic-of-mannerheim",
+  "star_nation_note": "Legal ownership lay with Solarian corporations; the Republic of Mannerheim held it in practice for the Alignment (CS2).",
+  "canon": true,
+  "sources": [
+    "HH14",
+    "CS2"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Felix_System",
+    "https://honorverse.fandom.com/wiki/Felix_Wormhole_Junction"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "mannerheim",
+    "distance_ly": 10,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "HH14",
+    "notes": "Distance canon: 10 ly from Mannerheim (HH14). No direction in canon: seeded compass word, hashed offset (canon:false).",
+    "y_offset_ly": 53.64
+  },
+  "stars": [
+    {
+      "id": "felix-a",
+      "name": "Felix",
+      "role": "primary",
+      "spectral_type": "K2",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH14",
+      "notes": "Spectral type K2 is canon (HH14)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "felix-beta",
+      "name": "Felix Beta",
+      "designation": null,
+      "parent_star": "felix-a",
+      "orbit_index": 2,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": false,
+      "canon": true,
+      "source": "HH14",
+      "lore": "Marginally habitable; uninhabited.",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.64,
+        "e": 0.02,
+        "i_deg": 0.8,
+        "L_deg": 345.0,
+        "long_peri_deg": 194.0,
+        "long_node_deg": 106.0,
+        "period_days": 215.938,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 0.75 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "An uninhabited K2 system whose colonisation rights four corporations claimed and nobody used, until a Jessyk-backed Alignment survey found a junction with four secondary termini. Kept secret and held by the Republic of Mannerheim's System-Defense Force."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 388.244,
+    "y_ly": 2.83,
+    "z_ly": -101.348,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to mannerheim; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

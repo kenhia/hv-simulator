@@ -28,7 +28,7 @@
   },
 
   "territory": {
-    "note": "Sol is the galactic-frame origin (kept on the real JPL ephemeris, no system file). Beowulf (Sigma Draconis) is a member system with its own record; Maya and Madras Sector systems and Joshua were added in Sprint 047.",
+    "note": "Sol is the galactic-frame origin (kept on the real JPL ephemeris, no system file). Beowulf (Sigma Draconis) is a member system with its own record; Maya and Madras Sector systems and Joshua were added in Sprint 047; Zale, Howard, McIntosh, Yildun and Templar in Sprint 048.",
     "member_systems": [
       {"system_id": "sol", "name": "Sol System", "role": "administrative-heart", "member_worlds": ["Earth"], "canon": true, "source": "HH"},
       {"system_id": "sigma-draconis", "name": "Sigma Draconis System", "member_worlds": ["Beowulf"], "canon": true, "source": "Companion"},
@@ -39,7 +39,12 @@
       {"system_id": "robert", "name": "Robert System", "sector": "Maya Sector", "ofs_administered": true, "canon": true, "source": "Infodump"},
       {"system_id": "sprague", "name": "Sprague System", "sector": "Maya Sector", "ofs_administered": true, "canon": true, "source": "Infodump"},
       {"system_id": "meyers", "name": "Meyers System", "role": "sector-capital", "sector": "Madras Sector", "member_worlds": ["Meyers", "Socrates"], "ofs_administered": true, "notes": "OFS protectorate over the Kingdom of Meyers until Manticore seized the system in 1922 PD and the restored Kingdom allied with Manticore (SI4).", "canon": true, "source": "SI4"},
-      {"system_id": "joshua", "name": "Joshua System", "notes": "Holds the Joshua Terminus of the Erewhon Wormhole Junction.", "canon": true, "source": "CS1"}
+      {"system_id": "joshua", "name": "Joshua System", "notes": "Holds the Joshua Terminus of the Erewhon Wormhole Junction.", "canon": true, "source": "CS1"},
+      {"system_id": "zale", "name": "Zale System", "sector": "Madras Sector", "ofs_administered": true, "canon": true, "source": "SI1"},
+      {"system_id": "howard", "name": "Howard System", "sector": "Madras Sector", "ofs_administered": true, "canon": true, "source": "SI1"},
+      {"system_id": "mcintosh", "name": "McIntosh System", "role": "sector-capital", "sector": "McIntosh Sector", "ofs_administered": true, "canon": true, "source": "SI4"},
+      {"system_id": "yildun", "name": "Yildun System", "notes": "Home of Technodyne; host of the Yildun Wormhole Junction. Declined to ratify the 1924 PD Constitution.", "canon": true, "source": "CS1, CS4"},
+      {"system_id": "templar", "name": "Templar System", "notes": "Holds the Yildun Junction's Templar Terminus, 69.5 ly from Sol.", "canon": true, "source": "Infodump"}
     ]
   }
 }

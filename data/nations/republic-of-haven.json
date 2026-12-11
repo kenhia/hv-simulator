@@ -28,10 +28,13 @@
   },
 
   "territory": {
-    "note": "The Haven Sector and its many conquered/associated systems. Member systems are listed as their system files are built (Haven; Barnett since Sprint 047).",
+    "note": "The Haven Sector and its many conquered/associated systems. Member systems are listed as their system files are built (Haven; Barnett since Sprint 047; Tequila, Cerberus and Secour since Sprint 048).",
     "member_systems": [
       {"system_id": "haven", "name": "Haven System", "role": "capital", "member_worlds": ["Haven"], "canon": true, "source": "HH1"},
-      {"system_id": "barnett", "name": "Barnett System", "member_worlds": ["Enki"], "notes": "DuQuesne Base, the People's Navy's third-largest fleet base. Lost to Manticore in 1914 PD, retaken in 1919 PD (Operation Thunderbolt).", "canon": true, "source": "HH3, HH9, HH10"}
+      {"system_id": "barnett", "name": "Barnett System", "member_worlds": ["Enki"], "notes": "DuQuesne Base, the People's Navy's third-largest fleet base. Lost to Manticore in 1914 PD, retaken in 1919 PD (Operation Thunderbolt).", "canon": true, "source": "HH3, HH9, HH10"},
+      {"system_id": "tequila", "name": "Tequila System", "notes": "Uninhabited; cargo transfer stations. Lost to the Alliance, retaken in the Second Battle of Tequila (Operation Thunderbolt).", "canon": true, "source": "HH9, HH10"},
+      {"system_id": "cerberus", "name": "Cerberus System", "member_worlds": ["Hades"], "notes": "State Security's secret prison system in the Shilo Sector.", "canon": true, "source": "HH7, HH8"},
+      {"system_id": "secour", "name": "Secour System", "member_worlds": ["Marienbad"], "canon": true, "source": "HH8"}
     ]
   }
 }

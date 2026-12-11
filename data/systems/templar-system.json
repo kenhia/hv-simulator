@@ -1,0 +1,62 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "templar",
+  "name": "Templar System",
+  "aliases": [],
+  "star_nation_id": "solarian-league",
+  "canon": true,
+  "sources": [
+    "Infodump"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Templar_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "sol",
+    "distance_ly": 69.5,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "Infodump",
+    "notes": "Distance canon: 69.5 ly from Sol, and 135 ly from Yildun (Infodump). No direction in canon: the bearing is the one that puts Templar 135 ly from Yildun as placed, so both canon distances hold (hand-set, canon:false).",
+    "bearing_offset_deg": 3.6,
+    "bearing_source": "hand",
+    "y_offset_ly": 52.05
+  },
+  "stars": [
+    {
+      "id": "templar-a",
+      "name": "Templar",
+      "role": "primary",
+      "spectral_type": "G2",
+      "mass_solar": null,
+      "canon": true,
+      "source": "Infodump",
+      "notes": "System existence is canon; spectral type not stated. G2 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A League system 69.5 ly from Sol, holding the Yildun Junction's terminus that links Yildun to the heart of the League."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -3.779,
+    "y_ly": 34.75,
+    "z_ly": 60.07,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to sol; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

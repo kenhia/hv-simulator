@@ -1,0 +1,81 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "yildun",
+  "name": "Yildun System",
+  "aliases": [],
+  "star_nation_id": "solarian-league",
+  "canon": true,
+  "sources": [
+    "CS1",
+    "CS4",
+    "Infodump"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Yildun_System",
+    "https://honorverse.fandom.com/wiki/Yildun_Wormhole_Junction"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "sol",
+    "distance_ly": 183,
+    "direction": "galactic north-west",
+    "galactic_coordinates": null,
+    "source": "CS1",
+    "notes": "Distance canon: 183 ly from Earth (CS1). No direction in canon and no fan-map row: seeded compass word, hashed offset (canon:false).",
+    "y_offset_ly": 41.03
+  },
+  "stars": [
+    {
+      "id": "yildun-a",
+      "name": "Yildun",
+      "role": "primary",
+      "spectral_type": "A1",
+      "mass_solar": null,
+      "canon": true,
+      "source": "CS1",
+      "notes": "Spectral type A1 is canon (CS1)."
+    }
+  ],
+  "bodies": [],
+  "belts": [
+    {
+      "id": "yildun-asteroids",
+      "name": "Yildun asteroid fields",
+      "parent_star": "yildun-a",
+      "after_body": null,
+      "type": "asteroid_belt",
+      "canon": true,
+      "source": "CS1",
+      "lore": "Very rich in asteroids, which made Yildun ideal for industry (Technodyne Industries of Yildun).",
+      "orbit": {
+        "canon": false,
+        "determined": false,
+        "inner_au": null,
+        "outer_au": null,
+        "notes": "Extent not given in canon."
+      }
+    }
+  ],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "An A1 system with no habitable planets on the edge of the original League, home of Technodyne Industries. The second-oldest known junction made it a commerce hub. It declined to ratify the new Solarian Constitution in 1924 PD."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -115.086,
+    "y_ly": 41.03,
+    "z_ly": 136.238,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to sol; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

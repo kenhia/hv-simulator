@@ -1,0 +1,152 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "nuncio",
+  "name": "Nuncio System",
+  "aliases": [
+    "Nunico"
+  ],
+  "star_nation_id": "star-empire-of-manticore",
+  "canon": true,
+  "sources": [
+    "SI1",
+    "SI2"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Nuncio_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "celebrant",
+    "distance_ly": 75,
+    "direction": "galactic south-east",
+    "galactic_coordinates": null,
+    "source": "SI1",
+    "notes": "Distance canon: 75 ly from Celebrant (SI1). Canon gives no direction; the compass word and offset come from the fan map, which labels the system 'Nunico' (canon:false).",
+    "bearing_offset_deg": 18.2,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 24.74
+  },
+  "binary": {
+    "canon": false,
+    "type": "binary",
+    "components": [
+      "nuncio-a",
+      "nuncio-b"
+    ],
+    "barycenter_distance_from_a_lmin": 207,
+    "barycenter_distance_from_b_lmin": 293,
+    "eccentricity": 0.1,
+    "separation_periastron_lmin": 450,
+    "separation_apastron_lmin": 550,
+    "orbital_period_days": null,
+    "source": null,
+    "notes": "Canon gives a G0/K2 binary (SI1) but no separation, masses or period. Geometry fabricated (canon:false), wide enough for each star to hold its own planet."
+  },
+  "stars": [
+    {
+      "id": "nuncio-a",
+      "name": "Nuncio-A",
+      "role": "primary",
+      "spectral_type": "G0",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI1",
+      "notes": "Canon: G0 primary of a G0/K2 binary (SI1). Mass fabricated from the class (canon:false)."
+    },
+    {
+      "id": "nuncio-b",
+      "name": "Nuncio-B",
+      "role": "secondary",
+      "spectral_type": "K2",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI1",
+      "notes": "Canon: the K2 component, hyper limit 16.72 light-minutes (SI1). Mass fabricated (canon:false)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "basilica",
+      "name": "Basilica",
+      "designation": null,
+      "parent_star": "nuncio-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": false,
+      "canon": true,
+      "source": "SI1",
+      "lore": "The G0 primary's habitable world, where the first colonists landed; none of those left behind survived its genetic traps.",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.024,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 83.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 378.478,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    },
+    {
+      "id": "pontifex",
+      "name": "Pontifex",
+      "designation": null,
+      "parent_star": "nuncio-b",
+      "orbit_index": 2,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "SI1",
+      "lore": "A colder, drier world with extreme seasons, six light-minutes from its cool primary; home of the surviving Nuncians (about 350 million by 1920 PD).",
+      "moons": [],
+      "orbit_anchor": {
+        "canon": true,
+        "a_lmin": 6.0,
+        "source": "SI1",
+        "notes": "Canon: six light-minutes from its cool primary (Nuncio-B)."
+      },
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.721436,
+        "e": 0.02,
+        "i_deg": 0.8,
+        "L_deg": 241.0,
+        "long_peri_deg": 194.0,
+        "long_node_deg": 106.0,
+        "period_days": 258.438,
+        "notes": "Fabricated by orbit-derive (canon:false): anchored on canon distance/period; star mass 0.75 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "The first colony expedition into the Talbott region (14th century PD); it regressed to steam power on Pontifex and was rediscovered in the 18th century. Poor even for the Verge. Site of the Battle of Nuncio (25 August 1920 PD). Talbott Quadrant member from 1921 PD (SI2)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -336.23,
+    "y_ly": 24.74,
+    "z_ly": 244.372,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to celebrant; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

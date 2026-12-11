@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "idaho",
+  "name": "Idaho System",
+  "aliases": [],
+  "star_nation_id": null,
+  "star_nation_note": "Canon names the Idahoans but no star nation page; not modelled as a nation.",
+  "canon": true,
+  "sources": [
+    "HH13"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Idaho_Hyper_Bridge"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "sigma-draconis",
+    "distance_ly": 152,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "HH13",
+    "notes": "Canon: roughly 190 ly from Sol and just over 150 ly from Sigma Draconis, almost directly between Beowulf and Asgard (HH13). The two distances only fit together with Idaho nearly straight out from Sol past Beowulf, so the bearing is the best fit to both numbers (hand-set, canon:false): 152 ly from Sigma Draconis, ~188 from Sol. 'Between Beowulf and Asgard' is honoured only loosely.",
+    "bearing_offset_deg": 13.8,
+    "bearing_source": "hand",
+    "y_offset_ly": -12.19
+  },
+  "stars": [
+    {
+      "id": "idaho-a",
+      "name": "Idaho",
+      "role": "primary",
+      "spectral_type": "G3",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH13",
+      "notes": "System existence is canon; spectral type not stated. G3 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A system near the Star Empire, roughly between Beowulf and Asgard, holding one end of the Idaho Hyper Bridge (discovered 1905 PD by a Manticoran survey ship chartered by the Idahoans). The bridge made it a feeder for the Manticore Junction."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -31.02,
+    "y_ly": -12.19,
+    "z_ly": 184.943,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to sigma-draconis; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

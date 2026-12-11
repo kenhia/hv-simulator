@@ -27,7 +27,7 @@
   },
 
   "territory": {
-    "note": "Per the Companion, the Star Empire's formal borders held twenty member systems, thirty-four protectorate systems and the Manticore Wormhole Junction with seven mapped termini. The Old Star Kingdom's systems, termini and protectorates are enumerated in star-kingdom-of-manticore.json (its predecessor, `succeeded_by` this record) and are not duplicated here; the built systems stay affiliated to the Star Kingdom record. Talbott Quadrant systems are listed here as they are built (Sprint 047: Spindle, Montana, Split, Scarlet); Lynx joined the Old Star Kingdom instead and New Tuscany stayed out.",
+    "note": "Per the Companion, the Star Empire's formal borders held twenty member systems, thirty-four protectorate systems and the Manticore Wormhole Junction with seven mapped termini. The Old Star Kingdom's systems, termini and protectorates are enumerated in star-kingdom-of-manticore.json (its predecessor, `succeeded_by` this record) and are not duplicated here; the built systems stay affiliated to the Star Kingdom record. Talbott Quadrant systems are listed here as they are built (Sprint 047: Spindle, Montana, Split, Scarlet; Sprint 048: the rest of the Cluster's members); Lynx joined the Old Star Kingdom instead and New Tuscany stayed out.",
     "constituents": [
       {"name": "Star Kingdom of Manticore", "nation_id": "star-kingdom-of-manticore", "canon": true, "source": "SI2"},
       {"name": "Talbott Quadrant", "canon": true, "source": "SI1, SI2"}
@@ -37,7 +37,19 @@
       {"system_id": "spindle", "name": "Spindle System", "role": "quadrant-capital", "member_worlds": ["Flax"], "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI1, SI2"},
       {"system_id": "montana", "name": "Montana System", "member_worlds": ["Montana"], "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI1, SI2"},
       {"system_id": "split", "name": "Split System", "member_worlds": ["Kornati"], "constituent": "Talbott Quadrant", "canon": true, "source": "SI1"},
-      {"system_id": "scarlet", "name": "Scarlet System", "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"}
+      {"system_id": "scarlet", "name": "Scarlet System", "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"},
+      {"system_id": "san-miguel", "name": "San Miguel System", "member_worlds": ["San Miguel"], "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"},
+      {"system_id": "rembrandt", "name": "Rembrandt System", "member_worlds": ["Rembrandt"], "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"},
+      {"system_id": "dresden", "name": "Dresden System", "member_worlds": ["Dresden"], "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"},
+      {"system_id": "marian", "name": "Marian System", "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"},
+      {"system_id": "pequod", "name": "Pequod System", "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"},
+      {"system_id": "prairie", "name": "Prairie System", "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"},
+      {"system_id": "redoubt", "name": "Redoubt System", "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"},
+      {"system_id": "mainwaring", "name": "Mainwaring System", "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"},
+      {"system_id": "talbott", "name": "Talbott System", "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"},
+      {"system_id": "celebrant", "name": "Celebrant System", "member_worlds": ["Celebrant"], "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"},
+      {"system_id": "tillerman", "name": "Tillerman System", "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"},
+      {"system_id": "nuncio", "name": "Nuncio System", "member_worlds": ["Pontifex"], "constituent": "Talbott Quadrant", "annexed_pd": 1921, "canon": true, "source": "SI2"}
     ]
   }
 }

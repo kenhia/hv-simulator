@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "mainwaring",
+  "name": "Mainwaring System",
+  "aliases": [],
+  "star_nation_id": "star-empire-of-manticore",
+  "canon": true,
+  "sources": [
+    "SI1",
+    "SI2"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Mainwaring_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "split",
+    "distance_ly": 50.9,
+    "direction": "galactic north-west",
+    "galactic_coordinates": null,
+    "source": "SI1",
+    "notes": "Canon gives no location. Distance and compass word from the fan map, measured from split (canon:false).",
+    "bearing_offset_deg": 3.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -2.78
+  },
+  "stars": [
+    {
+      "id": "mainwaring-a",
+      "name": "Mainwaring",
+      "role": "primary",
+      "spectral_type": "G1",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI1",
+      "notes": "System existence is canon; spectral type not stated. G1 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Talbott Cluster system. Talbott Quadrant member from 1921 PD (SI2)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -453.086,
+    "y_ly": -2.38,
+    "z_ly": 118.88,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to split; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

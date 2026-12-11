@@ -1,0 +1,78 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "tequila",
+  "name": "Tequila System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH9",
+    "HH10"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Tequila_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "haven",
+    "distance_ly": 54.0,
+    "direction": "galactic south-west",
+    "galactic_coordinates": null,
+    "source": "HH9",
+    "notes": "Canon gives only a bound: less than 55 ly from Haven (HH9). Bearing from the fan map; the map's ~60 ly broke the bound, so the system sits at 54 ly along the map bearing (the minimum move that satisfies it). The distance is not a canon value.",
+    "bearing_offset_deg": 3.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -43.54
+  },
+  "stars": [
+    {
+      "id": "tequila-a",
+      "name": "Tequila",
+      "role": "primary",
+      "spectral_type": "K1",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH9",
+      "notes": "System existence is canon; spectral type not stated. K1 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [
+    {
+      "id": "tequila-transfer-stations",
+      "name": "Tequila cargo transfer stations",
+      "type": "station",
+      "parent_star": "tequila-a",
+      "canon": true,
+      "source": "HH9",
+      "lore": "Several cargo transfer stations in an otherwise uninhabited Havenite system.",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "Location within the system not given."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "An uninhabited Havenite system with several cargo transfer stations, under 55 ly from Haven. Taken by the Manticoran Alliance in the First Havenite-Manticoran War and retaken by de Groot's First Fleet in the Second Battle of Tequila (Operation Thunderbolt)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 268.8,
+    "y_ly": -17.41,
+    "z_ly": 628.185,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to haven; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "visigoth",
+  "name": "Visigoth",
+  "short_name": "Visigoth",
+  "code": 377,
+  "color": "#5a6e9b",
+  "government": "Single-system republic (Alignment puppet)",
+  "capital_system_id": "visigoth",
+  "capital_planet": null,
+  "capital_city": null,
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "SI2",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Visigoth_System"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "A single-system star nation in Solarian space about 60 ly from Beowulf, host of the Visigoth Wormhole Junction (Visigoth System Control ran its traffic). Its president, Roman Hitchcock, was a Mesan Alignment alpha line."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "visigoth",
+        "name": "Visigoth System",
+        "role": "capital",
+        "canon": true,
+        "source": "SI2"
+      }
+    ]
+  }
+}

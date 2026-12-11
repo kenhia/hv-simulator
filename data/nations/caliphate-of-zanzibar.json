@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "caliphate-of-zanzibar",
+  "name": "Caliphate of Zanzibar",
+  "short_name": "Zanzibar",
+  "code": 467,
+  "color": "#2e8b57",
+  "government": "Monarchy (Caliph)",
+  "capital_system_id": "zanzibar",
+  "capital_planet": null,
+  "capital_city": null,
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "HH3",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Caliphate_of_Zanzibar"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "A single-system monarchy near Manticore that joined the Manticoran Alliance in 1904 PD. Its new shipyards and orbital industry were destroyed twice by Lester Tourville (Operation Icarus, then Operation Gobi)."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "zanzibar",
+        "name": "Zanzibar System",
+        "role": "capital",
+        "canon": true,
+        "source": "HH3"
+      }
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "darius",
+  "name": "Darius System",
+  "aliases": [],
+  "star_nation_id": "mesa",
+  "star_nation_note": "Under the Mesan Alignment's control, recorded under Mesa (HH12).",
+  "canon": true,
+  "sources": [
+    "HH12",
+    "HH14",
+    "CS2"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Darius_System",
+    "https://honorverse.fandom.com/wiki/Darius_Terminus"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "felix",
+    "distance_ly": 130,
+    "direction": "galactic south",
+    "galactic_coordinates": null,
+    "source": "HH14",
+    "notes": "Distance canon: 130 ly from Felix (HH14). No direction in canon: seeded compass word, hashed offset (canon:false).",
+    "y_offset_ly": 22.8
+  },
+  "stars": [
+    {
+      "id": "darius-a",
+      "name": "Darius",
+      "role": "primary",
+      "spectral_type": "F6",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH12",
+      "notes": "Spectral type F6 is canon (HH12)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "darius-gamma",
+      "name": "Darius Gamma",
+      "designation": null,
+      "parent_star": "darius-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "HH12",
+      "lore": "The habitable planet; about 3.9 billion people by 1922 PD.",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.024,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 78.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 331.947,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.3 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [
+    {
+      "id": "darius-prime",
+      "name": "Darius Prime",
+      "type": "station",
+      "parent_star": "darius-a",
+      "canon": true,
+      "source": "HH12",
+      "lore": "Space station orbiting Gamma with four others; the Mesan Alignment Navy's yards and training establishment.",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "Location within the system not given."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "The Mesan Alignment Navy's secret shipyard and training system, settled in the early 18th century PD and hidden from everyone, nearly every Mesan included."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 414.365,
+    "y_ly": 22.8,
+    "z_ly": -227.121,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to felix; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

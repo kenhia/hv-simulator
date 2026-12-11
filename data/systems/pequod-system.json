@@ -1,0 +1,62 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "pequod",
+  "name": "Pequod System",
+  "aliases": [],
+  "star_nation_id": "star-empire-of-manticore",
+  "canon": true,
+  "sources": [
+    "SI2"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Pequod_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "new-tuscany",
+    "distance_ly": 52.5,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "SI2",
+    "notes": "Canon gives no location. Distance and compass word from the fan map, measured from new-tuscany (canon:false). Canon: in the north-west of the Quadrant, under a T-week from New Tuscany (SI2).",
+    "bearing_offset_deg": -14.8,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -11.22
+  },
+  "stars": [
+    {
+      "id": "pequod-a",
+      "name": "Pequod",
+      "role": "primary",
+      "spectral_type": "G8",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI2",
+      "notes": "System existence is canon; spectral type not stated. G8 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Talbott Cluster system in the Quadrant's north-west, less than a T-week from New Tuscany. The New Tuscan freighter Hélène Blondeau blew up here in 1921 PD, under the eyes of HMS Reprise. Talbott Quadrant member from 1921 PD (SI2)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -477.416,
+    "y_ly": 58.61,
+    "z_ly": 276.968,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to new-tuscany; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

@@ -131,6 +131,46 @@ secondarily from the Honorverse Wiki.
 | 2026-12-11 | Asgard Wormhole Junction | https://honorverse.fandom.com/wiki/Asgard_Wormhole_Junction |
 | 2026-12-11 | Midgard Federation | https://honorverse.fandom.com/wiki/Midgard_Federation |
 | 2026-12-11 | Midgard System | https://honorverse.fandom.com/wiki/Midgard_System |
+| 2026-12-11 | Caliphate of Zanzibar | https://honorverse.fandom.com/wiki/Caliphate_of_Zanzibar |
+| 2026-12-11 | Celebrant System | https://honorverse.fandom.com/wiki/Celebrant_System |
+| 2026-12-11 | Cerberus System | https://honorverse.fandom.com/wiki/Cerberus_System |
+| 2026-12-11 | Chotěbořian Republika | https://honorverse.fandom.com/wiki/Chotěbořian_Republika |
+| 2026-12-11 | Darius System | https://honorverse.fandom.com/wiki/Darius_System |
+| 2026-12-11 | Darius Terminus | https://honorverse.fandom.com/wiki/Darius_Terminus |
+| 2026-12-11 | Dresden System | https://honorverse.fandom.com/wiki/Dresden_System |
+| 2026-12-11 | Felix System | https://honorverse.fandom.com/wiki/Felix_System |
+| 2026-12-11 | Felix Wormhole Junction | https://honorverse.fandom.com/wiki/Felix_Wormhole_Junction |
+| 2026-12-11 | Howard System | https://honorverse.fandom.com/wiki/Howard_System |
+| 2026-12-11 | Idaho Hyper Bridge | https://honorverse.fandom.com/wiki/Idaho_Hyper_Bridge |
+| 2026-12-11 | Kumang System | https://honorverse.fandom.com/wiki/Kumang_System |
+| 2026-12-11 | Lytton System | https://honorverse.fandom.com/wiki/Lytton_System |
+| 2026-12-11 | Mainwaring System | https://honorverse.fandom.com/wiki/Mainwaring_System |
+| 2026-12-11 | Mannerheim-Warner Hyper Bridge | https://honorverse.fandom.com/wiki/Mannerheim-Warner_Hyper_Bridge |
+| 2026-12-11 | Mannerheim System | https://honorverse.fandom.com/wiki/Mannerheim_System |
+| 2026-12-11 | Marian System | https://honorverse.fandom.com/wiki/Marian_System |
+| 2026-12-11 | McIntosh System | https://honorverse.fandom.com/wiki/McIntosh_System |
+| 2026-12-11 | Mobius System | https://honorverse.fandom.com/wiki/Mobius_System |
+| 2026-12-11 | Mobius System (star nation) | https://honorverse.fandom.com/wiki/Mobius_System_(star_nation) |
+| 2026-12-11 | Nuncio System | https://honorverse.fandom.com/wiki/Nuncio_System |
+| 2026-12-11 | Pequod System | https://honorverse.fandom.com/wiki/Pequod_System |
+| 2026-12-11 | Prairie System | https://honorverse.fandom.com/wiki/Prairie_System |
+| 2026-12-11 | Redoubt System | https://honorverse.fandom.com/wiki/Redoubt_System |
+| 2026-12-11 | Rembrandt System | https://honorverse.fandom.com/wiki/Rembrandt_System |
+| 2026-12-11 | Republic of Mannerheim | https://honorverse.fandom.com/wiki/Republic_of_Mannerheim |
+| 2026-12-11 | Saltash System | https://honorverse.fandom.com/wiki/Saltash_System |
+| 2026-12-11 | San Miguel System | https://honorverse.fandom.com/wiki/San_Miguel_System |
+| 2026-12-11 | Secour System | https://honorverse.fandom.com/wiki/Secour_System |
+| 2026-12-11 | Talbott System | https://honorverse.fandom.com/wiki/Talbott_System |
+| 2026-12-11 | Taylor System | https://honorverse.fandom.com/wiki/Taylor_System |
+| 2026-12-11 | Templar System | https://honorverse.fandom.com/wiki/Templar_System |
+| 2026-12-11 | Tequila System | https://honorverse.fandom.com/wiki/Tequila_System |
+| 2026-12-11 | Tillerman System | https://honorverse.fandom.com/wiki/Tillerman_System |
+| 2026-12-11 | Visigoth System | https://honorverse.fandom.com/wiki/Visigoth_System |
+| 2026-12-11 | Visigoth Wormhole Junction | https://honorverse.fandom.com/wiki/Visigoth_Wormhole_Junction |
+| 2026-12-11 | Yildun System | https://honorverse.fandom.com/wiki/Yildun_System |
+| 2026-12-11 | Yildun Wormhole Junction | https://honorverse.fandom.com/wiki/Yildun_Wormhole_Junction |
+| 2026-12-11 | Zale System | https://honorverse.fandom.com/wiki/Zale_System |
+| 2026-12-11 | Zanzibar System | https://honorverse.fandom.com/wiki/Zanzibar_System |
 
 ## In-text source tag legend
 

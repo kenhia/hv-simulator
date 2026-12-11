@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "chotebor-republika",
+  "name": "Chotěbořian Republika",
+  "short_name": "Chotěboř",
+  "code": 583,
+  "color": "#c27a5b",
+  "government": "Republic",
+  "capital_system_id": "kumang",
+  "capital_planet": "Chotěboř",
+  "capital_city": "Velehrad",
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "SI4",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Chotěbořian_Republika"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "The republic on Chotěboř in the Kumang System, a Verge world settled by Creswell Combine emigrants. Restored to sovereignty by the Royal Manticoran Navy at the Battle of Kumang (1922 PD), which removed the OFS."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "kumang",
+        "name": "Kumang System",
+        "role": "capital",
+        "canon": true,
+        "source": "SI4"
+      }
+    ]
+  }
+}

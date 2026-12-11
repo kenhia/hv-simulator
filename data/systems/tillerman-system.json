@@ -1,0 +1,64 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "tillerman",
+  "name": "Tillerman System",
+  "aliases": [],
+  "star_nation_id": "star-empire-of-manticore",
+  "canon": true,
+  "sources": [
+    "SI1",
+    "SI2",
+    "SI3"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Tillerman_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "celebrant",
+    "distance_ly": 400,
+    "direction": "galactic south-west",
+    "galactic_coordinates": null,
+    "source": "SI1",
+    "notes": "The separation is canon: 400 ly from Celebrant (SI1), which outranks the fan map's ~213 ly. The position is derived, not canon: Tillerman was placed from the fan map off Monica (canon: on the Cluster's galactic 'south', physically closest to Monica), then moved alone along the Celebrant->Tillerman line until it sits exactly 400 ly from Celebrant, which keeps its map position (overseer ruling on handoff korg:5338). Hand-set (canon:false).",
+    "bearing_offset_deg": 18.37,
+    "bearing_source": "hand",
+    "y_offset_ly": 25.68
+  },
+  "stars": [
+    {
+      "id": "tillerman-a",
+      "name": "Tillerman",
+      "role": "primary",
+      "spectral_type": "G8",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI1",
+      "notes": "System existence is canon; spectral type not stated. G8 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "On the Cluster's galactic south, physically closest to Monica; 400 ly from Celebrant. Khumalo stationed a picket here after the Battle of Monica, and Admiral Gold Peak reconcentrated Tenth Fleet here before the 1922 PD strike on Meyers. Talbott Quadrant member from 1921 PD (SI2)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -582.36,
+    "y_ly": 25.68,
+    "z_ly": -79.419,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to celebrant; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "secour",
+  "name": "Secour System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH8",
+    "MA1"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Secour_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "haven",
+    "distance_ly": 110.6,
+    "direction": "galactic west",
+    "galactic_coordinates": null,
+    "source": "HH8",
+    "notes": "Canon gives only a bound: more than 150 ly from Zanzibar (HH8). Distance and bearing from the fan map (canon:false); the bound is checked after framing.",
+    "bearing_offset_deg": 18.1,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 5.86
+  },
+  "stars": [
+    {
+      "id": "secour-a",
+      "name": "Secour-A",
+      "role": "primary",
+      "spectral_type": "F9",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH8",
+      "notes": "Canon: a trinary; Secour-A is F9, Secour-B has a small industrial presence, Secour-C is an M2 never closer than 36 light-hours to the primary (HH8). Only the primary is modelled."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "marienbad",
+      "name": "Marienbad",
+      "designation": null,
+      "parent_star": "secour-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "HH8",
+      "lore": "The only inhabited planet.",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.024,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 17.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 331.947,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.3 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A trinary Havenite system. Haven held a starship sale here in 1533 PD (MA1), and the Twelfth Fleet assembled at Secour-C before Operation Icarus (1913 PD)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 195.025,
+    "y_ly": 5.86,
+    "z_ly": 628.597,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to haven; Sol origin, +Z galactic north, +X galactic east."
+  }
+}
