@@ -163,3 +163,21 @@ guide, `--suggest`, `hand` vs `fan-map`, the Y draw), `docs/terminology.md`
   5508) — that is the ship turn's job.
 - #5306 (canon systems load) can now use `just place --suggest` and set
   `system_id` on the matching fan-map rows as each system is authored.
+
+## Deployed
+
+2026-12-11 13:43 PST (21:43 UTC), `just deploy` from merged `main` (6397246, PR #53)
+to kubsdb:4667. Image `kubsdb.encke-wahoo.ts.net:5000/hvsim:6397246abd0e`; the
+remote check confirmed the running container's revision label is 6397246abd0e…;
+health ok; clock rate 1.0 with dev controls off. CI on the merge commit: success.
+
+- **Route-check: `active routes OK`.** Every live route compiled against the
+  v0.8.0 artifact, so nothing was reset or re-filed.
+- **Fleet:** 18 ships before and after (14 arrived, 4 in transit).
+- **`/systems`:** all 12 placed systems except Sol return the new coordinates
+  with non-zero `y_ly` (e.g. Manticore 41.952, 2.01, 510.274; Haven 300.092,
+  9.59, 662.938); Sol is 0, 0, 0. `/systems/sol/distance/manticore` = 512.0 ly
+  (frame).
+- **UI:** `/ui/` serves 200. The galaxy map draws systems from `/systems` x/z,
+  which now carries the new positions. That feed was checked; a rendered
+  screenshot was not taken (headless turn).
