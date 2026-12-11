@@ -85,10 +85,13 @@ unlabelled dots. Oddities recorded in row notes: two "Casca"s and two
 "Slocum"s; the Silesian legend prints Creswell as a second "24" (recorded as
 #23); Tamiu and Johansen have no dot (label position, low).
 
-The image is at `data/placement/*.webp` in the working tree for reference and
-`.gitignore` covers `data/placement/*.webp` and `*.png`; the table credits the
-map ("Honorverse map recreation" by starfleet, the Honorverse Wiki file page,
-listed in `ATTRIBUTION.md`).
+The image stays outside the repository (the staged copy in Ken's review
+scratch on kai). The proposal notes said to copy it into the working tree,
+gitignored; overseer comment 5508 ruled it must never be copied in at all, so
+the working copy I made while digitising (never committed) and my derived
+crops were deleted. `.gitignore` keeps `data/placement/*.webp` and `*.png` as a
+guard. The table credits the map ("Honorverse map recreation" by starfleet, the
+Honorverse Wiki file page, listed in `ATTRIBUTION.md`).
 
 ## What moved
 

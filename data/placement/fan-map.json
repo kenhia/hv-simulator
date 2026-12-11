@@ -5,7 +5,7 @@
   "author": "starfleet",
   "wiki_page": "https://honorverse.fandom.com/wiki/File:Honorverse_map_recreation_by_starfleet-d36b6y3.png",
   "canon": false,
-  "notes": "Digitised positions read off a fan-made map (not canon, and not the map itself: the image is someone else's artwork and is never committed; keep a local copy as data/placement/*.webp, which .gitignore covers). Used by `hvsim-data place` as a SOFT bearing guide only: canon distances and directions win, and the bearing-arc rules that keep the galaxy view natural win over the map. Positions are dot centres in image pixels, converted at the measured grid scale with Sol at the origin, +X = map right = galactic east, +Z = map up = galactic north. The map is flat: it has no Y.",
+  "notes": "Digitised positions read off a fan-made map (not canon, and not the map itself: the image is someone else's artwork: it is never committed or copied into the repository tree (.gitignore guards data/placement/*.webp and *.png in case it is)). Used by `hvsim-data place` as a SOFT bearing guide only: canon distances and directions win, and the bearing-arc rules that keep the galaxy view natural win over the map. Positions are dot centres in image pixels, converted at the measured grid scale with Sol at the origin, +X = map right = galactic east, +Z = map up = galactic north. The map is flat: it has no Y.",
   "image": {
     "file": "Honorverse_map_recreation_by_starfleet-d36b6y3.webp",
     "md5": "e5ce00c13e4c3accc77a31687d677d71",
