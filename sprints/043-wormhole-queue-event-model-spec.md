@@ -53,3 +53,23 @@ No new point needs Ken.
   schema and restart catch-up, the SSE wire shapes (committed / open /
   forecast segments), the forward-only clock, the stress knobs and metrics,
   and per-slice acceptance.
+
+## Overseer review (pre-ship)
+
+All eight §14 choices accepted as written. Four amendments, made in this change:
+
+1. **§2.1 / §2.3 / §8** — dropped the false claim that `log_seq` order equals
+   sort-key order. The sort key orders the pending heap; `log_seq` is
+   application order and the only order replay uses. A command stamped `now`
+   can land after same-instant events already applied, and a policy's rank-1
+   `route_filed` is applied after the rank-6 `route_complete` that scheduled it.
+2. **§6.4** — a phantom is ready on arrival (no run-out); a real ship at the
+   head before the nexus idles the junction for its approach and phantoms wait
+   behind it, intended under strict FIFO. §13's mean-depth test runs on a
+   junction with no real ships.
+3. **§6.6** — checked `s = buffer_normal_s` against the artifact:
+   `tau(M)` reaches 300 s only at M ≈ 1.82e7 t (P ≈ 0.13 % of the phantom
+   lognormal); E[interval(M)] = 300.16 s; M/G/1 mean depth 3.016 vs L = 3. Kept
+   the buffer, with the rule for when to switch to the mean.
+4. **§13 slice 8** — the `comm_range_ls` contract bump lands in
+   `tools/hvsim-data` and its strict schemas in the same slice.

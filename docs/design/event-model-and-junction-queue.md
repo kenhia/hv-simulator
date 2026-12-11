@@ -79,8 +79,20 @@ per query) is retired by §2.
     construction `tie_key` already separates every pair that matters, but
     `seq` makes the order total.
 - The applied log carries a second number, `log_seq` (§9), assigned when the
-  event is *applied*. `log_seq` order equals sort-key order; `seq` is how a
-  pending event is named before it is applied.
+  event is *applied*. The two orders are different things:
+  - the **sort key orders the pending heap** — it decides which due event the
+    drain applies next;
+  - **`log_seq` is application order**, and it is the **only order replay
+    uses**.
+
+  They usually agree but need not. A command stamped `t_us = now` is pushed
+  after events at that same microsecond may already have been applied, even
+  though its rank is lower; and applying an event can schedule another at its
+  own `t_us` (§8: a rank-1 `route_filed` scheduled while applying a rank-6
+  `route_complete`), which is applied after it. Neither is an error.
+  **Determinism rests on replaying the log in `log_seq` order**, never on
+  `log_seq` matching the sort key. `seq` is how a pending event is named
+  before it is applied.
 
 ### 2.2 The drain
 
@@ -113,9 +125,12 @@ the same microsecond have a defined order (§2.3).
 ### 2.3 Event kinds
 
 The closed set. Rank is the `kind_rank` tie-break at one instant: lower
-applies first. The principle: outside commands first (so an order at T
-affects everything at T), then things that free capacity, then things that
-consume it, then bookkeeping.
+applies first, **among events pending at the same instant** (§2.1: rank
+orders the heap, not the log). The principle: outside commands first, so an
+order already pending at T applies before the scheduled events due at T;
+then things that free capacity, then things that consume it, then
+bookkeeping. A command that *arrives* at T after the drain has applied T's
+events applies after them, and the log records it that way.
 
 | Rank | Kind | Source | Built in | Effect |
 |---|---|---|---|---|
@@ -359,12 +374,23 @@ interval(M) = max(tau(M), buffer_normal_s)           (normal: 300 s)
 ### 6.4 Serving the head
 
 The junction serves when both hold: it is **free** (`busy_until_us` passed)
-and the head is **ready** (physically at the nexus: its run-out has ended).
+and the head is **ready**. A real ship is ready when it is physically at the
+nexus (its run-out has ended, `head_ready_us` = the run-out's `t_end`). A
+**phantom is ready on arrival** — it has no run-out, so its `head_ready_us` is
+its `phantom_arrival` time.
 Strict FIFO: if the head is free-but-not-ready, the junction waits for it;
 nothing overtakes. The gap is short — a ship at 250 g covers the last 2
 light-seconds in about 12 minutes — and overtaking would make the order
 depend on deceleration profiles rather than arrival, which is the opposite of
 the ruling.
+
+The consequence, intended under strict FIFO (§14.1): a real ship that reaches
+the head **before** it reaches the nexus holds the junction **idle** for the
+rest of its approach, and any phantom arriving meanwhile waits behind it.
+Phantom throughput is therefore slightly lower on a junction with real
+traffic than §6.6's M/D/1 figure, by at most one approach (~12 min) per real
+ship that finds the queue nearly empty. That is accepted: the alternative is
+overtaking.
 
 Mechanically, after any queue change (arrival, transit, order) the junction
 computes `serve_at = max(busy_until_us, head_ready_us)` and, if it has no
@@ -402,7 +428,7 @@ enter the same queue*):
 - Each junction with `traffic_intensity = L > 0` runs a Poisson arrival
   process on its own stream. `L` keeps its meaning — the mean queue depth a
   ship expects to find — via the M/D/1 relation with service time
-  `s = buffer_normal_s`:
+  `s = buffer_normal_s` (why the buffer is exact enough is below):
 
   ```
   L = rho^2 / (2 (1 - rho))   =>   rho = -L + sqrt(L^2 + 2L)
@@ -411,6 +437,21 @@ enter the same queue*):
 
   (L = 3 → rho ≈ 0.873 → one phantom per ~5.7 minutes at 300 s service;
   rho < 1 always, so the queue is stable.)
+
+  **Why `s = buffer_normal_s` and not the mean of `interval(M)`.** The
+  service actually applied is `interval(M) = max(tau(M), buffer_normal_s)`
+  over the phantom mass draw. With the artifact's values (contract v0.6.0:
+  `coeff_a = 0.01684`, `coeff_b = 6.9e-13`, `buffer_normal_s = 300`), `tau`
+  reaches the buffer only at **M ≈ 1.82e7 t**. The phantom mass is lognormal
+  with median 3.0e6 t and sigma 0.6, so that is z ≈ 3.0: **P(tau > buffer)
+  ≈ 0.13 %**. Over the distribution: median `tau` ≈ 35 s, 99th percentile ≈
+  160 s, and **E[interval(M)] = 300.16 s** against 300 s. At L = 3 that
+  moves utilisation from 0.8730 to 0.8734, and the M/G/1 mean depth (using
+  the second moment of `interval`) is **3.016** against a target of 3 —
+  half a percent. So `s = buffer_normal_s` is used as is. If `coeff_a`,
+  `coeff_b`, the buffer or the phantom mass parameters change, redo this
+  check; if E[interval(M)] moves more than ~1 % above the buffer, switch `s`
+  to that mean (one quadrature at load, no other change).
 - `phantom_arrival` at t draws a mass (lognormal, median 3.0e6 t, sigma 0.6
   — today's parameters, drawn from the junction stream), appends a
   `phantom:<n>` entry, and schedules the next arrival at
@@ -502,8 +543,11 @@ This spec fixes only the seam slice 12 (korg:5319) plugs into:
 - `route_complete(S)` looks up S's `policy`. None → `idle`. Otherwise the
   policy is a pure function `(policy_state, world view, ship stream) →
   (route document | none, new policy_state)`; a returned route is applied as
-  a `route_filed` at the same `t_us` (rank 1 then sorts it before anything
-  else due later at that instant — it is scheduled, not applied inline).
+  a `route_filed` at the same `t_us`. It is scheduled, not applied inline:
+  rank 1 sorts it ahead of whatever is *still pending* at that instant, but
+  it is applied after the `route_complete` that produced it and after
+  anything already applied at that `t_us` — `log_seq` records that order,
+  and replay follows `log_seq` (§2.1).
 - Today's **repeating routes** become the first policy: on completion at the
   origin, file the next cycle; layovers draw from the ship stream. This
   removes the cycle walk (`route/repeat.py`) and its boundary jump
@@ -738,12 +782,17 @@ Prometheus, on the existing `/metrics` (Grafana dashboards follow):
 - **slice 8**: event queue with §2 ordering; `route_filed`/`route_aborted`/
   `route_complete`/`clock_set`; §5 split with no junctions active (every
   route is committed whole except wormhole legs, which stop at the queue);
-  log + snapshot + restart replay, with a test that kills and restarts
-  mid-backlog and gets an identical log.
+  log + snapshot + restart replay (in `log_seq` order, §2.1), with a test
+  that kills and restarts mid-backlog and gets an identical log. The
+  `transit_model.comm_range_ls` column (§6.1) is a contract minor bump made
+  **in the same slice** in the Python compiler (`tools/hvsim-data`) and its
+  strict schemas, so the artifact carries N before slice 9 reads it.
 - **slice 9**: §6 in full; a determinism test (same commands → byte-identical
   `event_log` payloads across two runs); a test that two ships crossing N in
   the same microsecond order by filing; a phantom-depth test that the mean
-  queue depth over a long run is within tolerance of `L`.
+  queue depth over a long run is within tolerance of `L`, run on a junction
+  with **no real ships** (real ships idle the junction during their approach,
+  §6.4, which the M/D/1 figure does not model).
 - **slice 10**: §10 feed + §12 knobs/meters; the shadow run compares the Rust
   engine's committed segments with the Python engine's for routes without
   wormhole legs (identical) and reports, not fails, the queue differences.
