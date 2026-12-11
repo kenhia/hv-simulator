@@ -155,3 +155,17 @@ Gate: `just check` green.
 
 `docs/galaxy-changelog.md` (new entry), `data/ATTRIBUTION.md` (40 pages),
 `CLAUDE.md` status.
+
+## Deployed
+
+2026-12-11 14:19 PST (22:19 UTC). `just deploy` ran from merged `main` (6557681, PR #55) to kubsdb:4667, with image `kubsdb.encke-wahoo.ts.net:5000/hvsim:655768130d26`. The remote check confirmed that the running container's revision label is 655768130d26…. Health is ok; the clock runs at rate 1.0 with dev controls off. CI passed on the merge commit (run 48887724237). The deploy and live checks were run from kai.
+
+- **Route-check: `active routes OK`.** Every live route compiled against the 71-system artifact.
+- **Fleet:** 18 ships before and after.
+- **`/systems`:** 78 systems listed, 71 with coordinates. The 7 stubs are `dickerson`, `epsilon-virgo`, `mascot`, `sgc-902-36-g`, `silesia`, `warner` and `zunker`.
+- **`/junctions`:** 8, among them `visigoth-junction`, `yildun-junction`, `felix-junction`, `idaho-bridge` and `mannerheim-warner-bridge`.
+- **`/wormholes`:** 23 links.
+- **Distances:**
+  - `/systems/visigoth/distance/mesa` returns 568 ly (`wormhole-canon`).
+  - `/systems/celebrant/distance/tillerman` returns 400 ly (`frame`).
+- **UI:** `/ui/` serves 200. A rendered screenshot was not taken (headless turn).
