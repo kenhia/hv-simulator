@@ -226,7 +226,9 @@ UI has no nation tables); wormhole links derive from termini; orbit-derive is
 fill-only with canon `orbit_anchor`s in data; contract **v0.6.0** (version's one
 home is `schema.sql` line 1, the engine refuses a mismatch). Seven tool bugs fixed
 (T1-T7), incl. `distance_ly` now from Sol. The 2026-12-10 review that drives
-program #5320 is in `docs/reviews/`.
+program #5320 is in `docs/reviews/`. Sprint 043 (korg #5308, slice 2) wrote the **event model + arrival-resolved
+junction queue spec** the Rust port builds from:
+`docs/design/event-model-and-junction-queue.md` (design only, no code).
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `frame` (fabricated orbits
