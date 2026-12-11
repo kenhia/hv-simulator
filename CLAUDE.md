@@ -288,6 +288,21 @@ artifact loaded once into typed memory; parent-chain body placement). Both are
 **bit-exact** against the golden dump for every ephemeris case and every exact
 route sample they cover (`crates/hv-universe/tests/golden.rs`); `just rust` is
 in `just check`. The Python engine stays frozen and deployed until cutover.
+Sprint 052 (korg #5315, slice 8) added **hv-sim**: the route compiler and the
+route finder (a sparse graph — hyper edges only into wormhole endpoints and the
+destination, the same optimum), and the **event model** of the queue spec — one
+global pending queue ordered by `(t_us, kind_rank, tie_key, seq)`, commands
+applied through it (`route_filed`, `route_aborted`, `clock_set`) and
+`route_complete`, a route committed up to its first junction's open queue with
+the rest forecast, repeating routes as the first **policy**, and the SQLite
+`event_log` + `snapshot` + `engine_meta` with a verified restart replay
+(`hv-sim-backlog` is the throughput meter: ~188 k events/s drained, ~96 k/s with
+the log, on kai). Every exact golden route and planner case passes in full,
+bit-exact (`crates/hv-sim/tests/golden.rs`). Missing data now refuses a route
+instead of flying to the star centre. Contract **v0.10.0** adds
+`transit_model.comm_range_ls` (N = 2 light-seconds) for slice 9's live junction
+queue. Intended differences from Python are listed in
+`docs/design/rust-port-intended-differences.md`.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `place` (fan-map bearing guide + out-of-plane Y, fill-only) + `frame` (fabricated orbits
@@ -368,7 +383,8 @@ without running the service.
 
 ```
 engine/      the hvsim engine — Python package + FastAPI service (MIT)
-crates/      the Rust engine (port in progress): hv-core (pure maths), hv-universe (artifact)
+crates/      the Rust engine (port in progress): hv-core (pure maths), hv-universe (artifact),
+             hv-sim (route compiler + finder, event queue + log)
 tools/       hvsim-data (one package: validate/orbits/frame/compile/summary), nav-planner, scribe helpers
 data/        Honorverse dataset, JSON source of truth — SEPARATE license (CC BY-SA)
 contracts/   the language-agnostic seam: universe-artifact SQL DDL + engine OpenAPI

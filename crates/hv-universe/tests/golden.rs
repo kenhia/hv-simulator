@@ -18,9 +18,10 @@
 //! - predeparture, layover and arrived samples of every exact route (a body
 //!   position at an instant).
 //!
-//! What waits for hv-sim (slice 8): the run-out / approach transits of hyper legs
-//! (route-compiler geometry), layover lengths of repeating routes (the seeded
-//! schedule), and everything junction-bound (`intended-break` cases).
+//! The rest — the run-out / approach transits of hyper legs, repeating-route
+//! layovers, the planner, and every segment and state sample in full — is the
+//! route compiler's, and is checked by `crates/hv-sim/tests/golden.rs`; the two
+//! state samples this file reports as deferred are among those.
 
 use std::path::PathBuf;
 
@@ -467,7 +468,7 @@ fn exact_routes_match_the_python_engine() {
             }
         }
     }
-    eprintln!("routes: {checked} state samples checked, {deferred} deferred to hv-sim (slice 8)");
+    eprintln!("routes: {checked} state samples checked, {deferred} left to hv-sim's golden test");
     assert!(checked > 0);
     tally.finish("routes");
 }

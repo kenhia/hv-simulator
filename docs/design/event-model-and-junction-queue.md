@@ -827,3 +827,55 @@ slice 9 and is listed so the overseer can object:
 7. **Junction controller defaults to the host system's nation** (§7.1),
    reserved with the rest of §7.
 8. **Counter-based SHA-256 streams** (§4) as the portable generator.
+
+---
+
+## 15. As built in slice 8 (Sprint 052, `crates/hv-sim`)
+
+Where the build had to choose something this spec left open, or chose
+differently. Each is reversible; the overseer's rulings are on korg:5315.
+
+1. **Commands are applied before `submit` returns** (§2.2). A command is
+   validated at receipt (a route must compile; the clock only moves forward; a
+   reserved kind is refused, the API's 501), stamped `t = now`, pushed, and the
+   drain runs to now in the same call. An acknowledged command is therefore
+   always in the log; a crash can lose only commands never acknowledged.
+2. **Payload shape** (§9.1): `{"input": <event>, "result": <what it did>,
+   "children": [{"seq", "t_us", "kind"}]}`. `children` are the events applying
+   it scheduled. Replay sets the next scheduling `seq` to the first logged
+   child's before re-applying, because a command takes its `seq` at receipt and
+   may be applied after events that scheduled later seqs; replay then compares
+   the **whole** re-derived payload with the logged one and stops at the first
+   difference.
+3. **Snapshot format 1** (§9.2) is the serde JSON of the world (clock, ships,
+   junctions, the pending queue, both counters), zstd level 3. A new store gets
+   a snapshot at `log_seq` 0, so a restart always has a base.
+4. **Repeating-route layovers** (§4, §8) keep the Python value,
+   `sha256("{seed}|{cycle}|{stop}")` — itself a counter-based draw keyed by the
+   filed seed — rather than the ship stream, so junction-free repeating routes
+   keep every Python cycle boundary. The ship stream stays reserved for policy
+   decisions. Flagged for a ruling (korg:5315 comment 5539).
+5. **A held ship** (§5.4) reports phase `arrived` at its hold point (the
+   contract's `Phase` has no hold state). Aborted at rest at a body, it holds at
+   the body and moves with it.
+6. **No junction is active** (§13): a route through a junction is committed up
+   to and including its open `wormhole_queue` segment; nothing schedules a
+   `comm_arrival` yet, so the ship waits there. The forecast suffix is compiled
+   at zero wait (`forecast_wait` of an empty queue).
+7. **`transit_model.comm_range_ls`** (§6.1) landed as contract **v0.10.0**, in
+   `data/wormholes/wormhole-network.json` (2.0, with its note), the strict
+   schema, the compiler, the Python engine's version string and hv-universe.
+8. **`motion` per segment kind** (§10.1) is the serialised `SegmentData`
+   (vectors are `[x, y, z]` metres in the segment's frame, times are `i64` µs):
+
+   | kind | fields |
+   |---|---|
+   | `transit` | `system`, `trajectory {origin, direction, profile {distance, accel, v_max, v_peak, t_accel, t_coast}}` (heliocentric) |
+   | `layover` | `system`, `body` |
+   | `hyper_cruise` | `from_system`, `to_system`, `trajectory` (galactic, apparent units), `band {band_order, name, velocity_multiplier}` |
+   | `wormhole_queue` | `from_system`, `to_system`, `junction`, `nexus` (or null: the star centre), `queue_ahead` (null until slice 9) |
+   | `wormhole_transit` | `from_system`, `to_system` |
+
+   The position at elapsed `t` of a trajectory is `origin + direction *
+   d(t)`, with `d` the flip-and-burn profile; slice 10 may rename fields on the
+   wire but not drop any.

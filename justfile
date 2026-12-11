@@ -153,9 +153,9 @@ check:
 rust:
     cargo fmt --all --check
     cargo clippy --workspace --all-targets --locked -- -D warnings
-    cargo clippy -p hv-core --target wasm32-unknown-unknown --locked -- -D warnings
+    cargo clippy -p hv-core --all-features --target wasm32-unknown-unknown --locked -- -D warnings
     cargo test --workspace --locked
-    cargo build -p hv-core --target wasm32-unknown-unknown --locked
+    cargo build -p hv-core --all-features --target wasm32-unknown-unknown --locked
 
 # UI dev server (Vite); proxies the API to {{base_url}}.
 ui-dev:

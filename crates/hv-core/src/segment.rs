@@ -16,6 +16,8 @@ use crate::vec::{Galactic, Heliocentric, Vec3};
 
 /// The closed set of segment kinds (the API contract's `SegmentKind` enum).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 pub enum SegmentKind {
     Transit,
     Layover,
@@ -48,6 +50,8 @@ impl SegmentKind {
 /// What a ship is doing at an instant (the API contract's `Phase` enum): one per
 /// segment kind, plus the two states outside any segment.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
 pub enum Phase {
     Predeparture,
     Transit,
@@ -74,6 +78,7 @@ impl Phase {
 
 /// A hyperspace band as a hyper cruise flies it.
 #[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Band {
     pub band_order: i64,
     pub name: String,
@@ -83,6 +88,8 @@ pub struct Band {
 
 /// What a segment is, with the data its kind needs.
 #[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(tag = "kind", rename_all = "snake_case"))]
 pub enum SegmentData {
     /// A closed-form n-space run in `system`'s frame.
     Transit {
@@ -129,6 +136,7 @@ impl SegmentData {
 
 /// One contiguous piece of a compiled route, in absolute time.
 #[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Segment {
     pub seq: u32,
     pub t_start: SimTime,

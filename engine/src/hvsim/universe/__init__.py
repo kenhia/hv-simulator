@@ -21,7 +21,7 @@ from hvsim.kinematics import Vec3
 #: The universe-artifact contract this engine reads. The version's one home is the
 #: first line of contracts/universe-artifact/schema.sql; a test pins this constant to
 #: it, and the service refuses to start on an artifact built for another version.
-CONTRACT_VERSION = "0.9.0"
+CONTRACT_VERSION = "0.10.0"
 
 
 class ContractMismatch(RuntimeError):
