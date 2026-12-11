@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchClock, fetchFleet, fetchShipState } from './api';
-import { LiveFleet, deadReckon, kmToAu, kmToLy, simNowMs, type SimClockModel } from './live';
+import { LiveFleet, deadReckon, simNowMs, type SimClockModel } from './live';
+import { kmToAu, kmToLy } from './units';
 
 // The controller does I/O; these tests are about *when* it does it, so the
 // engine calls are stubbed rather than served.
@@ -95,5 +96,32 @@ describe('LiveFleet polling', () => {
     expect(vi.mocked(fetchFleet).mock.calls.length).toBe(before + 1);
     live.stop();
     vi.useRealTimers();
+  });
+});
+
+describe('tracking follows the roster (#5293 bug 1)', () => {
+  const roster = (...tps: string[]) =>
+    ({ ships: tps.map((transponder) => ({ transponder, ship: transponder })) }) as never;
+
+  it('shows a ship filed after the first poll, and keeps a hidden one hidden', async () => {
+    const live = new LiveFleet();
+    vi.mocked(fetchFleet).mockResolvedValueOnce(roster('a', 'b'));
+    await live.refreshFleet();
+    expect([...live.tracked].sort()).toEqual(['a', 'b']);
+
+    live.tracked.delete('a'); // the user hides a
+    live.tracked.delete('b'); // ...and b: the old code re-tracked everything here
+    vi.mocked(fetchFleet).mockResolvedValueOnce(roster('a', 'b', 'c'));
+    await live.refreshFleet();
+    expect([...live.tracked]).toEqual(['c']); // only the newcomer appears
+  });
+
+  it('stops tracking a ship that has left the roster', async () => {
+    const live = new LiveFleet();
+    vi.mocked(fetchFleet).mockResolvedValueOnce(roster('a', 'b'));
+    await live.refreshFleet();
+    vi.mocked(fetchFleet).mockResolvedValueOnce(roster('b'));
+    await live.refreshFleet();
+    expect([...live.tracked]).toEqual(['b']);
   });
 });

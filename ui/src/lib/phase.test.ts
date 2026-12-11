@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { phaseStyle } from './phase';
+import { PHASES, phaseStyle } from './phase';
 
 describe('phaseStyle', () => {
   it('maps known phases to distinct glyphs + labels', () => {
@@ -9,9 +9,8 @@ describe('phaseStyle', () => {
     expect(phaseStyle('transit').label).toMatch(/n-space/);
   });
 
-  it('falls back for an unknown phase, echoing it in the label', () => {
-    const s = phaseStyle('weird');
-    expect(s.glyph).toBe('·');
-    expect(s.label).toBe('weird');
+  it('covers every engine phase, each with its own label', () => {
+    expect(PHASES).toHaveLength(7);
+    expect(new Set(PHASES.map((p) => phaseStyle(p).label)).size).toBe(PHASES.length);
   });
 });

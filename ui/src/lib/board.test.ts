@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import type { FleetEntry } from './api';
+import type { FleetEntry, Phase } from './api';
 import {
   boardFilter,
   boardSort,
   isFilterActive,
   nameWithoutPrefix,
   nationsPresent,
-  NO_FILTER
+  type BoardFilter
 } from './board';
 
-const e = (transponder: string, phase: string, ship?: string, filed_at?: string): FleetEntry => ({
+const NO_FILTER: BoardFilter = { hideArrived: false, nations: new Set() };
+
+const e = (transponder: string, phase: Phase, ship?: string, filed_at?: string): FleetEntry => ({
   transponder,
   ship: ship ?? transponder,
   phase,
@@ -71,11 +73,14 @@ describe('nameWithoutPrefix', () => {
 
 describe('boardSort', () => {
   it('transponder: numeric per component (10 after 9)', () => {
-    const r = boardSort([e('42.1.10', 'x'), e('42.1.9', 'x'), e('1.2.2', 'x')], 'transponder');
+    const r = boardSort(
+      [e('42.1.10', 'transit'), e('42.1.9', 'transit'), e('1.2.2', 'transit')],
+      'transponder'
+    );
     expect(r.map((x) => x.transponder)).toEqual(['1.2.2', '42.1.9', '42.1.10']);
   });
   it('full name vs ship name (prefix)', () => {
-    const roster = [e('2', 'x', 'PNS Barbarossa'), e('1', 'x', 'ATV Phoenix')];
+    const roster = [e('2', 'transit', 'PNS Barbarossa'), e('1', 'transit', 'ATV Phoenix')];
     expect(boardSort(roster, 'full-name').map((x) => x.ship)).toEqual([
       'ATV Phoenix',
       'PNS Barbarossa'
@@ -89,9 +94,9 @@ describe('boardSort', () => {
   it('filed: newest first, nulls last', () => {
     const r = boardSort(
       [
-        e('a', 'x', 'a', '2026-06-01T00:00:00Z'),
-        e('b', 'x', 'b', '2026-06-03T00:00:00Z'),
-        e('c', 'x', 'c') // no filed_at
+        e('a', 'transit', 'a', '2026-06-01T00:00:00Z'),
+        e('b', 'transit', 'b', '2026-06-03T00:00:00Z'),
+        e('c', 'transit', 'c') // no filed_at
       ],
       'filed'
     );

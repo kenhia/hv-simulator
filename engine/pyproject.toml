@@ -17,6 +17,7 @@ where-is = "hvsim.ephemeris.cli:main"
 demo-route = "hvsim.route.cli:main"
 queue-demo = "hvsim.queue.cli:main"
 golden-dump = "hvsim.golden:main"
+hvsim-openapi = "hvsim.api.openapi:main"
 hvsim-route-check = "hvsim.api.routecheck:main"
 
 [dependency-groups]

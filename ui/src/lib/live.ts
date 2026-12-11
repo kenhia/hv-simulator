@@ -3,11 +3,15 @@
 // The pure helpers (simNowMs, deadReckon, unit conversions) are unit-tested; the
 // controller does the I/O.
 
-import { fetchClock, fetchFleet, fetchShipState, type FleetEntry, type Vec3 } from './api';
-
-// 1 ly = 9.4607e15 m = 9.4607e12 km; 1 AU = 1.495978707e11 m = 1.495978707e8 km.
-const KM_PER_LY = 9.4607304725808e12;
-const KM_PER_AU = 1.495978707e8;
+import {
+  fetchClock,
+  fetchFleet,
+  fetchShipState,
+  type FleetEntry,
+  type Frame,
+  type Phase,
+  type Vec3
+} from './api';
 
 export interface SimClockModel {
   simEpochMs: number;
@@ -30,14 +34,11 @@ export function deadReckon(posKm: Vec3, velKmS: Vec3, whenMs: number, nowMs: num
   };
 }
 
-export const kmToLy = (km: number): number => km / KM_PER_LY;
-export const kmToAu = (km: number): number => km / KM_PER_AU;
-
 export interface LiveShip {
   transponder: string;
   ship: string;
-  phase: string;
-  frame: 'heliocentric' | 'galactic';
+  phase: Phase;
+  frame: Frame;
   system: string | null;
   posKm: Vec3; // dead-reckoned to the query time
   velKmS: Vec3;
@@ -49,9 +50,9 @@ interface ShipSample {
   posKm: Vec3;
   velKmS: Vec3;
   whenMs: number;
-  frame: 'heliocentric' | 'galactic';
+  frame: Frame;
   system: string | null;
-  phase: string;
+  phase: Phase;
   eta: string | null;
   queuePosition: number | null;
 }
@@ -65,6 +66,7 @@ export class LiveFleet {
   onchange: (() => void) | null = null;
 
   private samples = new Map<string, ShipSample>();
+  private seen = new Set<string>(); // every transponder the roster has ever listed
   private timers: ReturnType<typeof setInterval>[] = [];
   private hidden = false;
   private onVisibility: (() => void) | null = null;
@@ -154,9 +156,17 @@ export class LiveFleet {
     return out;
   }
 
-  // Re-fetch the clock (call after a scrubber PUT so the view tracks it at once).
+  // Re-fetch the clock (call after a scrubber PUT so the view tracks it at once),
+  // and the ship samples with it: a sample taken before a jump, dead-reckoned to
+  // the new time, flies every ship off its route for up to a poll (#5293 bug 3).
   async resyncClock(): Promise<void> {
-    await this.pollClock();
+    await Promise.all([this.pollClock(), this.pollStates()]);
+  }
+
+  // Fetch one ship's state now rather than at the next poll (Locate on a ship
+  // that was hidden has no sample yet).
+  async refreshShip(tp: string): Promise<void> {
+    await this.pollStates([tp]);
   }
 
   // Re-fetch the roster now (call after filing a route so it appears at once).
@@ -184,17 +194,24 @@ export class LiveFleet {
     try {
       const f = await fetchFleet();
       this.roster = f.ships;
-      // Default: track the whole (small) active fleet until the user narrows it.
-      if (this.tracked.size === 0) for (const e of f.ships) this.tracked.add(e.transponder);
+      // A ship is shown from the first time the roster lists it, so one filed after
+      // the page loaded appears too; a ship the user hid stays hidden. (Seeding only
+      // while `tracked` was empty hid every later ship, and re-showed the whole fleet
+      // when the last one was hidden -- #5293 bug 1.) A ship that has left the roster
+      // has no route to poll, so it stops being tracked (part of bug 10).
+      const now = new Set(f.ships.map((e) => e.transponder));
+      for (const tp of now) if (!this.seen.has(tp)) this.tracked.add(tp);
+      for (const tp of this.tracked) if (!now.has(tp)) this.tracked.delete(tp);
+      this.seen = new Set([...this.seen, ...now]);
       this.onchange?.();
     } catch {
       /* transient; keep the last roster */
     }
   }
 
-  private async pollStates(): Promise<void> {
+  private async pollStates(tps: Iterable<string> = this.tracked): Promise<void> {
     await Promise.all(
-      [...this.tracked].map(async (tp) => {
+      [...tps].map(async (tp) => {
         try {
           const st = await fetchShipState(tp);
           this.samples.set(tp, {

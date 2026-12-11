@@ -2,6 +2,8 @@
 // map can list them on a leader off the planet label instead of overlapping dots.
 // Pure + testable; the component supplies AU positions.
 
+import type { Phase } from './api';
+
 export interface Located {
   id: string;
   x: number;
@@ -11,7 +13,11 @@ export interface Located {
 // Phases where a ship sits exactly on a body (the engine returns the body's
 // position): docked at origin, on layover, or arrived. In-motion / queued /
 // wormhole_transit are NOT at-body and keep their own rendering.
-export const AT_BODY_PHASES = new Set(['predeparture', 'arrived', 'layover', 'idle']);
+export const AT_BODY_PHASES: ReadonlySet<Phase> = new Set<Phase>([
+  'predeparture',
+  'arrived',
+  'layover'
+]);
 
 // Map bodyId -> the ids of ships sitting on it (within `tol` AU; at rest the match
 // is exact, the tolerance just guards float noise). Ships with no body in range are

@@ -160,9 +160,18 @@ ui-check:
     cd ui && npm run lint
     cd ui && npm test
 
-# Validate the boundary contracts (build sample artifact from DDL + lint OpenAPI).
+# Validate the boundary contracts: the OpenAPI file and the UI types generated from
+# it are current, the DDL builds, and the spec lints.
 contracts:
-    uv run --with openapi-spec-validator --with pyyaml python contracts/validate.py
+    cd engine && uv run hvsim-openapi --check
+    cd ui && npm run --silent api:check
+    uv run --with openapi-spec-validator python contracts/validate.py
+
+# Regenerate the API contract from the engine, then the UI types from the contract.
+# Run after changing an endpoint or a model in engine/src/hvsim/api; commit both.
+openapi:
+    cd engine && uv run hvsim-openapi
+    cd ui && npm run --silent api:gen
 
 # Fill fabricated orbits for planets that have none (fill-only). Commit the result.
 derive-orbits:

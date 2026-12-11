@@ -22,7 +22,8 @@
   import { bodyRows, placeRows, systemDetailRows, type Detail } from './detail';
   import { factionColor } from './nations.svelte';
   import { DEFAULT_LAYERS, type Layers } from './layers';
-  import { kmToAu, type LiveShip } from './live';
+  import type { LiveShip } from './live';
+  import { kmToAu } from './units';
   import { AT_BODY_PHASES, atBodyGroups } from './atbody';
   import { drawScaleBar, labelHit } from './overlays';
   import { bodyColor, starColors, starWorld } from './stars';
@@ -64,7 +65,8 @@
     onexit?: () => void;
     onsummary?: (s: SystemSummary) => void;
     onjunction?: (id: string) => void;
-    onbodyships?: (bodyName: string, transponders: string[]) => void; // #78: parked-ships list
+    // #78: parked-ships list; `current()` re-reads who is parked there now.
+    onbodyships?: (bodyName: string, current: () => string[]) => void;
   } = $props();
 
   let wrap: HTMLDivElement;
@@ -128,6 +130,20 @@
     return { x: NEXUS_AU * Math.sin(a), y: NEXUS_AU * Math.cos(a) };
   }
 
+  // Where to draw a queued ship the engine reports at the star centre (a queue
+  // whose in-system point is not modelled, #77). Only the junction markers without
+  // an engine nexus are candidates -- a host nexus reports its real point -- and a
+  // guess between two of them would be wrong half the time, so with more than one
+  // the ship stays at the star (#5293 bug 13: it used to take markers[0]).
+  function queueMarker(): Vec2 | null {
+    const hosted = new Set(
+      junctions.filter((j) => j.host_system_id === systemId && j.nexus_position).map((j) => j.id)
+    );
+    const candidates = markers.filter((m) => !(m.host && hosted.has(m.junctionId)));
+    const ids = new Set(candidates.map((m) => m.junctionId));
+    return ids.size === 1 ? candidates[0].world : null;
+  }
+
   function bodyWorld(b: SystemBody): Vec2 {
     return { x: b.position.au.x, y: b.position.au.y };
   }
@@ -146,11 +162,19 @@
     return primary ?? detail?.name ?? systemId;
   }
 
+  let alive = true; // false once unmounted: a reply landing late must not report
   async function load() {
-    const [b, p] = await Promise.all([
-      fetchSystemBodies(systemId),
-      fetchSystemPlaces(systemId).catch(() => [])
-    ]);
+    let b: SystemBody[];
+    let p: Place[];
+    try {
+      [b, p] = await Promise.all([
+        fetchSystemBodies(systemId),
+        fetchSystemPlaces(systemId).catch(() => [])
+      ]);
+    } catch {
+      return; // transient: keep what is drawn and try again on the next poll (#5293 bug 6)
+    }
+    if (!alive) return;
     bodies = b;
     places = p;
     onsummary?.({
@@ -168,6 +192,7 @@
   }
 
   function doFit() {
+    if (!bodies.length) return; // nothing to frame yet; the load fits when they arrive
     const pts = bodies.map(bodyWorld);
     stars.forEach((st) => pts.push(starWorld(st))); // keep both binary stars in frame
     const c = primaryWorld();
@@ -332,7 +357,7 @@
       const queued = sh.phase === 'queued' || sh.phase === 'wormhole_transit';
       const reported = { x: kmToAu(sh.posKm.x), y: kmToAu(sh.posKm.y) };
       const atStar = Math.hypot(reported.x, reported.y) < 1e-3;
-      const at = queued && atStar && markers.length ? markers[0].world : reported;
+      const at = queued && atStar ? (queueMarker() ?? reported) : reported;
       const p = worldToScreen(at, cam, width, height);
       const speed = queued ? 0 : Math.hypot(sh.velKmS.x, sh.velKmS.y);
       const color = factionColor(sh.transponder);
@@ -414,7 +439,7 @@
       const tps = parked.get(b.id);
       const act =
         tps && tps.length
-          ? () => onbodyships?.(b.name, tps)
+          ? () => onbodyships?.(b.name, () => atRestGroups().get(b.id) ?? [])
           : () => onselect?.(bodyRows(b), b.name);
       consider(bodyWorld(b), act, b.name);
     }
@@ -484,7 +509,10 @@
     ro.observe(wrap);
     resize();
     load();
-    const poll = setInterval(load, 5000);
+    // Bodies move slowly; a hidden tab skips the poll like LiveFleet does (#477).
+    const poll = setInterval(() => {
+      if (!document.hidden) load();
+    }, 5000);
     let raf = 0;
     const loop = () => {
       if (!document.hidden) draw();
@@ -492,6 +520,7 @@
     };
     raf = requestAnimationFrame(loop);
     return () => {
+      alive = false;
       ro.disconnect();
       clearInterval(poll);
       cancelAnimationFrame(raf);

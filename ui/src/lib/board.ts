@@ -7,8 +7,6 @@ export interface BoardFilter {
   nations: Set<string>; // nation codes to SHOW; empty set => show all
 }
 
-export const NO_FILTER: BoardFilter = { hideArrived: false, nations: new Set() };
-
 // The nation code of an entry (first transponder component).
 export function nationOf(e: FleetEntry): string {
   return e.transponder.split('.')[0];

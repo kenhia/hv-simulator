@@ -8,9 +8,8 @@ export type Action =
   | 'zone' // toggle zone mode (center + clamp)
   | 'fit' // fit / reset view
   | 'help' // toggle the shortcut overlay
-  | 'search' // focus locate-a-ship (023)
   | 'layers' // layer toggles
-  | 'menu' // main menu (later)
+  | 'menu' // the Flight Planner
   | 'playPause' // dev time scrubber
   | 'stepBack'
   | 'stepForward';
@@ -39,8 +38,7 @@ export const KEYMAP: Binding[] = [
   { key: ' ', action: 'playPause', label: 'play/pause clock (dev)', sprint: '025', active: true },
   { key: ',', action: 'stepBack', label: 'step clock back (dev)', sprint: '025', active: true },
   { key: '.', action: 'stepForward', label: 'step clock fwd (dev)', sprint: '025', active: true },
-  { key: 'm', action: 'menu', label: 'flight planner', sprint: '027', active: true },
-  { key: '/', action: 'search', label: 'locate a ship', sprint: '023', active: false }
+  { key: 'm', action: 'menu', label: 'flight planner', sprint: '027', active: true }
 ];
 
 // Minimal shape so this is unit-testable without a DOM KeyboardEvent.

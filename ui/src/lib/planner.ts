@@ -66,7 +66,7 @@ export function loopWaypoints(
 
 // The repeat block for a planned route: a layover range on every leg that reaches
 // a body (the stops), nothing on the intermediate hyper/wormhole legs.
-export function repeatSpec(filed: FiledRoute, opts: RepeatOptions): RepeatSpec {
+export function repeatSpec(filed: FiledRoute, opts: RepeatOptions): Required<RepeatSpec> {
   const min_s = Math.max(0, opts.minLayoverH) * 3600;
   const max_s = Math.max(min_s, opts.maxLayoverH * 3600);
   return {
@@ -77,10 +77,21 @@ export function repeatSpec(filed: FiledRoute, opts: RepeatOptions): RepeatSpec {
   };
 }
 
-// True once the loop is fileable: it must come back to the origin body.
-export function isLoop(filed: FiledRoute): boolean {
-  const last = filed.legs.at(-1);
-  return !!last && last.to_system === filed.origin.system && last.to_body === filed.origin.body;
+// A layover-hours field: a finite number >= 0, or null when the field is empty or
+// not a usable number -- the caller keeps the previous value rather than letting
+// a cleared field silently become a zero layover (#5293 bug 11).
+export function parseHours(text: string): number | null {
+  if (text.trim() === '') return null;
+  const h = Number(text);
+  return Number.isFinite(h) && h >= 0 ? h : null;
+}
+
+// The cycles field: blank is forever (null); otherwise a whole number >= 1. Anything
+// else is `undefined` -- not a value -- because the engine refuses 0 and fractions.
+export function parseCycles(text: string): number | null | undefined {
+  if (text.trim() === '') return null;
+  const n = Number(text);
+  return Number.isInteger(n) && n >= 1 ? n : undefined;
 }
 
 // "cycle 3" / "cycle 3 of 5" / "" — the board + detail badge for a repeating ship.
