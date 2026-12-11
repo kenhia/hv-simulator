@@ -28,9 +28,36 @@
   },
 
   "territory": {
-    "note": "No Silesian system is built yet. `silesia` here is the Silesia System (the capital system per HH0 and Jayne's Intelligence Review v1); the compiler stubs it until a system file exists, as it does other referenced-but-unbuilt systems. The Manticoran half of the partition is already recorded in star-kingdom-of-manticore.json (protectorates).",
+    "note": "Built in Sprint 049: the Silesia System (the capital, per HH0 and Jayne's Intelligence Review v1) and the other Silesian systems the fan map's numbered legend names and canon confirms, placed from the map (low confidence). The Confederacy had around sixty inhabited systems, so this list is partial. Canon does not say which half of the 1921 PD partition took each system; the Manticoran half as a whole is recorded in star-kingdom-of-manticore.json (protectorates).",
     "member_systems": [
-      {"system_id": "silesia", "name": "Silesia System", "role": "capital", "canon": true, "source": "HH0, Jayne's Intelligence Review v1"}
+      {"system_id": "silesia", "name": "Silesia System", "role": "capital", "canon": true, "source": "HH0, Jayne's Intelligence Review v1"},
+      {"system_id": "willis", "name": "Willis System", "role": "member", "canon": true, "source": "HH6"},
+      {"system_id": "hendrickson", "name": "Hendrickson System", "role": "member", "canon": true, "source": "HH6"},
+      {"system_id": "jarmon", "name": "Jarmon System", "role": "member", "canon": true, "source": "HH6"},
+      {"system_id": "terrance", "name": "Terrance System", "role": "member", "canon": true, "source": "HH6, Story:TSC"},
+      {"system_id": "tumult", "name": "Tumult System", "role": "sector capital", "canon": true, "source": "HH6"},
+      {"system_id": "sarah", "name": "Sarah System", "role": "member", "canon": true, "source": "HH6"},
+      {"system_id": "carlton", "name": "Carlton System", "role": "member", "canon": true, "source": "HH6"},
+      {"system_id": "brinkman", "name": "Brinkman System", "role": "member", "canon": true, "source": "HH10"},
+      {"system_id": "hume", "name": "Hume System", "role": "member", "canon": true, "source": "HH10, Companion"},
+      {"system_id": "breslau", "name": "Breslau System", "role": "sector capital", "canon": true, "source": "HH10"},
+      {"system_id": "telmach", "name": "Telmach System", "role": "member", "canon": true, "source": "HH10, MA2"},
+      {"system_id": "libau", "name": "Libau System", "role": "member", "canon": true, "source": "HH10"},
+      {"system_id": "gosset", "name": "Gosset System", "role": "member", "canon": true, "source": "HH10"},
+      {"system_id": "walther", "name": "Walther System", "role": "member", "canon": true, "source": "HH6, HH10"},
+      {"system_id": "hillman", "name": "Hillman System", "role": "sector capital", "canon": true, "source": "HH6, Companion"},
+      {"system_id": "tylers-star", "name": "Tyler's Star System", "role": "member", "canon": true, "source": "HH6, Story:WOS"},
+      {"system_id": "zoraster", "name": "Zoraster System", "role": "member", "canon": true, "source": "HH6, HH10"},
+      {"system_id": "lutrell", "name": "Lutrell System", "role": "member", "canon": true, "source": "HH6"},
+      {"system_id": "posnan", "name": "Posnan System", "role": "sector capital", "canon": true, "source": "HH6"},
+      {"system_id": "arendscheldt", "name": "Arendscheldt System", "role": "member", "canon": true, "source": "HH7, Story:WOS"},
+      {"system_id": "sigma", "name": "Sigma System", "role": "member", "canon": true, "source": "HH6"},
+      {"system_id": "cresswell", "name": "Cresswell System", "role": "member", "canon": true, "source": "HH6"},
+      {"system_id": "saginaw", "name": "Saginaw System", "role": "sector capital", "canon": true, "source": "HH6, Story:LD"},
+      {"system_id": "psyche", "name": "Psyche System", "role": "member", "canon": true, "source": "HH6"},
+      {"system_id": "sachsen", "name": "Sachsen System", "role": "sector capital", "canon": true, "source": "HH6"},
+      {"system_id": "trellis", "name": "Trellis System", "role": "member", "canon": true, "source": "HH6"},
+      {"system_id": "slocum-silesia", "name": "Slocum System (Silesia)", "role": "member", "canon": true, "source": "HH6"}
     ]
   }
 }

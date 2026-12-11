@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "kingdom-of-torch",
+  "name": "Kingdom of Torch",
+  "short_name": "Torch",
+  "code": 333,
+  "color": "#e0703c",
+  "government": "Constitutional monarchy",
+  "capital_system_id": "congo",
+  "capital_planet": "Torch",
+  "capital_city": "Beacon",
+  "founded_pd": 1919,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "CS1, CS2",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Kingdom_of_Torch"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "An independent star nation founded in 1919 PD by freed Manpower slaves on Torch (formerly Congo) in the Congo System, between Erewhon, the Solarian League and Haven. Navy: the Royal Torch Navy."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "congo",
+        "name": "Congo System",
+        "role": "capital",
+        "canon": true,
+        "source": "CS1, CS2"
+      }
+    ]
+  }
+}

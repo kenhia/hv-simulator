@@ -1,0 +1,101 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "congo",
+  "name": "Congo System",
+  "aliases": [
+    "Torch System"
+  ],
+  "star_nation_id": "kingdom-of-torch",
+  "canon": true,
+  "sources": [
+    "CS1",
+    "CS2",
+    "CS4",
+    "SI1"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Congo_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "erewhon",
+    "distance_ly": 35.3,
+    "direction": "galactic north-west",
+    "galactic_coordinates": null,
+    "source": "CS1",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Congo', high confidence), measured from erewhon, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 15.1,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -29.84
+  },
+  "stars": [
+    {
+      "id": "congo-a",
+      "name": "Congo",
+      "role": "primary",
+      "spectral_type": "F6",
+      "mass_solar": null,
+      "canon": true,
+      "source": "CS1",
+      "notes": "Spectral type F6 is canon (CS1)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "torch",
+      "name": "Torch",
+      "designation": null,
+      "parent_star": "congo-a",
+      "orbit_index": null,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "CS1",
+      "lore": "The one habitable planet, called Verdant Vista by its Mesan settlers and Congo before the Kingdom of Torch (CS1). Capital Beacon.",
+      "moons": [],
+      "orbit_anchor": {
+        "canon": true,
+        "a_lmin": 16.7,
+        "source": "CS1",
+        "notes": "Canon: about three hundred million kilometres from the star (CS1), ~16.7 light-minutes."
+      },
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 2.007997,
+        "e": 0.015,
+        "i_deg": 0.4,
+        "L_deg": 179.0,
+        "long_peri_deg": 97.0,
+        "long_node_deg": 53.0,
+        "period_days": 911.513,
+        "notes": "Fabricated by orbit-derive (canon:false): anchored on canon distance/period; star mass 1.3 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A young, very hot F6 star between Erewhon, the Solarian League and Haven, home of the Kingdom of Torch. Its one habitable planet, Torch (the Mesans' Verdant Vista, then Congo), was a Manpower pharmaceutical slave colony until the ex-slaves took it in 1919 PD. Terminus of the Congo Wormhole Bridge to SGC-902-36-G."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 253.222,
+    "y_ly": -23.82,
+    "z_ly": 448.716,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to erewhon; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

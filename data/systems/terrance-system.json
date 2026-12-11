@@ -1,0 +1,92 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "terrance",
+  "name": "Terrance System",
+  "aliases": [],
+  "star_nation_id": "silesia",
+  "star_nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+  "canon": true,
+  "sources": [
+    "HH6",
+    "Story:TSC"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Terrance_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "basilisk",
+    "distance_ly": 113.5,
+    "direction": "galactic west",
+    "galactic_coordinates": null,
+    "source": "HH6",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Terrance', low confidence), measured from basilisk, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 6.3,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -12.62
+  },
+  "stars": [
+    {
+      "id": "terrance-a",
+      "name": "Terrance",
+      "role": "primary",
+      "spectral_type": "F8",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH6",
+      "notes": "System existence is canon; spectral type not stated. F8 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "terrance",
+      "name": "Terrance",
+      "designation": null,
+      "parent_star": "terrance-a",
+      "orbit_index": null,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "Story:TSC",
+      "lore": "The single habitable planet (Story:TSC).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.4,
+        "e": 0.015,
+        "i_deg": 0.4,
+        "L_deg": 230.0,
+        "long_peri_deg": 97.0,
+        "long_node_deg": 53.0,
+        "period_days": 81.042,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.3 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Terrance Sector system of the Silesian Confederacy, with the single habitable planet Terrance."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -49.106,
+    "y_ly": -12.62,
+    "z_ly": 706.944,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to basilisk; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

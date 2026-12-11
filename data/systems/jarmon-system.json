@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "jarmon",
+  "name": "Jarmon System",
+  "aliases": [],
+  "star_nation_id": "silesia",
+  "star_nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+  "canon": true,
+  "sources": [
+    "HH6"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Jarmon_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "basilisk",
+    "distance_ly": 133.6,
+    "direction": "galactic west",
+    "galactic_coordinates": null,
+    "source": "HH6",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Jarmon', low confidence), measured from basilisk, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": -3.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -5.58
+  },
+  "stars": [
+    {
+      "id": "jarmon-a",
+      "name": "Jarmon",
+      "role": "primary",
+      "spectral_type": "G6",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH6",
+      "notes": "System existence is canon; spectral type not stated. G6 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Terrance Sector system of the Silesian Confederacy."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -70.606,
+    "y_ly": -5.58,
+    "z_ly": 726.232,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to basilisk; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "solway",
+  "name": "Solway System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH3",
+    "HH7",
+    "HH9",
+    "Jayne's Intelligence Review v2",
+    "MA4"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Solway_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "candor",
+    "distance_ly": 67.6,
+    "direction": "galactic south-east",
+    "galactic_coordinates": null,
+    "source": "HH3",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Solway', high confidence), measured from candor, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 20.2,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -36.55
+  },
+  "stars": [
+    {
+      "id": "solway-a",
+      "name": "Solway",
+      "role": "primary",
+      "spectral_type": "K4",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH3",
+      "notes": "System existence is canon; spectral type not stated. K4 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A forward People's Navy base; Axelrod kept an agent there in the 16th Century PD. Captured by the RMN in 1910 PD and retaken by Tourville in Operation Scylla (1914 PD)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 141.635,
+    "y_ly": -22.71,
+    "z_ly": 478.929,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to candor; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

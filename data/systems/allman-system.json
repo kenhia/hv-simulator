@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "allman",
+  "name": "Allman System",
+  "aliases": [],
+  "star_nation_id": null,
+  "star_nation_note": "Canon says only that it lay close to Haven; no polity. Left unaffiliated.",
+  "canon": true,
+  "sources": [
+    "HH8"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Allman_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "barnett",
+    "distance_ly": 52.6,
+    "direction": "galactic south",
+    "galactic_coordinates": null,
+    "source": "HH8",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Allman', high confidence), measured from barnett, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": -15.9,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 43.26
+  },
+  "stars": [
+    {
+      "id": "allman-a",
+      "name": "Allman",
+      "role": "primary",
+      "spectral_type": "G6",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH8",
+      "notes": "System existence is canon; spectral type not stated. G6 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A star system close to the Republic of Haven."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 205.878,
+    "y_ly": 46.79,
+    "z_ly": 545.533,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to barnett; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

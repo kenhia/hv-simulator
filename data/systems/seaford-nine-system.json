@@ -1,0 +1,82 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "seaford-nine",
+  "name": "Seaford Nine System",
+  "aliases": [
+    "Seaford 9"
+  ],
+  "star_nation_id": "republic-of-haven",
+  "star_nation_note": "Taken under Havenite control just before 1905 PD and held by the Alliance after 1905; recorded under Haven, whose base it was.",
+  "canon": true,
+  "sources": [
+    "HH3",
+    "HH8",
+    "Jayne's Intelligence Review v2"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Seaford_Nine_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "zanzibar",
+    "distance_ly": 20.7,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "HH3",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Seaford 9', medium confidence), measured from zanzibar, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": -14.8,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -72.63
+  },
+  "stars": [
+    {
+      "id": "seaford-nine-a",
+      "name": "Seaford Nine",
+      "role": "primary",
+      "spectral_type": "K2",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH3",
+      "notes": "Spectral type K2 is canon (HH3)."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [
+    {
+      "id": "seaford-nine-base",
+      "name": "Seaford Nine Base",
+      "type": "station",
+      "parent_star": "seaford-nine-a",
+      "canon": true,
+      "source": "HH3",
+      "lore": "People's Navy frontier base (HH3).",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "Location within the system not given."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A K2 system with no habitable planets, one of the People's Navy's largest frontier bases near Alizon, Yorik and Zanzibar. Taken by the RMN in the First Battle of Seaford Nine (1905 PD); its picket and orbital facilities were destroyed in the second battle during Operation Icarus."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 59.443,
+    "y_ly": 11.56,
+    "z_ly": 559.564,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to zanzibar; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

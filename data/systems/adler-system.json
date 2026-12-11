@@ -1,0 +1,108 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "adler",
+  "name": "Adler System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH7"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Adler_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "casca",
+    "distance_ly": 57.8,
+    "direction": "galactic east",
+    "galactic_coordinates": null,
+    "source": "HH7",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Adler', medium confidence), measured from casca, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 18.9,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -23.3
+  },
+  "stars": [
+    {
+      "id": "adler-a",
+      "name": "Adler",
+      "role": "primary",
+      "spectral_type": "G0",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH7",
+      "notes": "Spectral type G0 is canon (HH7)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "samovar",
+      "name": "Samovar",
+      "designation": null,
+      "parent_star": "adler-a",
+      "orbit_index": null,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "HH7",
+      "lore": "The sole inhabited planet (HH7).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.4,
+        "e": 0.015,
+        "i_deg": 0.4,
+        "L_deg": 319.0,
+        "long_peri_deg": 97.0,
+        "long_node_deg": 53.0,
+        "period_days": 92.402,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [
+    {
+      "id": "adler-belt",
+      "name": "Adler asteroid field",
+      "parent_star": "adler-a",
+      "after_body": null,
+      "type": "asteroid_belt",
+      "canon": true,
+      "source": "HH7",
+      "lore": "A rich asteroid field with mining operations (HH7).",
+      "orbit": {
+        "canon": false,
+        "determined": false,
+        "inner_au": null,
+        "outer_au": null,
+        "notes": "Belt extent not given in canon."
+      }
+    }
+  ],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A G0 system between the Alliance and Haven with the inhabited planet Samovar and a rich, mined asteroid field. Taken by the Sixth Fleet, then retaken by Tourville in the Second Battle of Adler."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 144.368,
+    "y_ly": -23.3,
+    "z_ly": 541.078,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to casca; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

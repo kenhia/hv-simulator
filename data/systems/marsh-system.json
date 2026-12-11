@@ -1,0 +1,124 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "marsh",
+  "name": "Marsh System",
+  "aliases": [],
+  "star_nation_id": "republic-of-sidemore",
+  "canon": true,
+  "sources": [
+    "HH6",
+    "HH10"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Marsh_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "new-berlin",
+    "distance_ly": 57.5,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "HH6",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Marsh', high confidence), measured from new-berlin, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": -4.9,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 80.92
+  },
+  "stars": [
+    {
+      "id": "marsh-a",
+      "name": "Marsh",
+      "role": "primary",
+      "spectral_type": "G6",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH6",
+      "notes": "Spectral type G6 is canon (HH6)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "sidemore",
+      "name": "Sidemore",
+      "designation": null,
+      "parent_star": "marsh-a",
+      "orbit_index": null,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "HH6",
+      "lore": "The sole habitable planet, capital of the Republic of Sidemore (HH6).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.4,
+        "e": 0.015,
+        "i_deg": 0.4,
+        "L_deg": 116.0,
+        "long_peri_deg": 97.0,
+        "long_node_deg": 53.0,
+        "period_days": 92.402,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [
+    {
+      "id": "marsh-belt",
+      "name": "Marsh asteroid belt",
+      "parent_star": "marsh-a",
+      "after_body": null,
+      "type": "asteroid_belt",
+      "canon": true,
+      "source": "HH6",
+      "lore": "The system's asteroid belt (HH6).",
+      "orbit": {
+        "canon": false,
+        "determined": false,
+        "inner_au": null,
+        "outer_au": null,
+        "notes": "Belt extent not given in canon."
+      }
+    }
+  ],
+  "places": [
+    {
+      "id": "sidemore-station",
+      "name": "Sidemore Station",
+      "type": "station",
+      "parent_star": "marsh-a",
+      "canon": true,
+      "source": "HH10",
+      "lore": "Royal Manticoran Navy base (HH10).",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "Location within the system not given."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A single G6 star with an asteroid belt just outside Silesia, bordered by the Confederacy to the north-east and the Andermani Empire to the south-west. Its one habitable planet, Sidemore, is home to the Republic of Sidemore; Sidemore Station made it the RMN's staging area for anti-piracy and convoy work in Silesia."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -160.574,
+    "y_ly": 23.22,
+    "z_ly": 646.048,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to new-berlin; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

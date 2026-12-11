@@ -206,7 +206,7 @@
       "x_ly": -386.6,
       "z_ly": 394.3,
       "confidence": "low",
-      "notes": "no dot drawn; label position"
+      "notes": "no dot drawn; label position. No canon system matched (Sprint 049): no wiki page under this or a near spelling; label position only. Left unbuilt."
     },
     {
       "name": "Portillo",
@@ -217,7 +217,7 @@
       "x_ly": -386.6,
       "z_ly": 364.7,
       "confidence": "medium",
-      "notes": "dot sits between the Tamiu and Portillo labels"
+      "notes": "dot sits between the Tamiu and Portillo labels. No canon system matched (Sprint 049): no wiki page under this or a near spelling. Left unbuilt."
     },
     {
       "name": "Rasmussen",
@@ -227,7 +227,8 @@
       ],
       "x_ly": -254.0,
       "z_ly": 382.9,
-      "confidence": "high"
+      "confidence": "high",
+      "notes": "No canon system matched (Sprint 049): the wiki has no Rasmussen system (Rasmussen Tower is a building on Mesa). Left unbuilt."
     },
     {
       "name": "Corovic",
@@ -237,7 +238,8 @@
       ],
       "x_ly": -595.5,
       "z_ly": 360.2,
-      "confidence": "high"
+      "confidence": "high",
+      "notes": "No canon system matched (Sprint 049): no wiki page under this or a near spelling. Left unbuilt."
     },
     {
       "name": "Chommand",
@@ -247,7 +249,8 @@
       ],
       "x_ly": -500.8,
       "z_ly": 331.4,
-      "confidence": "high"
+      "confidence": "high",
+      "notes": "No canon system matched (Sprint 049): no wiki page under this or a near spelling. Left unbuilt."
     },
     {
       "name": "Osmani",
@@ -257,7 +260,8 @@
       ],
       "x_ly": -655.8,
       "z_ly": 326.4,
-      "confidence": "high"
+      "confidence": "high",
+      "notes": "No canon system matched (Sprint 049): no wiki page under this or a near spelling. Left unbuilt."
     },
     {
       "name": "Babiiha",
@@ -267,7 +271,8 @@
       ],
       "x_ly": -214.3,
       "z_ly": 300.8,
-      "confidence": "medium"
+      "confidence": "medium",
+      "notes": "No canon system matched (Sprint 049): no wiki page under this or a near spelling. Left unbuilt."
     },
     {
       "name": "Tyrel",
@@ -277,7 +282,8 @@
       ],
       "x_ly": -632.3,
       "z_ly": 263.5,
-      "confidence": "high"
+      "confidence": "high",
+      "notes": "No canon system matched (Sprint 049): the wiki's Tyrel is an RMN admiral, not a system. Left unbuilt."
     },
     {
       "name": "Marsh",
@@ -287,7 +293,8 @@
       ],
       "x_ly": -145.0,
       "z_ly": 686.9,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "marsh"
     },
     {
       "name": "Reevesport",
@@ -297,7 +304,8 @@
       ],
       "x_ly": -31.4,
       "z_ly": 615.3,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "reevesport"
     },
     {
       "name": "Minorca",
@@ -307,7 +315,8 @@
       ],
       "x_ly": -27.1,
       "z_ly": 577.4,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "minorca"
     },
     {
       "name": "Aphid",
@@ -317,7 +326,8 @@
       ],
       "x_ly": 87.6,
       "z_ly": 693.9,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "aphid"
     },
     {
       "name": "Gemini",
@@ -327,7 +337,8 @@
       ],
       "x_ly": 51.8,
       "z_ly": 662.9,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "gemini"
     },
     {
       "name": "Hannah's Star",
@@ -337,7 +348,8 @@
       ],
       "x_ly": 46.4,
       "z_ly": 648.3,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "hannahs-star"
     },
     {
       "name": "Nuada",
@@ -347,7 +359,8 @@
       ],
       "x_ly": 72.9,
       "z_ly": 655.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "nuada"
     },
     {
       "name": "Yalta",
@@ -357,7 +370,8 @@
       ],
       "x_ly": 82.6,
       "z_ly": 646.2,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "yalta"
     },
     {
       "name": "Santander",
@@ -367,7 +381,8 @@
       ],
       "x_ly": 88.1,
       "z_ly": 629.8,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "santander"
     },
     {
       "name": "Suchien",
@@ -377,7 +392,8 @@
       ],
       "x_ly": 69.4,
       "z_ly": 624.7,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "suchien"
     },
     {
       "name": "Reiko",
@@ -387,7 +403,8 @@
       ],
       "x_ly": 42.4,
       "z_ly": 613.9,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "reiko"
     },
     {
       "name": "Poicters",
@@ -397,7 +414,8 @@
       ],
       "x_ly": 91.7,
       "z_ly": 603.5,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "poicters"
     },
     {
       "name": "York",
@@ -407,7 +425,8 @@
       ],
       "x_ly": 32.5,
       "z_ly": 591.0,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "yorik"
     },
     {
       "name": "Alizon",
@@ -417,7 +436,8 @@
       ],
       "x_ly": 39.8,
       "z_ly": 566.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "alizon"
     },
     {
       "name": "Quentin",
@@ -427,7 +447,8 @@
       ],
       "x_ly": 78.9,
       "z_ly": 512.4,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "quentin"
     },
     {
       "name": "Minette",
@@ -437,7 +458,8 @@
       ],
       "x_ly": 101.9,
       "z_ly": 529.6,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "minette"
     },
     {
       "name": "Sun-Yat",
@@ -447,7 +469,8 @@
       ],
       "x_ly": 178.2,
       "z_ly": 628.4,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "sun-yat"
     },
     {
       "name": "Welladay",
@@ -457,7 +480,8 @@
       ],
       "x_ly": 209.1,
       "z_ly": 578.9,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "welladay"
     },
     {
       "name": "Allman",
@@ -467,7 +491,8 @@
       ],
       "x_ly": 191.8,
       "z_ly": 550.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "allman"
     },
     {
       "name": "Elric",
@@ -477,7 +502,8 @@
       ],
       "x_ly": 151.7,
       "z_ly": 528.5,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "elric"
     },
     {
       "name": "Solway",
@@ -487,7 +513,8 @@
       ],
       "x_ly": 153.7,
       "z_ly": 509.0,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "solway"
     },
     {
       "name": "Cerberus",
@@ -508,7 +535,8 @@
       ],
       "x_ly": 265.6,
       "z_ly": 694.8,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "gaston"
     },
     {
       "name": "Tambourin",
@@ -518,7 +546,8 @@
       ],
       "x_ly": 292.7,
       "z_ly": 685.2,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "tambourin"
     },
     {
       "name": "Joust",
@@ -528,7 +557,8 @@
       ],
       "x_ly": 254.2,
       "z_ly": 679.8,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "joust"
     },
     {
       "name": "Secour",
@@ -560,7 +590,8 @@
       ],
       "x_ly": 289.4,
       "z_ly": 658.7,
-      "confidence": "high"
+      "confidence": "high",
+      "notes": "No canon system matched (Sprint 049): the wiki's Elf is HMS Elf, a ship. Left unbuilt."
     },
     {
       "name": "Michael",
@@ -570,7 +601,8 @@
       ],
       "x_ly": 272.9,
       "z_ly": 650.6,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "michael"
     },
     {
       "name": "Maastricht",
@@ -580,7 +612,8 @@
       ],
       "x_ly": 231.6,
       "z_ly": 646.0,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "maastricht"
     },
     {
       "name": "Lowell",
@@ -590,7 +623,8 @@
       ],
       "x_ly": 197.5,
       "z_ly": 640.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "lowell"
     },
     {
       "name": "Seabring",
@@ -600,7 +634,8 @@
       ],
       "x_ly": 259.2,
       "z_ly": 637.7,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "seabring"
     },
     {
       "name": "Thetis",
@@ -610,7 +645,8 @@
       ],
       "x_ly": 223.2,
       "z_ly": 629.3,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "thetis"
     },
     {
       "name": "Gault",
@@ -620,7 +656,8 @@
       ],
       "x_ly": 246.9,
       "z_ly": 607.0,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "gualt"
     },
     {
       "name": "Slocum",
@@ -631,7 +668,8 @@
       "x_ly": 225.5,
       "z_ly": 592.3,
       "confidence": "high",
-      "notes": "a Silesian world #29 shares the name"
+      "notes": "a Silesian world #29 shares the name",
+      "system_id": "slocum-haven"
     },
     {
       "name": "Casca",
@@ -642,7 +680,7 @@
       "x_ly": 251.3,
       "z_ly": 574.4,
       "confidence": "medium",
-      "notes": "Alliance #28 shares the name"
+      "notes": "Alliance #28 shares the name. A second 'Casca' dot (Alliance #28), ~60 ly south of Trevor's Star: canon Casca is 22 ly east of Yeltsin's Star and already built (Sprint 047). This row is not it. Left unbuilt."
     },
     {
       "name": "Hallman",
@@ -653,7 +691,8 @@
       ],
       "x_ly": 270.3,
       "z_ly": 663.8,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "hallman"
     },
     {
       "name": "Tahlman",
@@ -664,7 +703,8 @@
       ],
       "x_ly": 250.2,
       "z_ly": 641.2,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "tahlman"
     },
     {
       "name": "Samson",
@@ -675,7 +715,8 @@
       ],
       "x_ly": 189.6,
       "z_ly": 613.6,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "samson"
     },
     {
       "name": "Solan",
@@ -686,7 +727,8 @@
       ],
       "x_ly": 234.2,
       "z_ly": 613.6,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "solan"
     },
     {
       "name": "MacGregor",
@@ -697,7 +739,8 @@
       ],
       "x_ly": 215.2,
       "z_ly": 606.7,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "macgregor"
     },
     {
       "name": "Owens",
@@ -708,7 +751,8 @@
       ],
       "x_ly": 197.6,
       "z_ly": 603.2,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "owens"
     },
     {
       "name": "Mylar",
@@ -719,7 +763,8 @@
       ],
       "x_ly": 198.3,
       "z_ly": 594.2,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "mylar"
     },
     {
       "name": "Barnett",
@@ -742,7 +787,8 @@
       ],
       "x_ly": 154.3,
       "z_ly": 616.1,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "seljuk"
     },
     {
       "name": "Madras",
@@ -753,7 +799,8 @@
       ],
       "x_ly": 162.7,
       "z_ly": 603.1,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "madras"
     },
     {
       "name": "Sallah",
@@ -764,7 +811,8 @@
       ],
       "x_ly": 137.7,
       "z_ly": 588.9,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "sallah"
     },
     {
       "name": "Talbot",
@@ -776,7 +824,8 @@
       "x_ly": 111.5,
       "z_ly": 600.0,
       "confidence": "medium",
-      "notes": "not the Talbott Cluster's Talbott"
+      "notes": "not the Talbott Cluster's Talbott",
+      "system_id": "talbot"
     },
     {
       "name": "Chelsea",
@@ -787,7 +836,8 @@
       ],
       "x_ly": 100.0,
       "z_ly": 581.9,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "chelsea"
     },
     {
       "name": "Mendoza",
@@ -798,7 +848,8 @@
       ],
       "x_ly": 83.2,
       "z_ly": 590.1,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "mendoza"
     },
     {
       "name": "Seaford 9",
@@ -809,7 +860,8 @@
       ],
       "x_ly": 65.1,
       "z_ly": 601.2,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "seaford-nine"
     },
     {
       "name": "Hancock",
@@ -820,7 +872,8 @@
       ],
       "x_ly": 58.1,
       "z_ly": 593.1,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "hancock"
     },
     {
       "name": "Zanzibar",
@@ -843,7 +896,8 @@
       ],
       "x_ly": 80.1,
       "z_ly": 575.2,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "talisman"
     },
     {
       "name": "Corrigan",
@@ -854,7 +908,8 @@
       ],
       "x_ly": 162.8,
       "z_ly": 581.4,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "corrigan"
     },
     {
       "name": "Mathias",
@@ -865,7 +920,8 @@
       ],
       "x_ly": 178.9,
       "z_ly": 564.7,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "mathias"
     },
     {
       "name": "Adler",
@@ -876,7 +932,8 @@
       ],
       "x_ly": 147.5,
       "z_ly": 565.9,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "adler"
     },
     {
       "name": "Micha",
@@ -887,7 +944,8 @@
       ],
       "x_ly": 150.7,
       "z_ly": 557.7,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "micah"
     },
     {
       "name": "Treadway",
@@ -898,7 +956,8 @@
       ],
       "x_ly": 153.1,
       "z_ly": 543.8,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "treadway"
     },
     {
       "name": "Clairmont",
@@ -909,7 +968,8 @@
       ],
       "x_ly": 112.7,
       "z_ly": 566.0,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "clairmont"
     },
     {
       "name": "Quest",
@@ -920,7 +980,8 @@
       ],
       "x_ly": 118.7,
       "z_ly": 554.5,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "quest"
     },
     {
       "name": "Casca (Alliance #28)",
@@ -956,7 +1017,8 @@
       ],
       "x_ly": 60.8,
       "z_ly": 539.4,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "clearaway"
     },
     {
       "name": "Zuckerman",
@@ -967,7 +1029,8 @@
       ],
       "x_ly": 69.6,
       "z_ly": 530.5,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "zuckerman"
     },
     {
       "name": "Doreas",
@@ -978,7 +1041,8 @@
       ],
       "x_ly": 89.0,
       "z_ly": 522.2,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "doreas"
     },
     {
       "name": "Gendelsbane",
@@ -989,7 +1053,8 @@
       ],
       "x_ly": 102.1,
       "z_ly": 508.8,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "grendelsbane"
     },
     {
       "name": "Congo",
@@ -999,7 +1064,8 @@
       ],
       "x_ly": 384.8,
       "z_ly": 442.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "congo"
     },
     {
       "name": "Kay",
@@ -1009,7 +1075,8 @@
       ],
       "x_ly": 319.7,
       "z_ly": 412.9,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "kay"
     },
     {
       "name": "Isaac",
@@ -1063,7 +1130,8 @@
       ],
       "x_ly": 256.8,
       "z_ly": 346.5,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "degenhart"
     },
     {
       "name": "Poul",
@@ -1106,7 +1174,8 @@
       ],
       "x_ly": 142.1,
       "z_ly": 253.6,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "okada"
     },
     {
       "name": "Sherkhan",
@@ -1116,7 +1185,8 @@
       ],
       "x_ly": 224.1,
       "z_ly": 221.3,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "sherkhan"
     },
     {
       "name": "Limbo",
@@ -1126,7 +1196,8 @@
       ],
       "x_ly": 256.3,
       "z_ly": 188.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "limbo"
     },
     {
       "name": "Johansen",
@@ -1137,7 +1208,8 @@
       "x_ly": 321.3,
       "z_ly": 194.7,
       "confidence": "low",
-      "notes": "no dot drawn; label position"
+      "notes": "no dot drawn; label position",
+      "system_id": "johanson"
     },
     {
       "name": "Meroa",
@@ -1147,7 +1219,8 @@
       ],
       "x_ly": 368.7,
       "z_ly": 208.4,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "meroa"
     },
     {
       "name": "Ajax",
@@ -1157,7 +1230,8 @@
       ],
       "x_ly": 192.8,
       "z_ly": 160.2,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "ajax"
     },
     {
       "name": "Aral",
@@ -1167,7 +1241,8 @@
       ],
       "x_ly": 354.5,
       "z_ly": 159.8,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "aral"
     },
     {
       "name": "Dockhorn",
@@ -1177,7 +1252,8 @@
       ],
       "x_ly": 418.8,
       "z_ly": 159.7,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "dockhorn"
     },
     {
       "name": "Sankar",
@@ -1187,7 +1263,8 @@
       ],
       "x_ly": 96.7,
       "z_ly": 171.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "sankar"
     },
     {
       "name": "Lima",
@@ -1197,7 +1274,8 @@
       ],
       "x_ly": 160.4,
       "z_ly": 139.6,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "lima"
     },
     {
       "name": "Hennesy",
@@ -1273,7 +1351,8 @@
       ],
       "x_ly": -265.2,
       "z_ly": 191.9,
-      "confidence": "high"
+      "confidence": "high",
+      "notes": "No canon system matched (Sprint 049): no wiki page under this or a near spelling. Left unbuilt."
     },
     {
       "name": "Prairie",
@@ -1527,7 +1606,8 @@
       ],
       "x_ly": -68.2,
       "z_ly": 773.7,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "willis"
     },
     {
       "name": "Hendrikson",
@@ -1538,7 +1618,8 @@
       ],
       "x_ly": -62.2,
       "z_ly": 771.2,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "hendrickson"
     },
     {
       "name": "Jarmon",
@@ -1549,7 +1630,8 @@
       ],
       "x_ly": -67.0,
       "z_ly": 768.4,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "jarmon"
     },
     {
       "name": "Terrance",
@@ -1560,7 +1642,8 @@
       ],
       "x_ly": -46.2,
       "z_ly": 752.9,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "terrance"
     },
     {
       "name": "Tumult",
@@ -1571,7 +1654,8 @@
       ],
       "x_ly": -74.8,
       "z_ly": 749.7,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "tumult"
     },
     {
       "name": "Sarah",
@@ -1582,7 +1666,8 @@
       ],
       "x_ly": -98.6,
       "z_ly": 763.8,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "sarah"
     },
     {
       "name": "Carlton",
@@ -1593,7 +1678,8 @@
       ],
       "x_ly": -116.8,
       "z_ly": 760.8,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "carlton"
     },
     {
       "name": "Silesia",
@@ -1604,7 +1690,8 @@
       ],
       "x_ly": -85.5,
       "z_ly": 718.6,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "silesia"
     },
     {
       "name": "Brinkman",
@@ -1615,7 +1702,8 @@
       ],
       "x_ly": -108.9,
       "z_ly": 729.5,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "brinkman"
     },
     {
       "name": "Hume",
@@ -1626,7 +1714,8 @@
       ],
       "x_ly": -124.2,
       "z_ly": 727.1,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "hume"
     },
     {
       "name": "Breslau",
@@ -1637,7 +1726,8 @@
       ],
       "x_ly": -135.0,
       "z_ly": 725.9,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "breslau"
     },
     {
       "name": "Telmach",
@@ -1648,7 +1738,8 @@
       ],
       "x_ly": -115.6,
       "z_ly": 716.0,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "telmach"
     },
     {
       "name": "Libau",
@@ -1659,7 +1750,8 @@
       ],
       "x_ly": -138.7,
       "z_ly": 710.8,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "libau"
     },
     {
       "name": "Gosset",
@@ -1670,7 +1762,8 @@
       ],
       "x_ly": -132.0,
       "z_ly": 718.5,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "gosset"
     },
     {
       "name": "Lua Hiler",
@@ -1681,7 +1774,8 @@
       ],
       "x_ly": -123.4,
       "z_ly": 701.7,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "walther"
     },
     {
       "name": "Hillman",
@@ -1692,7 +1786,8 @@
       ],
       "x_ly": -48.7,
       "z_ly": 706.5,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "hillman"
     },
     {
       "name": "Tyler's Star",
@@ -1703,7 +1798,8 @@
       ],
       "x_ly": -96.1,
       "z_ly": 710.0,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "tylers-star"
     },
     {
       "name": "Zorester",
@@ -1714,7 +1810,8 @@
       ],
       "x_ly": -108.1,
       "z_ly": 695.0,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "zoraster"
     },
     {
       "name": "Lutrell",
@@ -1725,7 +1822,8 @@
       ],
       "x_ly": -63.7,
       "z_ly": 693.6,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "lutrell"
     },
     {
       "name": "Posnan",
@@ -1736,7 +1834,8 @@
       ],
       "x_ly": -99.6,
       "z_ly": 693.7,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "posnan"
     },
     {
       "name": "Arendschelt",
@@ -1747,7 +1846,8 @@
       ],
       "x_ly": -88.6,
       "z_ly": 695.7,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "arendscheldt"
     },
     {
       "name": "Sigma",
@@ -1758,7 +1858,8 @@
       ],
       "x_ly": -82.1,
       "z_ly": 692.6,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "sigma"
     },
     {
       "name": "Creswell",
@@ -1770,7 +1871,8 @@
       "x_ly": -98.5,
       "z_ly": 688.2,
       "confidence": "low",
-      "notes": "legend prints this as a second '24'"
+      "notes": "legend prints this as a second '24'",
+      "system_id": "cresswell"
     },
     {
       "name": "Hera",
@@ -1781,7 +1883,8 @@
       ],
       "x_ly": -73.4,
       "z_ly": 683.9,
-      "confidence": "low"
+      "confidence": "low",
+      "notes": "Legend name matches the canon Hera System, but canon puts Hera in the Republic of Haven (an Operation Cutworm target, HH11), not in Silesia, so this Silesian dot cannot be it. Left unbuilt."
     },
     {
       "name": "Saginaw",
@@ -1792,7 +1895,8 @@
       ],
       "x_ly": -63.7,
       "z_ly": 674.5,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "saginaw"
     },
     {
       "name": "Psyche",
@@ -1803,7 +1907,8 @@
       ],
       "x_ly": -86.2,
       "z_ly": 670.8,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "psyche"
     },
     {
       "name": "Sachsen",
@@ -1814,7 +1919,8 @@
       ],
       "x_ly": -127.5,
       "z_ly": 686.9,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "sachsen"
     },
     {
       "name": "Trellis",
@@ -1825,7 +1931,8 @@
       ],
       "x_ly": -121.0,
       "z_ly": 679.7,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "trellis"
     },
     {
       "name": "Slocum (Silesia)",
@@ -1836,7 +1943,8 @@
       ],
       "x_ly": -113.4,
       "z_ly": 673.2,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "slocum-silesia"
     }
   ]
 }

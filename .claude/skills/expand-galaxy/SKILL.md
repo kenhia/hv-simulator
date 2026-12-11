@@ -128,6 +128,15 @@ the scribe's job, not this skill's.
     transponder `code`, `short_name` and map `color`); nations are never
     stubbed.
 
+> **Bulk loads (dozens of systems):** write the canon judgment down once as an
+> authoring spec and run `hvsim-data author <spec> --data ../../data` (from
+> `tools/hvsim-data`; `--dry-run` first). It writes ordinary system files, map-places
+> a system with no `location` off the nearest system already built (or off
+> `location.map_from` when canon relates it to a named one), tags the fan-map row,
+> appends nation members in the file's own layout, and adds the wiki pages to
+> `ATTRIBUTION.md`. It is idempotent and keeps what `place`/`frame` filled. Commit
+> the spec under `data/authoring/` (Sprint 049's is the worked example).
+
 > **Editing JSON by hand:** append to existing registry files with a targeted
 > edit (match the last object's close + `]`), not a full rewrite — preserve the
 > 2-space indent so the diff stays small.

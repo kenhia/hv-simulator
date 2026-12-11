@@ -1,0 +1,64 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "macgregor",
+  "name": "MacGregor System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH6",
+    "HH9",
+    "HH10"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/MacGregor_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "barnett",
+    "distance_ly": 10.8,
+    "direction": "galactic north-east",
+    "galactic_coordinates": null,
+    "source": "HH6",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'MacGregor', medium confidence), measured from barnett, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": -11.3,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -36.03
+  },
+  "stars": [
+    {
+      "id": "macgregor-a",
+      "name": "MacGregor",
+      "role": "primary",
+      "spectral_type": "G0",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH6",
+      "notes": "System existence is canon; spectral type not stated. G0 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Republic of Haven system of about two billion, one of the few with positive cash flow, guarding Barnett's north-eastern flank. Taken in the Battle of MacGregor (Operation Buttercup) and retaken in Operation Thunderbolt (1919 PD)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 226.139,
+    "y_ly": 67.69,
+    "z_ly": 594.533,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to barnett; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

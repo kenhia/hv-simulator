@@ -1,0 +1,64 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "zuckerman",
+  "name": "Zuckerman System",
+  "aliases": [],
+  "star_nation_id": null,
+  "star_nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented.",
+  "canon": true,
+  "sources": [
+    "HH3",
+    "MA1"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Zuckerman_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "yeltsins-star",
+    "distance_ly": 16.7,
+    "direction": "galactic south",
+    "galactic_coordinates": null,
+    "source": "HH3",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Zuckerman', medium confidence), measured from yeltsins-star, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": -7.2,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 7.56
+  },
+  "stars": [
+    {
+      "id": "zuckerman-a",
+      "name": "Zuckerman",
+      "role": "primary",
+      "spectral_type": "G8",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH3",
+      "notes": "System existence is canon; spectral type not stated. G8 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "South-east of Manticore and Yeltsin's Star. Raided by the Free Brotherhood in the 15th Century PD; in 1905 PD an RMN base held a heavy cruiser squadron, and a People's Navy force violated it as part of Operation Perseus."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 68.224,
+    "y_ly": 4.28,
+    "z_ly": 507.559,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to yeltsins-star; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

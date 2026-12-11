@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "reevesport",
+  "name": "Reevesport System",
+  "aliases": [],
+  "star_nation_id": null,
+  "star_nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented.",
+  "canon": true,
+  "sources": [
+    "HH3"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Reevesport_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "gregor",
+    "distance_ly": 83.5,
+    "direction": "galactic east",
+    "galactic_coordinates": null,
+    "source": "HH3",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Reevesport', high confidence), measured from gregor, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 14.6,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -17.52
+  },
+  "stars": [
+    {
+      "id": "reevesport-a",
+      "name": "Reevesport",
+      "role": "primary",
+      "spectral_type": "G8",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH3",
+      "notes": "System existence is canon; spectral type not stated. G8 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Manticoran Alliance system and the site of a Royal Manticoran Navy nodal fleet station where minelayers were based."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -52.231,
+    "y_ly": -17.52,
+    "z_ly": 584.826,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to gregor; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

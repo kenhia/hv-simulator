@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "solan",
+  "name": "Solan System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH7",
+    "HH8"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Solan_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "trevors-star",
+    "distance_ly": 18.7,
+    "direction": "galactic south-west",
+    "galactic_coordinates": null,
+    "source": "HH7",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Solan', medium confidence), measured from trevors-star, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 12.7,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 18.36
+  },
+  "stars": [
+    {
+      "id": "solan-a",
+      "name": "Solan",
+      "role": "primary",
+      "spectral_type": "G8",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH7",
+      "notes": "System existence is canon; spectral type not stated. G8 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A People's Republic system with a major People's Navy fleet base."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 226.943,
+    "y_ly": 18.36,
+    "z_ly": 576.521,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to trevors-star; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "clairmont",
+  "name": "Clairmont System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH3",
+    "HH7",
+    "HH10",
+    "Jayne's Intelligence Review v2"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Clairmont_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "casca",
+    "distance_ly": 27.4,
+    "direction": "galactic north-east",
+    "galactic_coordinates": null,
+    "source": "HH3",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Clairmont', medium confidence), measured from casca, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": -3.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -49.92
+  },
+  "stars": [
+    {
+      "id": "clairmont-a",
+      "name": "Clairmont",
+      "role": "primary",
+      "spectral_type": "G0",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH3",
+      "notes": "System existence is canon; spectral type not stated. G0 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A People's Navy base captured by the Sixth Fleet in 1910 PD, then an RMN base under Dame Madeleine Sorbanne, retaken in Operation Thunderbolt (1919 PD)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 109.324,
+    "y_ly": -21.49,
+    "z_ly": 538.92,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to casca; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

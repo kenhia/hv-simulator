@@ -1,0 +1,91 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "mathias",
+  "name": "Mathias System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH7",
+    "EH1"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Mathias_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "barnett",
+    "distance_ly": 45.2,
+    "direction": "galactic south-west",
+    "galactic_coordinates": null,
+    "source": "HH7",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Mathias', medium confidence), measured from barnett, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 7.8,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -15.26
+  },
+  "stars": [
+    {
+      "id": "mathias-a",
+      "name": "Mathias",
+      "role": "primary",
+      "spectral_type": "G4",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH7",
+      "notes": "Spectral type G4 is canon (HH7)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "smaragdenio",
+      "name": "Smaragdenio",
+      "designation": null,
+      "parent_star": "mathias-a",
+      "orbit_index": null,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "HH7",
+      "lore": "The single habitable planet (HH7).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.4,
+        "e": 0.015,
+        "i_deg": 0.4,
+        "L_deg": 12.0,
+        "long_peri_deg": 97.0,
+        "long_node_deg": 53.0,
+        "period_days": 92.402,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A People's Republic system with a G4 primary and the habitable planet Smaragdenio; site of the Battle of Mathias (1906 PD), captured by the RMN in 1911 PD."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 194.691,
+    "y_ly": 50.49,
+    "z_ly": 558.164,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to barnett; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

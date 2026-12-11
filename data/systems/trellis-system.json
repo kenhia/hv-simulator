@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "trellis",
+  "name": "Trellis System",
+  "aliases": [],
+  "star_nation_id": "silesia",
+  "star_nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+  "canon": true,
+  "sources": [
+    "HH6"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Trellis_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "new-berlin",
+    "distance_ly": 57.8,
+    "direction": "galactic north-east",
+    "galactic_coordinates": null,
+    "source": "HH6",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Trellis', low confidence), measured from new-berlin, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 15.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 3.35
+  },
+  "stars": [
+    {
+      "id": "trellis-a",
+      "name": "Trellis",
+      "role": "primary",
+      "spectral_type": "K2",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH6",
+      "notes": "System existence is canon; spectral type not stated. K2 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Sachsen Sector system of the Silesian Confederacy."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -136.271,
+    "y_ly": 3.35,
+    "z_ly": 645.896,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to new-berlin; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

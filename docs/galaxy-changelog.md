@@ -9,6 +9,81 @@ Maintained by the `expand-galaxy` skill: every expansion appends an entry.
 
 ---
 
+## 2026-12-11 — Canon systems batch 3: the map-only systems and Silesia (Sprint 049)
+
+The third leg of loading every canon system (#5332). **100 systems, 6 nations and
+two hyper bridges** were added; the `silesia` stub is now the built Silesia System.
+Built systems went from 71 to 171. Contract unchanged (v0.8.0); the golden dump did
+not change. The files were written by the new `hvsim-data author` from one
+committed spec (`data/authoring/049-map-only-and-silesia.json`), not by hand.
+
+- **Placement.** Every fan-map row was matched to a canon wiki page. The systems
+  are map-placed off the nearest system built before this batch, the batch-2
+  rule (`location.canon: false`). **The exception is the southern belt** (Sherkhan,
+  Limbo, Johanson, Meroa, Ajax, Aral, Dockhorn, Sankar, Lima). Canon locates it
+  relative to the Maya Sector, so it is measured off `maya`. The nearest
+  references (Poul, Robert, Tiberian, Beowulf) sit at frame offsets up to ~135 ly
+  apart, which split the belt. **Kay** and **Degenhart** are hand-placed to keep
+  their canon relations (Kay NW of Maya, between Tiberian and Torch; Degenhart W of
+  Maya, south of Tiberian). **Zoraster** is 24 ly from Marsh (canon), and
+  **Roulette** is 63 ly from Beowulf and 103 from Sol (canon: "a little more than a
+  hundred"). Roulette is off the map; it was added for the bridge.
+- **Misspelled map labels** matched to canon, with the map spelling kept as an
+  alias: York → `yorik`, Gendelsbane → `grendelsbane`, Seaford 9 → `seaford-nine`,
+  Gault → `gualt`, Micha → `micah`, Johansen → `johanson`, Hendrikson →
+  `hendrickson`, Arendschelt → `arendscheldt`, Creswell → `cresswell`, Zorester →
+  `zoraster`, and Lua Hiler → `walther` (the wiki notes the misspelling on maps).
+  The two Slocums are `slocum-haven` and `slocum-silesia`.
+- **Alliance worlds:** reevesport, minorca, reiko, yorik, alizon, quentin, minette,
+  poicters, talbot (not Talbott), chelsea, mendoza, hancock (M5, canon 11-lmin
+  limit), seaford-nine, talisman, clearaway, zuckerman, doreas, grendelsbane, nuada,
+  elric, sallah.
+- **Haven Sector (neutral):** aphid, gemini, hannahs-star, yalta, suchien, allman.
+- **People's Republic of Haven:** santander, sun-yat, welladay, solway, gaston,
+  tambourin, joust, michael, maastricht, lowell, seabring, tahlman, thetis, gualt,
+  slocum-haven, hallman, samson, solan, macgregor, owens, mylar, seljuk, madras,
+  corrigan, mathias, adler, micah, treadway, clairmont, quest.
+- **Erewhon / Congo and the southern belt:** congo (Torch), kay, degenhart, okada,
+  sherkhan, limbo, johanson, meroa, ajax, aral, dockhorn, sankar, lima, roulette.
+- **Silesia and its border:** marsh (Sidemore), willis, hendrickson, jarmon,
+  terrance, tumult, sarah, carlton, silesia, brinkman, hume, breslau, telmach,
+  libau, gosset, walther, hillman, tylers-star, zoraster, lutrell, posnan,
+  arendscheldt, sigma, cresswell, saginaw, psyche, sachsen, trellis,
+  slocum-silesia. Silesian rows are low confidence on the map; canon does not say
+  which half of the 1921 PD partition took each one.
+- **Bridges** (new, `class: bridge`, the built end as nexus): the Congo Wormhole
+  Bridge (Congo → `sgc-902-36-g`, still a stub) and the Roulette-Limbo Hyper Bridge.
+- **Nations** (new): Princedom of Alizon, Yalta, Kingdom of Torch, Limbo, Republic
+  of Sidemore, Roulette. 31 systems join Haven, 27 join Silesia and 2 the League.
+  Alliance-held and neutral systems with no named polity are unaffiliated, and each
+  carries a note saying so.
+- **Bodies: canon-named only.** Everest, Zelda, Toulon, Sigismund (gas giant),
+  Chembrambakam, Smaragdenio, Samovar, Torch (canon ~300 million km orbit, anchored),
+  Sidemore, Terrance, Jeremiah, Telmach, Walther Prime, Hadrian, Quarre, Central,
+  Jasper, Sachsen.
+
+**Not built, with the reason on each fan-map row:** Tamiu, Portillo, Rasmussen,
+Corovic, Chommand, Osmani, Babiiha, Tyrel and Foshee have no canon system page;
+Elf is a ship. Casca (Alliance #28) is a second dot for a system that is already
+built. Hera (Silesia #24) is canon Havenite, so it cannot be this Silesian dot.
+
+Routing: Sol → Limbo now runs over the Roulette-Limbo bridge (~16 days); Manticore →
+Silesia and Marsh go through Gregor.
+
+```
+- **Contract** v0.8.0
+- **Systems** 177 — built (171): adler, ajax, alizon, all-the-vibes, allman, aphid, aral, arendscheldt, asgard, barnett, basilisk, breslau, brinkman, candor, carlton, casca, celebrant, cerberus, chelsea, clairmont, clearaway, congo, corrigan, cresswell, darius, degenhart, dockhorn, doreas, dresden, durandel, elric, endicott, erewhon, felix, gaston, gemini, gosset, gregor, grendelsbane, gualt, hallman, hancock, hannahs-star, haven, hendrickson, hennesy, hillman, howard, hume, idaho, isaac, jarmon, johanson, joshua, joust, kay, kumang, libau, lima, limbo, lowell, lutrell, lynx, lytton, maastricht, macgregor, madras, mainwaring, mannerheim, manticore, marian, marsh, matapan, mathias, maya, mcintosh, mendoza, meroa, mesa, meyers, micah, michael, midgard, minette, minorca, mobius, monica, montana, mq-l-1792-46a, murray, mylar, new-berlin, new-tuscany, nuada, nuncio, okada, owens, pequod, poicters, posnan, poul, prairie, psyche, quentin, quest, redoubt, reevesport, reiko, rembrandt, robert, roulette, sachsen, saginaw, sallah, saltash, samson, san-miguel, sankar, santander, sarah, sasebo, scarlet, seabring, seaford-nine, secour, seljuk, sherkhan, sigma, sigma-draconis, silesia, slocum-haven, slocum-silesia, sol, solan, solway, spindle, split, sprague, suchien, sun-yat, tahlman, talbot, talbott, talisman, tambourin, taylor, telmach, templar, tequila, terra-haute, terrance, thetis, tiberian, tillerman, treadway, trellis, trevors-star, tumult, tylers-star, visigoth, walther, welladay, willis, yalta, yeltsins-star, yildun, yorik, zale, zanzibar, zoraster, zuckerman
+  - stubbed (6): dickerson, epsilon-virgo, mascot, sgc-902-36-g, warner, zunker
+- **Stars** 174 · **Bodies** 117 · **Belts** 20 · **Places** 49
+- **Nations** 29
+- **Ship classes** 15: atlas-manticore, courageous, dromedary, edward-saganami, honor-harrington, invictus, nevada, nike, raoul-courvosier-ii, reliant, star-knight, starhauler, starterkit, sultan, warlord
+- **Ships** 40
+- **Wormhole** junctions 10, links 25
+- **Hyperspace** bands 10, hyper-limits 44
+```
+
+---
+
 ## 2026-12-11 — Canon systems batch 2: bounds, the rest of Talbott, off-map systems, three junctions (Sprint 048)
 
 The second leg of loading every canon system (#5331, following #5306).

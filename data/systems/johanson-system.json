@@ -1,0 +1,65 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "johanson",
+  "name": "Johanson System",
+  "aliases": [
+    "Johansen"
+  ],
+  "star_nation_id": null,
+  "star_nation_note": "A Verge system near the Maya Sector; canon names no governing polity. Left unaffiliated.",
+  "canon": true,
+  "sources": [
+    "Infodump"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Johanson_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "maya",
+    "distance_ly": 191.3,
+    "direction": "galactic south-west",
+    "galactic_coordinates": null,
+    "source": "Infodump",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Johansen', low confidence), measured from maya, the Maya Sector, which canon relates it to; measuring the whole southern belt off one reference keeps its canon neighbours together (the nearest built systems, Poul, Robert and Tiberian, sit at frame offsets ~135 ly apart from each other) (canon:false). The fan map labels it 'Johansen' (no dot drawn: label position); the canon name is Johanson.",
+    "bearing_offset_deg": 14.8,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -22.03
+  },
+  "stars": [
+    {
+      "id": "johanson-a",
+      "name": "Johanson",
+      "role": "primary",
+      "spectral_type": "G0",
+      "mass_solar": null,
+      "canon": true,
+      "source": "Infodump",
+      "notes": "System existence is canon; spectral type not stated. G0 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "Galactic south of the Maya Sector, neighboured by Meroa to the east, Aral to the south and Limbo to the west."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 186.763,
+    "y_ly": -22.03,
+    "z_ly": 212.442,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to maya; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

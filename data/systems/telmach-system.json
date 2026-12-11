@@ -1,0 +1,92 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "telmach",
+  "name": "Telmach System",
+  "aliases": [],
+  "star_nation_id": "silesia",
+  "star_nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+  "canon": true,
+  "sources": [
+    "HH10",
+    "MA2"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Telmach_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "new-berlin",
+    "distance_ly": 93.0,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "HH10",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Telmach', low confidence), measured from new-berlin, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": -21.7,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -80.3
+  },
+  "stars": [
+    {
+      "id": "telmach-a",
+      "name": "Telmach",
+      "role": "primary",
+      "spectral_type": "G4",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH10",
+      "notes": "System existence is canon; spectral type not stated. G4 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "telmach",
+      "name": "Telmach",
+      "designation": null,
+      "parent_star": "telmach-a",
+      "orbit_index": null,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "MA2",
+      "lore": "The inhabited planet; capital city Rochelle (MA2).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.4,
+        "e": 0.015,
+        "i_deg": 0.4,
+        "L_deg": 140.0,
+        "long_peri_deg": 97.0,
+        "long_node_deg": 53.0,
+        "period_days": 92.402,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Breslau Sector system whose inhabited planet, also Telmach, has its capital at Rochelle."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -135.048,
+    "y_ly": -52.03,
+    "z_ly": 671.267,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to new-berlin; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

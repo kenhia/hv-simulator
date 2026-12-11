@@ -1,0 +1,97 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "hancock",
+  "name": "Hancock System",
+  "aliases": [],
+  "star_nation_id": null,
+  "star_nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented.",
+  "canon": true,
+  "sources": [
+    "HH3",
+    "HH8"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Hancock_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "zanzibar",
+    "distance_ly": 12.0,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "HH3",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Hancock', medium confidence), measured from zanzibar, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 8.1,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 64.53
+  },
+  "stars": [
+    {
+      "id": "hancock-a",
+      "name": "Hancock",
+      "role": "primary",
+      "spectral_type": "M5",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH3",
+      "notes": "Canon: an M5 red dwarf with an eleven light-minute hyper limit (HH3); the dataset's M5 entry gives 11.0 light-minutes."
+    }
+  ],
+  "bodies": [],
+  "belts": [
+    {
+      "id": "hancock-belt",
+      "name": "Hancock asteroid belt",
+      "parent_star": "hancock-a",
+      "after_body": null,
+      "type": "asteroid_belt",
+      "canon": true,
+      "source": "HH3",
+      "lore": "The system's asteroid belt (HH3).",
+      "orbit": {
+        "canon": false,
+        "determined": false,
+        "inner_au": null,
+        "outer_au": null,
+        "notes": "Belt extent not given in canon."
+      }
+    }
+  ],
+  "places": [
+    {
+      "id": "hancock-station",
+      "name": "Hancock Station",
+      "type": "station",
+      "parent_star": "hancock-a",
+      "canon": true,
+      "source": "HH3",
+      "lore": "Royal Manticoran Navy support base, completed 1905 PD (HH3).",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "Location within the system not given."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "An M5 red dwarf north-east of Manticore and south-west of Seaford Nine, with an eleven light-minute hyper limit and an asteroid belt. Hancock Station, the RMN support base completed in 1905 PD, anchored the Alliance line against Haven and drew the First Battle of Hancock."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 53.4,
+    "y_ly": 27.91,
+    "z_ly": 552.521,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to zanzibar; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

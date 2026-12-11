@@ -1,0 +1,81 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "grendelsbane",
+  "name": "Grendelsbane System",
+  "aliases": [
+    "Gendelsbane"
+  ],
+  "star_nation_id": null,
+  "star_nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented.",
+  "canon": true,
+  "sources": [
+    "HH3",
+    "HH10"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Grendelsbane_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "candor",
+    "distance_ly": 30.2,
+    "direction": "galactic south",
+    "galactic_coordinates": null,
+    "source": "HH3",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Gendelsbane', medium confidence), measured from candor, the nearest system built before this batch (canon:false). The fan map labels it 'Gendelsbane'; the canon name is Grendelsbane.",
+    "bearing_offset_deg": 18.9,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -51.18
+  },
+  "stars": [
+    {
+      "id": "grendelsbane-a",
+      "name": "Grendelsbane",
+      "role": "primary",
+      "spectral_type": "M4",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH3",
+      "notes": "Canon does not state the primary; the wiki infers a red dwarf from Jayne's map symbol. M4 fabricated (canon:false) on that reading."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [
+    {
+      "id": "grendelsbane-station",
+      "name": "Grendelsbane Station",
+      "type": "station",
+      "parent_star": "grendelsbane-a",
+      "canon": true,
+      "source": "HH3",
+      "lore": "RMN satellite construction yard, destroyed 1919 PD (HH10).",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "Location within the system not given."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "An uninhabited system on the south-eastern flank of the Alliance perimeter, between Manticore, Haven and Erewhon. Grendelsbane Station, a major RMN satellite yard, was destroyed in the 1919 PD Battle of Grendelsbane (Operation Thunderbolt) and 42,000 yard workers were captured."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 96.963,
+    "y_ly": -4.01,
+    "z_ly": 478.741,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to candor; Sol origin, +Z galactic north, +X galactic east."
+  }
+}
