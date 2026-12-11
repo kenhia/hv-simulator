@@ -49,3 +49,6 @@ htmlcov/
 # data/placement/fan-map-coordinates.json. NEVER commit it.
 data/placement/*.webp
 data/placement/*.png
+
+# Rust build output
+/target/

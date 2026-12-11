@@ -1,0 +1,17 @@
+[package]
+name = "hv-core"
+description = "Pure maths for the Honorverse simulator: time, units, frame-typed vectors, kinematics, Kepler, the portable RNG and the segment model."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+sha2.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

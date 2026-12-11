@@ -131,6 +131,7 @@ queue-board junction="manticore-junction" at="":
 # the contracts and the UI. CI runs exactly this (.github/workflows/check.yml).
 check:
     just artifact
+    just rust
     cd engine && uv run pytest
     cd engine && uv run ty check src
     cd engine && uv run ruff check . ../tools/seed-routes.py ../tools/shakedown.py ../tools/scribe
@@ -145,6 +146,16 @@ check:
     cd tools/hvsim-data && uv run hvsim-data frame --check --data ../../data
     just contracts
     just ui-check
+
+# Rust gate (crates/): fmt, clippy (native + wasm32 for hv-core), tests including
+# the golden-state parity against the Python engine (needs `just artifact` first),
+# and hv-core's wasm32 build. Toolchain pinned in rust-toolchain.toml.
+rust:
+    cargo fmt --all --check
+    cargo clippy --workspace --all-targets --locked -- -D warnings
+    cargo clippy -p hv-core --target wasm32-unknown-unknown --locked -- -D warnings
+    cargo test --workspace --locked
+    cargo build -p hv-core --target wasm32-unknown-unknown --locked
 
 # UI dev server (Vite); proxies the API to {{base_url}}.
 ui-dev:

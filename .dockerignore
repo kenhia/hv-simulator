@@ -19,3 +19,9 @@ deploy
 planning
 sprints
 data
+# The Rust workspace is not part of the Python engine image.
+target
+crates
+Cargo.toml
+Cargo.lock
+rust-toolchain.toml

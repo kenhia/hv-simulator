@@ -1,0 +1,27 @@
+//! hv-core — the pure maths under the Honorverse simulator.
+//!
+//! A port of the Python engine's pure modules (`kinematics`, `ephemeris`,
+//! `api/units.py`, `clock`, `rng`, the segment model in `des/model.py`), held to
+//! the golden-state parity dump (`engine/tests/golden/parity.json`).
+//!
+//! Rules this crate keeps, because the UI will build it for `wasm32` and the
+//! simulation must be deterministic:
+//!
+//! - **no I/O, no threads, no system clock** — "now" is always an argument;
+//! - **no hash maps** — ordered containers only, so iteration is reproducible;
+//! - **SI `f64` internally**, human units only through the [`units`] newtypes;
+//! - **time is [`SimTime`]**, an `i64` count of microseconds (spec §2.1).
+
+#![forbid(unsafe_code)]
+
+pub mod clock;
+pub mod kepler;
+pub mod kinematics;
+pub mod rng;
+pub mod segment;
+pub mod time;
+pub mod units;
+pub mod vec;
+
+pub use time::{SimDuration, SimTime};
+pub use vec::{Frame, Galactic, Heliocentric, Vec3};

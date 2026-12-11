@@ -279,6 +279,15 @@ link). `hvsim-data author` now writes `ship_classes`, `ships` and seeded
 `generated` blocks (spec `data/authoring/050-ship-registry.json`; raise a block's
 `count` to grow traffic). Every ship has a **home port** (`home_system_id`, a
 built system, never a stub): contract **v0.9.0**.
+Sprint 051 (korg #5307, slice 7) started the **Rust port** beside the Python
+engine: a cargo workspace at the repo root (`crates/`, toolchain pinned in
+`rust-toolchain.toml`) with **hv-core** (pure maths — `SimTime` i64 µs, unit
+newtypes, frame-typed `Vec3<Heliocentric|Galactic>`, kinematics, Kepler, the §4
+RNG, the segment model; no I/O, builds for wasm32) and **hv-universe** (the
+artifact loaded once into typed memory; parent-chain body placement). Both are
+**bit-exact** against the golden dump for every ephemeris case and every exact
+route sample they cover (`crates/hv-universe/tests/golden.rs`); `just rust` is
+in `just check`. The Python engine stays frozen and deployed until cutover.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `place` (fan-map bearing guide + out-of-plane Y, fill-only) + `frame` (fabricated orbits
@@ -359,6 +368,7 @@ without running the service.
 
 ```
 engine/      the hvsim engine — Python package + FastAPI service (MIT)
+crates/      the Rust engine (port in progress): hv-core (pure maths), hv-universe (artifact)
 tools/       hvsim-data (one package: validate/orbits/frame/compile/summary), nav-planner, scribe helpers
 data/        Honorverse dataset, JSON source of truth — SEPARATE license (CC BY-SA)
 contracts/   the language-agnostic seam: universe-artifact SQL DDL + engine OpenAPI
@@ -388,11 +398,12 @@ HVSIM_DEV_CLOCK=1 uv run uvicorn --factory hvsim.api.app:create_app --port 4667
 ```
 
 From the repo root, the `justfile` orchestrates: `just check` (engine gate),
+`just rust` (the Rust crates: cargo fmt/clippy/test + hv-core's wasm32 build),
 `just contracts` (the generated OpenAPI + UI types are current, the DDL builds,
 the spec lints), `just openapi` (regenerate both after an API change), `just build`/`deploy`/`health`/
 `fleet`/`seed-routes`, `just artifact` (compile only), `just golden` (regenerate
 the parity dump). The validation gate before shipping is `just check` (artifact,
-pytest, ty, ruff over engine and tools, data checks, contracts, UI), all clean;
+the Rust gate, pytest, ty, ruff over engine and tools, data checks, contracts, UI), all clean;
 CI runs the same recipe.
 
 Deployment via the root `justfile`: `just deploy` builds from `engine/` and ships

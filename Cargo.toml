@@ -1,0 +1,35 @@
+# The Rust engine workspace (program korg:5320, port in place beside engine/).
+#
+# Crates, in dependency order. Only the first two exist yet; the others are
+# reserved names, built in later slices:
+#   hv-core      pure maths: time, units, frame-typed vectors, kinematics, Kepler,
+#                the portable RNG, the segment model. No I/O, no threads, no
+#                system clock, no hash maps -- it must also build for wasm32.
+#   hv-universe  the read-only universe artifact, loaded once into memory.
+#   hv-sim       route compiler, route finding, event queue and log  (slice 8)
+#   hv-engine    the service and push feed                            (slice 10)
+[workspace]
+resolver = "3"
+members = ["crates/hv-core", "crates/hv-universe"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/kenhia/hv-simulator"
+rust-version = "1.85"
+
+[workspace.dependencies]
+hv-core = { path = "crates/hv-core" }
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = { version = "0.10", default-features = false }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+float_cmp = "allow"
+
+[profile.test]
+opt-level = 1
