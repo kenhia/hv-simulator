@@ -124,6 +124,12 @@ fabrication slot.
   (the People's Republic during the wars — note the era in `notes` if relevant).
   A new nation needs its `nations/<id>.json` first (system scribe step 5).
 - Every ship's `class_id` MUST resolve to a class **in the same nation file**.
+- Every ship carries a **`home_system_id`**: the built system it is based at.
+  Canon rarely names one, so it is usually ours (a warship defaults to its
+  nation's capital); it must never be a stub system. The validator enforces both.
+- For more than a handful of ships, write an authoring spec and run
+  `hvsim-data author` (see `data/authoring/050-ship-registry.json`) rather than
+  hand-editing: it assigns the next free class `code` and `hull_code`.
 - **Transponder codes live on the records — never renumber one** (transponders
   are identities). A ship's transponder is `<nation code>.<class code>.<hull_code>`:
   - each new class takes the next free `code` in its nation file (unique within
@@ -154,7 +160,7 @@ just validate-data
 
 - [ ] Each class has dimensions + acceleration with correct normal_g/max_g.
 - [ ] Single-value or absent fields flagged via `derived` (and canon:false).
-- [ ] 1–3 ships per class, each with a resolving `class_id`, a `hull_code` and a `source`.
+- [ ] 1–3 ships per class, each with a resolving `class_id`, a `hull_code`, a `home_system_id` and a `source`.
 - [ ] Each new class has a `code` unique within its nation.
 - [ ] Cross-links to systems/nations captured where they exist.
 - [ ] `ATTRIBUTION.md` updated; `just validate-data` prints `data OK`.

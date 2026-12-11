@@ -1,0 +1,167 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "ship_registry",
+  "nation_id": "republic-of-erewhon",
+  "retrieved": "2026-12-11",
+  "classes": [
+    {
+      "id": "erewhonese-freighter",
+      "name": "Erewhonese freighter (generic)",
+      "code": 1,
+      "ship_type": "freighter",
+      "hull_classification": null,
+      "navy": null,
+      "date_introduced_pd": null,
+      "also_known_as": [],
+      "canon": false,
+      "sources": [
+        "ours"
+      ],
+      "wiki_page": null,
+      "retrieved": "2026-12-11",
+      "cargo_tons": 4400000,
+      "dimensions": {
+        "canon": false,
+        "source": "ours",
+        "mass_tons": 5000000,
+        "derived": [
+          "mass_tons"
+        ]
+      },
+      "acceleration": {
+        "canon": false,
+        "source": "ours",
+        "normal_g": 172.0,
+        "max_g": 215.0,
+        "derived": [
+          "normal_g",
+          "max_g"
+        ]
+      },
+      "lore": "Stand-in for Erewhon's merchant fleet, which canon does not break down by class.",
+      "notes": "non-canon (Sprint 050): a generic merchant class for generated traffic; every figure is ours"
+    }
+  ],
+  "ships": [
+    {
+      "id": "ere-mirai-courier",
+      "name": "Mirai Courier",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "erewhonese-freighter",
+      "hull_code": 1,
+      "home_system_id": "erewhon",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "ere-kumo-maru",
+      "name": "Kumo Maru",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "erewhonese-freighter",
+      "hull_code": 2,
+      "home_system_id": "erewhon",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "ere-mirai-venture",
+      "name": "Mirai Venture",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "erewhonese-freighter",
+      "hull_code": 3,
+      "home_system_id": "erewhon",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "ere-asahi-maru",
+      "name": "Asahi Maru",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "erewhonese-freighter",
+      "hull_code": 4,
+      "home_system_id": "erewhon",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "ere-hoshi-maru",
+      "name": "Hoshi Maru",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "erewhonese-freighter",
+      "hull_code": 5,
+      "home_system_id": "erewhon",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "ere-umi-maru",
+      "name": "Umi Maru",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "erewhonese-freighter",
+      "hull_code": 6,
+      "home_system_id": "erewhon",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "ere-nami-carrier",
+      "name": "Nami Carrier",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "erewhonese-freighter",
+      "hull_code": 7,
+      "home_system_id": "erewhon",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "ere-akatsuki-fortune",
+      "name": "Akatsuki Fortune",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "erewhonese-freighter",
+      "hull_code": 8,
+      "home_system_id": "erewhon",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    }
+  ]
+}

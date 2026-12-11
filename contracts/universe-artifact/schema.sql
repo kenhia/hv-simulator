@@ -1,7 +1,11 @@
--- Universe artifact — compiled SQLite schema (CONTRACT v0.8.0)
+-- Universe artifact — compiled SQLite schema (CONTRACT v0.9.0)
 -- This first line is the ONE place the contract version is written: the compiler
 -- reads it into schema_meta.version, and the engine refuses an artifact whose
 -- version differs from the one it was built against (tests pin the two together).
+-- v0.9.0 (Sprint 050): ships gains home_system_id, the built system a hull is
+--   based at (its home port; fabricated unless the source says so). The data
+--   validator requires it on every ship and refuses an unbuilt (stub) system.
+--   Additive column only.
 -- v0.7.0 (Sprint 044): Sol is an ordinary authored system (data/systems/sol-system.json)
 --   instead of a compiler stub + an engine special case. bodies gains six nullable
 --   per-Julian-century element rates (*_cy) so a body can carry JPL-style
@@ -282,6 +286,7 @@ CREATE TABLE ships (
     hull_code       INTEGER,            -- transponder hull code (unique within class)
     modified        INTEGER NOT NULL DEFAULT 0,  -- engine-only: 1 if any ovr_* set
     transponder     TEXT,               -- display id "nation.class.hull"
+    home_system_id  TEXT REFERENCES star_systems(id),  -- home port, a built system (v0.9.0)
     canon           INTEGER NOT NULL DEFAULT 1
 );
 

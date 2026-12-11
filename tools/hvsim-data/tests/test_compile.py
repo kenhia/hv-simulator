@@ -47,6 +47,14 @@ def test_compiles_catalog(tmp_path) -> None:
         == n_ships
     )
     assert con.execute("SELECT count(DISTINCT transponder) FROM ships").fetchone()[0] == n_ships
+    # Every ship has a home port, and it is a built system (Sprint 050).
+    assert (
+        con.execute(
+            "SELECT count(*) FROM ships s JOIN star_systems y ON y.id = s.home_system_id "
+            "WHERE y.id IN (SELECT system_id FROM stars)"
+        ).fetchone()[0]
+        == n_ships
+    )
     assert con.execute("SELECT code FROM nations WHERE id='solarian-league'").fetchone()[0] == 1
     assert con.execute("SELECT count(*) FROM nations WHERE code IS NULL").fetchone()[0] == 0
     # Junction nexus location (Sprint 037): Manticore's is canon (7 light-hours =

@@ -215,6 +215,8 @@ def _structure_errors(ds: Dataset) -> list[str]:
         cid = s.get("class_id")
         if cid and cid not in classes:
             errors.append(f"{where}: class_id {cid!r} is not a ship class")
+        if (home := s.get("home_system_id")) and home not in systems:
+            errors.append(f"{where}: home_system_id {home!r} is not a built system")
         if cid and s.get("hull_code") is None:
             errors.append(f"{where}: hull_code is required for a ship with a class")
         if cid in classes and classes[cid][0].data["nation_id"] != d.data["nation_id"]:

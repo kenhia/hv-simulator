@@ -107,6 +107,14 @@ complete description of the project (with screenshots, etc.). Until then this no
 records the provenance and the rights status. If authorization is declined, these
 specific numbers would be replaced with our own interpolated model.
 
+## Home ports
+
+Every ship carries `home_system_id`, the built system it is based at (artifact
+`ships.home_system_id`, contract v0.9.0). Canon rarely says, so it is usually ours:
+warships default to their nation's capital, generated merchants are spread over
+the nation's member systems. A stub system is never a home; `just validate-data`
+refuses a missing or unbuilt home.
+
 ## Transponder codes
 
 A ship's transponder is `nation.class.hull` (+ an engine-only `modified` bit), and

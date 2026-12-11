@@ -384,8 +384,8 @@ def _load_ships(con: sqlite3.Connection, ships: list[dict], nation_id: str, hype
         con.execute(
             "INSERT INTO ships (id,name,prefix,hull_number,class_id,navy,"
             "affiliation_nation_id,role,status,fate_pd,ovr_max_g,ovr_normal_g,"
-            "ovr_max_hyper_band,ovr_real_cruise_velocity_c,hull_code,canon) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "ovr_max_hyper_band,ovr_real_cruise_velocity_c,hull_code,home_system_id,canon) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 s["id"],
                 s["name"],
@@ -402,6 +402,7 @@ def _load_ships(con: sqlite3.Connection, ships: list[dict], nation_id: str, hype
                 _int(ovr.get("max_band")),
                 ovr.get("real_cruise_velocity_c"),
                 s.get("hull_code"),
+                s.get("home_system_id"),
                 _b(s.get("canon")),
             ),
         )

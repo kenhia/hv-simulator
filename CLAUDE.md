@@ -271,7 +271,14 @@ fan-map row matched to canon (map-only systems, the Alliance/Haven front, the Ma
 southern belt) and the **Silesian Confederacy** (the `silesia` stub is built), plus
 the Congo and Roulette–Limbo bridges — 171 built systems, 29 nations, 10 junctions.
 Bulk authoring goes through **`hvsim-data author SPEC`** (spec in `data/authoring/`).
-The 12 unmatched map rows carry their reason on the row.
+The 12 unmatched map rows carry their reason on the row. Sprint 050 (korg #5336, slice 6.8) grew the **ship registry** from
+40 to **302 ships** (202 canon, 100 non-canon) and 15 to 64 classes: named canon
+ships per nation from the wiki, ten seeded non-canon merchant blocks, and the six
+**Treecat-class** ships read once from the treecat project (non-canon, no runtime
+link). `hvsim-data author` now writes `ship_classes`, `ships` and seeded
+`generated` blocks (spec `data/authoring/050-ship-registry.json`; raise a block's
+`count` to grow traffic). Every ship has a **home port** (`home_system_id`, a
+built system, never a stub): contract **v0.9.0**.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `place` (fan-map bearing guide + out-of-plane Y, fill-only) + `frame` (fabricated orbits

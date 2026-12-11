@@ -20,6 +20,8 @@ It writes:
 - single-system nation records the spec declares, and the spec's systems
   appended to their nation's ``territory.member_systems``.
 - missing wiki pages appended to ``data/ATTRIBUTION.md``'s source table.
+- ship classes, named ships and seeded non-canon ship blocks into
+  ``data/ships/<nation>.json`` (Sprint 050; see ``author_ships``).
 
 Re-running is idempotent: a system file that already exists keeps what the
 pipeline filled in (bearing offset, out-of-plane Y, coordinates, orbits).
@@ -36,6 +38,8 @@ import json
 import math
 import pathlib
 from typing import Any
+
+from hvsim_data import author_ships
 
 WIKI = "https://honorverse.fandom.com/wiki/"
 LICENSE = "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA."
@@ -480,6 +484,7 @@ def run(spec: dict, data_dir: pathlib.Path, *, dry_run: bool = False) -> list[st
     existing = {
         (d := json.loads(p.read_text()))["id"]: d for p in sorted(systems_dir.glob("*.json"))
     }
+    spec.setdefault("systems", [])
     spec_ids = {s["id"] for s in spec["systems"]}
     # Measure only off systems built before this batch.
     built = {k: v for k, v in built_positions(fan, existing).items() if k not in spec_ids}
@@ -526,9 +531,18 @@ def run(spec: dict, data_dir: pathlib.Path, *, dry_run: bool = False) -> list[st
         out_nations[path] = raw
         report.append(f"nation {nid}: +{added} member systems")
 
+    try:
+        out_ships, ship_report, ship_pages = author_ships.apply(
+            spec, data_dir, set(existing) | spec_ids
+        )
+    except author_ships.ShipSpecError as e:
+        raise SpecError(str(e)) from e
+    report += ship_report
+
     attr_path = data_dir / "ATTRIBUTION.md"
     pages = [p for s in spec["systems"] for p in s["pages"]]
     pages += [p for n in spec.get("nations", []) for p in n["pages"]]
+    pages += ship_pages
     pages += spec.get("extra_pages", [])
     attr, n_attr = attribution_rows(attr_path.read_text(), list(dict.fromkeys(pages)), retrieved)
     report.append(f"ATTRIBUTION.md: +{n_attr} pages")
@@ -538,6 +552,8 @@ def run(spec: dict, data_dir: pathlib.Path, *, dry_run: bool = False) -> list[st
             _dump(path, doc)
         for path, text in out_nations.items():
             path.write_text(text)
+        for path, doc in out_ships.items():
+            path.write_text(author_ships.dump(doc))
         fan_raw = fan_path.read_text()
         fan_path.write_text(dump_like(fan_raw, fan) or json.dumps(fan, indent=2) + "\n")
         attr_path.write_text(attr)

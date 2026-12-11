@@ -9,6 +9,61 @@ Maintained by the `expand-galaxy` skill: every expansion appends an entry.
 
 ---
 
+## 2026-12-11 — The ship registry: canon ships, merchant traffic, the Treecat class (Sprint 050, contract v0.9.0)
+
+The last leg of the canon load (#5333). **The registry went from 40 ships to 302**
+(202 canon, 100 non-canon) and from 15 classes to 64. Systems are unchanged (171
+built). Every ship now has a **home port** (`home_system_id`, a built system), the
+one contract change (v0.9.0, an additive column). The golden dump changed only in
+its contract string. The files were written by `hvsim-data author` from one
+committed spec, `data/authoring/050-ship-registry.json`.
+
+| Nation | Before (canon/non) | After (canon/non) | Classes |
+|---|---|---|---|
+| Star Kingdom of Manticore | 20 (20/0) | 108 (80/28) | 7 → 24 |
+| Republic of Haven | 7 (7/0) | 56 (46/10) | 2 → 12 |
+| Solarian League | 4 (4/0) | 44 (22/22) | 2 → 6 |
+| Protectorate of Grayson | 4 (4/0) | 32 (26/6) | 2 → 10 |
+| Andermani Empire | 0 | 28 (20/8) | 0 → 5 |
+| Silesian Confederacy | 1 (1/0) | 13 (5/8) | 1 → 3 |
+| Republic of Erewhon | 0 | 8 (0/8) | 0 → 1 |
+| Republic of Beowulf | 0 | 6 (0/6) | 0 → 1 |
+| All-The-Vibes | 4 (0/4) | 4 (0/4) | 1 → 1 |
+| Kingdom of Torch | 0 | 3 (3/0) | 0 → 1 |
+| **Total** | **40** (36/4) | **302** (202/100) | 15 → 64 |
+
+- **Canon classes (42 new; 7 non-canon: six generic merchant classes and the Treecat).** Figures from the wiki infoboxes, acceleration read by
+  the scribe's label rules. Every derived figure is listed in its block's
+  `derived` (a single unlabelled figure is the max, normal = 0.8 × max; an 80%-only
+  figure gives max = normal / 0.8). Six classes have no canon acceleration and
+  carry same-type estimates marked `canon: false`: Joseph, Nachtschatten, the
+  Silesia and Telmach classes, and the Spica and Trumbull freighters.
+- **Canon ships (166 new).** For each chosen class, up to a per-nation cap (4 for
+  Manticore and Haven, 5 for Grayson and the Andermani, 6 for the League, all of
+  Silesia's and Torch's), preferring ships with a hull number, then the
+  longest wiki page. Fifteen ships whose page says they were destroyed carry
+  `status: "destroyed"` (a text heuristic; verify before relying on it).
+  Ships whose class belongs to another nation (Grayson's and Torch's ex-Havenite
+  *Mars*-class cruisers, Monica's *Indefatigable*s) were left out: a ship lives in
+  its class's nation file.
+- **Non-canon merchant traffic (90).** Ten seeded blocks: Manticoran haulers (18)
+  and couriers (4), Solarian *Dromedary*s (18) and couriers (4), Havenite
+  *Trumbull*s (10), Andermani *Spica*s (8), Silesian *Starhauler*s (8), and generic
+  Erewhonese (8), Beowulfan (6) and Grayson (6) freighters. Raise a block's `count`
+  and re-run to grow it; existing ships do not move.
+- **The Treecat class (6 ships, non-canon).** HMS *Sorrow Singer*, *Leaps From
+  Shadow*, *Stands Between*, *Patient Claw*, *Laughs at Storms* and *Many Voices*,
+  RMN, 125,000 t, 850 G. Read from the treecat project's bible
+  (kenhia/treecat at `72baad1`, `docs/bible/treecat-class.md` and `tech.md`). No
+  runtime link.
+- **Home ports** are ours: warships at their nation's capital, merchants spread
+  over the nation's built member systems. The 40 existing ships took their
+  nation's capital.
+- **Live fleet.** The 18 active routes on kubsdb compile against this artifact,
+  and their transponders and classes are unchanged.
+
+---
+
 ## 2026-12-11 — Canon systems batch 3: the map-only systems and Silesia (Sprint 049)
 
 The third leg of loading every canon system (#5332). **100 systems, 6 nations and

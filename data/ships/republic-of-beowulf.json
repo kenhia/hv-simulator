@@ -1,0 +1,137 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "ship_registry",
+  "nation_id": "republic-of-beowulf",
+  "retrieved": "2026-12-11",
+  "classes": [
+    {
+      "id": "beowulfan-freighter",
+      "name": "Beowulfan freighter (generic)",
+      "code": 1,
+      "ship_type": "freighter",
+      "hull_classification": null,
+      "navy": null,
+      "date_introduced_pd": null,
+      "also_known_as": [],
+      "canon": false,
+      "sources": [
+        "ours"
+      ],
+      "wiki_page": null,
+      "retrieved": "2026-12-11",
+      "cargo_tons": 4800000,
+      "dimensions": {
+        "canon": false,
+        "source": "ours",
+        "mass_tons": 5500000,
+        "derived": [
+          "mass_tons"
+        ]
+      },
+      "acceleration": {
+        "canon": false,
+        "source": "ours",
+        "normal_g": 172.0,
+        "max_g": 215.0,
+        "derived": [
+          "normal_g",
+          "max_g"
+        ]
+      },
+      "lore": "Stand-in for Beowulf's merchant fleet, which canon does not break down by class.",
+      "notes": "non-canon (Sprint 050): a generic merchant class for generated traffic; every figure is ours"
+    }
+  ],
+  "ships": [
+    {
+      "id": "beo-grendel-hauler",
+      "name": "Grendel Hauler",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "beowulfan-freighter",
+      "hull_code": 1,
+      "home_system_id": "sigma-draconis",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "beo-weland-spirit",
+      "name": "Weland Spirit",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "beowulfan-freighter",
+      "hull_code": 2,
+      "home_system_id": "sigma-draconis",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "beo-hrothgar-venture",
+      "name": "Hrothgar Venture",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "beowulfan-freighter",
+      "hull_code": 3,
+      "home_system_id": "sigma-draconis",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "beo-beowulf-endeavour",
+      "name": "Beowulf Endeavour",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "beowulfan-freighter",
+      "hull_code": 4,
+      "home_system_id": "sigma-draconis",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "beo-geat-endeavour",
+      "name": "Geat Endeavour",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "beowulfan-freighter",
+      "hull_code": 5,
+      "home_system_id": "sigma-draconis",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "beo-heorot-venture",
+      "name": "Heorot Venture",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "beowulfan-freighter",
+      "hull_code": 6,
+      "home_system_id": "sigma-draconis",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    }
+  ]
+}

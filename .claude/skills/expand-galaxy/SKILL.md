@@ -119,7 +119,13 @@ the scribe's job, not this skill's.
     a built system pointing at a compiler stub (#66).
 - **Ship class** → `honorverse-ship-scribe` (appends the class and its ships to
   the nation's `data/ships/<nation-id>.json`, with a class `code` and per-ship
-  `hull_code`).
+  `hull_code`, and a `home_system_id` on every ship — a built system, never a
+  stub; the validator refuses both a missing and a stub home).
+  - **Bulk ships go through `hvsim-data author SPEC`** (Sprint 050): a spec's
+    `ship_classes`, `ships` and seeded `generated` (non-canon merchant) blocks
+    write ordinary ship files, append-only, with the next free codes. See
+    `data/authoring/050-ship-registry.json`; to grow merchant traffic, raise a
+    block's `count` and re-run (existing ships do not move).
   - Normalize European decimal commas in infobox accel (`487,7` → `487.7`).
   - Read the unlabelled accel as **max**; the `80%` figure is normal. Use
     `max_g` for the sim.
