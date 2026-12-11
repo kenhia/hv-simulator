@@ -2,7 +2,7 @@
   "schema_version": "0.1.0",
   "kind": "wormhole_network",
   "retrieved": "2026-06-13",
-  "_notes": "First cut: the two junctions needed to connect the implemented Sol System to Manticore. The Asgard junction was added in Sprint 047; Visigoth, Yildun and Felix, plus the Idaho and Mannerheim-Warner bridges (class 'bridge', the built end as nexus), in Sprint 048. The other twelve known bridges are not captured: neither end has a canon distance to a built system or a fan-map row (Congo and Limbo are map-only, a later batch). RULE: transit is nexus<->terminus only; terminus<->terminus needs two transits through the nexus. The 'links' array encodes this correctly (every wormhole edge has the host system as one endpoint). In-system positions of nexus/termini are essentially uncharted in canon \u2014 treated as non-canon.",
+  "_notes": "First cut: the two junctions needed to connect the implemented Sol System to Manticore. The Asgard junction was added in Sprint 047; Visigoth, Yildun and Felix, plus the Idaho and Mannerheim-Warner bridges (class 'bridge', the built end as nexus), in Sprint 048. The Congo bridge and the Roulette-Limbo bridge were added in Sprint 049, once Congo, Limbo and Roulette were built. The other ten known bridges are not captured: neither end has a canon distance to a built system or a fan-map row. RULE: transit is nexus<->terminus only; terminus<->terminus needs two transits through the nexus. The 'links' array encodes this correctly (every wormhole edge has the host system as one endpoint). In-system positions of nexus/termini are essentially uncharted in canon \u2014 treated as non-canon.",
   "defaults": {
     "canon": false,
     "nexus_distance_lighthours": 7,
@@ -755,6 +755,131 @@
         }
       ],
       "lore": "The first wormhole discovered (1300s PD), a bridge from Mannerheim to Warner in the Republic of Mannerheim's sphere. Modelled as a junction of class 'bridge' with Mannerheim as its nexus."
+    },
+    {
+      "id": "congo-bridge",
+      "name": "Congo Wormhole Bridge",
+      "class": "bridge",
+      "host_system_id": "congo",
+      "traffic": {
+        "mean_queue_depth": 0.5,
+        "canon": false,
+        "notes": "Fabricated traffic knob (Sprint 049): a bridge whose far end killed the only survey ship that transited it (CS2); assumed nearly idle. Tunable."
+      },
+      "controlled_by": "kingdom-of-torch",
+      "canon": true,
+      "sources": [
+        "CS1",
+        "CS2"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Congo_Wormhole_Bridge",
+      "retrieved": "2026-12-11",
+      "nexus": {
+        "terminus_id": "congo-terminus",
+        "node_diameter": null,
+        "canon": true,
+        "source": "CS1",
+        "position": {
+          "canon": false,
+          "determined": false,
+          "notes": "In-system position not given in canon; the dataset default nexus distance applies."
+        }
+      },
+      "termini": [
+        {
+          "id": "congo-terminus",
+          "name": "Congo Terminus",
+          "is_nexus": true,
+          "leads_to_system_id": "congo",
+          "leads_to_label": "Congo System (Torch)",
+          "distance_ly": 0,
+          "canon": true,
+          "source": "CS1",
+          "position": {
+            "canon": false,
+            "determined": false
+          }
+        },
+        {
+          "id": "congo-sgc-902-36-g-terminus",
+          "name": "SGC-902-36-G Terminus (Congo Bridge)",
+          "is_nexus": false,
+          "leads_to_system_id": "sgc-902-36-g",
+          "leads_to_label": "SGC-902-36-G System",
+          "distance_ly": null,
+          "controlled_by": "republic-of-mannerheim",
+          "canon": true,
+          "source": "CS2",
+          "position": {
+            "canon": false,
+            "determined": false,
+            "notes": "Canon gives no span; SGC-902-36-G stays a compiler stub (it is also a Felix junction terminus, Sprint 048). Controller: the Mannerheim System-Defense Force held the system (CS2)."
+          }
+        }
+      ],
+      "lore": "A two-terminus bridge from the Congo System to SGC-902-36-G, an uninhabited system held by the Mannerheim System-Defense Force. Its existence was revealed in the early 1900s PD while Manpower held Congo; the Kingdom of Torch claimed the Congo terminus in 1918 PD. Surveyed in 1921 PD by Kare and Wix's team, whose ship Harvest Joy was destroyed by Mannerheim battlecruisers on transiting. Modelled as a junction of class 'bridge' with Congo as its nexus."
+    },
+    {
+      "id": "roulette-limbo-bridge",
+      "name": "Roulette-Limbo Hyper Bridge",
+      "class": "bridge",
+      "host_system_id": "roulette",
+      "traffic": {
+        "mean_queue_depth": 1.0,
+        "canon": false,
+        "notes": "Fabricated traffic knob (Sprint 049): a feeder bridge, assumed light. Tunable."
+      },
+      "controlled_by": "star-empire-of-manticore",
+      "canon": true,
+      "sources": [
+        "HH13"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Roulette-Limbo_Hyper_Bridge",
+      "retrieved": "2026-12-11",
+      "nexus": {
+        "terminus_id": "roulette-terminus",
+        "node_diameter": null,
+        "canon": true,
+        "source": "HH13",
+        "position": {
+          "canon": false,
+          "determined": false,
+          "notes": "In-system position not given in canon; the dataset default nexus distance applies."
+        }
+      },
+      "termini": [
+        {
+          "id": "roulette-terminus",
+          "name": "Roulette Terminus",
+          "is_nexus": true,
+          "leads_to_system_id": "roulette",
+          "leads_to_label": "Roulette System",
+          "distance_ly": 0,
+          "canon": true,
+          "source": "HH13",
+          "position": {
+            "canon": false,
+            "determined": false
+          }
+        },
+        {
+          "id": "limbo-terminus",
+          "name": "Limbo Terminus",
+          "is_nexus": false,
+          "leads_to_system_id": "limbo",
+          "leads_to_label": "Limbo System",
+          "distance_ly": null,
+          "controlled_by": "star-empire-of-manticore",
+          "canon": true,
+          "source": "HH13",
+          "position": {
+            "canon": false,
+            "determined": false,
+            "notes": "Canon gives no span; the frame distance applies. Controller: seized by the RMN at the outbreak of the Solarian-Manticoran War, 1922 PD (HH13)."
+          }
+        }
+      ],
+      "lore": "A two-terminus bridge in Solarian League space between Roulette (63 ly from Beowulf) and Limbo (south-west of the Maya Sector), Limbo's greatest asset. The Royal Manticoran Navy seized control of it at the outbreak of the Solarian-Manticoran War in 1922 PD. Modelled as a junction of class 'bridge' with Roulette, the end nearer the core, as its nexus; controller recorded as Manticore after the seizure (canon:false reading of the latest state)."
     }
   ],
   "links": [

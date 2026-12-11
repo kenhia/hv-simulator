@@ -1,0 +1,90 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "gaston",
+  "name": "Gaston System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH11"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Gaston_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "tequila",
+    "distance_ly": 38.9,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "HH11",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Gaston', high confidence), measured from tequila, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 3.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 38.0
+  },
+  "stars": [
+    {
+      "id": "gaston-a",
+      "name": "Gaston",
+      "role": "primary",
+      "spectral_type": "G2",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH11",
+      "notes": "System existence is canon; spectral type not stated. G2 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "toulon",
+      "name": "Toulon",
+      "designation": null,
+      "parent_star": "gaston-a",
+      "orbit_index": null,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "HH11",
+      "lore": "The sole habitable planet (HH11).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.4,
+        "e": 0.015,
+        "i_deg": 0.4,
+        "L_deg": 51.0,
+        "long_peri_deg": 97.0,
+        "long_node_deg": 53.0,
+        "period_days": 92.402,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Republic of Haven system conquered before 1856 PD, its habitable planet Toulon. The RMN's Eighth Fleet wrecked its orbital industry in Operation Cutworm I (1920 PD)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 267.037,
+    "y_ly": 2.04,
+    "z_ly": 661.827,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to tequila; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

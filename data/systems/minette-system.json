@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "minette",
+  "name": "Minette System",
+  "aliases": [],
+  "star_nation_id": null,
+  "star_nation_note": "An Alliance member system (HH5) whose government canon names only as 'Premier Jones'; no star-nation record. Left unaffiliated.",
+  "canon": true,
+  "sources": [
+    "HH3",
+    "HH5",
+    "HH7"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Minette_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "candor",
+    "distance_ly": 12.4,
+    "direction": "galactic south-east",
+    "galactic_coordinates": null,
+    "source": "HH3",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Minette', high confidence), measured from candor, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 5.9,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 25.06
+  },
+  "stars": [
+    {
+      "id": "minette-a",
+      "name": "Minette",
+      "role": "primary",
+      "spectral_type": "G6",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH3",
+      "notes": "System existence is canon; spectral type not stated. G6 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "everest",
+      "name": "Everest",
+      "designation": null,
+      "parent_star": "minette-a",
+      "orbit_index": null,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "HH5",
+      "lore": "The one habitable planet (HH5).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.4,
+        "e": 0.015,
+        "i_deg": 0.4,
+        "L_deg": 16.0,
+        "long_peri_deg": 97.0,
+        "long_node_deg": 53.0,
+        "period_days": 92.402,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Manticoran Alliance member galactic east of Manticore, guarded by Task Force Minette-01. Taken by Esther McQueen in Operation Stalking Horse (1906 PD) and retaken in the Second Battle of Minette."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 96.825,
+    "y_ly": 17.29,
+    "z_ly": 496.712,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to candor; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

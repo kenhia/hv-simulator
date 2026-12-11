@@ -1,0 +1,65 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "yorik",
+  "name": "Yorik System",
+  "aliases": [
+    "York"
+  ],
+  "star_nation_id": null,
+  "star_nation_note": "Canon calls it an Alliance member star nation but names no nation page; not modelled as a nation.",
+  "canon": true,
+  "sources": [
+    "HH3"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Yorik_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "zanzibar",
+    "distance_ly": 29.0,
+    "direction": "galactic west",
+    "galactic_coordinates": null,
+    "source": "HH3",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'York', high confidence), measured from zanzibar, the nearest system built before this batch (canon:false). The fan map labels it 'York'; the canon name is Yorik.",
+    "bearing_offset_deg": -19.7,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -8.37
+  },
+  "stars": [
+    {
+      "id": "yorik-a",
+      "name": "Yorik",
+      "role": "primary",
+      "spectral_type": "G4",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH3",
+      "notes": "System existence is canon; spectral type not stated. G4 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "Home of a small star nation that joined the Manticoran Alliance in 1904 PD. Two battlecruisers from Hancock Station were assigned to it, and in 1905 PD the RMN detected PNS Alexander scouting the system, exposing the Havenite operations run from Seaford Nine."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 31.219,
+    "y_ly": 7.41,
+    "z_ly": 550.698,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to zanzibar; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "tahlman",
+  "name": "Tahlman System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "star_nation_note": "A People's Republic system taken by the Manticoran Alliance during the First Havenite-Manticoran War; recorded under Haven, whose system it was.",
+  "canon": true,
+  "sources": [
+    "HH7",
+    "HH10"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Tahlman_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "trevors-star",
+    "distance_ly": 13.2,
+    "direction": "galactic north-east",
+    "galactic_coordinates": null,
+    "source": "HH7",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Tahlman', medium confidence), measured from trevors-star, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 18.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -13.51
+  },
+  "stars": [
+    {
+      "id": "tahlman-a",
+      "name": "Tahlman",
+      "role": "primary",
+      "spectral_type": "G2",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH7",
+      "notes": "System existence is canon; spectral type not stated. G2 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "Galactic north-east of Trevor's Star, its closest neighbour Seabring. Captured by the Alliance; it wanted no return to Havenite control, and Pritchart saw she might have to accept its independence."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 241.022,
+    "y_ly": 3.22,
+    "z_ly": 600.768,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to trevors-star; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

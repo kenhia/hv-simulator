@@ -1,0 +1,106 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "elric",
+  "name": "Elric System",
+  "aliases": [],
+  "star_nation_id": null,
+  "star_nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented.",
+  "canon": true,
+  "sources": [
+    "HH9"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Elric_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "candor",
+    "distance_ly": 60.1,
+    "direction": "galactic east",
+    "galactic_coordinates": null,
+    "source": "HH9",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Elric', high confidence), measured from candor, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": -8.5,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 45.1
+  },
+  "stars": [
+    {
+      "id": "elric-a",
+      "name": "Elric",
+      "role": "primary",
+      "spectral_type": "K2",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH9",
+      "notes": "System existence is canon; spectral type not stated. K2 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "zelda",
+      "name": "Zelda",
+      "designation": null,
+      "parent_star": "elric-a",
+      "orbit_index": null,
+      "type": "planet",
+      "subtype": "semi-habitable",
+      "habitable": true,
+      "capital": false,
+      "canon": true,
+      "source": "HH9",
+      "lore": "The one semi-habitable planet, with Elric Station's habitats and smelters in orbit (HH9).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.4,
+        "e": 0.015,
+        "i_deg": 0.4,
+        "L_deg": 167.0,
+        "long_peri_deg": 97.0,
+        "long_node_deg": 53.0,
+        "period_days": 106.696,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 0.75 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [
+    {
+      "id": "elric-station",
+      "name": "Elric Station",
+      "type": "station",
+      "parent_star": "elric-a",
+      "canon": true,
+      "source": "HH9",
+      "lore": "Manticoran Alliance station in orbit around Zelda (HH9).",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "Location within the system not given."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "South-east of Manticore: the Alliance's Elric Station around the semi-habitable planet Zelda, with habitats, smelters and repair slips. The Alliance withdrew before Operation Scylla's Task Force 12.3, using Ghost Rider to maul the attackers."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 139.968,
+    "y_ly": 41.14,
+    "z_ly": 495.792,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to candor; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

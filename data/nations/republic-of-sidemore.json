@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "republic-of-sidemore",
+  "name": "Republic of Sidemore",
+  "short_name": "Sidemore",
+  "code": 509,
+  "color": "#5f9e6e",
+  "government": "Republic",
+  "capital_system_id": "marsh",
+  "capital_planet": "Sidemore",
+  "capital_city": null,
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "HH6, HH10",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Republic_of_Sidemore"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "An independent star nation in the Marsh System on the edge of Silesia. Freed from Andre Warnecke's occupation with Honor Harrington's help, it kept a treaty with Manticore, stayed independent through the 1921 PD partition of Silesia, and fields the Sidemore Navy."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "marsh",
+        "name": "Marsh System",
+        "role": "capital",
+        "canon": true,
+        "source": "HH6, HH10"
+      }
+    ]
+  }
+}

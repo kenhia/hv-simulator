@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "corrigan",
+  "name": "Corrigan System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH7",
+    "EH1"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Corrigan_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "barnett",
+    "distance_ly": 47.5,
+    "direction": "galactic south-west",
+    "galactic_coordinates": null,
+    "source": "HH7",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Corrigan', medium confidence), measured from barnett, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": -21.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 23.28
+  },
+  "stars": [
+    {
+      "id": "corrigan-a",
+      "name": "Corrigan",
+      "role": "primary",
+      "spectral_type": "G6",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH7",
+      "notes": "Spectral type G6 is canon (HH7)."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A People's Republic system with a G6 primary, captured by the RMN's Sixth Fleet in 1911 PD."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 180.778,
+    "y_ly": 49.34,
+    "z_ly": 572.612,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to barnett; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

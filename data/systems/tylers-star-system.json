@@ -1,0 +1,119 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "tylers-star",
+  "name": "Tyler's Star System",
+  "aliases": [],
+  "star_nation_id": "silesia",
+  "star_nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+  "canon": true,
+  "sources": [
+    "HH6",
+    "Story:WOS"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Tyler's_Star_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "new-berlin",
+    "distance_ly": 96.7,
+    "direction": "galactic north-east",
+    "galactic_coordinates": null,
+    "source": "HH6",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Tyler's Star', low confidence), measured from new-berlin, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 11.2,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 31.19
+  },
+  "stars": [
+    {
+      "id": "tylers-star-a",
+      "name": "Tyler's Star",
+      "role": "primary",
+      "spectral_type": "G0",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH6",
+      "notes": "System existence is canon; spectral type not stated. G0 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "hadrian",
+      "name": "Hadrian",
+      "designation": null,
+      "parent_star": "tylers-star-a",
+      "orbit_index": 4,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": false,
+      "canon": true,
+      "source": "Story:WOS",
+      "lore": "The fourth planet (Story:WOS).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.6384,
+        "e": 0.01,
+        "i_deg": 1.6,
+        "L_deg": 135.0,
+        "long_peri_deg": 28.0,
+        "long_node_deg": 212.0,
+        "period_days": 765.985,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    },
+    {
+      "id": "quarre",
+      "name": "Quarre",
+      "designation": null,
+      "parent_star": "tylers-star-a",
+      "orbit_index": 5,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": false,
+      "canon": true,
+      "source": "Story:WOS",
+      "lore": "The fifth planet (Story:WOS).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 2.62144,
+        "e": 0.015,
+        "i_deg": 0.0,
+        "L_deg": 312.0,
+        "long_peri_deg": 125.0,
+        "long_node_deg": 265.0,
+        "period_days": 1550.244,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Posnan Sector system whose fourth planet is Hadrian and fifth Quarre. Around 1909 PD the Q-ship Scheherazade destroyed PNS Falchion there and took her consort's surrender."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -115.063,
+    "y_ly": 31.19,
+    "z_ly": 670.771,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to new-berlin; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

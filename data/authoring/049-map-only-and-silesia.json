@@ -1,0 +1,2036 @@
+{
+ "kind": "authoring_spec",
+ "id": "049-map-only-and-silesia",
+ "retrieved": "2026-12-11",
+ "_notes": "Input to `hvsim-data author` (Sprint 049, korg #5332): the remaining fan-map rows and the Silesian Confederacy. The system files it wrote are the source of truth; this records how they were made. Systems without a `location` are map-placed off the nearest system built before this batch.",
+ "nations": [
+  {
+   "id": "princedom-of-alizon",
+   "name": "Princedom of Alizon",
+   "short_name": "Alizon",
+   "code": 128,
+   "color": "#7aa6c2",
+   "government": "Principality",
+   "capital_system_id": "alizon",
+   "source": "HH3",
+   "pages": [
+    "Princedom_of_Alizon"
+   ],
+   "lore": "A small star nation in the Alizon System that joined the Manticoran Alliance in 1904 PD; its navy is the Alizon Space Navy. Attacked by Havenite forces in 1913 and 1920 PD."
+  },
+  {
+   "id": "yalta",
+   "name": "Yalta System",
+   "short_name": "Yalta",
+   "code": 251,
+   "color": "#b0a17a",
+   "government": null,
+   "capital_system_id": "yalta",
+   "source": "HH3, MA1",
+   "pages": [
+    "Yalta_System"
+   ],
+   "lore": "An independent single-system star nation in the Haven Sector, neutral between Manticore and Haven in 1905 PD."
+  },
+  {
+   "id": "kingdom-of-torch",
+   "name": "Kingdom of Torch",
+   "short_name": "Torch",
+   "code": 333,
+   "color": "#e0703c",
+   "government": "Constitutional monarchy",
+   "capital_system_id": "congo",
+   "capital_planet": "Torch",
+   "capital_city": "Beacon",
+   "founded_pd": 1919,
+   "source": "CS1, CS2",
+   "pages": [
+    "Kingdom_of_Torch"
+   ],
+   "lore": "An independent star nation founded in 1919 PD by freed Manpower slaves on Torch (formerly Congo) in the Congo System, between Erewhon, the Solarian League and Haven. Navy: the Royal Torch Navy."
+  },
+  {
+   "id": "limbo",
+   "name": "Limbo System",
+   "short_name": "Limbo",
+   "code": 452,
+   "color": "#8d8d8d",
+   "government": "Presidency for life (OFS client)",
+   "capital_system_id": "limbo",
+   "source": "Infodump, HH13",
+   "pages": [
+    "Limbo_System"
+   ],
+   "lore": "Officially independent, actually a client of the Solarian Office of Frontier Security under a President for Life. Its navy was two destroyers and eight LACs."
+  },
+  {
+   "id": "republic-of-sidemore",
+   "name": "Republic of Sidemore",
+   "short_name": "Sidemore",
+   "code": 509,
+   "color": "#5f9e6e",
+   "government": "Republic",
+   "capital_system_id": "marsh",
+   "capital_planet": "Sidemore",
+   "source": "HH6, HH10",
+   "pages": [
+    "Republic_of_Sidemore"
+   ],
+   "lore": "An independent star nation in the Marsh System on the edge of Silesia. Freed from Andre Warnecke's occupation with Honor Harrington's help, it kept a treaty with Manticore, stayed independent through the 1921 PD partition of Silesia, and fields the Sidemore Navy."
+  },
+  {
+   "id": "roulette",
+   "name": "Roulette System",
+   "short_name": "Roulette",
+   "code": 677,
+   "color": "#a37aa6",
+   "government": null,
+   "capital_system_id": "roulette",
+   "source": "HH13",
+   "pages": [
+    "Roulette_System"
+   ],
+   "lore": "A nominally independent single-system star nation in Solarian League space, holding one terminus of the Roulette-Limbo Hyper Bridge."
+  }
+ ],
+ "systems": [
+  {
+   "id": "reevesport",
+   "name": "Reevesport System",
+   "map_row": "Reevesport",
+   "nation": null,
+   "sources": [
+    "HH3"
+   ],
+   "pages": [
+    "Reevesport_System"
+   ],
+   "lore": "A Manticoran Alliance system and the site of a Royal Manticoran Navy nodal fleet station where minelayers were based.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented."
+  },
+  {
+   "id": "minorca",
+   "name": "Minorca System",
+   "map_row": "Minorca",
+   "nation": null,
+   "sources": [
+    "MA2"
+   ],
+   "pages": [
+    "Minorca_System"
+   ],
+   "lore": "A Manticoran Alliance system around 1905 PD; the Axelrod Corporation ran a mining operation there in the early 16th Century PD.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented."
+  },
+  {
+   "id": "reiko",
+   "name": "Reiko System",
+   "map_row": "Reiko",
+   "nation": null,
+   "sources": [
+    "HH8"
+   ],
+   "pages": [
+    "Reiko_System"
+   ],
+   "lore": "A star system between Manticore and Basilisk.",
+   "nation_note": "Canon gives only its location between Manticore and Basilisk; no polity. Left unaffiliated."
+  },
+  {
+   "id": "yorik",
+   "name": "Yorik System",
+   "map_row": "York",
+   "nation": null,
+   "sources": [
+    "HH3"
+   ],
+   "pages": [
+    "Yorik_System"
+   ],
+   "lore": "Home of a small star nation that joined the Manticoran Alliance in 1904 PD. Two battlecruisers from Hancock Station were assigned to it, and in 1905 PD the RMN detected PNS Alexander scouting the system, exposing the Havenite operations run from Seaford Nine.",
+   "aliases": [
+    "York"
+   ],
+   "nation_note": "Canon calls it an Alliance member star nation but names no nation page; not modelled as a nation.",
+   "location_note": "The fan map labels it 'York'; the canon name is Yorik."
+  },
+  {
+   "id": "alizon",
+   "name": "Alizon System",
+   "map_row": "Alizon",
+   "nation": "princedom-of-alizon",
+   "sources": [
+    "HH3",
+    "HH8",
+    "HH11",
+    "CS1"
+   ],
+   "pages": [
+    "Alizon_System"
+   ],
+   "lore": "Home of the Princedom of Alizon, a Manticoran Alliance member from 1904 PD. Bordered by Yorik to the galactic north, Manticore to the south and Zanzibar to the east. One of Haven's main targets in the opening months of the First Havenite-Manticoran War, and raided again in 1913 and 1920 PD.",
+   "belts": [
+    {
+     "id": "alizon-belt",
+     "name": "Alizon asteroid belt",
+     "lore": "An asteroid belt inside the hyper limit (HH3).",
+     "source": "HH3"
+    }
+   ]
+  },
+  {
+   "id": "quentin",
+   "name": "Quentin System",
+   "map_row": "Quentin",
+   "nation": null,
+   "sources": [
+    "HH3"
+   ],
+   "pages": [
+    "Quentin_System"
+   ],
+   "lore": "A Manticoran Alliance system around 1905 PD; the People's Navy staged a provocation attack on it before the First Battle of Hancock.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented."
+  },
+  {
+   "id": "minette",
+   "name": "Minette System",
+   "map_row": "Minette",
+   "nation": null,
+   "sources": [
+    "HH3",
+    "HH5",
+    "HH7"
+   ],
+   "pages": [
+    "Minette_System"
+   ],
+   "lore": "A Manticoran Alliance member galactic east of Manticore, guarded by Task Force Minette-01. Taken by Esther McQueen in Operation Stalking Horse (1906 PD) and retaken in the Second Battle of Minette.",
+   "nation_note": "An Alliance member system (HH5) whose government canon names only as 'Premier Jones'; no star-nation record. Left unaffiliated.",
+   "bodies": [
+    {
+     "id": "everest",
+     "name": "Everest",
+     "lore": "The one habitable planet (HH5).",
+     "capital": true,
+     "source": "HH5"
+    }
+   ]
+  },
+  {
+   "id": "poicters",
+   "name": "Poicters System",
+   "map_row": "Poicters",
+   "nation": null,
+   "sources": [
+    "HH3"
+   ],
+   "pages": [
+    "Poicters_System"
+   ],
+   "lore": "A Manticoran Alliance system of almost a billion people, site of a battle with the People's Navy before the First Battle of Hancock.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented."
+  },
+  {
+   "id": "talbot",
+   "name": "Talbot System",
+   "map_row": "Talbot",
+   "nation": null,
+   "sources": [
+    "HH3",
+    "HH5"
+   ],
+   "pages": [
+    "Talbot_System"
+   ],
+   "lore": "Alliance territory between Manticore and Haven with an RMN station and large shipyards, more important than nearby Poicters. Rear Admiral Edward Pierre, Rob S. Pierre's only son, was killed in the Battle of Talbot. Not the Talbott Cluster's Talbott.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented.",
+   "places": [
+    {
+     "id": "talbot-station",
+     "name": "Talbot Station",
+     "type": "station",
+     "lore": "RMN station with large shipyards (HH3).",
+     "source": "HH3"
+    }
+   ]
+  },
+  {
+   "id": "chelsea",
+   "name": "Chelsea System",
+   "map_row": "Chelsea",
+   "nation": null,
+   "sources": [
+    "HH3",
+    "HH4"
+   ],
+   "pages": [
+    "Chelsea_System"
+   ],
+   "lore": "A Havenite frontier base in 1904 PD where the Zanzibar Liberation Front Navy based; captured by White Haven after the Third Battle of Yeltsin's Star and later marked as Alliance territory.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented."
+  },
+  {
+   "id": "mendoza",
+   "name": "Mendoza System",
+   "map_row": "Mendoza",
+   "nation": null,
+   "sources": [
+    "HH3",
+    "HH4"
+   ],
+   "pages": [
+    "Mendoza_System"
+   ],
+   "lore": "Chelsea's neighbour and a Havenite frontier base in 1904 PD; captured by White Haven in the Battle of Mendoza (1905 PD) and later marked as Alliance territory.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented."
+  },
+  {
+   "id": "hancock",
+   "name": "Hancock System",
+   "map_row": "Hancock",
+   "nation": null,
+   "sources": [
+    "HH3",
+    "HH8"
+   ],
+   "pages": [
+    "Hancock_System"
+   ],
+   "lore": "An M5 red dwarf north-east of Manticore and south-west of Seaford Nine, with an eleven light-minute hyper limit and an asteroid belt. Hancock Station, the RMN support base completed in 1905 PD, anchored the Alliance line against Haven and drew the First Battle of Hancock.",
+   "spectral": "M5",
+   "star_note": "Canon: an M5 red dwarf with an eleven light-minute hyper limit (HH3); the dataset's M5 entry gives 11.0 light-minutes.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented.",
+   "belts": [
+    {
+     "id": "hancock-belt",
+     "name": "Hancock asteroid belt",
+     "lore": "The system's asteroid belt (HH3).",
+     "source": "HH3"
+    }
+   ],
+   "places": [
+    {
+     "id": "hancock-station",
+     "name": "Hancock Station",
+     "type": "station",
+     "lore": "Royal Manticoran Navy support base, completed 1905 PD (HH3).",
+     "source": "HH3"
+    }
+   ]
+  },
+  {
+   "id": "seaford-nine",
+   "name": "Seaford Nine System",
+   "map_row": "Seaford 9",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH3",
+    "HH8",
+    "Jayne's Intelligence Review v2"
+   ],
+   "pages": [
+    "Seaford_Nine_System"
+   ],
+   "lore": "A K2 system with no habitable planets, one of the People's Navy's largest frontier bases near Alizon, Yorik and Zanzibar. Taken by the RMN in the First Battle of Seaford Nine (1905 PD); its picket and orbital facilities were destroyed in the second battle during Operation Icarus.",
+   "aliases": [
+    "Seaford 9"
+   ],
+   "spectral": "K2",
+   "nation_note": "Taken under Havenite control just before 1905 PD and held by the Alliance after 1905; recorded under Haven, whose base it was.",
+   "places": [
+    {
+     "id": "seaford-nine-base",
+     "name": "Seaford Nine Base",
+     "type": "station",
+     "lore": "People's Navy frontier base (HH3).",
+     "source": "HH3"
+    }
+   ]
+  },
+  {
+   "id": "talisman",
+   "name": "Talisman System",
+   "map_row": "Talisman",
+   "nation": null,
+   "sources": [
+    "HH3"
+   ],
+   "pages": [
+    "Talisman_System"
+   ],
+   "lore": "A Manticoran Alliance system around 1905 PD.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented."
+  },
+  {
+   "id": "clearaway",
+   "name": "Clearaway System",
+   "map_row": "Clearaway",
+   "nation": null,
+   "sources": [
+    "HH3"
+   ],
+   "pages": [
+    "Clearaway_System"
+   ],
+   "lore": "A star system with a Royal Manticoran Navy base.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented."
+  },
+  {
+   "id": "zuckerman",
+   "name": "Zuckerman System",
+   "map_row": "Zuckerman",
+   "nation": null,
+   "sources": [
+    "HH3",
+    "MA1"
+   ],
+   "pages": [
+    "Zuckerman_System"
+   ],
+   "lore": "South-east of Manticore and Yeltsin's Star. Raided by the Free Brotherhood in the 15th Century PD; in 1905 PD an RMN base held a heavy cruiser squadron, and a People's Navy force violated it as part of Operation Perseus.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented."
+  },
+  {
+   "id": "doreas",
+   "name": "Doreas System",
+   "map_row": "Doreas",
+   "nation": null,
+   "sources": [
+    "HH3"
+   ],
+   "pages": [
+    "Doreas_System"
+   ],
+   "lore": "A Manticoran Alliance system.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented."
+  },
+  {
+   "id": "grendelsbane",
+   "name": "Grendelsbane System",
+   "map_row": "Gendelsbane",
+   "nation": null,
+   "sources": [
+    "HH3",
+    "HH10"
+   ],
+   "pages": [
+    "Grendelsbane_System"
+   ],
+   "lore": "An uninhabited system on the south-eastern flank of the Alliance perimeter, between Manticore, Haven and Erewhon. Grendelsbane Station, a major RMN satellite yard, was destroyed in the 1919 PD Battle of Grendelsbane (Operation Thunderbolt) and 42,000 yard workers were captured.",
+   "aliases": [
+    "Gendelsbane"
+   ],
+   "spectral": "M4",
+   "star_note": "Canon does not state the primary; the wiki infers a red dwarf from Jayne's map symbol. M4 fabricated (canon:false) on that reading.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented.",
+   "places": [
+    {
+     "id": "grendelsbane-station",
+     "name": "Grendelsbane Station",
+     "type": "station",
+     "lore": "RMN satellite construction yard, destroyed 1919 PD (HH10).",
+     "source": "HH3"
+    }
+   ],
+   "location_note": "The fan map labels it 'Gendelsbane'; the canon name is Grendelsbane."
+  },
+  {
+   "id": "nuada",
+   "name": "Nuada System",
+   "map_row": "Nuada",
+   "nation": null,
+   "sources": [
+    "HH8"
+   ],
+   "pages": [
+    "Nuada_System"
+   ],
+   "lore": "A system to the galactic north of the Manticoran Alliance, one of the targets of Operation Icarus.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented."
+  },
+  {
+   "id": "elric",
+   "name": "Elric System",
+   "map_row": "Elric",
+   "nation": null,
+   "sources": [
+    "HH9"
+   ],
+   "pages": [
+    "Elric_System"
+   ],
+   "lore": "South-east of Manticore: the Alliance's Elric Station around the semi-habitable planet Zelda, with habitats, smelters and repair slips. The Alliance withdrew before Operation Scylla's Task Force 12.3, using Ghost Rider to maul the attackers.",
+   "nation_note": "Manticoran Alliance territory in canon (an RMN station or an Alliance-held system), but canon names no governing star nation; left unaffiliated rather than invented.",
+   "bodies": [
+    {
+     "id": "zelda",
+     "name": "Zelda",
+     "lore": "The one semi-habitable planet, with Elric Station's habitats and smelters in orbit (HH9).",
+     "subtype": "semi-habitable",
+     "source": "HH9"
+    }
+   ],
+   "places": [
+    {
+     "id": "elric-station",
+     "name": "Elric Station",
+     "type": "station",
+     "lore": "Manticoran Alliance station in orbit around Zelda (HH9).",
+     "source": "HH9"
+    }
+   ]
+  },
+  {
+   "id": "sallah",
+   "name": "Sallah System",
+   "map_row": "Sallah",
+   "nation": null,
+   "sources": [
+    "HH8"
+   ],
+   "pages": [
+    "Sallah_System"
+   ],
+   "lore": "A star system halfway between Manticore and Trevor's Star.",
+   "nation_note": "Canon gives only its location; no polity. Left unaffiliated."
+  },
+  {
+   "id": "aphid",
+   "name": "Aphid System",
+   "map_row": "Aphid",
+   "nation": null,
+   "sources": [
+    "HH3",
+    "HH4"
+   ],
+   "pages": [
+    "Aphid_System"
+   ],
+   "lore": "A neutral Haven Sector system galactic north of Manticore, west of the People's Republic and south-west of Basilisk.",
+   "nation_note": "Neutral between the Star Kingdom of Manticore and the People's Republic of Haven (HH3, HH4); canon names no star nation; left unaffiliated."
+  },
+  {
+   "id": "gemini",
+   "name": "Gemini System",
+   "map_row": "Gemini",
+   "nation": null,
+   "sources": [
+    "HH3",
+    "HH4"
+   ],
+   "pages": [
+    "Gemini_System"
+   ],
+   "lore": "A neutral Haven Sector system.",
+   "nation_note": "Neutral between the Star Kingdom of Manticore and the People's Republic of Haven (HH3, HH4); canon names no star nation; left unaffiliated."
+  },
+  {
+   "id": "hannahs-star",
+   "name": "Hannah's Star System",
+   "map_row": "Hannah's Star",
+   "nation": null,
+   "sources": [
+    "HH3",
+    "HH5"
+   ],
+   "pages": [
+    "Hannah's_Star_System"
+   ],
+   "lore": "A neutral Haven Sector system north of Manticore.",
+   "nation_note": "Neutral between the Star Kingdom of Manticore and the People's Republic of Haven (HH3, HH4); canon names no star nation; left unaffiliated."
+  },
+  {
+   "id": "yalta",
+   "name": "Yalta System",
+   "map_row": "Yalta",
+   "nation": "yalta",
+   "sources": [
+    "HH3",
+    "HH4",
+    "HH8",
+    "MA1"
+   ],
+   "pages": [
+    "Yalta_System"
+   ],
+   "lore": "An independent Haven Sector star nation, neutral in 1905 PD, which sent a delegation to Haven's 1533 PD ship sale at Secour. An RMN picket there was destroyed at the start of the First Havenite-Manticoran War; a possible Operation Icarus target in 1913 PD."
+  },
+  {
+   "id": "suchien",
+   "name": "Suchien System",
+   "map_row": "Suchien",
+   "nation": null,
+   "sources": [
+    "HH3",
+    "HH4",
+    "HH8"
+   ],
+   "pages": [
+    "Suchien_System"
+   ],
+   "lore": "A Haven Sector system neutral in 1905 PD, targeted in Operation Icarus (1913 PD).",
+   "nation_note": "Neutral between the Star Kingdom of Manticore and the People's Republic of Haven (HH3, HH4); canon names no star nation; left unaffiliated."
+  },
+  {
+   "id": "allman",
+   "name": "Allman System",
+   "map_row": "Allman",
+   "nation": null,
+   "sources": [
+    "HH8"
+   ],
+   "pages": [
+    "Allman_System"
+   ],
+   "lore": "A star system close to the Republic of Haven.",
+   "nation_note": "Canon says only that it lay close to Haven; no polity. Left unaffiliated."
+  },
+  {
+   "id": "santander",
+   "name": "Santander System",
+   "map_row": "Santander",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH3",
+    "HH4"
+   ],
+   "pages": [
+    "Santander_System"
+   ],
+   "lore": "A People's Republic system, a target of Alliance operations at the start of the First Havenite-Manticoran War."
+  },
+  {
+   "id": "sun-yat",
+   "name": "Sun-Yat System",
+   "map_row": "Sun-Yat",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH5",
+    "HH7",
+    "Companion"
+   ],
+   "pages": [
+    "Sun-Yat_System"
+   ],
+   "lore": "A People's Republic system with major shipyards, captured by White Haven and repurposed for the Alliance.",
+   "nation_note": "A People's Republic system taken by the Manticoran Alliance during the First Havenite-Manticoran War; recorded under Haven, whose system it was."
+  },
+  {
+   "id": "welladay",
+   "name": "Welladay System",
+   "map_row": "Welladay",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH7",
+    "EH1"
+   ],
+   "pages": [
+    "Welladay_System"
+   ],
+   "lore": "A People's Navy base with facilities for only two light cruiser squadrons, captured by the RMN in the First Havenite-Manticoran War.",
+   "nation_note": "A People's Republic system taken by the Manticoran Alliance during the First Havenite-Manticoran War; recorded under Haven, whose system it was."
+  },
+  {
+   "id": "solway",
+   "name": "Solway System",
+   "map_row": "Solway",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH3",
+    "HH7",
+    "HH9",
+    "Jayne's Intelligence Review v2",
+    "MA4"
+   ],
+   "pages": [
+    "Solway_System"
+   ],
+   "lore": "A forward People's Navy base; Axelrod kept an agent there in the 16th Century PD. Captured by the RMN in 1910 PD and retaken by Tourville in Operation Scylla (1914 PD)."
+  },
+  {
+   "id": "gaston",
+   "name": "Gaston System",
+   "map_row": "Gaston",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH11"
+   ],
+   "pages": [
+    "Gaston_System"
+   ],
+   "lore": "A Republic of Haven system conquered before 1856 PD, its habitable planet Toulon. The RMN's Eighth Fleet wrecked its orbital industry in Operation Cutworm I (1920 PD).",
+   "bodies": [
+    {
+     "id": "toulon",
+     "name": "Toulon",
+     "lore": "The sole habitable planet (HH11).",
+     "capital": true,
+     "source": "HH11"
+    }
+   ]
+  },
+  {
+   "id": "tambourin",
+   "name": "Tambourin System",
+   "map_row": "Tambourin",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH11"
+   ],
+   "pages": [
+    "Tambourin_System"
+   ],
+   "lore": "A Republic of Haven system whose orbital industry the Eighth Fleet destroyed in Operation Cutworm."
+  },
+  {
+   "id": "joust",
+   "name": "Joust System",
+   "map_row": "Joust",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH8"
+   ],
+   "pages": [
+    "Joust_System"
+   ],
+   "lore": "A People's Republic of Haven system."
+  },
+  {
+   "id": "michael",
+   "name": "Michael System",
+   "map_row": "Michael",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH8"
+   ],
+   "pages": [
+    "Michael_System"
+   ],
+   "lore": "A Republic of Haven system."
+  },
+  {
+   "id": "maastricht",
+   "name": "Maastricht System",
+   "map_row": "Maastricht",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH7",
+    "HH8",
+    "HH10"
+   ],
+   "pages": [
+    "Maastricht_System"
+   ],
+   "lore": "A conquered People's Republic system (its Maastricht Navy disestablished) taken by the RMN in 1911 PD and retaken by Wilson Kirkegard in Operation Thunderbolt."
+  },
+  {
+   "id": "lowell",
+   "name": "Lowell System",
+   "map_row": "Lowell",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH4",
+    "HH8",
+    "HH9"
+   ],
+   "pages": [
+    "Lowell_System"
+   ],
+   "lore": "Conquered by the People's Navy in the 19th Century PD (Lowell Space Navy officers were among Hades' prisoners) and later taken by the Alliance.",
+   "nation_note": "A People's Republic system taken by the Manticoran Alliance during the First Havenite-Manticoran War; recorded under Haven, whose system it was."
+  },
+  {
+   "id": "seabring",
+   "name": "Seabring System",
+   "map_row": "Seabring",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH7",
+    "HH8"
+   ],
+   "pages": [
+    "Seabring_System"
+   ],
+   "lore": "Galactic north-east of Trevor's Star, its nearest neighbour Tahlman. Theisman held it in the First Battle of Seabring; his successor lost it in the second, and Theisman retook it in the third alongside Operation Icarus."
+  },
+  {
+   "id": "tahlman",
+   "name": "Tahlman System",
+   "map_row": "Tahlman",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH7",
+    "HH10"
+   ],
+   "pages": [
+    "Tahlman_System"
+   ],
+   "lore": "Galactic north-east of Trevor's Star, its closest neighbour Seabring. Captured by the Alliance; it wanted no return to Havenite control, and Pritchart saw she might have to accept its independence.",
+   "nation_note": "A People's Republic system taken by the Manticoran Alliance during the First Havenite-Manticoran War; recorded under Haven, whose system it was."
+  },
+  {
+   "id": "thetis",
+   "name": "Thetis System",
+   "map_row": "Thetis",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH5",
+    "HH10",
+    "HH11"
+   ],
+   "pages": [
+    "Thetis_System"
+   ],
+   "lore": "A People's Republic system with one white-and-blue habitable planet. Conquered by the Alliance, it hosted an advanced RMN base for the Nightingale operations, and was retaken in the Second Battle of Thetis (1920 PD)."
+  },
+  {
+   "id": "gualt",
+   "name": "Gualt System",
+   "map_row": "Gault",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH8",
+    "EH1"
+   ],
+   "pages": [
+    "Gualt_System"
+   ],
+   "lore": "A People's Republic system near Barnett, one of four Operation Mangonel targets in 1907 PD.",
+   "aliases": [
+    "Gault"
+   ],
+   "location_note": "The fan map labels it 'Gault'; the canon name is Gualt."
+  },
+  {
+   "id": "slocum-haven",
+   "name": "Slocum System",
+   "map_row": "Slocum",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH9",
+    "EH1"
+   ],
+   "pages": [
+    "Slocum_System_(Republic_of_Haven)"
+   ],
+   "lore": "An F8 star with three exceptionally massive gas giants, in the cluster flanking Barnett and a proposed Operation Buttercup target. The largest giant, Sigismund, carried refinery platforms Sigismund Beta and Gamma and the industrial platform Sigismund Alpha.",
+   "spectral": "F8",
+   "bodies": [
+    {
+     "id": "sigismund",
+     "name": "Sigismund",
+     "lore": "The largest of three exceptionally massive gas giants (HH9).",
+     "subtype": "gas_giant",
+     "habitable": false,
+     "source": "HH9"
+    }
+   ],
+   "places": [
+    {
+     "id": "sigismund-alpha",
+     "name": "Sigismund Alpha",
+     "type": "station",
+     "lore": "Industrial platform over Sigismund (HH9).",
+     "source": "HH9"
+    },
+    {
+     "id": "sigismund-beta",
+     "name": "Sigismund Beta",
+     "type": "station",
+     "lore": "Refinery platform over Sigismund (HH9).",
+     "source": "HH9"
+    },
+    {
+     "id": "sigismund-gamma",
+     "name": "Sigismund Gamma",
+     "type": "station",
+     "lore": "Refinery platform over Sigismund (HH9).",
+     "source": "HH9"
+    }
+   ]
+  },
+  {
+   "id": "hallman",
+   "name": "Hallman System",
+   "map_row": "Hallman",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH11"
+   ],
+   "pages": [
+    "Hallman_System"
+   ],
+   "lore": "A Republic of Haven system whose orbital industry the Eighth Fleet destroyed in Operation Cutworm."
+  },
+  {
+   "id": "samson",
+   "name": "Samson System",
+   "map_row": "Samson",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH6",
+    "HH10",
+    "EH1",
+    "Story:TSC"
+   ],
+   "pages": [
+    "Samson_System"
+   ],
+   "lore": "Home of the nominally independent Samson System Republic, 'associated' with the People's Republic near Trevor's Star. A People's Navy support base orbited its fourth planet; attacked in 1906 PD and later occupied by the Royal Manticoran Army.",
+   "nation_note": "The Samson System Republic was nominally independent but accepted 'associated' status with the People's Republic (EH1); recorded under Haven, not modelled as a nation."
+  },
+  {
+   "id": "solan",
+   "name": "Solan System",
+   "map_row": "Solan",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH7",
+    "HH8"
+   ],
+   "pages": [
+    "Solan_System"
+   ],
+   "lore": "A People's Republic system with a major People's Navy fleet base."
+  },
+  {
+   "id": "macgregor",
+   "name": "MacGregor System",
+   "map_row": "MacGregor",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH6",
+    "HH9",
+    "HH10"
+   ],
+   "pages": [
+    "MacGregor_System"
+   ],
+   "lore": "A Republic of Haven system of about two billion, one of the few with positive cash flow, guarding Barnett's north-eastern flank. Taken in the Battle of MacGregor (Operation Buttercup) and retaken in Operation Thunderbolt (1919 PD)."
+  },
+  {
+   "id": "owens",
+   "name": "Owens System",
+   "map_row": "Owens",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH7",
+    "HH9",
+    "HH10"
+   ],
+   "pages": [
+    "Owens_System"
+   ],
+   "lore": "Between the Alliance and Haven; captured by the Alliance after Barnett fell, and one of the systems Pritchart first offered to cede.",
+   "nation_note": "A People's Republic system taken by the Manticoran Alliance during the First Havenite-Manticoran War; recorded under Haven, whose system it was."
+  },
+  {
+   "id": "mylar",
+   "name": "Mylar System",
+   "map_row": "Mylar",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH7",
+    "HH8",
+    "HH9",
+    "EH1"
+   ],
+   "pages": [
+    "Mylar_System"
+   ],
+   "lore": "A People's Republic system with a major People's Navy base, one of four Operation Mangonel targets in 1907 PD."
+  },
+  {
+   "id": "seljuk",
+   "name": "Seljuk System",
+   "map_row": "Seljuk",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH7",
+    "HH8"
+   ],
+   "pages": [
+    "Seljuk_System"
+   ],
+   "lore": "Just outside the People's Republic, the site of a major People's Navy base around 1912 PD.",
+   "nation_note": "Canon puts it just outside the People's Republic but hosting a major People's Navy base (HH8); recorded under Haven."
+  },
+  {
+   "id": "madras",
+   "name": "Madras System",
+   "map_row": "Madras",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH7",
+    "HH8",
+    "EH1"
+   ],
+   "pages": [
+    "Madras_System"
+   ],
+   "lore": "A People's Republic system with the habitable planet Chembrambakam and a People's Navy base; captured by the Alliance and used as Sixth Fleet's staging post in 1906 PD. Not the Solarian Madras Sector.",
+   "nation_note": "A People's Republic system taken by the Manticoran Alliance during the First Havenite-Manticoran War; recorded under Haven, whose system it was.",
+   "bodies": [
+    {
+     "id": "chembrambakam",
+     "name": "Chembrambakam",
+     "lore": "The single habitable planet (HH7).",
+     "capital": true,
+     "source": "HH7"
+    }
+   ]
+  },
+  {
+   "id": "corrigan",
+   "name": "Corrigan System",
+   "map_row": "Corrigan",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH7",
+    "EH1"
+   ],
+   "pages": [
+    "Corrigan_System"
+   ],
+   "lore": "A People's Republic system with a G6 primary, captured by the RMN's Sixth Fleet in 1911 PD.",
+   "spectral": "G6"
+  },
+  {
+   "id": "mathias",
+   "name": "Mathias System",
+   "map_row": "Mathias",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH7",
+    "EH1"
+   ],
+   "pages": [
+    "Mathias_System"
+   ],
+   "lore": "A People's Republic system with a G4 primary and the habitable planet Smaragdenio; site of the Battle of Mathias (1906 PD), captured by the RMN in 1911 PD.",
+   "spectral": "G4",
+   "bodies": [
+    {
+     "id": "smaragdenio",
+     "name": "Smaragdenio",
+     "lore": "The single habitable planet (HH7).",
+     "capital": true,
+     "source": "HH7"
+    }
+   ]
+  },
+  {
+   "id": "adler",
+   "name": "Adler System",
+   "map_row": "Adler",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH7"
+   ],
+   "pages": [
+    "Adler_System"
+   ],
+   "lore": "A G0 system between the Alliance and Haven with the inhabited planet Samovar and a rich, mined asteroid field. Taken by the Sixth Fleet, then retaken by Tourville in the Second Battle of Adler.",
+   "spectral": "G0",
+   "bodies": [
+    {
+     "id": "samovar",
+     "name": "Samovar",
+     "lore": "The sole inhabited planet (HH7).",
+     "capital": true,
+     "source": "HH7"
+    }
+   ],
+   "belts": [
+    {
+     "id": "adler-belt",
+     "name": "Adler asteroid field",
+     "lore": "A rich asteroid field with mining operations (HH7).",
+     "source": "HH7"
+    }
+   ]
+  },
+  {
+   "id": "micah",
+   "name": "Micah System",
+   "map_row": "Micha",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH7"
+   ],
+   "pages": [
+    "Micah_System"
+   ],
+   "lore": "A People's Republic system captured by the RMN in the First Havenite-Manticoran War; one of Tourville's targets in 1911 PD.",
+   "aliases": [
+    "Micha"
+   ],
+   "nation_note": "A People's Republic system taken by the Manticoran Alliance during the First Havenite-Manticoran War; recorded under Haven, whose system it was.",
+   "location_note": "The fan map labels it 'Micha'; the canon name is Micah."
+  },
+  {
+   "id": "treadway",
+   "name": "Treadway System",
+   "map_row": "Treadway",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH3",
+    "HH5",
+    "HH7",
+    "HH9",
+    "Jayne's Intelligence Review v2"
+   ],
+   "pages": [
+    "Treadway_System"
+   ],
+   "lore": "A People's Republic base captured almost intact by the RMN and retaken by Javier Giscard in Operation Scylla."
+  },
+  {
+   "id": "clairmont",
+   "name": "Clairmont System",
+   "map_row": "Clairmont",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH3",
+    "HH7",
+    "HH10",
+    "Jayne's Intelligence Review v2"
+   ],
+   "pages": [
+    "Clairmont_System"
+   ],
+   "lore": "A People's Navy base captured by the Sixth Fleet in 1910 PD, then an RMN base under Dame Madeleine Sorbanne, retaken in Operation Thunderbolt (1919 PD)."
+  },
+  {
+   "id": "quest",
+   "name": "Quest System",
+   "map_row": "Quest",
+   "nation": "republic-of-haven",
+   "sources": [
+    "HH3",
+    "HH7"
+   ],
+   "pages": [
+    "Quest_System"
+   ],
+   "lore": "A system captured and occupied by the Manticoran Alliance in the First Havenite-Manticoran War.",
+   "nation_note": "Canon says only that the Alliance captured it in the war against Haven (HH7); recorded under Haven, from whom it was taken (canon:false inference)."
+  },
+  {
+   "id": "congo",
+   "name": "Congo System",
+   "map_row": "Congo",
+   "nation": "kingdom-of-torch",
+   "sources": [
+    "CS1",
+    "CS2",
+    "CS4",
+    "SI1"
+   ],
+   "pages": [
+    "Congo_System"
+   ],
+   "lore": "A young, very hot F6 star between Erewhon, the Solarian League and Haven, home of the Kingdom of Torch. Its one habitable planet, Torch (the Mesans' Verdant Vista, then Congo), was a Manpower pharmaceutical slave colony until the ex-slaves took it in 1919 PD. Terminus of the Congo Wormhole Bridge to SGC-902-36-G.",
+   "aliases": [
+    "Torch System"
+   ],
+   "spectral": "F6",
+   "bodies": [
+    {
+     "id": "torch",
+     "name": "Torch",
+     "lore": "The one habitable planet, called Verdant Vista by its Mesan settlers and Congo before the Kingdom of Torch (CS1). Capital Beacon.",
+     "capital": true,
+     "source": "CS1",
+     "anchor_lmin": 16.7,
+     "anchor_note": "Canon: about three hundred million kilometres from the star (CS1), ~16.7 light-minutes."
+    }
+   ]
+  },
+  {
+   "id": "kay",
+   "name": "Kay System",
+   "map_row": "Kay",
+   "nation": null,
+   "sources": [
+    "Infodump"
+   ],
+   "pages": [
+    "Kay_System"
+   ],
+   "lore": "Near the Maya Sector, to its galactic north-west, between Tiberian and Torch.",
+   "nation_note": "A Verge system near the Maya Sector; canon names no governing polity. Left unaffiliated.",
+   "location": {
+    "canon": false,
+    "reference": "tiberian",
+    "distance_ly": 56.3,
+    "direction": "galactic north",
+    "bearing_offset_deg": 18.1,
+    "bearing_source": "hand",
+    "y_offset_ly": -25.7,
+    "source": "Infodump",
+    "notes": "Canon: galactic north-west of the Maya Sector, between Tiberian and Torch (Infodump). Placed halfway from Tiberian to Congo in the frame, which is north-west of Maya; the fan map's dot (off Tiberian) lands east of the framed Maya, breaking the canon direction. Position canon:false."
+   }
+  },
+  {
+   "id": "degenhart",
+   "name": "Degenhart System",
+   "map_row": "Degenhart",
+   "nation": null,
+   "sources": [
+    "Infodump"
+   ],
+   "pages": [
+    "Degenhart_System"
+   ],
+   "lore": "Galactic west of the Maya Sector; its closest neighbours are Tiberian to the north and Basra to the south.",
+   "nation_note": "A Verge system near the Maya Sector; canon names no governing polity. Left unaffiliated.",
+   "location": {
+    "canon": false,
+    "reference": "tiberian",
+    "distance_ly": 53.6,
+    "direction": "galactic south-west",
+    "bearing_offset_deg": -8.3,
+    "bearing_source": "hand",
+    "y_offset_ly": -27.61,
+    "source": "Infodump",
+    "notes": "Canon: galactic west of the Maya Sector, with Tiberian its northern neighbour and Basra (not built) its southern (Infodump). The framed Tiberian lies south of the framed Maya, so the point is chosen to keep both relations within a compass arc: south-west of Tiberian, west-south-west of Maya. The fan map's dot (off Tiberian) lands south of Maya. Position canon:false."
+   }
+  },
+  {
+   "id": "okada",
+   "name": "Okada System",
+   "map_row": "Okada",
+   "nation": null,
+   "sources": [
+    "CS2"
+   ],
+   "pages": [
+    "Okada_System"
+   ],
+   "lore": "An inhabited system in the League's sphere where Solarian agents fomented a 'liberation movement'; Frontier Security then installed a 'reform government' under former SLN flag officer Tilden Santana as president for life.",
+   "nation_note": "Run by an OFS-installed 'reform government' (CS2); not a League member and no nation record. Left unaffiliated."
+  },
+  {
+   "id": "sherkhan",
+   "name": "Sherkhan System",
+   "map_row": "Sherkhan",
+   "nation": null,
+   "sources": [
+    "Infodump"
+   ],
+   "pages": [
+    "Sherkhan_System"
+   ],
+   "lore": "Galactic south-west of the Maya Sector, between Theron to the north and Limbo and Ajax to the south.",
+   "nation_note": "A Verge system near the Maya Sector; canon names no governing polity. Left unaffiliated.",
+   "location": {
+    "map_from": "maya",
+    "why": "the Maya Sector, which canon relates it to; measuring the whole southern belt off one reference keeps its canon neighbours together (the nearest built systems, Poul, Robert and Tiberian, sit at frame offsets ~135 ly apart from each other)"
+   }
+  },
+  {
+   "id": "limbo",
+   "name": "Limbo System",
+   "map_row": "Limbo",
+   "nation": "limbo",
+   "sources": [
+    "HH13",
+    "Infodump"
+   ],
+   "pages": [
+    "Limbo_System"
+   ],
+   "lore": "South-west of the Maya Sector, neighbouring Sherkhan, Ajax and Johanson. Officially independent but an OFS client under a President for Life; its great asset is the Roulette-Limbo Hyper Bridge terminus. Its navy was two destroyers and eight LACs.",
+   "location": {
+    "map_from": "maya",
+    "why": "the Maya Sector, which canon relates it to; measuring the whole southern belt off one reference keeps its canon neighbours together (the nearest built systems, Poul, Robert and Tiberian, sit at frame offsets ~135 ly apart from each other)"
+   }
+  },
+  {
+   "id": "johanson",
+   "name": "Johanson System",
+   "map_row": "Johansen",
+   "nation": null,
+   "sources": [
+    "Infodump"
+   ],
+   "pages": [
+    "Johanson_System"
+   ],
+   "lore": "Galactic south of the Maya Sector, neighboured by Meroa to the east, Aral to the south and Limbo to the west.",
+   "aliases": [
+    "Johansen"
+   ],
+   "nation_note": "A Verge system near the Maya Sector; canon names no governing polity. Left unaffiliated.",
+   "location_note": "The fan map labels it 'Johansen' (no dot drawn: label position); the canon name is Johanson.",
+   "location": {
+    "map_from": "maya",
+    "why": "the Maya Sector, which canon relates it to; measuring the whole southern belt off one reference keeps its canon neighbours together (the nearest built systems, Poul, Robert and Tiberian, sit at frame offsets ~135 ly apart from each other)"
+   }
+  },
+  {
+   "id": "meroa",
+   "name": "Meroa System",
+   "map_row": "Meroa",
+   "nation": null,
+   "sources": [
+    "HH14",
+    "Infodump"
+   ],
+   "pages": [
+    "Meroa_System"
+   ],
+   "lore": "Galactic south of the Maya Sector. Ruled by System President Adenauer Kellogg, for 35 of his 40 years backed by Frontier Security's 'advisor'; its forces were the Meroa System Patrol and the Meroan Citizen Protection Force.",
+   "nation_note": "Technically independent, in practice an OFS client (HH14); no nation record. Left unaffiliated.",
+   "location": {
+    "map_from": "maya",
+    "why": "the Maya Sector, which canon relates it to; measuring the whole southern belt off one reference keeps its canon neighbours together (the nearest built systems, Poul, Robert and Tiberian, sit at frame offsets ~135 ly apart from each other)"
+   }
+  },
+  {
+   "id": "ajax",
+   "name": "Ajax System",
+   "map_row": "Ajax",
+   "nation": null,
+   "sources": [
+    "CS2",
+    "Infodump"
+   ],
+   "pages": [
+    "Ajax_System"
+   ],
+   "lore": "A Verge system galactic south of the Maya Sector; its closest neighbour is Lima.",
+   "nation_note": "A Verge system near the Maya Sector; canon names no governing polity. Left unaffiliated.",
+   "location": {
+    "map_from": "maya",
+    "why": "the Maya Sector, which canon relates it to; measuring the whole southern belt off one reference keeps its canon neighbours together (the nearest built systems, Poul, Robert and Tiberian, sit at frame offsets ~135 ly apart from each other)"
+   }
+  },
+  {
+   "id": "aral",
+   "name": "Aral System",
+   "map_row": "Aral",
+   "nation": null,
+   "sources": [
+    "Infodump"
+   ],
+   "pages": [
+    "Aral_System"
+   ],
+   "lore": "Galactic south of the Maya Sector, neighboured by Johanson and Meroa to the north and Dockhorn to the east.",
+   "nation_note": "A Verge system near the Maya Sector; canon names no governing polity. Left unaffiliated.",
+   "location": {
+    "map_from": "maya",
+    "why": "the Maya Sector, which canon relates it to; measuring the whole southern belt off one reference keeps its canon neighbours together (the nearest built systems, Poul, Robert and Tiberian, sit at frame offsets ~135 ly apart from each other)"
+   }
+  },
+  {
+   "id": "dockhorn",
+   "name": "Dockhorn System",
+   "map_row": "Dockhorn",
+   "nation": null,
+   "sources": [
+    "CS3",
+    "Infodump"
+   ],
+   "pages": [
+    "Dockhorn_System"
+   ],
+   "lore": "Galactic south of the Maya Sector, west of Meroa and Aral. Its people spoke with a distinct accent and were deep in the interstellar slave trade.",
+   "nation_note": "A Verge system near the Maya Sector; canon names no governing polity. Left unaffiliated.",
+   "location": {
+    "map_from": "maya",
+    "why": "the Maya Sector, which canon relates it to; measuring the whole southern belt off one reference keeps its canon neighbours together (the nearest built systems, Poul, Robert and Tiberian, sit at frame offsets ~135 ly apart from each other)"
+   }
+  },
+  {
+   "id": "sankar",
+   "name": "Sankar System",
+   "map_row": "Sankar",
+   "nation": "solarian-league",
+   "sources": [
+    "Infodump"
+   ],
+   "pages": [
+    "Sankar_System"
+   ],
+   "lore": "A Solarian League system, one of those closest to the Maya Sector.",
+   "location": {
+    "map_from": "maya",
+    "why": "the Maya Sector, which canon relates it to; measuring the whole southern belt off one reference keeps its canon neighbours together (the nearest built systems, Poul, Robert and Tiberian, sit at frame offsets ~135 ly apart from each other)"
+   }
+  },
+  {
+   "id": "lima",
+   "name": "Lima System",
+   "map_row": "Lima",
+   "nation": "solarian-league",
+   "sources": [
+    "Infodump"
+   ],
+   "pages": [
+    "Lima_System"
+   ],
+   "lore": "A Solarian League system, one of those closest to the Maya Sector.",
+   "location": {
+    "map_from": "maya",
+    "why": "the Maya Sector, which canon relates it to; measuring the whole southern belt off one reference keeps its canon neighbours together (the nearest built systems, Poul, Robert and Tiberian, sit at frame offsets ~135 ly apart from each other)"
+   }
+  },
+  {
+   "id": "marsh",
+   "name": "Marsh System",
+   "map_row": "Marsh",
+   "nation": "republic-of-sidemore",
+   "sources": [
+    "HH6",
+    "HH10"
+   ],
+   "pages": [
+    "Marsh_System"
+   ],
+   "lore": "A single G6 star with an asteroid belt just outside Silesia, bordered by the Confederacy to the north-east and the Andermani Empire to the south-west. Its one habitable planet, Sidemore, is home to the Republic of Sidemore; Sidemore Station made it the RMN's staging area for anti-piracy and convoy work in Silesia.",
+   "spectral": "G6",
+   "bodies": [
+    {
+     "id": "sidemore",
+     "name": "Sidemore",
+     "lore": "The sole habitable planet, capital of the Republic of Sidemore (HH6).",
+     "capital": true,
+     "source": "HH6"
+    }
+   ],
+   "belts": [
+    {
+     "id": "marsh-belt",
+     "name": "Marsh asteroid belt",
+     "lore": "The system's asteroid belt (HH6).",
+     "source": "HH6"
+    }
+   ],
+   "places": [
+    {
+     "id": "sidemore-station",
+     "name": "Sidemore Station",
+     "type": "station",
+     "lore": "Royal Manticoran Navy base (HH10).",
+     "source": "HH10"
+    }
+   ]
+  },
+  {
+   "id": "willis",
+   "name": "Willis System",
+   "map_row": "Willis",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Willis_System"
+   ],
+   "lore": "One of the Chalice Cluster systems of the Silesian Confederacy; a ship of Andre Warnecke's 'privateer' squadron was named after it.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept."
+  },
+  {
+   "id": "hendrickson",
+   "name": "Hendrickson System",
+   "map_row": "Hendrikson",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Hendrickson_System"
+   ],
+   "lore": "A Chalice Cluster system of the Silesian Confederacy.",
+   "aliases": [
+    "Hendrikson"
+   ],
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "location_note": "The fan map labels it 'Hendrikson'; the canon name is Hendrickson."
+  },
+  {
+   "id": "jarmon",
+   "name": "Jarmon System",
+   "map_row": "Jarmon",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Jarmon_System"
+   ],
+   "lore": "A Terrance Sector system of the Silesian Confederacy.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept."
+  },
+  {
+   "id": "terrance",
+   "name": "Terrance System",
+   "map_row": "Terrance",
+   "nation": "silesia",
+   "sources": [
+    "HH6",
+    "Story:TSC"
+   ],
+   "pages": [
+    "Terrance_System"
+   ],
+   "lore": "A Terrance Sector system of the Silesian Confederacy, with the single habitable planet Terrance.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "bodies": [
+    {
+     "id": "terrance",
+     "name": "Terrance",
+     "lore": "The single habitable planet (Story:TSC).",
+     "capital": true,
+     "source": "Story:TSC"
+    }
+   ]
+  },
+  {
+   "id": "tumult",
+   "name": "Tumult System",
+   "map_row": "Tumult",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Tumult_System"
+   ],
+   "lore": "Capital system of the Confederacy's Tumult Sector.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "member_role": "sector capital"
+  },
+  {
+   "id": "sarah",
+   "name": "Sarah System",
+   "map_row": "Sarah",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Sarah_System"
+   ],
+   "lore": "A Carlton Sector system of the Silesian Confederacy.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept."
+  },
+  {
+   "id": "carlton",
+   "name": "Carlton System",
+   "map_row": "Carlton",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Carlton_System"
+   ],
+   "lore": "A Carlton Sector system of the Silesian Confederacy.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept."
+  },
+  {
+   "id": "silesia",
+   "name": "Silesia System",
+   "map_row": "Silesia",
+   "nation": "silesia",
+   "sources": [
+    "HH3",
+    "HH6",
+    "Companion",
+    "Story:TSC"
+   ],
+   "pages": [
+    "Silesia_System"
+   ],
+   "lore": "Seat of the Confederate government, in the Silesia Sector. Queen Adrienne's ambassador, escorted by an RMN battleship squadron after Saganami's death, forced the Cherwell Convention on it in 1674 PD. After the 1921 PD partition it became the administrative centre of the Manticoran-claimed half.",
+   "nation_note": "The Confederacy's capital system (HH3, HH6). After the 1921 PD partition, the administrative centre of the Manticoran-claimed areas (Story:TSC); kept under the Confederacy, whose capital it was."
+  },
+  {
+   "id": "brinkman",
+   "name": "Brinkman System",
+   "map_row": "Brinkman",
+   "nation": "silesia",
+   "sources": [
+    "HH10"
+   ],
+   "pages": [
+    "Brinkman_System"
+   ],
+   "lore": "A Breslau Sector system of the Silesian Confederacy.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept."
+  },
+  {
+   "id": "hume",
+   "name": "Hume System",
+   "map_row": "Hume",
+   "nation": "silesia",
+   "sources": [
+    "HH10",
+    "Companion"
+   ],
+   "pages": [
+    "Hume_System"
+   ],
+   "lore": "A Breslau Sector system with the inhabited planet Jeremiah. In the early 18th Century PD the separatist Hume Liberation Front's 'privateers' turned pirate and drew a Manticoran intervention.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "bodies": [
+    {
+     "id": "jeremiah",
+     "name": "Jeremiah",
+     "lore": "The inhabited planet (Companion).",
+     "capital": true,
+     "source": "Companion"
+    }
+   ]
+  },
+  {
+   "id": "breslau",
+   "name": "Breslau System",
+   "map_row": "Breslau",
+   "nation": "silesia",
+   "sources": [
+    "HH10"
+   ],
+   "pages": [
+    "Breslau_System"
+   ],
+   "lore": "Capital system of the Confederacy's Breslau Sector.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "member_role": "sector capital"
+  },
+  {
+   "id": "telmach",
+   "name": "Telmach System",
+   "map_row": "Telmach",
+   "nation": "silesia",
+   "sources": [
+    "HH10",
+    "MA2"
+   ],
+   "pages": [
+    "Telmach_System"
+   ],
+   "lore": "A Breslau Sector system whose inhabited planet, also Telmach, has its capital at Rochelle.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "bodies": [
+    {
+     "id": "telmach",
+     "name": "Telmach",
+     "lore": "The inhabited planet; capital city Rochelle (MA2).",
+     "capital": true,
+     "source": "MA2"
+    }
+   ]
+  },
+  {
+   "id": "libau",
+   "name": "Libau System",
+   "map_row": "Libau",
+   "nation": "silesia",
+   "sources": [
+    "HH10"
+   ],
+   "pages": [
+    "Libau_System"
+   ],
+   "lore": "A Breslau Sector system, part of the Q-ship HMAMC Wayfarer's patrol area.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept."
+  },
+  {
+   "id": "gosset",
+   "name": "Gosset System",
+   "map_row": "Gosset",
+   "nation": "silesia",
+   "sources": [
+    "HH10"
+   ],
+   "pages": [
+    "Gosset_System"
+   ],
+   "lore": "A Breslau Sector system of the Silesian Confederacy.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept."
+  },
+  {
+   "id": "walther",
+   "name": "Walther System",
+   "map_row": "Lua Hiler",
+   "nation": "silesia",
+   "sources": [
+    "HH6",
+    "HH10",
+    "MA3",
+    "Story:WOS"
+   ],
+   "pages": [
+    "Walther_System"
+   ],
+   "lore": "A Breslau Sector system with a G2 primary and the inhabited planet Walther Prime, its government 'laughable' to the Alliance. Officially uninhabited in the mid-16th Century PD, it was the base of Cutler Gensonne's Volsung Mercenaries until Andermani and Manticoran forces destroyed them in 1544 PD.",
+   "aliases": [
+    "Lua Hiler",
+    "Lua Hiller"
+   ],
+   "spectral": "G2",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "bodies": [
+    {
+     "id": "walther-prime",
+     "name": "Walther Prime",
+     "lore": "The one inhabited planet; the Volsung Mercenaries' base until 1544 PD (MA3).",
+     "capital": true,
+     "source": "Story:WOS"
+    }
+   ],
+   "location_note": "The fan map labels it 'Lua Hiler'; the wiki notes the name is misspelled 'Lua Hiller' on some maps for Walther."
+  },
+  {
+   "id": "hillman",
+   "name": "Hillman System",
+   "map_row": "Hillman",
+   "nation": "silesia",
+   "sources": [
+    "HH6",
+    "Companion",
+    "Story:LD"
+   ],
+   "pages": [
+    "Hillman_System"
+   ],
+   "lore": "The sole inhabited system of the Hillman Sector. HMS Shrike beat two pirate cruisers there in 1879 PD, and a cruiser squadron under Commodore Teschendorff was based there in 1899 PD.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "member_role": "sector capital"
+  },
+  {
+   "id": "tylers-star",
+   "name": "Tyler's Star System",
+   "map_row": "Tyler's Star",
+   "nation": "silesia",
+   "sources": [
+    "HH6",
+    "Story:WOS"
+   ],
+   "pages": [
+    "Tyler's_Star_System"
+   ],
+   "lore": "A Posnan Sector system whose fourth planet is Hadrian and fifth Quarre. Around 1909 PD the Q-ship Scheherazade destroyed PNS Falchion there and took her consort's surrender.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "bodies": [
+    {
+     "id": "hadrian",
+     "name": "Hadrian",
+     "lore": "The fourth planet (Story:WOS).",
+     "orbit_index": 4,
+     "source": "Story:WOS"
+    },
+    {
+     "id": "quarre",
+     "name": "Quarre",
+     "lore": "The fifth planet (Story:WOS).",
+     "orbit_index": 5,
+     "source": "Story:WOS"
+    }
+   ]
+  },
+  {
+   "id": "zoraster",
+   "name": "Zoraster System",
+   "map_row": "Zorester",
+   "nation": "silesia",
+   "sources": [
+    "HH6",
+    "HH10"
+   ],
+   "pages": [
+    "Zoraster_System"
+   ],
+   "lore": "A Posnan Sector system with a G4 primary, twenty-four light years from Marsh.",
+   "aliases": [
+    "Zorester"
+   ],
+   "spectral": "G4",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "location": {
+    "canon": true,
+    "reference": "marsh",
+    "distance_ly": 24,
+    "direction_from_map": true,
+    "source": "HH6",
+    "notes": "Canon: twenty-four light years from Marsh (HH6). Direction from the fan map (row 'Zorester', low confidence), whose ~38 ly the canon distance overrides; the direction is canon:false."
+   }
+  },
+  {
+   "id": "lutrell",
+   "name": "Lutrell System",
+   "map_row": "Lutrell",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Lutrell_System"
+   ],
+   "lore": "A Saginaw Sector system of the Silesian Confederacy.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept."
+  },
+  {
+   "id": "posnan",
+   "name": "Posnan System",
+   "map_row": "Posnan",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Posnan_System"
+   ],
+   "lore": "Capital system of the Confederacy's Posnan Sector.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "member_role": "sector capital"
+  },
+  {
+   "id": "arendscheldt",
+   "name": "Arendscheldt System",
+   "map_row": "Arendschelt",
+   "nation": "silesia",
+   "sources": [
+    "HH7",
+    "Story:WOS"
+   ],
+   "pages": [
+    "Arendscheldt_System"
+   ],
+   "lore": "A Posnan Sector system with a G3 primary and the sole habitable planet Central; site of the RMN's Arendscheldt Station.",
+   "aliases": [
+    "Arendschelt"
+   ],
+   "spectral": "G3",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "bodies": [
+    {
+     "id": "central",
+     "name": "Central",
+     "lore": "The sole habitable planet (Story:WOS).",
+     "capital": true,
+     "source": "Story:WOS"
+    }
+   ],
+   "places": [
+    {
+     "id": "arendscheldt-station",
+     "name": "Arendscheldt Station",
+     "type": "station",
+     "lore": "Royal Manticoran Navy station (HH7).",
+     "source": "HH7"
+    }
+   ],
+   "location_note": "The fan map labels it 'Arendschelt'; the canon name is Arendscheldt."
+  },
+  {
+   "id": "sigma",
+   "name": "Sigma System",
+   "map_row": "Sigma",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Sigma_System"
+   ],
+   "lore": "A Posnan Sector system of the Silesian Confederacy.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept."
+  },
+  {
+   "id": "cresswell",
+   "name": "Cresswell System",
+   "map_row": "Creswell",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Cresswell_System"
+   ],
+   "lore": "A Posnan Sector system of the Silesian Confederacy.",
+   "aliases": [
+    "Creswell"
+   ],
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "location_note": "The fan map labels it 'Creswell' (a legend number printed twice); the canon system is Cresswell. A separate wiki page, 'Creswell', is a Silesian planet that supplied pulser darts; it is not modelled."
+  },
+  {
+   "id": "saginaw",
+   "name": "Saginaw System",
+   "map_row": "Saginaw",
+   "nation": "silesia",
+   "sources": [
+    "HH6",
+    "Story:LD"
+   ],
+   "pages": [
+    "Saginaw_System"
+   ],
+   "lore": "A Saginaw Sector system whose sole habitable planet, Jasper, is the seat of the sector government.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "member_role": "sector capital",
+   "bodies": [
+    {
+     "id": "jasper",
+     "name": "Jasper",
+     "lore": "The sole habitable planet, seat of the Saginaw Sector government (Story:LD).",
+     "capital": true,
+     "source": "Story:LD"
+    }
+   ]
+  },
+  {
+   "id": "psyche",
+   "name": "Psyche System",
+   "map_row": "Psyche",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Psyche_System"
+   ],
+   "lore": "A Saginaw Sector system that around 1909 PD was held by a secessionist 'liberation government' fighting the Confederacy.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept."
+  },
+  {
+   "id": "sachsen",
+   "name": "Sachsen System",
+   "map_row": "Sachsen",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Sachsen_System"
+   ],
+   "lore": "Capital system of the southern Sachsen Sector, with one inhabited planet, also Sachsen; an Imperial Andermani Navy base on one of its moons made it safer than most of the Confederacy.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+   "member_role": "sector capital",
+   "bodies": [
+    {
+     "id": "sachsen",
+     "name": "Sachsen",
+     "lore": "The one inhabited planet; an IAN base sits on one of its (unnamed) moons (HH6).",
+     "capital": true,
+     "source": "HH6"
+    }
+   ]
+  },
+  {
+   "id": "trellis",
+   "name": "Trellis System",
+   "map_row": "Trellis",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Trellis_System"
+   ],
+   "lore": "A Sachsen Sector system of the Silesian Confederacy.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept."
+  },
+  {
+   "id": "slocum-silesia",
+   "name": "Slocum System (Silesia)",
+   "map_row": "Slocum (Silesia)",
+   "nation": "silesia",
+   "sources": [
+    "HH6"
+   ],
+   "pages": [
+    "Slocum_System_(Silesian_Confederacy)"
+   ],
+   "lore": "A Sachsen Sector system where the pirates who took the Bonaventure had no luck taking ships. Not the Havenite Slocum.",
+   "nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept."
+  },
+  {
+   "id": "roulette",
+   "name": "Roulette System",
+   "map_row": null,
+   "nation": "roulette",
+   "sources": [
+    "HH13"
+   ],
+   "pages": [
+    "Roulette_System"
+   ],
+   "lore": "A nominally independent system in Solarian League space, 63 ly from Beowulf and little more than a hundred from Sol; terminus of the Roulette-Limbo Hyper Bridge, which the RMN seized in 1922 PD.",
+   "star_name": "Roulette",
+   "location": {
+    "canon": true,
+    "reference": "sigma-draconis",
+    "distance_ly": 63,
+    "direction": "galactic north",
+    "bearing_offset_deg": -7.2,
+    "bearing_source": "hand",
+    "y_offset_ly": 22.4,
+    "source": "HH13",
+    "notes": "Canon: 63 ly from Beowulf and 'little more than a hundred' ly from Sol (HH13). Beowulf is 40 ly from Sol, so only the bearing straight out from Sol through Beowulf reaches ~103 ly: Beowulf's own bearing from Sol (north, -7.2 deg) and Y scaled along the same line (canon:false). Not on the fan map."
+   }
+  }
+ ],
+ "unmatched": [
+  {
+   "row": "Tamiu",
+   "reason": "No canon system matched (Sprint 049): no wiki page under this or a near spelling; label position only. Left unbuilt."
+  },
+  {
+   "row": "Portillo",
+   "reason": "No canon system matched (Sprint 049): no wiki page under this or a near spelling. Left unbuilt."
+  },
+  {
+   "row": "Rasmussen",
+   "reason": "No canon system matched (Sprint 049): the wiki has no Rasmussen system (Rasmussen Tower is a building on Mesa). Left unbuilt."
+  },
+  {
+   "row": "Corovic",
+   "reason": "No canon system matched (Sprint 049): no wiki page under this or a near spelling. Left unbuilt."
+  },
+  {
+   "row": "Chommand",
+   "reason": "No canon system matched (Sprint 049): no wiki page under this or a near spelling. Left unbuilt."
+  },
+  {
+   "row": "Osmani",
+   "reason": "No canon system matched (Sprint 049): no wiki page under this or a near spelling. Left unbuilt."
+  },
+  {
+   "row": "Babiiha",
+   "reason": "No canon system matched (Sprint 049): no wiki page under this or a near spelling. Left unbuilt."
+  },
+  {
+   "row": "Tyrel",
+   "reason": "No canon system matched (Sprint 049): the wiki's Tyrel is an RMN admiral, not a system. Left unbuilt."
+  },
+  {
+   "row": "Elf",
+   "reason": "No canon system matched (Sprint 049): the wiki's Elf is HMS Elf, a ship. Left unbuilt."
+  },
+  {
+   "row": "Foshee",
+   "reason": "No canon system matched (Sprint 049): no wiki page under this or a near spelling. Left unbuilt."
+  },
+  {
+   "row": "Casca",
+   "reason": "A second 'Casca' dot (Alliance #28), ~60 ly south of Trevor's Star: canon Casca is 22 ly east of Yeltsin's Star and already built (Sprint 047). This row is not it. Left unbuilt."
+  },
+  {
+   "row": "Hera",
+   "reason": "Legend name matches the canon Hera System, but canon puts Hera in the Republic of Haven (an Operation Cutworm target, HH11), not in Silesia, so this Silesian dot cannot be it. Left unbuilt."
+  }
+ ],
+ "extra_pages": [
+  "Roulette-Limbo_Hyper_Bridge",
+  "Congo_Wormhole_Bridge",
+  "Samson_System_Republic"
+ ]
+}

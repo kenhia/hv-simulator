@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "limbo",
+  "name": "Limbo System",
+  "short_name": "Limbo",
+  "code": 452,
+  "color": "#8d8d8d",
+  "government": "Presidency for life (OFS client)",
+  "capital_system_id": "limbo",
+  "capital_planet": null,
+  "capital_city": null,
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "Infodump, HH13",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Limbo_System"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "Officially independent, actually a client of the Solarian Office of Frontier Security under a President for Life. Its navy was two destroyers and eight LACs."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "limbo",
+        "name": "Limbo System",
+        "role": "capital",
+        "canon": true,
+        "source": "HH13, Infodump"
+      }
+    ]
+  }
+}

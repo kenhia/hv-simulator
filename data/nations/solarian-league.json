@@ -44,7 +44,9 @@
       {"system_id": "howard", "name": "Howard System", "sector": "Madras Sector", "ofs_administered": true, "canon": true, "source": "SI1"},
       {"system_id": "mcintosh", "name": "McIntosh System", "role": "sector-capital", "sector": "McIntosh Sector", "ofs_administered": true, "canon": true, "source": "SI4"},
       {"system_id": "yildun", "name": "Yildun System", "notes": "Home of Technodyne; host of the Yildun Wormhole Junction. Declined to ratify the 1924 PD Constitution.", "canon": true, "source": "CS1, CS4"},
-      {"system_id": "templar", "name": "Templar System", "notes": "Holds the Yildun Junction's Templar Terminus, 69.5 ly from Sol.", "canon": true, "source": "Infodump"}
+      {"system_id": "templar", "name": "Templar System", "notes": "Holds the Yildun Junction's Templar Terminus, 69.5 ly from Sol.", "canon": true, "source": "Infodump"},
+      {"system_id": "sankar", "name": "Sankar System", "role": "member", "canon": true, "source": "Infodump"},
+      {"system_id": "lima", "name": "Lima System", "role": "member", "canon": true, "source": "Infodump"}
     ]
   }
 }

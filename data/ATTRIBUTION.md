@@ -171,6 +171,112 @@ secondarily from the Honorverse Wiki.
 | 2026-12-11 | Yildun Wormhole Junction | https://honorverse.fandom.com/wiki/Yildun_Wormhole_Junction |
 | 2026-12-11 | Zale System | https://honorverse.fandom.com/wiki/Zale_System |
 | 2026-12-11 | Zanzibar System | https://honorverse.fandom.com/wiki/Zanzibar_System |
+| 2026-12-11 | Adler System | https://honorverse.fandom.com/wiki/Adler_System |
+| 2026-12-11 | Ajax System | https://honorverse.fandom.com/wiki/Ajax_System |
+| 2026-12-11 | Alizon System | https://honorverse.fandom.com/wiki/Alizon_System |
+| 2026-12-11 | Allman System | https://honorverse.fandom.com/wiki/Allman_System |
+| 2026-12-11 | Aphid System | https://honorverse.fandom.com/wiki/Aphid_System |
+| 2026-12-11 | Aral System | https://honorverse.fandom.com/wiki/Aral_System |
+| 2026-12-11 | Arendscheldt System | https://honorverse.fandom.com/wiki/Arendscheldt_System |
+| 2026-12-11 | Breslau System | https://honorverse.fandom.com/wiki/Breslau_System |
+| 2026-12-11 | Brinkman System | https://honorverse.fandom.com/wiki/Brinkman_System |
+| 2026-12-11 | Carlton System | https://honorverse.fandom.com/wiki/Carlton_System |
+| 2026-12-11 | Chelsea System | https://honorverse.fandom.com/wiki/Chelsea_System |
+| 2026-12-11 | Clairmont System | https://honorverse.fandom.com/wiki/Clairmont_System |
+| 2026-12-11 | Clearaway System | https://honorverse.fandom.com/wiki/Clearaway_System |
+| 2026-12-11 | Congo System | https://honorverse.fandom.com/wiki/Congo_System |
+| 2026-12-11 | Congo Wormhole Bridge | https://honorverse.fandom.com/wiki/Congo_Wormhole_Bridge |
+| 2026-12-11 | Corrigan System | https://honorverse.fandom.com/wiki/Corrigan_System |
+| 2026-12-11 | Cresswell System | https://honorverse.fandom.com/wiki/Cresswell_System |
+| 2026-12-11 | Degenhart System | https://honorverse.fandom.com/wiki/Degenhart_System |
+| 2026-12-11 | Dockhorn System | https://honorverse.fandom.com/wiki/Dockhorn_System |
+| 2026-12-11 | Doreas System | https://honorverse.fandom.com/wiki/Doreas_System |
+| 2026-12-11 | Elric System | https://honorverse.fandom.com/wiki/Elric_System |
+| 2026-12-11 | Gaston System | https://honorverse.fandom.com/wiki/Gaston_System |
+| 2026-12-11 | Gemini System | https://honorverse.fandom.com/wiki/Gemini_System |
+| 2026-12-11 | Gosset System | https://honorverse.fandom.com/wiki/Gosset_System |
+| 2026-12-11 | Grendelsbane System | https://honorverse.fandom.com/wiki/Grendelsbane_System |
+| 2026-12-11 | Gualt System | https://honorverse.fandom.com/wiki/Gualt_System |
+| 2026-12-11 | Hallman System | https://honorverse.fandom.com/wiki/Hallman_System |
+| 2026-12-11 | Hancock System | https://honorverse.fandom.com/wiki/Hancock_System |
+| 2026-12-11 | Hannah's Star System | https://honorverse.fandom.com/wiki/Hannah's_Star_System |
+| 2026-12-11 | Hendrickson System | https://honorverse.fandom.com/wiki/Hendrickson_System |
+| 2026-12-11 | Hillman System | https://honorverse.fandom.com/wiki/Hillman_System |
+| 2026-12-11 | Hume System | https://honorverse.fandom.com/wiki/Hume_System |
+| 2026-12-11 | Jarmon System | https://honorverse.fandom.com/wiki/Jarmon_System |
+| 2026-12-11 | Johanson System | https://honorverse.fandom.com/wiki/Johanson_System |
+| 2026-12-11 | Joust System | https://honorverse.fandom.com/wiki/Joust_System |
+| 2026-12-11 | Kay System | https://honorverse.fandom.com/wiki/Kay_System |
+| 2026-12-11 | Kingdom of Torch | https://honorverse.fandom.com/wiki/Kingdom_of_Torch |
+| 2026-12-11 | Libau System | https://honorverse.fandom.com/wiki/Libau_System |
+| 2026-12-11 | Lima System | https://honorverse.fandom.com/wiki/Lima_System |
+| 2026-12-11 | Limbo System | https://honorverse.fandom.com/wiki/Limbo_System |
+| 2026-12-11 | Lowell System | https://honorverse.fandom.com/wiki/Lowell_System |
+| 2026-12-11 | Lutrell System | https://honorverse.fandom.com/wiki/Lutrell_System |
+| 2026-12-11 | Maastricht System | https://honorverse.fandom.com/wiki/Maastricht_System |
+| 2026-12-11 | MacGregor System | https://honorverse.fandom.com/wiki/MacGregor_System |
+| 2026-12-11 | Madras System | https://honorverse.fandom.com/wiki/Madras_System |
+| 2026-12-11 | Marsh System | https://honorverse.fandom.com/wiki/Marsh_System |
+| 2026-12-11 | Mathias System | https://honorverse.fandom.com/wiki/Mathias_System |
+| 2026-12-11 | Mendoza System | https://honorverse.fandom.com/wiki/Mendoza_System |
+| 2026-12-11 | Meroa System | https://honorverse.fandom.com/wiki/Meroa_System |
+| 2026-12-11 | Micah System | https://honorverse.fandom.com/wiki/Micah_System |
+| 2026-12-11 | Michael System | https://honorverse.fandom.com/wiki/Michael_System |
+| 2026-12-11 | Minette System | https://honorverse.fandom.com/wiki/Minette_System |
+| 2026-12-11 | Minorca System | https://honorverse.fandom.com/wiki/Minorca_System |
+| 2026-12-11 | Mylar System | https://honorverse.fandom.com/wiki/Mylar_System |
+| 2026-12-11 | Nuada System | https://honorverse.fandom.com/wiki/Nuada_System |
+| 2026-12-11 | Okada System | https://honorverse.fandom.com/wiki/Okada_System |
+| 2026-12-11 | Owens System | https://honorverse.fandom.com/wiki/Owens_System |
+| 2026-12-11 | Poicters System | https://honorverse.fandom.com/wiki/Poicters_System |
+| 2026-12-11 | Posnan System | https://honorverse.fandom.com/wiki/Posnan_System |
+| 2026-12-11 | Princedom of Alizon | https://honorverse.fandom.com/wiki/Princedom_of_Alizon |
+| 2026-12-11 | Psyche System | https://honorverse.fandom.com/wiki/Psyche_System |
+| 2026-12-11 | Quentin System | https://honorverse.fandom.com/wiki/Quentin_System |
+| 2026-12-11 | Quest System | https://honorverse.fandom.com/wiki/Quest_System |
+| 2026-12-11 | Reevesport System | https://honorverse.fandom.com/wiki/Reevesport_System |
+| 2026-12-11 | Reiko System | https://honorverse.fandom.com/wiki/Reiko_System |
+| 2026-12-11 | Republic of Sidemore | https://honorverse.fandom.com/wiki/Republic_of_Sidemore |
+| 2026-12-11 | Roulette System | https://honorverse.fandom.com/wiki/Roulette_System |
+| 2026-12-11 | Roulette-Limbo Hyper Bridge | https://honorverse.fandom.com/wiki/Roulette-Limbo_Hyper_Bridge |
+| 2026-12-11 | Sachsen System | https://honorverse.fandom.com/wiki/Sachsen_System |
+| 2026-12-11 | Saginaw System | https://honorverse.fandom.com/wiki/Saginaw_System |
+| 2026-12-11 | Sallah System | https://honorverse.fandom.com/wiki/Sallah_System |
+| 2026-12-11 | Samson System Republic | https://honorverse.fandom.com/wiki/Samson_System_Republic |
+| 2026-12-11 | Samson System | https://honorverse.fandom.com/wiki/Samson_System |
+| 2026-12-11 | Sankar System | https://honorverse.fandom.com/wiki/Sankar_System |
+| 2026-12-11 | Santander System | https://honorverse.fandom.com/wiki/Santander_System |
+| 2026-12-11 | Sarah System | https://honorverse.fandom.com/wiki/Sarah_System |
+| 2026-12-11 | Seabring System | https://honorverse.fandom.com/wiki/Seabring_System |
+| 2026-12-11 | Seaford Nine System | https://honorverse.fandom.com/wiki/Seaford_Nine_System |
+| 2026-12-11 | Seljuk System | https://honorverse.fandom.com/wiki/Seljuk_System |
+| 2026-12-11 | Sherkhan System | https://honorverse.fandom.com/wiki/Sherkhan_System |
+| 2026-12-11 | Sigma System | https://honorverse.fandom.com/wiki/Sigma_System |
+| 2026-12-11 | Silesia System | https://honorverse.fandom.com/wiki/Silesia_System |
+| 2026-12-11 | Slocum System (Republic of Haven) | https://honorverse.fandom.com/wiki/Slocum_System_(Republic_of_Haven) |
+| 2026-12-11 | Slocum System (Silesian Confederacy) | https://honorverse.fandom.com/wiki/Slocum_System_(Silesian_Confederacy) |
+| 2026-12-11 | Solan System | https://honorverse.fandom.com/wiki/Solan_System |
+| 2026-12-11 | Solway System | https://honorverse.fandom.com/wiki/Solway_System |
+| 2026-12-11 | Suchien System | https://honorverse.fandom.com/wiki/Suchien_System |
+| 2026-12-11 | Sun-Yat System | https://honorverse.fandom.com/wiki/Sun-Yat_System |
+| 2026-12-11 | Tahlman System | https://honorverse.fandom.com/wiki/Tahlman_System |
+| 2026-12-11 | Talbot System | https://honorverse.fandom.com/wiki/Talbot_System |
+| 2026-12-11 | Talisman System | https://honorverse.fandom.com/wiki/Talisman_System |
+| 2026-12-11 | Tambourin System | https://honorverse.fandom.com/wiki/Tambourin_System |
+| 2026-12-11 | Telmach System | https://honorverse.fandom.com/wiki/Telmach_System |
+| 2026-12-11 | Terrance System | https://honorverse.fandom.com/wiki/Terrance_System |
+| 2026-12-11 | Thetis System | https://honorverse.fandom.com/wiki/Thetis_System |
+| 2026-12-11 | Treadway System | https://honorverse.fandom.com/wiki/Treadway_System |
+| 2026-12-11 | Trellis System | https://honorverse.fandom.com/wiki/Trellis_System |
+| 2026-12-11 | Tumult System | https://honorverse.fandom.com/wiki/Tumult_System |
+| 2026-12-11 | Tyler's Star System | https://honorverse.fandom.com/wiki/Tyler's_Star_System |
+| 2026-12-11 | Walther System | https://honorverse.fandom.com/wiki/Walther_System |
+| 2026-12-11 | Welladay System | https://honorverse.fandom.com/wiki/Welladay_System |
+| 2026-12-11 | Willis System | https://honorverse.fandom.com/wiki/Willis_System |
+| 2026-12-11 | Yalta System | https://honorverse.fandom.com/wiki/Yalta_System |
+| 2026-12-11 | Yorik System | https://honorverse.fandom.com/wiki/Yorik_System |
+| 2026-12-11 | Zoraster System | https://honorverse.fandom.com/wiki/Zoraster_System |
+| 2026-12-11 | Zuckerman System | https://honorverse.fandom.com/wiki/Zuckerman_System |
 
 ## In-text source tag legend
 
@@ -188,6 +294,8 @@ citations as follows:
 | `Companion` | *The Honorverse Companion* / reference compendium |
 | `UHH` | "The Universe of Honor Harrington" (David Weber essay) |
 | `Jayne's Intelligence Review v1` | In-universe reference work used by the wiki for the system body chart |
+| `Jayne's Intelligence Review v2` | Volume 2 of the same in-universe reference (the wiki's `{{JIR|2}}`) |
+| `EH1` | The wiki's `{{Novel|EH1}}` citation, which it links to *Toll of Honor*; verify against the novel |
 | `MA<n>` | Manticore Ascendant series (prequel), book *n* |
 | `Infodump` | David Weber's answers collected at the Infodump (infodump.thefifthimperium.com) |
 | `Story:<abbr>` | A named short story or novella, abbreviated as the wiki's `{{Story}}` template does (e.g. `Story:DLS`, `Story:BATB`, `Story:TSotS`); verify the expansion against the wiki before relying on it |

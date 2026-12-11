@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "princedom-of-alizon",
+  "name": "Princedom of Alizon",
+  "short_name": "Alizon",
+  "code": 128,
+  "color": "#7aa6c2",
+  "government": "Principality",
+  "capital_system_id": "alizon",
+  "capital_planet": null,
+  "capital_city": null,
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "HH3",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Princedom_of_Alizon"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "A small star nation in the Alizon System that joined the Manticoran Alliance in 1904 PD; its navy is the Alizon Space Navy. Attacked by Havenite forces in 1913 and 1920 PD."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "alizon",
+        "name": "Alizon System",
+        "role": "capital",
+        "canon": true,
+        "source": "HH3, HH8"
+      }
+    ]
+  }
+}

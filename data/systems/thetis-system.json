@@ -1,0 +1,64 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "thetis",
+  "name": "Thetis System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH5",
+    "HH10",
+    "HH11"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Thetis_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "trevors-star",
+    "distance_ly": 21.0,
+    "direction": "galactic west",
+    "galactic_coordinates": null,
+    "source": "HH5",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Thetis', high confidence), measured from trevors-star, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 3.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 54.82
+  },
+  "stars": [
+    {
+      "id": "thetis-a",
+      "name": "Thetis",
+      "role": "primary",
+      "spectral_type": "K0",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH5",
+      "notes": "System existence is canon; spectral type not stated. K0 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A People's Republic system with one white-and-blue habitable planet. Conquered by the Alliance, it hosted an advanced RMN base for the Nightingale operations, and was retaken in the Second Battle of Thetis (1920 PD)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 217.671,
+    "y_ly": 20.32,
+    "z_ly": 589.631,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to trevors-star; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

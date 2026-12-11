@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "yalta",
+  "name": "Yalta System",
+  "short_name": "Yalta",
+  "code": 251,
+  "color": "#b0a17a",
+  "government": null,
+  "capital_system_id": "yalta",
+  "capital_planet": null,
+  "capital_city": null,
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "HH3, MA1",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Yalta_System"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "An independent single-system star nation in the Haven Sector, neutral between Manticore and Haven in 1905 PD."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "yalta",
+        "name": "Yalta System",
+        "role": "capital",
+        "canon": true,
+        "source": "HH3, HH4"
+      }
+    ]
+  }
+}

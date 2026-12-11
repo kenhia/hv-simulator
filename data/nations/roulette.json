@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "roulette",
+  "name": "Roulette System",
+  "short_name": "Roulette",
+  "code": 677,
+  "color": "#a37aa6",
+  "government": null,
+  "capital_system_id": "roulette",
+  "capital_planet": null,
+  "capital_city": null,
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "HH13",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Roulette_System"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "A nominally independent single-system star nation in Solarian League space, holding one terminus of the Roulette-Limbo Hyper Bridge."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "roulette",
+        "name": "Roulette System",
+        "role": "capital",
+        "canon": true,
+        "source": "HH13"
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "silesia",
+  "name": "Silesia System",
+  "aliases": [],
+  "star_nation_id": "silesia",
+  "star_nation_note": "The Confederacy's capital system (HH3, HH6). After the 1921 PD partition, the administrative centre of the Manticoran-claimed areas (Story:TSC); kept under the Confederacy, whose capital it was.",
+  "canon": true,
+  "sources": [
+    "HH3",
+    "HH6",
+    "Companion",
+    "Story:TSC"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Silesia_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "new-berlin",
+    "distance_ly": 109.9,
+    "direction": "galactic north-east",
+    "galactic_coordinates": null,
+    "source": "HH3",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Silesia', low confidence), measured from new-berlin, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 9.1,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -39.17
+  },
+  "stars": [
+    {
+      "id": "silesia-a",
+      "name": "Silesia",
+      "role": "primary",
+      "spectral_type": "G6",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH3",
+      "notes": "System existence is canon; spectral type not stated. G6 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "Seat of the Confederate government, in the Silesia Sector. Queen Adrienne's ambassador, escorted by an RMN battleship squadron after Saganami's death, forced the Cherwell Convention on it in 1674 PD. After the 1921 PD partition it became the administrative centre of the Manticoran-claimed half."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -103.479,
+    "y_ly": -39.17,
+    "z_ly": 681.185,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to new-berlin; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

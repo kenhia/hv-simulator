@@ -7,6 +7,8 @@ author the dataset; they are **not** part of the engine.
   `data/`:
   - `hvsim-data validate` — strict schemas, references, uniqueness, attribution
     (the hard gate; `just validate-data`, in `just check`)
+  - `hvsim-data author SPEC` — write system and nation files from an authoring spec,
+    for bulk loads (Sprint 049; the spec is kept in `data/authoring/`)
   - `hvsim-data orbits` — fill fabricated planet orbits, fill-only (`just derive-orbits`)
   - `hvsim-data frame` — place systems in the Sol-origin galactic frame (`just frame`)
   - `hvsim-data compile` — validate, then compile into the read-only SQLite

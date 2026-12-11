@@ -1,0 +1,65 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "mylar",
+  "name": "Mylar System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH7",
+    "HH8",
+    "HH9",
+    "EH1"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Mylar_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "barnett",
+    "distance_ly": 10.2,
+    "direction": "galactic south-west",
+    "galactic_coordinates": null,
+    "source": "HH7",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Mylar', medium confidence), measured from barnett, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": -5.6,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -49.55
+  },
+  "stars": [
+    {
+      "id": "mylar-a",
+      "name": "Mylar",
+      "role": "primary",
+      "spectral_type": "K4",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH7",
+      "notes": "System existence is canon; spectral type not stated. K4 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A People's Republic system with a major People's Navy base, one of four Operation Mangonel targets in 1907 PD."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 211.532,
+    "y_ly": 67.99,
+    "z_ly": 583.737,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to barnett; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "sun-yat",
+  "name": "Sun-Yat System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "star_nation_note": "A People's Republic system taken by the Manticoran Alliance during the First Havenite-Manticoran War; recorded under Haven, whose system it was.",
+  "canon": true,
+  "sources": [
+    "HH5",
+    "HH7",
+    "Companion"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Sun-Yat_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "barnett",
+    "distance_ly": 39.4,
+    "direction": "galactic north-west",
+    "galactic_coordinates": null,
+    "source": "HH5",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Sun-Yat', medium confidence), measured from barnett, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": 3.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -16.19
+  },
+  "stars": [
+    {
+      "id": "sun-yat-a",
+      "name": "Sun-Yat",
+      "role": "primary",
+      "spectral_type": "G8",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH5",
+      "notes": "System existence is canon; spectral type not stated. G8 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A People's Republic system with major shipyards, captured by White Haven and repurposed for the Alliance."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 193.0,
+    "y_ly": 53.39,
+    "z_ly": 612.175,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to barnett; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

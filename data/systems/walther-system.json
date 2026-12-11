@@ -1,0 +1,97 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "walther",
+  "name": "Walther System",
+  "aliases": [
+    "Lua Hiler",
+    "Lua Hiller"
+  ],
+  "star_nation_id": "silesia",
+  "star_nation_note": "Silesian Confederacy until the 1921 PD partition between the Andermani Empire and the Star Kingdom of Manticore (HH12, Companion); which half took this system is not stated, so the Confederacy is kept.",
+  "canon": true,
+  "sources": [
+    "HH6",
+    "HH10",
+    "MA3",
+    "Story:WOS"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Walther_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "new-berlin",
+    "distance_ly": 76.8,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "HH6",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Lua Hiler', low confidence), measured from new-berlin, the nearest system built before this batch (canon:false). The fan map labels it 'Lua Hiler'; the wiki notes the name is misspelled 'Lua Hiller' on some maps for Walther.",
+    "bearing_offset_deg": -20.2,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -23.06
+  },
+  "stars": [
+    {
+      "id": "walther-a",
+      "name": "Walther",
+      "role": "primary",
+      "spectral_type": "G2",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH6",
+      "notes": "Spectral type G2 is canon (HH6)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "walther-prime",
+      "name": "Walther Prime",
+      "designation": null,
+      "parent_star": "walther-a",
+      "orbit_index": null,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "Story:WOS",
+      "lore": "The one inhabited planet; the Volsung Mercenaries' base until 1544 PD (MA3).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.4,
+        "e": 0.015,
+        "i_deg": 0.4,
+        "L_deg": 318.0,
+        "long_peri_deg": 97.0,
+        "long_node_deg": 53.0,
+        "period_days": 92.402,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Breslau Sector system with a G2 primary and the inhabited planet Walther Prime, its government 'laughable' to the Alliance. Officially uninhabited in the mid-16th Century PD, it was the base of Cutler Gensonne's Volsung Mercenaries until Andermani and Manticoran forces destroyed them in 1544 PD."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -139.009,
+    "y_ly": -23.06,
+    "z_ly": 666.608,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to new-berlin; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

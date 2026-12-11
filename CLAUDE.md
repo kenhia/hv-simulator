@@ -266,7 +266,12 @@ off-map systems with canon distances, and the **Visigoth, Yildun and Felix
 junctions** plus the Idaho and Mannerheim–Warner **bridges** (junctions of
 `class: "bridge"`) — 71 built systems, 23 nations, 8 junctions. What is still
 missing (map-only systems, Silesia, stub termini, unanchored bridges, ships) is
-listed in `sprints/048-canon-systems-batch-2.md`.
+listed in `sprints/048-canon-systems-batch-2.md`. Sprint 049 (korg #5335, slice 6.6) loaded **batch 3**: every remaining
+fan-map row matched to canon (map-only systems, the Alliance/Haven front, the Maya
+southern belt) and the **Silesian Confederacy** (the `silesia` stub is built), plus
+the Congo and Roulette–Limbo bridges — 171 built systems, 29 nations, 10 junctions.
+Bulk authoring goes through **`hvsim-data author SPEC`** (spec in `data/authoring/`).
+The 12 unmatched map rows carry their reason on the row.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `place` (fan-map bearing guide + out-of-plane Y, fill-only) + `frame` (fabricated orbits

@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import sys
 
+from hvsim_data import author, frame, orbits, place, summary, validate
 from hvsim_data import compile as compile_mod
-from hvsim_data import frame, orbits, place, summary, validate
 
 COMMANDS = {
+    "author": (author.main, "write system/nation files from an authoring spec (bulk loads)"),
     "validate": (validate.main, "check schemas, references and uniqueness (exit 1 on error)"),
     "orbits": (orbits.main, "fill fabricated planet orbits where none are determined"),
     "place": (place.main, "choose bearing offsets (fan-map guide) and out-of-plane Y"),

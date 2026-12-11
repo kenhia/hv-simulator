@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "reiko",
+  "name": "Reiko System",
+  "aliases": [],
+  "star_nation_id": null,
+  "star_nation_note": "Canon gives only its location between Manticore and Basilisk; no polity. Left unaffiliated.",
+  "canon": true,
+  "sources": [
+    "HH8"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Reiko_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "zanzibar",
+    "distance_ly": 37.0,
+    "direction": "galactic north-west",
+    "galactic_coordinates": null,
+    "source": "HH8",
+    "notes": "Canon gives no location. Distance and compass word from the fan map (row 'Reiko', high confidence), measured from zanzibar, the nearest system built before this batch (canon:false).",
+    "bearing_offset_deg": -17.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -57.72
+  },
+  "stars": [
+    {
+      "id": "reiko-a",
+      "name": "Reiko",
+      "role": "primary",
+      "spectral_type": "G2",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH8",
+      "notes": "System existence is canon; spectral type not stated. G2 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A star system between Manticore and Basilisk."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 39.821,
+    "y_ly": 3.41,
+    "z_ly": 570.525,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to zanzibar; Sol origin, +Z galactic north, +X galactic east."
+  }
+}
