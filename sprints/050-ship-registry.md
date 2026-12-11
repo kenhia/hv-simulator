@@ -135,3 +135,16 @@ the planner's ship picker is a plain `<select>` with 302 entries.
 - Nothing reads `home_system_id` yet. An idle ship with no route still reports
   `location_system: null` in `/fleet/ships`. Whether a home port becomes an idle
   ship's location is automation's call (korg:5319).
+
+## Deployed
+
+- **When and how:** 2026-12-11 at 15:04 PST (23:04 UTC), by `just deploy` from merged `main` (`79aca12`, PR #57), after the overseer's clearance (comment 5528 on korg:5336).
+- **Where:** `kubsdb`, running image `kubsdb.encke-wahoo.ts.net:5000/hvsim:79aca124f11c`. `remote-up.sh` confirmed the revision label.
+- **Gates:** the route-check gate inside the new image printed `active routes OK` against the live volume. The container came up `Healthy`. The clock runs at rate 1.0 and dev controls are off.
+- **Verified live:**
+  - `/fleet` still lists the same 18 routed ships, with identical transponders and names. I diffed the list from before the deploy against the list after it.
+  - `/fleet/ships` lists 302 ships. The Treecat ships are there (for example `347.24.1` HMS Sorrow Singer, military).
+  - `/systems` lists 177 systems.
+  - `/ui/` returns 200.
+  - In headless Chromium, the planner (`m`) opens with 302 ships in its picker.
+  - CI on the merge commit passed.
