@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from orbit_derive import _a_from_period, _derive_system, _period_days
+from hvsim_data.orbits import _a_from_period, _derive_system, _period_days
 
 
 def test_kepler_roundtrip() -> None:

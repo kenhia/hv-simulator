@@ -117,11 +117,10 @@ check:
     cd engine && uv run pytest
     cd engine && uv run ruff check .
     cd engine && uv run ruff format --check .
-    cd tools/universe-compiler && uv run pytest -q
-    cd tools/orbit-derive && uv run pytest -q
-    cd tools/coordinate-frame && uv run pytest -q
+    cd tools/hvsim-data && uv run pytest -q
+    cd tools/hvsim-data && uv run ruff check . && uv run ruff format --check .
     cd tools/nav-planner && uv run pytest -q
-    python3 tools/validate-data.py data
+    just validate-data
     just ui-check
 
 # UI dev server (Vite); proxies the API to {{base_url}}.
@@ -144,15 +143,15 @@ contracts:
 
 # Fill first-pass (fabricated) orbits into data/ JSON. Commit the result.
 derive-orbits:
-    cd tools/orbit-derive && uv run hvsim-derive-orbits --data ../../data
+    cd tools/hvsim-data && uv run hvsim-data orbits --data ../../data
 
 # Fabricate the galactic coordinate frame into data/ JSON. Commit the result.
 frame:
-    cd tools/coordinate-frame && uv run hvsim-frame --data ../../data
+    cd tools/hvsim-data && uv run hvsim-data frame --data ../../data
 
 # Validate the authored dataset (ship identity / transponder uniqueness, etc.).
 validate-data:
-    python3 tools/validate-data.py data
+    cd tools/hvsim-data && uv run hvsim-data validate --data ../../data
 
 # Plan + file a fleet at a running service and print the board. Defaults to the
 # deployed host (HVSIM_HOST:PORT, like `fleet`/`health`); pass a base to override
@@ -163,7 +162,7 @@ shakedown base=("http://" + host + ":" + port):
 
 # Markdown snapshot of the compiled artifact (seeds galaxy-changelog entries).
 galaxy-summary:
-    python3 tools/galaxy-summary.py build/universe.db
+    cd tools/hvsim-data && uv run hvsim-data summary ../../build/universe.db
 
 # Fly the canonical interstellar route (Sol -> Beowulf -> Manticore -> Grayson).
 demo-route:
@@ -183,5 +182,5 @@ plan ship="hms-nike-bc-562" fromsys="sol" frombody="earth" tosys="yeltsins-star"
 
 # Compile data/ JSON into the read-only SQLite universe artifact (build/universe.db).
 compile-data:
-    cd tools/universe-compiler && uv run hvsim-compile --data ../../data \
+    cd tools/hvsim-data && uv run hvsim-data compile --data ../../data \
         --schema ../../contracts/universe-artifact/schema.sql --out ../../build/universe.db

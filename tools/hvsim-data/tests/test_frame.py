@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import pytest
 
-from coordinate_frame import (
+from hvsim_data.frame import (
     _ARC_MAX_DEG,
     _ARC_MIN_DEG,
     _deflection_rad,

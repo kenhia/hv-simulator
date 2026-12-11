@@ -5,9 +5,9 @@ from __future__ import annotations
 import pathlib
 import sqlite3
 
-from universe_compiler import compile_universe
+from hvsim_data.compile import compile_universe
 
-ROOT = pathlib.Path(__file__).resolve().parents[2]
+ROOT = pathlib.Path(__file__).resolve().parents[3]
 DATA = ROOT / "data"
 DDL = ROOT / "contracts" / "universe-artifact" / "schema.sql"
 
@@ -86,7 +86,7 @@ def test_transponder_modified_and_validation(tmp_path) -> None:
     """_assign_transponders derives modified from ovr_* and rejects missing codes."""
     import pytest
 
-    from universe_compiler import _assign_transponders
+    from hvsim_data.compile import _assign_transponders
 
     con = sqlite3.connect(tmp_path / "t.db")
     con.executescript(DDL.read_text())
@@ -114,7 +114,7 @@ def test_singleton_class_for_classless_ship(tmp_path) -> None:
     """A ship filed without a class gets an auto-created singleton class."""
     import json
 
-    from universe_compiler import _load_ship_classes, _load_ships
+    from hvsim_data.compile import _load_ship_classes, _load_ships
 
     con = sqlite3.connect(tmp_path / "s.db")
     con.executescript(DDL.read_text())
@@ -134,7 +134,7 @@ def test_singleton_class_for_classless_ship(tmp_path) -> None:
 def test_unknown_class_is_rejected(tmp_path) -> None:
     import pytest
 
-    from universe_compiler import _load_ship_classes, _load_ships
+    from hvsim_data.compile import _load_ship_classes, _load_ships
 
     con = sqlite3.connect(tmp_path / "x.db")
     con.executescript(DDL.read_text())
