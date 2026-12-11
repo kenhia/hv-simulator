@@ -72,6 +72,24 @@ def artifact_path(tmp_path) -> str:
     add_star("yeltsin:s", "yeltsin", "primary", 1.3)
     add_planet("yeltsin:grayson", "yeltsin", "yeltsin:s", 1.62, 650)
 
+    # Sol: an ordinary system at the frame origin (Sprint 044), a JPL-style planet
+    # (elements + per-century rates) and a station riding it.
+    add_system("sol", "Sol", 0)
+    add_star("sol:sol", "sol", "primary", 1.0)
+    con.execute(
+        "INSERT INTO bodies (id,system_id,parent_star_id,name,type,orbit_index,canon,"
+        "orbit_determined,a_au,e,i_deg,l_deg,long_peri_deg,long_node_deg,period_days,"
+        "a_au_cy,e_cy,i_deg_cy,l_deg_cy,long_peri_deg_cy,long_node_deg_cy) "
+        "VALUES ('sol:saturn','sol','sol:sol','Saturn','planet',6,1,1,"
+        "9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448,NULL,"
+        "-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794)"
+    )
+    con.execute(
+        "INSERT INTO places (id,system_id,name,type,rides_on_body_id,canon) "
+        "VALUES ('sol:ring-station','sol','Ring Station','orbital_station','sol:saturn',0)"
+    )
+    con.execute("UPDATE star_systems SET coord_x_ly=0,coord_y_ly=0,coord_z_ly=0 WHERE id='sol'")
+
     # Galactic-frame coordinates + a wormhole junction/link.
     con.execute(
         "UPDATE star_systems SET coord_x_ly=0,coord_y_ly=0,coord_z_ly=512 WHERE id='manticore'"
@@ -161,13 +179,16 @@ def test_resolver_and_determinism(universe: Universe) -> None:
     a = resolve_position(universe, "manticore", "manticore:manticore", WHEN)
     b = resolve_position(universe, "manticore", "manticore:manticore", WHEN)
     assert a == b and a is not None
-    # Sol still routes to the JPL ephemeris (no universe needed).
-    assert resolve_position(universe, "sol", "saturn", WHEN) is not None
-    # The map/UI sends namespaced ``sol:body`` ids (e.g. from /systems/sol/bodies);
-    # Sol's ephemeris keys on the bare name, so the prefix is stripped (both work).
-    assert resolve_position(universe, "sol", "sol:saturn", WHEN) == resolve_position(
-        universe, "sol", "saturn", WHEN
-    )
+    # Sol is an ordinary artifact system (Sprint 044). Filed routes and the UI have
+    # long sent Sol bodies bare; a bare id is qualified by the system it is read in.
+    saturn = resolve_position(universe, "sol", "sol:saturn", WHEN)
+    assert saturn is not None
+    assert resolve_position(universe, "sol", "saturn", WHEN) == saturn
+    assert 9.0 < saturn.norm() / AU_M < 10.1  # JPL elements + rates, propagated
+    # A place riding a body resolves to that body.
+    assert resolve_position(universe, "sol", "ring-station", WHEN) == saturn
+    assert resolve_position(universe, "sol", "pluto", WHEN) is None
+    assert resolve_position(None, "sol", "saturn", WHEN) is None
 
 
 def test_junction_nexus_position(universe: Universe) -> None:

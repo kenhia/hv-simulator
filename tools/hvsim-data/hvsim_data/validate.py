@@ -294,6 +294,22 @@ def validate_dataset(ds: Dataset, schema_dir: pathlib.Path) -> None:
         raise DataError(errors)
 
 
+def unplaced_bodies(ds: Dataset) -> list[str]:
+    """Warnings, not errors: bodies with no determined orbit.
+
+    The engine cannot place them, so a route filed to one flies to its star's
+    centre and says so on the compiled route (Sprint 044, E6). Fill the orbit
+    (``hvsim-data orbits`` for planets, by hand for moons) to fix it.
+    """
+    out = []
+    for doc in ds.systems:
+        sid = doc.data.get("id")
+        for b in _bodies(doc.data):
+            if not (b.get("orbit") or {}).get("determined"):
+                out.append(f"{ds.rel(doc.path)}: {sid}:{b.get('id')} has no determined orbit")
+    return out
+
+
 def validate(data_dir: pathlib.Path) -> list[str]:
     """Convenience: every error for ``data_dir`` (empty list = clean)."""
     try:
@@ -307,7 +323,15 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="hvsim-data validate")
     parser.add_argument("--data", default="data", help="path to the data/ directory")
     args = parser.parse_args(argv)
-    errors = validate(pathlib.Path(args.data))
+    data_dir = pathlib.Path(args.data)
+    errors = validate(data_dir)
+    if not errors:
+        warnings = unplaced_bodies(dataset.load(data_dir))
+        if warnings:
+            print(f"warning: {len(warnings)} body/bodies cannot be placed (routes there fly to")
+            print("         the star centre and carry a warning):")
+            for w in warnings:
+                print(f"  - {w}")
     if errors:
         print(f"data validation FAILED ({len(errors)} error(s)):")
         for e in errors:

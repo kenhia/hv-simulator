@@ -9,6 +9,7 @@ For production/Docker, run with uvicorn's factory mode:
 from __future__ import annotations
 
 import json
+import logging
 import os
 import threading
 from collections.abc import Iterator
@@ -17,15 +18,15 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from hvsim.clock import SimClock
-from hvsim.ephemeris import AU_M, BODIES, heliocentric_position, list_bodies
-from hvsim.flightplan import FlightPlan, Ship, Waypoint, compile_plan, state_at
-from hvsim.kinematics import ZERO, Vec3
+from hvsim.des import segment_end
+from hvsim.ephemeris import AU_M
 from hvsim.route import (
     FILED_ROUTE_SCHEMA,
     REPEATING_ROUTE_SCHEMA,
@@ -41,6 +42,7 @@ from hvsim.route import (
     simulation_for_route,
     to_filed,
 )
+from hvsim.route.repeat import CycleWalkTooLong
 from hvsim.universe import (
     LMIN_M,
     Universe,
@@ -50,28 +52,16 @@ from hvsim.universe import (
     star_positions,
 )
 
-from .db import (
-    FlightPlanRow,
-    RouteRow,
-    SegmentRow,
-    ShipRow,
-    WaypointRow,
-    init_db,
-    make_engine,
-    make_session_factory,
-)
+from .db import RouteRow, init_db, make_engine, make_session_factory
 from .metrics import CONTENT_TYPE_LATEST
 from .metrics import render as render_metrics
 from .schemas import (
     BandOut,
-    BodyOut,
     ClockOut,
     ClockUpdate,
     FiledRouteIn,
     FleetEntry,
     FleetOut,
-    FlightPlanCreate,
-    FlightPlanOut,
     JunctionQueue,
     JunctionQueueEntry,
     NationOut,
@@ -81,18 +71,16 @@ from .schemas import (
     RouteOut,
     SegmentOut,
     ShipCatalogEntry,
-    ShipCreate,
-    ShipDetail,
-    ShipOut,
     StarOut,
     StateOut,
     SystemDetail,
 )
-from .serialize import as_utc, load_compiled, segment_to_row
-from .units import accel_out, human_duration, position_out, velocity_out
+from .units import accel_out, as_utc, human_duration, position_out, velocity_out
 
 DEFAULT_DB_URL = "sqlite:///hvsim.db"
-_MAP_HTML = Path(__file__).parent / "static" / "index.html"
+# What a stored route can raise when it no longer compiles against the artifact.
+UNCOMPILABLE = (CycleWalkTooLong, ValueError, KeyError)
+log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -154,10 +142,12 @@ def create_app(
     app = FastAPI(title="Honorverse Ship Simulator", version="0.1.0")
     app.state.clock = clock or SimClock()
     app.state.dev_clock = dev_clock
-    # Optional galaxy artifact (Phase 2a). Absent on the Phase-1 Sol deployment.
-    app.state.universe = (
-        Universe.open(universe_db) if universe_db and Path(universe_db).exists() else None
-    )
+    # The galaxy artifact. Not configured -> the galaxy endpoints 503 (tests, a bare
+    # dev run). Configured but missing -> refuse to start: a deploy that lost its
+    # artifact used to come up "healthy" and 503 every galaxy call (#5289, E8).
+    if universe_db and not Path(universe_db).exists():
+        raise FileNotFoundError(f"HVSIM_UNIVERSE_DB={universe_db!r} does not exist")
+    app.state.universe = Universe.open(universe_db) if universe_db else None
     if app.state.universe is not None:
         app.state.universe.check_contract()  # refuse an artifact built for another contract
         route_graph(app.state.universe)  # precompute the static route topology (#64)
@@ -165,6 +155,7 @@ def create_app(
     # concurrent pollers onto one compute; it guards nothing mutable, since a
     # _FleetResolve is frozen and its contents are never edited after publication.
     app.state.fleet_resolve = None
+    app.state.fleet_failed = {}
     app.state.fleet_resolve_lock = threading.Lock()
 
     def get_db() -> Iterator[Session]:
@@ -177,93 +168,6 @@ def create_app(
     def resolve_when(at: datetime | None) -> datetime:
         return as_utc(at) if at is not None else app.state.clock.now()
 
-    def require_body(name: str) -> str:
-        key = name.lower()
-        if key not in BODIES:
-            raise HTTPException(422, f"unknown body {name!r}")
-        return key
-
-    def get_ship(ship_id: str, session: Session) -> ShipRow:
-        ship = session.get(ShipRow, ship_id)
-        if ship is None:
-            raise HTTPException(404, f"ship {ship_id!r} not found")
-        return ship
-
-    def active_plan(session: Session, ship_id: str) -> FlightPlanRow | None:
-        return session.scalars(
-            select(FlightPlanRow).where(
-                FlightPlanRow.ship_id == ship_id, FlightPlanRow.status == "active"
-            )
-        ).first()
-
-    def ship_state(session: Session, ship: ShipRow, when: datetime) -> StateOut:
-        plan_row = active_plan(session, ship.id)
-        if plan_row is None:
-            pos = Vec3(*heliocentric_position(ship.home_body, when))
-            return StateOut(
-                when=when,
-                phase="idle",
-                segment_seq=None,
-                position=position_out(pos),
-                velocity=velocity_out(ZERO),
-                eta=None,
-                percent_complete=None,
-                destination=None,
-                distance_to_destination_km=None,
-            )
-
-        compiled = load_compiled(session, plan_row, ship)
-        st = state_at(compiled, when)
-        depart, arrival = compiled.depart_at, compiled.arrival
-        span = (arrival - depart).total_seconds()
-        pct = min(max((when - depart).total_seconds() / span, 0.0), 1.0) if span > 0 else None
-        destination = compiled.plan.waypoints[-1].body
-        dest_pos = Vec3(*heliocentric_position(destination, when))
-        return StateOut(
-            when=when,
-            phase=st.phase,
-            segment_seq=st.segment_seq,
-            position=position_out(st.position),
-            velocity=velocity_out(st.velocity),
-            eta=arrival,
-            percent_complete=pct,
-            destination=destination,
-            distance_to_destination_km=(dest_pos - st.position).norm() / 1e3,
-        )
-
-    def flightplan_out(session: Session, plan_row: FlightPlanRow) -> FlightPlanOut:
-        rows = session.scalars(
-            select(SegmentRow)
-            .where(SegmentRow.flight_plan_id == plan_row.id)
-            .order_by(SegmentRow.seq)
-        ).all()
-        segments = [
-            SegmentOut(
-                seq=r.seq,
-                kind=r.kind,
-                t_start=as_utc(r.t_start),
-                t_end=as_utc(r.t_end),
-                duration_seconds=(r.t_end - r.t_start).total_seconds(),
-                duration_human=human_duration((r.t_end - r.t_start).total_seconds()),
-                body=r.body,
-            )
-            for r in rows
-        ]
-        depart = as_utc(plan_row.depart_at)
-        arrival = segments[-1].t_end if segments else depart
-        total = (arrival - depart).total_seconds()
-        return FlightPlanOut(
-            id=plan_row.id,
-            ship_id=plan_row.ship_id,
-            status=plan_row.status,
-            origin=plan_row.origin,
-            depart_at=depart,
-            arrival=arrival,
-            total_duration_seconds=total,
-            total_duration_human=human_duration(total),
-            segments=segments,
-        )
-
     # --- galaxy routes (transponder-addressed, recompiled from the filed doc) ---
 
     def require_universe() -> Universe:
@@ -275,6 +179,16 @@ def create_app(
         return session.scalars(
             select(RouteRow).where(RouteRow.transponder == transponder, RouteRow.status == "active")
         ).first()
+
+    def fleet_route(session: Session, transponder: str, when: datetime) -> ActiveRoute:
+        """The resolved active route for one ship (404 none, 422 cannot compile)."""
+        if active_route(session, transponder) is None:
+            raise HTTPException(404, f"no active route for {transponder!r}")
+        by_tp, _ = resolved_fleet(session, when)
+        if transponder not in by_tp:
+            reason = app.state.fleet_failed.get(transponder, "not resolved")
+            raise HTTPException(422, f"route for {transponder!r} cannot be compiled: {reason}")
+        return by_tp[transponder]
 
     def route_active(row: RouteRow, when: datetime | None = None) -> ActiveRoute:
         """What ``row`` is flying at ``when`` — the cycle of a repeating route (#59).
@@ -314,7 +228,17 @@ def create_app(
             if cached is not None and cached.key == key and cached.covers(when):
                 return cached.by_tp, cached.servers
 
-            active = [(r.transponder, compiled_at(json.loads(r.filed_json), u, when)) for r in rows]
+            # One route that cannot compile (a repeating loop past MAX_CYCLE_WALK, a
+            # body the artifact no longer has) degrades that ship alone; it used to
+            # 500 every fleet endpoint (Sprint 044, E3).
+            active: list[tuple[str, ActiveRoute]] = []
+            failed: dict[str, str] = {}
+            for r in rows:
+                try:
+                    active.append((r.transponder, compiled_at(json.loads(r.filed_json), u, when)))
+                except UNCOMPILABLE as e:
+                    failed[r.transponder] = f"{type(e).__name__}: {e}"
+                    log.warning("route %s for %s cannot compile: %s", r.id, r.transponder, e)
             items = [(a.compiled, tp) for tp, a in active]
             # Filing order decides contested junction slots, so an in-flight ship never
             # loses its place to a ship filed after it departed (Sprint 039, #67).
@@ -329,6 +253,7 @@ def create_app(
             # neither bound -- its compilation does not depend on ``when`` at all.
             starts = [a.valid_from for a in by_tp.values() if a.valid_from is not None]
             ends = [a.valid_until for a in by_tp.values() if a.valid_until is not None]
+            app.state.fleet_failed = failed
             app.state.fleet_resolve = _FleetResolve(
                 key=key,
                 valid_from=max(starts) if starts else None,
@@ -412,7 +337,7 @@ def create_app(
                 seq=s.seq,
                 kind=s.kind,
                 t_start=s.t_start,
-                t_end=s.t_end,
+                t_end=segment_end(s, s.t_start),  # resolved routes are closed; raises if not
                 duration_seconds=s.duration_s,
                 duration_human=human_duration(s.duration_s),
                 body=s.body or s.system or s.to_system,
@@ -432,6 +357,7 @@ def create_app(
             segments=segments,
             cycle=active.cycle,
             cycles=active.cycles,
+            warnings=list(compiled.warnings),
         )
 
     def route_out(row: RouteRow, when: datetime | None = None) -> RouteOut:
@@ -450,9 +376,9 @@ def create_app(
     # --- routes -----------------------------------------------------------------
 
     @app.get("/", include_in_schema=False)
-    def sol_map() -> FileResponse:
-        """The 2D top-down Sol map (polls /bodies + /ships; API docs at /docs)."""
-        return FileResponse(_MAP_HTML, media_type="text/html")
+    def root() -> RedirectResponse:
+        """The galaxy app lives at /ui (the Phase 1 Sol map that was here is gone)."""
+        return RedirectResponse("/ui/")
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -530,7 +456,7 @@ def create_app(
 
     @app.get("/nations", response_model=list[NationOut])
     def get_nations() -> list[NationOut]:
-        """Every nation's transponder code, names and map colour (contract v0.6.0)."""
+        """Every nation's transponder code, names and map colour (contract v0.6.0+)."""
         u = app.state.universe
         if u is None:
             return []
@@ -567,9 +493,9 @@ def create_app(
         if s is None:
             raise HTTPException(404, f"unknown system {system_id!r}")
         hl = u.hyper_limit_lmin(system_id)
-        # Sol's single star sits at the origin (no artifact binary); others come from
-        # the binary-aware placement (single star -> origin, binary -> offsets).
-        spos = {} if system_id == "sol" else star_positions(u, system_id, resolve_when(at))
+        # Binary-aware placement: a single star sits at the origin, a binary's stars
+        # at their barycentre offsets.
+        spos = star_positions(u, system_id, resolve_when(at))
         coords = (
             None
             if s["coord_x_ly"] is None
@@ -628,20 +554,6 @@ def create_app(
         if u is None or u.system(system_id) is None:
             raise HTTPException(404, f"unknown system {system_id!r}")
         when = resolve_when(at)
-        if system_id == "sol":
-            # Sol keeps the JPL ephemeris (no artifact bodies); mirror /bodies so the
-            # generalized system view shows Earth, Mars, … at their real positions.
-            return [
-                {
-                    "id": f"sol:{info['name']}",
-                    "name": info["name"].title(),
-                    "type": info["kind"],
-                    "position": position_out(
-                        Vec3(*heliocentric_position(info["name"], when))
-                    ).model_dump(),
-                }
-                for info in list_bodies()
-            ]
         names = {b["id"]: b for b in u.bodies(system_id)}
         out = []
         for bid, vec in sorted(body_positions(u, system_id, when).items()):
@@ -659,124 +571,24 @@ def create_app(
 
     @app.get("/metrics", include_in_schema=False)
     def metrics(session: Session = Depends(get_db)) -> Response:
+        """Prometheus exposition for the galaxy fleet (every ship with an active route).
+
+        Ships are labelled by transponder (``ship_id``) and name. Rebuilt on the
+        galaxy fleet in Sprint 044; it used to cover only the Phase 1 Sol ships.
+        """
         when = app.state.clock.now()
-        ships = session.scalars(select(ShipRow)).all()
-        states = [(s.id, s.name, ship_state(session, s, when)) for s in ships]
+        u = app.state.universe
+        states: list[tuple[str, str, StateOut]] = []
+        bodies_total = 0
+        if u is not None:
+            by_tp, _ = resolved_fleet(session, when)
+            for tp, active in sorted(by_tp.items()):
+                eff = u.effective_ship_by_transponder(tp) or {}
+                states.append((tp, eff.get("name") or tp, state_out(active, tp, when)))
+            bodies_total = sum(len(u.bodies(s["id"])) for s in u.systems())
         junctions = junction_queue_metrics(session, when)
-        body = render_metrics(states, when, app.state.clock.rate, len(BODIES), junctions)
+        body = render_metrics(states, when, app.state.clock.rate, bodies_total, junctions)
         return Response(body, media_type=CONTENT_TYPE_LATEST)
-
-    @app.post("/ships", response_model=ShipOut, status_code=201)
-    def create_ship(body: ShipCreate, session: Session = Depends(get_db)) -> ShipRow:
-        require_body(body.home_body)
-        ship = ShipRow(
-            name=body.name,
-            max_accel_g=body.max_accel_g,
-            max_velocity_c=body.max_velocity_c,
-            home_body=body.home_body.lower(),
-            status="idle",
-            created_at=datetime.now(UTC),
-        )
-        session.add(ship)
-        session.commit()
-        return ship
-
-    @app.get("/ships", response_model=list[ShipDetail])
-    def list_ships(session: Session = Depends(get_db)) -> list[ShipDetail]:
-        when = app.state.clock.now()
-        ships = session.scalars(select(ShipRow)).all()
-        return [
-            ShipDetail(
-                **ShipOut.model_validate(s, from_attributes=True).model_dump(),
-                state=ship_state(session, s, when),
-            )
-            for s in ships
-        ]
-
-    @app.get("/ships/{ship_id}", response_model=ShipDetail)
-    def get_ship_detail(
-        ship_id: str, at: datetime | None = None, session: Session = Depends(get_db)
-    ) -> ShipDetail:
-        ship = get_ship(ship_id, session)
-        return ShipDetail(
-            **ShipOut.model_validate(ship, from_attributes=True).model_dump(),
-            state=ship_state(session, ship, resolve_when(at)),
-        )
-
-    @app.get("/ships/{ship_id}/state", response_model=StateOut)
-    def get_ship_state(
-        ship_id: str, at: datetime | None = None, session: Session = Depends(get_db)
-    ) -> StateOut:
-        ship = get_ship(ship_id, session)
-        return ship_state(session, ship, resolve_when(at))
-
-    @app.post("/ships/{ship_id}/flightplan", response_model=FlightPlanOut, status_code=201)
-    def file_flightplan(
-        ship_id: str, body: FlightPlanCreate, session: Session = Depends(get_db)
-    ) -> FlightPlanOut:
-        ship = get_ship(ship_id, session)
-        if active_plan(session, ship_id) is not None:
-            raise HTTPException(409, "ship already has an active flight plan")
-
-        origin = require_body(body.origin) if body.origin else ship.home_body
-        for wp in body.waypoints:
-            require_body(wp.body)
-        depart_at = as_utc(body.depart_at) if body.depart_at else app.state.clock.now()
-
-        domain_ship = Ship(ship.name, ship.max_accel_g, ship.max_velocity_c)
-        plan = FlightPlan(
-            domain_ship,
-            origin,
-            [
-                Waypoint(wp.body.lower(), timedelta(seconds=wp.layover_seconds))
-                for wp in body.waypoints
-            ],
-            depart_at,
-        )
-        compiled = compile_plan(plan)
-
-        plan_row = FlightPlanRow(
-            ship_id=ship.id,
-            status="active",
-            origin=origin,
-            depart_at=depart_at,
-            created_at=datetime.now(UTC),
-        )
-        session.add(plan_row)
-        session.flush()  # assign plan_row.id
-        for i, wp in enumerate(body.waypoints):
-            session.add(
-                WaypointRow(
-                    flight_plan_id=plan_row.id,
-                    seq=i,
-                    body=wp.body.lower(),
-                    layover_s=wp.layover_seconds,
-                )
-            )
-        for seg in compiled.segments:
-            session.add(segment_to_row(seg, plan_row.id))
-        ship.status = "active"
-        session.commit()
-        return flightplan_out(session, plan_row)
-
-    @app.get("/ships/{ship_id}/flightplan", response_model=FlightPlanOut)
-    def get_flightplan(ship_id: str, session: Session = Depends(get_db)) -> FlightPlanOut:
-        get_ship(ship_id, session)
-        plan_row = active_plan(session, ship_id)
-        if plan_row is None:
-            raise HTTPException(404, "no active flight plan")
-        return flightplan_out(session, plan_row)
-
-    @app.delete("/ships/{ship_id}/flightplan")
-    def abort_flightplan(ship_id: str, session: Session = Depends(get_db)) -> dict[str, str]:
-        ship = get_ship(ship_id, session)
-        plan_row = active_plan(session, ship_id)
-        if plan_row is None:
-            raise HTTPException(404, "no active flight plan")
-        plan_row.status = "aborted"
-        ship.status = "idle"
-        session.commit()
-        return {"id": plan_row.id, "status": "aborted"}
 
     @app.post("/plan", response_model=PlanOut)
     def plan(body: PlanRequest) -> PlanOut:
@@ -854,24 +666,40 @@ def create_app(
                 },
             }
         existing = active_route(session, body.ship)
-        current = simulation_for_route(route_active(existing).compiled, u) if existing else None
+        current = None
+        if existing is not None:
+            try:
+                current = simulation_for_route(route_active(existing).compiled, u)
+            except UNCOMPILABLE:
+                current = None  # a route that cannot compile must not block its fix
+
         try:
             fly_filed(doc, u, current=current, now=app.state.clock.now(), dev=app.state.dev_clock)
         except NotAtOrigin as e:
             raise HTTPException(409, str(e)) from e
         except ValueError as e:
             raise HTTPException(422, str(e)) from e
-        if existing is not None:  # "abort the current plan, accept the new one"
-            existing.status = "superseded"
-        row = RouteRow(
-            transponder=body.ship,
-            status="active",
-            filed_json=json.dumps(doc),
-            depart_at=depart,
-            created_at=datetime.now(UTC),
-        )
-        session.add(row)
-        session.commit()
+        # Supersede + insert in one transaction. The flush puts the UPDATE ahead of
+        # the INSERT, which the one-active-route index needs; a concurrent filing
+        # that got in first makes this commit fail on that index -> 409 (E5).
+        try:
+            if existing is not None:  # "abort the current plan, accept the new one"
+                existing.status = "superseded"
+                session.flush()
+            row = RouteRow(
+                transponder=body.ship,
+                status="active",
+                filed_json=json.dumps(doc),
+                depart_at=depart,
+                created_at=datetime.now(UTC),
+            )
+            session.add(row)
+            session.commit()
+        except IntegrityError as e:
+            session.rollback()
+            raise HTTPException(
+                409, f"{body.ship} was re-filed concurrently; fetch its route and retry"
+            ) from e
         # Echo the cycle that was *filed* (cycle 1), not whatever is flying now.
         return route_out(row, when=depart)
 
@@ -879,19 +707,22 @@ def create_app(
     def get_route_state(
         transponder: str, at: datetime | None = None, session: Session = Depends(get_db)
     ) -> StateOut:
-        if active_route(session, transponder) is None:
-            raise HTTPException(404, f"no active route for {transponder!r}")
         when = resolve_when(at)
-        by_tp, _ = resolved_fleet(session, when)
-        return state_out(by_tp[transponder], transponder, when)
+        return state_out(fleet_route(session, transponder, when), transponder, when)
 
     @app.get("/fleet/{transponder}/route", response_model=RouteOut)
-    def get_fleet_route(transponder: str, session: Session = Depends(get_db)) -> RouteOut:
-        """The active route's compiled segments (for the UI's Ship Timeline)."""
-        row = active_route(session, transponder)
-        if row is None:
-            raise HTTPException(404, f"no active route for {transponder!r}")
-        return route_out(row)
+    def get_fleet_route(
+        transponder: str, at: datetime | None = None, session: Session = Depends(get_db)
+    ) -> RouteOut:
+        """The active route's compiled segments (for the UI's Ship Timeline).
+
+        From the fleet-wide resolve, so its times agree with ``/fleet/{tp}/state``
+        when real ships share a junction, and at ``at`` so a time-scrub shows the
+        cycle flying then (Sprint 044, E1).
+        """
+        when = resolve_when(at)
+        active = fleet_route(session, transponder, when)
+        return compiled_route_out(active, transponder, "active")
 
     @app.delete("/fleet/{transponder}/route")
     def abort_route(transponder: str, session: Session = Depends(get_db)) -> dict[str, str]:
@@ -968,33 +799,6 @@ def create_app(
             )
         return FleetOut(when=when, ships=entries)
 
-    @app.get("/bodies", response_model=list[BodyOut])
-    def get_bodies(at: datetime | None = None) -> list[BodyOut]:
-        when = resolve_when(at)
-        return [
-            BodyOut(
-                name=info["name"],
-                kind=info["kind"],
-                parent=info["parent"],
-                position=position_out(Vec3(*heliocentric_position(info["name"], when))),
-            )
-            for info in list_bodies()
-        ]
-
-    @app.get("/bodies/{body_id}/state", response_model=BodyOut)
-    def get_body_state(body_id: str, at: datetime | None = None) -> BodyOut:
-        name = body_id.lower()
-        if name not in BODIES:
-            raise HTTPException(404, f"unknown body {body_id!r}")
-        when = resolve_when(at)
-        info = next(b for b in list_bodies() if b["name"] == name)
-        return BodyOut(
-            name=name,
-            kind=info["kind"],
-            parent=info["parent"],
-            position=position_out(Vec3(*heliocentric_position(name, when))),
-        )
-
     @app.get("/clock", response_model=ClockOut)
     def get_clock_state() -> ClockOut:
         return clock_out()
@@ -1012,7 +816,7 @@ def create_app(
             c.advance(timedelta(seconds=body.advance_seconds))
         return clock_out()
 
-    # Phase 2.5 galaxy SPA (if built): served same-origin at /ui; legacy / map stays.
+    # Phase 2.5 galaxy SPA (if built): served same-origin at /ui; / redirects here.
     ui_dir = _ui_dir()
     if ui_dir is not None:
         app.mount("/ui", StaticFiles(directory=ui_dir, html=True), name="ui")

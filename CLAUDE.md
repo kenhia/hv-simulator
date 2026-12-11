@@ -116,7 +116,7 @@ and **Locate-a-ship** (search + per-ship show/hide) drives which ships render.
 Engine gained `GET /fleet/{transponder}/route` (the timeline's segments); `/clock`
 + `/fleet/{tp}/state` (position + velocity vector) feed the live view. The engine
 serves the built SPA same-origin at **`/ui`** (`HVSIM_UI_DIST`; multi-stage Docker
-bundles it); the legacy Sol map stays at `/`. `just ui-dev` / `ui-build` /
+bundles it); `/` redirects there (the legacy Sol map was removed in Sprint 044). `just ui-dev` / `ui-build` /
 `ui-check` (folded into `just check`). Sprint 024 added **junction queue panels**:
 a nexus marker in the host system opens a live board (consuming 020's
 `/junctions/{id}/queue`) — ordered real + phantom entries counting down
@@ -229,6 +229,17 @@ home is `schema.sql` line 1, the engine refuses a mismatch). Seven tool bugs fix
 program #5320 is in `docs/reviews/`. Sprint 043 (korg #5308, slice 2) wrote the **event model + arrival-resolved
 junction queue spec** the Rust port builds from:
 `docs/design/event-model-and-junction-queue.md` (design only, no code).
+Sprint 044 (korg #5297, slice 3) cleaned the engine up before the port.
+**Phase 1 is deleted**: `/ships`, `/bodies` and the legacy Sol map at `/` are gone
+(`/` redirects to `/ui/`), and `/metrics` is built from the galaxy fleet.
+**Sol is an ordinary artifact system** (`data/systems/sol-system.json`, with JPL
+per-century rates on its orbits; contract **v0.7.0**). The phantom-traffic RNG is
+the portable spec-§4 generator (`hvsim.rng`). `just golden` regenerates the
+**golden-state parity dump** (`engine/tests/golden/parity.json`, times in i64 µs,
+queue depth and filing-order fairness marked as intended breaks), which the test
+suite checks. The gate gained `ty`, ruff over every tool, and GitHub CI. Deploy
+gates on `hvsim-route-check` (every active route must compile against the new
+artifact) and `compose up --wait`.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `frame` (fabricated orbits
@@ -237,10 +248,11 @@ compile-data`, which runs `derive-orbits` (fill-only) + `frame` (fabricated orbi
 (coords, binary, per-star hyper limits), bodies, the wormhole route graph +
 transit model (+ per-junction nexus location), and the hyperspace bands. Query via `where-is --system <sys>
 <body>`, `GET /systems`, `/wormholes`, `/junctions`, `/systems/{a}/distance/{b}`
-(canon wormhole span if linked, else frame). **Sol is special-case:** it keeps
-the real JPL ephemeris (artistic license — Sol tracks the *actual* current planet
-positions), while Honorverse systems use fabricated orbits. No inter-system
-*travel* until Phase 2b (the DES core).
+(canon wormhole span if linked, else frame). **Sol** keeps the real JPL
+approximate elements (artistic license — Sol tracks the *actual* current planet
+positions), but since Sprint 044 they live in its data file (`rates_per_century`)
+and the artifact like any other system's orbits; Honorverse systems use
+fabricated orbits.
 
 **Growing the dataset:** use the `expand-galaxy` skill — it sequences the
 `honorverse-*-scribe` skills (canon judgment) → the pipeline above → engine verify
@@ -332,14 +344,16 @@ cd engine
 uv sync                  # create .venv and install dev dependencies
 uv run pytest            # run the engine test suite
 uv run ruff check . && uv run ruff format --check .
-uv run where-is saturn   # CLI: heliocentric position (--at <iso8601>, --list)
+uv run where-is saturn   # CLI: position from the artifact (--system, --at <iso8601>, --list)
 HVSIM_DEV_CLOCK=1 uv run uvicorn --factory hvsim.api.app:create_app --port 4667
 ```
 
 From the repo root, the `justfile` orchestrates: `just check` (engine gate),
 `just contracts` (validate the DDL + OpenAPI), `just build`/`deploy`/`health`/
-`fleet`/`seed`. The validation gate before shipping is `just check` (pytest +
-ruff + format), all clean.
+`fleet`/`seed-routes`, `just artifact` (compile only), `just golden` (regenerate
+the parity dump). The validation gate before shipping is `just check` (artifact,
+pytest, ty, ruff over engine and tools, data checks, contracts, UI), all clean;
+CI runs the same recipe.
 
 Deployment via the root `justfile`: `just deploy` builds from `engine/` and ships
 the image to the host; `just health`/`just fleet` query it. Target host/port come
@@ -348,7 +362,7 @@ runs real time with `PUT /clock` off.
 
 Deployment is driven by the root `justfile` (`just` to list recipes): `just
 deploy` ships the image to the host and brings the stack up, `just health` /
-`just fleet` query it, `just seed` files demo ships. The target host/port come
+`just fleet` query it, `just seed-routes` files demo ships. The target host/port come
 from `.env` (`HVSIM_HOST`/`HVSIM_PORT`, default `kubsdb:4667`); `cp .env.example
 .env` to override. The deployed instance runs real time with `PUT /clock` off.
 
@@ -441,7 +455,7 @@ Slug ids stay primary keys (transponder supplements). False-flag spoofing is
 wartime (deferred). Contract is **v0.3.0**.
 
 **Galaxy fleet API** (Sprint 018) — the deployed service operates galaxy routes,
-**addressed by transponder**, alongside the Phase-1 Sol user-ship endpoints:
+**addressed by transponder** (the Phase-1 Sol user-ship endpoints it sat beside were removed in Sprint 044):
 `POST /fleet/routes` (a planner filed-route JSON; persisted as the doc in a
 `RouteRow` and **recompiled on query** — no segment-row churn), `GET
 /fleet/{transponder}/state` (adds `system`/`frame`/vector), `GET /fleet` (the

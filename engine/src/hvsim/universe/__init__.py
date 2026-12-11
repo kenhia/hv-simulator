@@ -3,8 +3,9 @@
 Read-only access to the artifact (built by the universe-compiler from data/), plus
 binary-aware positions: a system's frame is centred on its barycenter; binary
 stars orbit it (mass-ratio split of a Keplerian relative orbit); planets orbit
-their parent star; moons their parent body. All pure functions over the artifact;
-Sol is handled separately by the JPL ephemeris (see resolve_position).
+their parent star; moons their parent body. All pure functions over the artifact.
+Sol is an ordinary system here (contract v0.7.0): its planets carry JPL elements
+with per-century rates, which :func:`_kepler_offset_m` propagates.
 """
 
 from __future__ import annotations
@@ -14,14 +15,13 @@ import sqlite3
 import threading
 from datetime import datetime
 
-from hvsim.ephemeris import heliocentric_position
 from hvsim.ephemeris.kepler import AU_M, _orbital_to_xyz, days_since_j2000
 from hvsim.kinematics import Vec3
 
 #: The universe-artifact contract this engine reads. The version's one home is the
 #: first line of contracts/universe-artifact/schema.sql; a test pins this constant to
 #: it, and the service refuses to start on an artifact built for another version.
-CONTRACT_VERSION = "0.6.0"
+CONTRACT_VERSION = "0.7.0"
 
 
 class ContractMismatch(RuntimeError):
@@ -221,16 +221,7 @@ class Universe:
         return self.effective_ship(s["id"]) if s else None
 
     def hyper_limit_lmin(self, system_id: str) -> float | None:
-        """The primary star's hyper limit (light-minutes).
-
-        Sol is special-cased (no star row in the artifact): it is a G2 star, so
-        the canon-exact G2 entry from the hyper-limit table is used.
-        """
-        if system_id == "sol":
-            r = self.con.execute(
-                "SELECT limit_lmin FROM hyper_limits WHERE spectral_class='G2'"
-            ).fetchone()
-            return r[0] if r else None
+        """The primary star's hyper limit (light-minutes)."""
         r = self.con.execute(
             "SELECT hyper_limit_lmin FROM stars WHERE system_id=? "
             "ORDER BY (role='primary') DESC LIMIT 1",
@@ -268,9 +259,7 @@ def parse_transponder(transponder: str) -> tuple[int, int, int]:
 
 
 def _coords(u: Universe, system_id: str) -> tuple[float, float, float] | None:
-    """A system's galactic-frame coordinates (ly). Sol is the origin."""
-    if system_id == "sol":
-        return (0.0, 0.0, 0.0)
+    """A system's galactic-frame coordinates (ly); Sol is the origin by construction."""
     s = u.system(system_id)
     if s and s.get("coord_x_ly") is not None:
         return (s["coord_x_ly"], s["coord_y_ly"], s["coord_z_ly"])
@@ -296,7 +285,31 @@ def inter_system_distance(u: Universe, a: str, b: str) -> dict:
 
 
 def _kepler_offset_m(body: dict, when: datetime) -> Vec3:
-    """Position of a body relative to its primary, from its orbit row (metres)."""
+    """Position of a body relative to its primary, from its orbit row (metres).
+
+    Two element forms (contract v0.7.0):
+
+    - **with rates** (``l_deg_cy`` set — JPL's approximate elements, i.e. Sol): every
+      element is propagated linearly per Julian century from J2000 and the mean
+      motion is ``l_deg_cy``; ``period_days`` is ignored. The arithmetic is JPL's
+      published algorithm, step for step.
+    - **fixed elements** (everything else): the mean longitude advances at
+      ``360 / period_days`` per day.
+    """
+    if body.get("l_deg_cy") is not None:
+        t = days_since_j2000(when) / 36525.0
+        a = body["a_au"] + (body.get("a_au_cy") or 0.0) * t
+        e = (body["e"] or 0.0) + (body.get("e_cy") or 0.0) * t
+        incl = math.radians((body["i_deg"] or 0.0) + (body.get("i_deg_cy") or 0.0) * t)
+        node_deg = (body["long_node_deg"] or 0.0) + (body.get("long_node_deg_cy") or 0.0) * t
+        node = math.radians(node_deg)
+        long_peri = (body["long_peri_deg"] or 0.0) + (body.get("long_peri_deg_cy") or 0.0) * t
+        arg_peri = math.radians(long_peri) - node
+        mean_long = (body["l_deg"] or 0.0) + body["l_deg_cy"] * t
+        mean_anom = math.radians(((mean_long - long_peri + 180.0) % 360.0) - 180.0)
+        x, y, z = _orbital_to_xyz(a, e, incl, arg_peri, node, mean_anom)
+        return Vec3(x * AU_M, y * AU_M, z * AU_M)
+
     period = body["period_days"] or 0.0
     n = 360.0 / period if period else 0.0
     mean_long = (body["l_deg"] or 0.0) + n * days_since_j2000(when)
@@ -359,19 +372,31 @@ def body_positions(u: Universe, system_id: str, when: datetime) -> dict[str, Vec
     return out
 
 
+def qualify_body(system_id: str, body_id: str) -> str:
+    """The artifact id for a body: ``system:body``. A bare id is qualified by ``system_id``.
+
+    Body and place ids are system-namespaced in the artifact; filed routes and the
+    UI have long written Sol's bodies bare (``earth``), so a bare id is read as a
+    body of the system it is resolved in -- for every system, not only Sol.
+    """
+    return body_id if ":" in body_id else f"{system_id}:{body_id}"
+
+
 def resolve_position(
     u: Universe | None, system_id: str, body_id: str, when: datetime
 ) -> Vec3 | None:
-    """System-aware position. Sol uses the JPL ephemeris; others the artifact.
+    """Position (metres, system frame) of a body -- or a place riding one -- at ``when``.
 
-    Body ids are namespaced ``system:body`` at the API boundary (the map/UI
-    convention). Real systems store that namespaced id as the artifact PK, so it
-    matches directly; Sol's JPL ephemeris keys on the **bare** name, so strip a
-    leading ``sol:`` here (accept both ``sol:jupiter`` and ``jupiter``).
+    A place with ``rides_on_body_id`` (a station) resolves to its body's position.
+    None when the id names nothing placeable in ``system_id``.
     """
-    if system_id == "sol":
-        name = body_id[4:] if body_id.startswith("sol:") else body_id
-        return Vec3(*heliocentric_position(name, when))
     if u is None:
         return None
-    return body_positions(u, system_id, when).get(body_id)
+    key = qualify_body(system_id, body_id)
+    positions = body_positions(u, system_id, when)
+    if key in positions:
+        return positions[key]
+    for place in u.places(system_id):
+        if place["id"] == key and place.get("rides_on_body_id"):
+            return positions.get(place["rides_on_body_id"])
+    return None

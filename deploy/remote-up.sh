@@ -7,6 +7,8 @@
 #
 #   remote-up.sh <image-ref> [expected-revision]
 #
+# Environment: HVSIM_LAN_IP (the LAN address to publish on; the justfile passes it).
+#
 # Pins the exact image into the compose project's .env, so a later plain
 # `docker compose up -d` on the host resolves the same build rather than drifting
 # to whatever :latest has become since.
@@ -16,9 +18,19 @@ ref=${1:?usage: remote-up.sh <image-ref> [expected-revision]}
 expected=${2:-}
 cd "$(dirname "$0")"
 
-printf 'HVSIM_IMAGE=%s\n' "$ref" > .env
+printf 'HVSIM_IMAGE=%s\nHVSIM_LAN_IP=%s\n' "$ref" "${HVSIM_LAN_IP:-192.168.1.60}" > .env
 docker compose pull
-docker compose up -d
+
+# Before swapping containers: every active route must still compile against the
+# artifact inside the NEW image, read from the LIVE database volume (#5289). A
+# route that broke stops the deploy here, with the old container still serving.
+if ! docker compose run --rm --no-deps -T hvsim hvsim-route-check; then
+    echo "ROUTE CHECK FAILED: not swapping; the running container is untouched." >&2
+    exit 1
+fi
+
+# --wait: block until the healthcheck passes (start_interval 2s), not a sleep.
+docker compose up -d --wait
 
 # `docker compose pull` prints the same thing whether it fetched a new image or
 # matched a cached one, so its output is not evidence that the requested build is

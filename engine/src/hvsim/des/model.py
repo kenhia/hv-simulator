@@ -33,7 +33,6 @@ from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
-from hvsim.ephemeris import heliocentric_position
 from hvsim.kinematics import ZERO, Vec3
 
 # The closed set of segment kinds. Each addition must extend the dispatch below
@@ -56,17 +55,20 @@ class OpenEndedSegment(Exception):
     """
 
 
-def body_position(body: str, when: datetime) -> Vec3:
-    """Heliocentric (Sol) position of ``body`` at ``when`` (SI metres)."""
-    return Vec3(*heliocentric_position(body, when))
+class NoBodyResolver(Exception):
+    """A body position was needed but the simulation was given no resolver.
+
+    Every body lives in the universe artifact (Sol included, since Sprint 044), so
+    a :class:`~hvsim.des.Simulation` that holds at a body needs one.
+    """
 
 
 def _resolve(segment: Any, when: datetime, resolve_body: BodyResolver | None) -> Vec3:
-    """Resolve a body's position, defaulting to the Sol JPL ephemeris."""
+    """Resolve the position of the body a segment holds at, in its system's frame."""
     assert segment.body is not None
-    if resolve_body is not None and segment.system is not None:
-        return resolve_body(segment.system, segment.body, when)
-    return body_position(segment.body, when)
+    if resolve_body is None or segment.system is None:
+        raise NoBodyResolver(f"no resolver for {segment.system}/{segment.body}")
+    return resolve_body(segment.system, segment.body, when)
 
 
 def segment_end(segment: Any, when: datetime) -> datetime:

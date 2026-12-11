@@ -17,6 +17,8 @@ remote_dir := "hvsim"     # ~/hvsim on the host holds the deploy compose
 # this machine pushes, the deploy host pulls. TLS comes from `tailscale serve`, so
 # there is nothing to log in to and no insecure-registries entry to distribute.
 registry := env_var_or_default("HVSIM_REGISTRY", "kubsdb.encke-wahoo.ts.net:5000")
+# The host's LAN address the container also publishes on (deploy/compose.yaml).
+lan_ip := env_var_or_default("HVSIM_LAN_IP", "192.168.1.60")
 
 # Show available recipes.
 default:
@@ -30,8 +32,20 @@ build:
     docker build -f engine/Dockerfile -t {{image}} \
         --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" .
 
+# Refuse to deploy from a dirty tree, before anything is built: an image labelled
+# with a commit it is not is one nothing can roll back.
+deploy-preflight:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -n "$(git status --porcelain)" ]; then
+        echo "!! working tree is dirty: the image would be labelled $(git rev-parse HEAD) without being it." >&2
+        echo "   Commit first -- a build nothing can name is one nothing can roll back." >&2
+        exit 1
+    fi
+
 # Build, push through the registry, and bring the stack up on {{host}} (real time).
-deploy: build
+# Order: clean tree -> the full gate (incl. validate-data) -> build -> push -> up.
+deploy: deploy-preflight check build
     #!/usr/bin/env bash
     set -euo pipefail
     # Replaces `docker save | ssh docker load` (kwi #58, #1018). The registry is the
@@ -43,11 +57,7 @@ deploy: build
     # that is not maintained per release, so a semver tag would collide on every
     # build and name nothing; the commit is hvsim's real version.
     rev=$(git rev-parse HEAD)
-    if [ -n "$(git status --porcelain)" ]; then
-        echo "!! working tree is dirty: the image would be labelled $rev without being it." >&2
-        echo "   Commit first -- a build nothing can name is one nothing can roll back." >&2
-        exit 1
-    fi
+    just deploy-preflight   # again: check/build must not have dirtied the tree
     ref="{{registry}}/hvsim:${rev:0:12}"
     docker tag {{image}} "$ref"
     docker tag {{image}} "{{registry}}/hvsim:latest"
@@ -59,8 +69,8 @@ deploy: build
     docker push "{{registry}}/hvsim:latest"
     ssh {{host}} mkdir -p {{remote_dir}}
     scp deploy/compose.yaml deploy/remote-up.sh {{host}}:{{remote_dir}}/
-    ssh {{host}} bash {{remote_dir}}/remote-up.sh "$ref" "$rev"
-    echo ">> waiting for health…" && sleep 3
+    # remote-up.sh gates on hvsim-route-check, then `up --wait`s for healthy.
+    ssh {{host}} env HVSIM_LAN_IP={{lan_ip}} bash {{remote_dir}}/remote-up.sh "$ref" "$rev"
     just health
 
 # Roll back to any build still in the registry: `just rollback 1a2b3c4d5e6f`.
@@ -71,10 +81,19 @@ rollback tag:
     # the candidates; deploying again moves it forward. No revision is passed: a
     # rollback runs a commit that is deliberately not the one checked out, so
     # remote-up.sh checks the image reference instead.
+    #
+    # The compose file and bring-up script come from THAT commit, not the checkout:
+    # an old image beside a newer compose.yaml is a combination nobody ever ran.
     ref="{{registry}}/hvsim:{{tag}}"
+    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+    if ! git show "{{tag}}:deploy/compose.yaml" > "$tmp/compose.yaml" 2>/dev/null; then
+        echo "!! {{tag}} is not a commit this checkout knows (git fetch?); no compose.yaml for it." >&2
+        exit 1
+    fi
+    git show "{{tag}}:deploy/remote-up.sh" > "$tmp/remote-up.sh"
     ssh {{host}} mkdir -p {{remote_dir}}
-    scp deploy/compose.yaml deploy/remote-up.sh {{host}}:{{remote_dir}}/
-    ssh {{host}} bash {{remote_dir}}/remote-up.sh "$ref"
+    scp "$tmp/compose.yaml" "$tmp/remote-up.sh" {{host}}:{{remote_dir}}/
+    ssh {{host}} env HVSIM_LAN_IP={{lan_ip}} bash {{remote_dir}}/remote-up.sh "$ref"
     just health
 
 # List the builds in the registry — the rollback candidates.
@@ -94,10 +113,6 @@ logs:
 down:
     ssh {{host}} 'cd {{remote_dir}} && docker compose down'
 
-# File a few experimental (XSS) demo ships on the deployed instance (used by M7).
-seed:
-    ./deploy/seed.sh {{base_url}}
-
 # List the fleet as a text roster (ships + current plan state). Stopgap for the
 # map's label crowding (kwi #57); "routes" will join this once kwi #59 lands.
 fleet:
@@ -105,24 +120,30 @@ fleet:
 
 # File repeating couriers so the galaxy runs itself (Sprint 039). Defaults to the
 # deployed host; pass a base to override (e.g. http://localhost:4667).
-seed-routes base=("http://" + host + ":" + port):
+seed-routes base=base_url:
     python3 tools/seed-routes.py {{base}}
 
 # Print a junction's live transit queue (the "you are #3" board). Args: [junction] [at]
 queue-board junction="manticore-junction" at="":
     ./deploy/queue-board.sh {{junction}} {{base_url}} "{{at}}"
 
-# Run the validation gate: engine (tests + lint + format), the tools, and the UI.
+# Run the validation gate: engine (tests, types, lint, format), the tools, the data,
+# the contracts and the UI. CI runs exactly this (.github/workflows/check.yml).
 check:
+    just artifact
     cd engine && uv run pytest
-    cd engine && uv run ruff check .
-    cd engine && uv run ruff format --check .
+    cd engine && uv run ty check src
+    cd engine && uv run ruff check . ../tools/seed-routes.py ../tools/shakedown.py ../tools/scribe
+    cd engine && uv run ruff format --check . ../tools/seed-routes.py ../tools/shakedown.py ../tools/scribe
     cd tools/hvsim-data && uv run pytest -q
+    cd tools/hvsim-data && uv run ty check hvsim_data
     cd tools/hvsim-data && uv run ruff check . && uv run ruff format --check .
     cd tools/nav-planner && uv run pytest -q
+    cd tools/nav-planner && uv run ruff check . && uv run ruff format --check .
     just validate-data
     cd tools/hvsim-data && uv run hvsim-data orbits --check --data ../../data
     cd tools/hvsim-data && uv run hvsim-data frame --check --data ../../data
+    just contracts
     just ui-check
 
 # UI dev server (Vite); proxies the API to {{base_url}}.
@@ -159,7 +180,7 @@ validate-data:
 # deployed host (HVSIM_HOST:PORT, like `fleet`/`health`); pass a base to override
 # (e.g. `just shakedown http://localhost:4667` for a local dev server). The target
 # needs HVSIM_UNIVERSE_DB; the `?at=` clock sweep needs HVSIM_DEV_CLOCK=1 (403s in prod).
-shakedown base=("http://" + host + ":" + port):
+shakedown base=base_url:
     cd tools/nav-planner && uv run python ../../tools/shakedown.py {{base}} ../../build/universe.db
 
 # Markdown snapshot of the compiled artifact (seeds galaxy-changelog entries).
@@ -181,6 +202,17 @@ plan ship="hms-nike-bc-562" fromsys="sol" frombody="earth" tosys="yeltsins-star"
     cd tools/nav-planner && uv run nav-plan --db ../../build/universe.db \
         --ship {{ship}} --from-system {{fromsys}} --from-body {{frombody}} \
         --to-system {{tosys}} --to-body {{tobody}}
+
+# Compile data/ into build/universe.db without touching data/ (the gate's build; the
+# golden-state test runs against it). Use compile-data to also fill orbits/frame.
+artifact:
+    cd tools/hvsim-data && uv run hvsim-data compile --data ../../data \
+        --schema ../../contracts/universe-artifact/schema.sql --out ../../build/universe.db
+
+# Regenerate the golden-state parity file (engine/tests/golden/parity.json) from the
+# compiled artifact. Review the diff: it is every engine output that changed.
+golden: artifact
+    cd engine && uv run golden-dump ../build/universe.db
 
 # Fill orbits + place systems (both write data/: commit the result), validate, and
 # compile data/ JSON into the read-only SQLite universe artifact (build/universe.db).

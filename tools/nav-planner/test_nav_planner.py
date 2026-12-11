@@ -64,10 +64,12 @@ def artifact_path(tmp_path) -> str:
         "('warbird','Warbird','TSN','BC',600,7,0.6,0,1),('hauler','Hauler',NULL,NULL,200,4,0.5,0,1)"
     )
     con.execute(
-        "INSERT INTO ships (id,name,class_id,transponder,canon) VALUES ('war','War','warbird','1.1.1',1)"
+        "INSERT INTO ships (id,name,class_id,transponder,canon) "
+        "VALUES ('war','War','warbird','1.1.1',1)"
     )
     con.execute(
-        "INSERT INTO ships (id,name,class_id,transponder,canon) VALUES ('haul','Haul','hauler','1.2.1',1)"
+        "INSERT INTO ships (id,name,class_id,transponder,canon) "
+        "VALUES ('haul','Haul','hauler','1.2.1',1)"
     )
     con.execute(
         "INSERT INTO transit_model (id,formula,coeff_a,coeff_b,buffer_normal_s,buffer_emergency_s,"

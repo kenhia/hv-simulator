@@ -127,9 +127,13 @@ def routing_table(graph: RouteGraph, k: float, origin: str) -> dict[str, tuple[s
         edges: list[tuple[str, str, float]] = [
             (nb, WORMHOLE, graph.buffer_s) for nb in graph.wormhole_adj.get(node, ())
         ]
-        for nb in graph.systems:  # hyper edges (all pairs)
-            if nb != node:
-                edges.append((nb, HYPER, (graph.distance_ly(node, nb) or 0.0) * k))
+        for nb in graph.systems:  # hyper edges (all pairs of *placed* systems)
+            d_ly = graph.distance_ly(node, nb)
+            # An unplaced system (a wormhole terminus with no coordinates) has no
+            # hyper edges: it is reachable and leavable only by wormhole. Defaulting
+            # the distance to 0 made it a free teleport hub (Sprint 044).
+            if nb != node and d_ly is not None:
+                edges.append((nb, HYPER, d_ly * k))
         for nb, mode, w in edges:
             nd = d + w + (HYPER_LEG_OVERHEAD_S if mode == HYPER else 0.0)
             if nd < dist.get(nb, math.inf):

@@ -66,14 +66,16 @@ def render(u: Universe) -> str:
     header = "  T+      " + "".join(f"{name} ({key}){'':<6}" for name, key in labels)
     lines.append(header)
 
-    last_open = max(q.t_end for q in queues)
+    opens = [q.t_end for q in queues]
+    assert all(t is not None for t in opens), "resolve_fleet closes every queue"
+    last_open = max(t for t in opens if t is not None)
     step = max(int((last_open - DEPART).total_seconds() / 10) // 60 * 60, 60)
     when = DEPART
     while when <= last_open:
         cells = []
         for sim, q in zip(sims, queues, strict=True):
             st = sim.state(when)
-            if st.phase == "queued":
+            if st.phase == "queued" and q.t_end is not None:
                 cells.append(f"#{st.queue_position:<2d} transit in {_mmss(q.t_end - when)}   ")
             else:
                 cells.append("-- transited --        ")

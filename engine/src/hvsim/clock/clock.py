@@ -9,9 +9,11 @@ through a SimClock.
 Minimal for Sprint 002 (the ephemeris CLI's "now" goes through it); jump/rate
 mutation helpers arrive with the flight-plan sprint that needs them.
 
-Since Sprint 013 the clock also carries the **Post Diaspora (PD) calendar**: the
-sim epoch instant is labelled a PD year (default **1890 PD**, the decided sim
-epoch), and PD years are counted in Terran years (365.25 days). This is a pure
+Since Sprint 013 the clock also carries the **Post Diaspora (PD) calendar**: a
+fixed absolute instant, :data:`PD_ANCHOR`, is labelled a PD year (default **1890
+PD**, the decided sim epoch), and PD years are counted in Terran years (365.25
+days). The anchor is a constant, not the process start: until Sprint 044 it was
+``sim_epoch``, so every restart (and every dev jump) reset the date to 1890.0. This is a pure
 labelling of the sim timeline — it does not change ``now()``; it lets the engine
 report and accept times in PD. Sol still tracks the real JPL ephemeris (artistic
 license), so the wall-clock instant and its PD label are deliberately decoupled.
@@ -25,6 +27,9 @@ from datetime import UTC, datetime, timedelta
 # A Terran year — the unit PD years are counted in.
 T_YEAR = timedelta(days=365.25)
 
+# The absolute instant labelled ``pd_epoch_year`` (1890.0 PD by default).
+PD_ANCHOR = datetime(2026, 1, 1, tzinfo=UTC)
+
 
 def _real_now() -> datetime:
     return datetime.now(UTC)
@@ -34,14 +39,15 @@ def _real_now() -> datetime:
 class SimClock:
     """Maps real time to sim time: ``sim_epoch + (real_now - real_epoch) * rate``.
 
-    With all defaults this is an ordinary real-time UTC clock whose epoch instant
-    reads as 1890 PD.
+    With all defaults this is an ordinary real-time UTC clock; the PD calendar reads
+    ``pd_epoch_year`` at the fixed :data:`PD_ANCHOR`, whatever the epoch or rate.
     """
 
     rate: float = 1.0
     sim_epoch: datetime | None = None
     real_epoch: datetime | None = None
-    pd_epoch_year: float = 1890.0  # PD year that ``sim_epoch`` represents
+    pd_epoch_year: float = 1890.0  # PD year that ``pd_anchor`` represents
+    pd_anchor: datetime = PD_ANCHOR
 
     def __post_init__(self) -> None:
         if self.real_epoch is None:
@@ -74,18 +80,17 @@ class SimClock:
         self._reanchor(self.now() + delta)
 
     # -- PD calendar ---------------------------------------------------------
-    # PD years count Terran years from the epoch: the ``sim_epoch`` instant is
-    # ``pd_epoch_year`` PD, and each T_YEAR of sim time is +1.0 PD year.
+    # PD years count Terran years from the fixed anchor: the ``pd_anchor`` instant
+    # is ``pd_epoch_year`` PD, and each T_YEAR of sim time is +1.0 PD year. Neither
+    # a restart nor a dev jump moves it.
 
     def to_pd(self, when: datetime) -> float:
         """The PD year of an absolute sim instant ``when``."""
-        assert self.sim_epoch is not None
-        return self.pd_epoch_year + (when - self.sim_epoch) / T_YEAR
+        return self.pd_epoch_year + (when - self.pd_anchor) / T_YEAR
 
     def from_pd(self, pd_year: float) -> datetime:
         """The absolute sim instant for a PD year (inverse of :meth:`to_pd`)."""
-        assert self.sim_epoch is not None
-        return self.sim_epoch + (pd_year - self.pd_epoch_year) * T_YEAR
+        return self.pd_anchor + (pd_year - self.pd_epoch_year) * T_YEAR
 
     def pd_now(self) -> float:
         """The current sim time as a PD year."""

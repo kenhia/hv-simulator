@@ -45,7 +45,7 @@ export const fetchSystems = () => getJSON<System[]>('/systems');
 export const fetchWormholes = () => getJSON<WormholeLink[]>('/wormholes');
 export const fetchJunctions = () => getJSON<Junction[]>('/junctions');
 
-// A nation as the engine serves it from the artifact (contract v0.6.0): the UI's
+// A nation as the engine serves it from the artifact (contract v0.6.0+): the UI's
 // nation names and map colours come from data/nations, not from tables in here.
 export interface Nation {
   id: string;

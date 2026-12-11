@@ -225,6 +225,15 @@ normal     : Box–Muller on uniforms n, n+1 (consumes 2)       -- cos branch on
 exponential: -ln(1 - uniform)
 ```
 
+As implemented (slice 3, `engine/src/hvsim/rng.py`, pinned by
+`engine/tests/test_rng.py`): the Box–Muller radius is
+`sqrt(-2 ln(1 - u1)) * cos(2 pi u2)` — `1 - u1` rather than `u1`, so a zero
+draw cannot reach `ln(0)`, matching the exponential. A port must use the same
+form. Until the junction-owned phantom process (§6.6) exists, the Python
+engine still samples phantom traffic per real ship, on stream
+`"junction:<junction_id>/ship:<transponder>"`; that stream name dies with the
+per-ship model and is part of the queue-depth intended break.
+
 SHA-256 is chosen over a faster mixer because both languages have it in the
 standard toolset, the layover hash already uses it (`route/repeat.py`), and
 the event rate (§12) makes speed irrelevant. Each stream's counter `n` is
@@ -440,7 +449,7 @@ enter the same queue*):
 
   **Why `s = buffer_normal_s` and not the mean of `interval(M)`.** The
   service actually applied is `interval(M) = max(tau(M), buffer_normal_s)`
-  over the phantom mass draw. With the artifact's values (contract v0.6.0:
+  over the phantom mass draw. With the artifact's values (contract v0.6.0, unchanged in v0.7.0:
   `coeff_a = 0.01684`, `coeff_b = 6.9e-13`, `buffer_normal_s = 300`), `tau`
   reaches the buffer only at **M ≈ 1.82e7 t**. The phantom mass is lognormal
   with median 3.0e6 t and sigma 0.6, so that is z ≈ 3.0: **P(tau > buffer)
@@ -685,7 +694,7 @@ Every segment the engine sends, committed or forecast, has one shape:
 {
   "log_seq": 812345,
   "clock": { "epoch_wall": "...", "epoch_sim_us": 0, "rate": 1.0 },
-  "universe_version": "0.6.0",
+  "universe_version": "0.7.0",
   "ships": [ { "transponder": "...", "state": "queued", "route_gen": 4, "segments": [...] } ],
   "junctions": [ { "id": "...", "paused": false, "busy_until_us": null,
                    "queue": [ { "entrant": "1.12.3", "position": 1, "arrived_us": 0 } ] } ]

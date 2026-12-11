@@ -1,4 +1,4 @@
-"""Ephemeris validation.
+"""Ephemeris validation — Sol, read from the universe artifact (Sprint 044).
 
 Two kinds of checks:
 
@@ -18,7 +18,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from hvsim.ephemeris import AU_M, PLANET_NAMES, heliocentric_position
+from _sol import SOL_PLANETS, sol_position
+from hvsim.ephemeris import AU_M
 
 # JPL Horizons state vectors (AU), heliocentric ecliptic J2000, fetched 2026-06-13.
 # Timescale is TDB; TDB-UTC (~69 s) is ~1e-5 AU, well inside tolerance.
@@ -79,8 +80,8 @@ def _at(iso: str) -> datetime:
 
 
 def _position_au(body: str, when: datetime) -> tuple[float, float, float]:
-    x, y, z = heliocentric_position(body, when)
-    return (x / AU_M, y / AU_M, z / AU_M)
+    p = sol_position(body, when)
+    return (p.x / AU_M, p.y / AU_M, p.z / AU_M)
 
 
 @pytest.mark.parametrize(
@@ -93,7 +94,7 @@ def test_matches_horizons(body: str, iso: str, ref: tuple[float, float, float]) 
     assert error_au < TOL_AU[body], f"{body} @ {iso}: {error_au:.5f} AU from Horizons"
 
 
-@pytest.mark.parametrize("body", sorted(PLANET_NAMES))
+@pytest.mark.parametrize("body", sorted(SOL_PLANETS))
 def test_distance_within_orbit_band(body: str) -> None:
     peri, apo = PERI_APO[body]
     r = math.dist(_position_au(body, _at("2026-01-01T00:00:00Z")), (0.0, 0.0, 0.0))
@@ -111,15 +112,15 @@ def test_earth_perihelion_then_aphelion() -> None:
 
 def test_deterministic() -> None:
     when = _at("2027-05-05T12:00:00Z")
-    assert heliocentric_position("jupiter", when) == heliocentric_position("jupiter", when)
+    assert sol_position("jupiter", when) == sol_position("jupiter", when)
 
 
 def test_naive_datetime_treated_as_utc() -> None:
     naive = datetime(2026, 1, 1)  # intentional naive datetime: should be read as UTC
     aware = datetime(2026, 1, 1, tzinfo=UTC)
-    assert heliocentric_position("mars", naive) == heliocentric_position("mars", aware)
+    assert sol_position("mars", naive) == sol_position("mars", aware)
 
 
 def test_unknown_body_raises() -> None:
     with pytest.raises(ValueError, match="unknown body"):
-        heliocentric_position("pluto", _at("2026-01-01T00:00:00Z"))
+        sol_position("pluto", _at("2026-01-01T00:00:00Z"))

@@ -64,9 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     for tp, label, origin, stops, (lo, hi) in LOOPS:
         origin_doc = {"system": origin[0], "body": origin[1]}
         # A cycle is the itinerary plus the leg home, so plan the whole round trip.
-        waypoints = [
-            {"system": s, "body": b, "layover_s": lo * 3600} for s, b in [*stops, origin]
-        ]
+        waypoints = [{"system": s, "body": b, "layover_s": lo * 3600} for s, b in [*stops, origin]]
         try:
             plan = _req(
                 "POST", f"{base}/plan", {"ship": tp, "origin": origin_doc, "waypoints": waypoints}

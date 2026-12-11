@@ -1,0 +1,25 @@
+# The validation gate on every push and PR: exactly `just check`.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - uses: extractions/setup-just@v3
+      - name: Install UI dependencies
+        run: npm ci
+        working-directory: ui
+      - name: just check
+        run: just check

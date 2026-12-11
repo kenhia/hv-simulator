@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from hvsim.ephemeris import AU_M
 from hvsim.kinematics import SPEED_OF_LIGHT, Vec3
 
@@ -49,3 +51,8 @@ def human_duration(seconds: float) -> str:
         parts.append(f"{hours}h")
     parts.append(f"{minutes}m")
     return " ".join(parts)
+
+
+def as_utc(dt: datetime) -> datetime:
+    """Attach UTC to a naive datetime (SQLite drops tzinfo on store)."""
+    return dt if dt.tzinfo is not None else dt.replace(tzinfo=UTC)

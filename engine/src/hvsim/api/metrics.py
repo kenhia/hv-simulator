@@ -3,7 +3,9 @@
 A fresh ``CollectorRegistry`` is built per scrape from the supplied ship states,
 so there is no module-global mutation and no stale series — the scrape is a pure
 render of "where is everything now". The state itself is computed analytically
-upstream (same path as ``/ships``); nothing here runs a loop.
+upstream (the same ``state_out`` path as ``/fleet/{transponder}/state``); nothing
+here runs a loop. Speeds are **real** speeds: a ship in hyper reports its apparent
+velocity on the API, which the band multiplier is divided back out of here.
 """
 
 from __future__ import annotations
@@ -17,7 +19,15 @@ from .schemas import StateOut
 __all__ = ["CONTENT_TYPE_LATEST", "render"]
 
 # Phases we always emit a count for (so panels don't gap when a phase is empty).
-_PHASES = ("idle", "predeparture", "transit", "layover", "arrived")
+_PHASES = (
+    "predeparture",
+    "transit",
+    "layover",
+    "hyper_cruise",
+    "queued",
+    "wormhole_transit",
+    "arrived",
+)
 
 
 def render(
@@ -25,9 +35,9 @@ def render(
     when: datetime,
     rate: float,
     bodies_total: int,
-    junctions: list[tuple[str, int, float]] = (),
+    junctions: list[tuple[str, int, float]] | None = None,
 ) -> bytes:
-    """Render Prometheus exposition for the fleet. ``states`` is (ship_id, name, state).
+    """Render Prometheus exposition for the fleet. ``states`` is (transponder, name, state).
 
     ``junctions`` is (junction_id, queue_depth, longest_wait_s) per junction with a
     traffic knob — the Sprint-020 queue time-series for Grafana.
@@ -65,8 +75,9 @@ def render(
 
     phase_counts: dict[str, int] = dict.fromkeys(_PHASES, 0)
     for ship_id, name, st in states:
-        speed_c.labels(ship_id, name).set(st.velocity.fraction_c)
-        speed_kms.labels(ship_id, name).set(st.velocity.speed_km_s)
+        mult = st.band.velocity_multiplier if st.band else 1.0
+        speed_c.labels(ship_id, name).set(st.velocity.fraction_c / mult)
+        speed_kms.labels(ship_id, name).set(st.velocity.speed_km_s / mult)
         pct.labels(ship_id, name).set(st.percent_complete or 0.0)
         dist.labels(ship_id, name).set(st.distance_to_destination_km or 0.0)
         eta_s = max(0.0, (st.eta - when).total_seconds()) if st.eta else 0.0
@@ -92,7 +103,7 @@ def render(
         ["junction"],
         registry=reg,
     )
-    for junction_id, depth, wait_s in junctions:
+    for junction_id, depth, wait_s in junctions or ():
         queue_depth.labels(junction_id).set(depth)
         queue_wait.labels(junction_id).set(wait_s)
 

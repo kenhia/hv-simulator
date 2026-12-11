@@ -86,6 +86,10 @@ class CompiledRoute:
     segments: list[Segment] = field(default_factory=list)
     final_system: str | None = None
     final_body: str | None = None
+    # Missing data the compiler had to paper over (Sprint 044, E6): a body it could
+    # not place (flown to the star centre) or a star with no hyper limit (a
+    # zero-length run-out). Empty on a route the artifact fully supports.
+    warnings: tuple[str, ...] = ()
 
     @property
     def depart_at(self) -> datetime:
@@ -134,8 +138,32 @@ def compile_route(route: Route, u: Universe) -> CompiledRoute:  # noqa: C901 - l
     hyper_accel = accel * mult
     hyper_vcap = real_v * SPEED_OF_LIGHT * mult
 
+    warnings: list[str] = []
+
+    def warn(msg: str) -> None:
+        if msg not in warnings:
+            warnings.append(msg)
+
+    def check_body(sys_id: str, body: str) -> None:
+        if resolve_position(u, sys_id, body, route.depart_at) is None:
+            warn(
+                f"{sys_id}/{body}: no placeable position (unknown body or no determined orbit)"
+                " -- flown to the star centre"
+            )
+
+    def limit_lmin(sys_id: str) -> float:
+        lmin = u.hyper_limit_lmin(sys_id)
+        if lmin is None:
+            warn(f"{sys_id}: no hyper limit -- the run-out/approach is zero-length")
+            return 0.0
+        return lmin
+
     when = route.depart_at
     system = route.origin_system
+    check_body(system, route.origin_body)
+    for leg in route.legs:
+        if leg.to_body is not None:
+            check_body(leg.to_system, leg.to_body)
     pos = resolve(system, route.origin_body, when)
     segments: list[Segment] = []
     seq = 0
@@ -158,7 +186,7 @@ def compile_route(route: Route, u: Universe) -> CompiledRoute:  # noqa: C901 - l
             # 1. Run out past the origin star's hyper limit (n-space impeller leg;
             #    NOT a band "climb"). Brachistochrone -> arrives within the
             #    alpha-translation 0.3c ceiling. Per-ship max band: Sprint 015.
-            limit_m = (u.hyper_limit_lmin(system) or 0.0) * LMIN_M
+            limit_m = limit_lmin(system) * LMIN_M
             direction = pos.unit() if pos.norm() > 0.0 else _ZAXIS
             limit_point = direction * max(limit_m, pos.norm())
             run_out = Trajectory.between(pos, limit_point, accel, v_cap)
@@ -192,7 +220,7 @@ def compile_route(route: Route, u: Universe) -> CompiledRoute:  # noqa: C901 - l
 
             # 3. Approach: n-space leg in from the destination's hyper limit to
             #    the target body (again, not a band "descent").
-            limit_m = (u.hyper_limit_lmin(system) or 0.0) * LMIN_M
+            limit_m = limit_lmin(system) * LMIN_M
             if leg.to_body is not None:
                 target0 = resolve(system, leg.to_body, when)
                 entry = (target0.unit() if target0.norm() > 0.0 else _ZAXIS) * limit_m
@@ -275,7 +303,9 @@ def compile_route(route: Route, u: Universe) -> CompiledRoute:  # noqa: C901 - l
             when, pos = end, resolve(system, leg.to_body, end)
 
     final_body = next((leg.to_body for leg in reversed(route.legs) if leg.to_body), None)
-    return CompiledRoute(route, segments, final_system=system, final_body=final_body)
+    return CompiledRoute(
+        route, segments, final_system=system, final_body=final_body, warnings=tuple(warnings)
+    )
 
 
 # -- The fleet queue resolver (Phase 2c) ---------------------------------------
@@ -383,8 +413,7 @@ def resolve_fleet_junctions(
             segs[ri][si] = replace(seg, queue_ahead=ahead)
 
     routes = [
-        CompiledRoute(c.route, route_segs, final_system=c.final_system, final_body=c.final_body)
-        for (c, _), route_segs in zip(items, segs, strict=True)
+        replace(c, segments=route_segs) for (c, _), route_segs in zip(items, segs, strict=True)
     ]
     servers = {jid: s for jid, s in built.items() if s is not None}
     return routes, servers

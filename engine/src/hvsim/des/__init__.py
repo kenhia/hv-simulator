@@ -6,7 +6,7 @@ active segment analytically — preserving Phase 1's zero-drift, no-loop, fully
 reproducible behaviour while structurally admitting the resolver-fixed,
 open-ended boundaries the Phase 2c wormhole queue needs.
 
-The math libraries (``ephemeris``, ``kinematics``) are unchanged inputs; this
+The math libraries (``kinematics``, the artifact's orbit math) are unchanged inputs; this
 package owns only the event model and the replay.
 """
 
@@ -15,9 +15,9 @@ from .event import Event, EventQueue
 from .model import (
     SEGMENT_KINDS,
     BodyResolver,
+    NoBodyResolver,
     OpenEndedSegment,
     UnknownSegmentKind,
-    body_position,
     evaluate,
     segment_end,
 )
@@ -33,7 +33,7 @@ __all__ = [
     "ShipState",
     "Simulation",
     "UnknownSegmentKind",
-    "body_position",
+    "NoBodyResolver",
     "evaluate",
     "segment_end",
 ]

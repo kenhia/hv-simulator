@@ -1,7 +1,13 @@
--- Universe artifact — compiled SQLite schema (CONTRACT v0.6.0)
+-- Universe artifact — compiled SQLite schema (CONTRACT v0.7.0)
 -- This first line is the ONE place the contract version is written: the compiler
 -- reads it into schema_meta.version, and the engine refuses an artifact whose
 -- version differs from the one it was built against (tests pin the two together).
+-- v0.7.0 (Sprint 044): Sol is an ordinary authored system (data/systems/sol-system.json)
+--   instead of a compiler stub + an engine special case. bodies gains six nullable
+--   per-Julian-century element rates (*_cy) so a body can carry JPL-style
+--   J2000-plus-rate elements: when l_deg_cy is set the engine propagates every
+--   element linearly and takes the mean motion from l_deg_cy, ignoring period_days.
+--   Additive columns only.
 -- v0.6.0 (Sprint 042): nations gains short_name + color (the UI's nation names and
 --   map colours, served from data instead of hard-coded twice in the UI);
 --   ship_classes gains warship (the one warship rule, computed by the compiler:
@@ -121,6 +127,13 @@ CREATE TABLE bodies (
     long_peri_deg   REAL,
     long_node_deg   REAL,
     period_days     REAL,
+    -- Linear rates per Julian century from J2000 (v0.7.0; NULL = fixed elements).
+    a_au_cy         REAL,
+    e_cy            REAL,
+    i_deg_cy        REAL,
+    l_deg_cy        REAL,
+    long_peri_deg_cy REAL,
+    long_node_deg_cy REAL,
     valid_from_pd   INTEGER,
     valid_to_pd     INTEGER
 );

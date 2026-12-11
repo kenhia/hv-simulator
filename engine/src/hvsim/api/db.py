@@ -1,18 +1,20 @@
 """SQLAlchemy models and engine setup (SQLite).
 
-Tables: ships, flight_plans, waypoints, and the compiled segments. A segment row
-holds either a transit's trajectory floats (origin/direction/profile) or, for a
-layover, the body the ship is docked at. Storing the compiled segments is what
-lets a state query be a pure lookup + one kinematics eval — see
-``serialize.py`` for the row <-> domain mapping.
+One table: ``routes``, the filed galaxy routes. Each row stores the filed
+document verbatim and is recompiled against the universe artifact on read.
+
+The Phase 1 tables (``ships``, ``flight_plans``, ``waypoints``, ``segments``) were
+removed in Sprint 044. A database created before then still holds them, empty;
+nothing reads them and nothing drops them.
 """
 
 from __future__ import annotations
 
+import logging
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, create_engine
+from sqlalchemy import DateTime, Index, String, create_engine, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
@@ -25,78 +27,37 @@ def _new_id() -> str:
     return uuid.uuid4().hex
 
 
-class ShipRow(Base):
-    __tablename__ = "ships"
-
-    id: Mapped[str] = mapped_column(String, primary_key=True, default=_new_id)
-    name: Mapped[str] = mapped_column(String)
-    max_accel_g: Mapped[float] = mapped_column(Float)
-    max_velocity_c: Mapped[float] = mapped_column(Float)
-    home_body: Mapped[str] = mapped_column(String, default="earth")
-    status: Mapped[str] = mapped_column(String, default="idle")
-    created_at: Mapped[datetime] = mapped_column(DateTime)
-
-
-class FlightPlanRow(Base):
-    __tablename__ = "flight_plans"
-
-    id: Mapped[str] = mapped_column(String, primary_key=True, default=_new_id)
-    ship_id: Mapped[str] = mapped_column(ForeignKey("ships.id"), index=True)
-    status: Mapped[str] = mapped_column(String, default="active")  # active|complete|aborted
-    origin: Mapped[str] = mapped_column(String)
-    depart_at: Mapped[datetime] = mapped_column(DateTime)
-    created_at: Mapped[datetime] = mapped_column(DateTime)
-
-
-class WaypointRow(Base):
-    __tablename__ = "waypoints"
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    flight_plan_id: Mapped[str] = mapped_column(ForeignKey("flight_plans.id"), index=True)
-    seq: Mapped[int] = mapped_column(Integer)
-    body: Mapped[str] = mapped_column(String)
-    layover_s: Mapped[float] = mapped_column(Float, default=0.0)
-
-
-class SegmentRow(Base):
-    __tablename__ = "segments"
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    flight_plan_id: Mapped[str] = mapped_column(ForeignKey("flight_plans.id"), index=True)
-    seq: Mapped[int] = mapped_column(Integer)
-    kind: Mapped[str] = mapped_column(String)  # transit|layover
-    t_start: Mapped[datetime] = mapped_column(DateTime)
-    t_end: Mapped[datetime] = mapped_column(DateTime)
-
-    body: Mapped[str | None] = mapped_column(String, nullable=True)  # layover
-
-    # Transit trajectory (SI). Nullable because layover rows omit them.
-    origin_x: Mapped[float | None] = mapped_column(Float, nullable=True)
-    origin_y: Mapped[float | None] = mapped_column(Float, nullable=True)
-    origin_z: Mapped[float | None] = mapped_column(Float, nullable=True)
-    dir_x: Mapped[float | None] = mapped_column(Float, nullable=True)
-    dir_y: Mapped[float | None] = mapped_column(Float, nullable=True)
-    dir_z: Mapped[float | None] = mapped_column(Float, nullable=True)
-    prof_distance: Mapped[float | None] = mapped_column(Float, nullable=True)
-    prof_accel: Mapped[float | None] = mapped_column(Float, nullable=True)
-    prof_v_max: Mapped[float | None] = mapped_column(Float, nullable=True)
-    prof_v_peak: Mapped[float | None] = mapped_column(Float, nullable=True)
-    prof_t_accel: Mapped[float | None] = mapped_column(Float, nullable=True)
-    prof_t_coast: Mapped[float | None] = mapped_column(Float, nullable=True)
-
-
 class RouteRow(Base):
     """A filed multi-mode galaxy route, addressed by ship transponder.
 
     Stores the filed-route JSON verbatim; state queries recompile it against the
     universe artifact (deterministic), so no per-segment rows are needed.
+
+    ``status`` is ``active`` (the ship's current route), ``superseded`` (replaced by
+    a later filing) or ``aborted``. An arrived one-shot route **stays active**: it is
+    the ship's record of where it is (the board shows it ``arrived``, the planner
+    pre-fills its origin from it) until the next filing supersedes it. So the active
+    set is bounded by the number of ships. (The schema used to declare a
+    ``complete`` status that nothing wrote; the event-model engine replaces this
+    lifecycle, spec §9.)
+
+    At most one route per transponder is active: a partial unique index enforces
+    it, so two concurrent filings cannot both land (Sprint 044, E5).
     """
 
     __tablename__ = "routes"
+    __table_args__ = (
+        Index(
+            "uq_routes_active_transponder",
+            "transponder",
+            unique=True,
+            sqlite_where=text("status = 'active'"),
+        ),
+    )
 
     id: Mapped[str] = mapped_column(String, primary_key=True, default=_new_id)
     transponder: Mapped[str] = mapped_column(String, index=True)  # ship identity
-    status: Mapped[str] = mapped_column(String, default="active")  # active|complete|aborted
+    status: Mapped[str] = mapped_column(String, default="active")  # active|superseded|aborted
     filed_json: Mapped[str] = mapped_column(String)  # the filed-route document
     depart_at: Mapped[datetime] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime)
@@ -108,8 +69,38 @@ def make_engine(database_url: str) -> Engine:
     return create_engine(database_url, connect_args=connect_args)
 
 
+log = logging.getLogger(__name__)
+
+
 def init_db(engine: Engine) -> None:
+    """Create the tables, and the one-active-route index on a database that predates it.
+
+    ``create_all`` adds an index only when it creates the table, so an existing
+    ``routes`` table gets it here. If the old check-then-insert race ever left a
+    transponder with two active rows, every one but the newest is marked
+    ``superseded`` first -- exactly what a sequential re-file would have done.
+    """
     Base.metadata.create_all(engine)
+    with engine.begin() as con:
+        dups = con.execute(
+            text(
+                "SELECT id, transponder FROM routes r WHERE status = 'active' AND EXISTS ("
+                "SELECT 1 FROM routes n WHERE n.transponder = r.transponder "
+                "AND n.status = 'active' AND (n.created_at > r.created_at "
+                "OR (n.created_at = r.created_at AND n.id > r.id)))"
+            )
+        ).all()
+        for route_id, transponder in dups:
+            log.warning("superseding duplicate active route %s for %s", route_id, transponder)
+            con.execute(
+                text("UPDATE routes SET status = 'superseded' WHERE id = :id"), {"id": route_id}
+            )
+        con.execute(
+            text(
+                "CREATE UNIQUE INDEX IF NOT EXISTS uq_routes_active_transponder "
+                "ON routes (transponder) WHERE status = 'active'"
+            )
+        )
 
 
 def make_session_factory(engine: Engine) -> sessionmaker:

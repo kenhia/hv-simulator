@@ -1,31 +1,10 @@
-"""flightplan — compile filed flight plans into absolute-time Segment rows.
+"""flightplan — the ship's performance envelope (:class:`Ship`).
 
-Turns ordered waypoints + layovers into a sequence of closed-form trajectory
-segments, then executes them on the discrete-event core (:mod:`hvsim.des`) so
-``state_at`` is an event replay plus one kinematics evaluation. In-memory domain
-objects for now; persistence arrives with the API sprint (M4).
+The Phase 1 Sol-only plan compiler that lived here was removed in Sprint 044:
+every route, in-system or interstellar, compiles through :mod:`hvsim.route`
+against the universe artifact (Sol included).
 """
 
-from .plan import (
-    CompiledPlan,
-    FlightPlan,
-    Segment,
-    ShipState,
-    Waypoint,
-    compile_plan,
-    simulation_for,
-    state_at,
-)
 from .ship import Ship
 
-__all__ = [
-    "CompiledPlan",
-    "FlightPlan",
-    "Segment",
-    "Ship",
-    "ShipState",
-    "Waypoint",
-    "compile_plan",
-    "simulation_for",
-    "state_at",
-]
+__all__ = ["Ship"]

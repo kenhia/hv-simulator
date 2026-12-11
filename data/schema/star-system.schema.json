@@ -560,6 +560,39 @@
             "string",
             "null"
           ]
+        },
+        "rates_per_century": {
+          "type": "object",
+          "description": "Linear element rates per Julian century from J2000 (JPL approximate-elements form). When present, the engine propagates every element and uses L_deg's rate as the mean motion, ignoring period_days.",
+          "required": [
+            "a_au",
+            "e",
+            "i_deg",
+            "L_deg",
+            "long_peri_deg",
+            "long_node_deg"
+          ],
+          "properties": {
+            "a_au": {
+              "type": "number"
+            },
+            "e": {
+              "type": "number"
+            },
+            "i_deg": {
+              "type": "number"
+            },
+            "L_deg": {
+              "type": "number"
+            },
+            "long_peri_deg": {
+              "type": "number"
+            },
+            "long_node_deg": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

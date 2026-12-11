@@ -9,6 +9,26 @@ Maintained by the `expand-galaxy` skill: every expansion appends an entry.
 
 ---
 
+## 2026-12-11 — Sol becomes an authored system (Sprint 044, contract v0.7.0)
+
+No new systems or ships. **Sol** used to be a compiler stub that the engine
+special-cased with its own hard-coded JPL tables; it is now
+`data/systems/sol-system.json` like every other built system: star `sol` (G2),
+the eight planets with their JPL J2000 elements **and per-century rates**
+(`rates_per_century`, a new optional orbit field), Titan as a moon of Saturn,
+and `titan-station` riding Titan. The artifact's `bodies` table gained six rate
+columns (`*_cy`), hence the contract bump to **v0.7.0**. Positions are
+unchanged: the golden dump came back bit-identical for every planet, and within
+2e-15 relative for Titan (now on the generic moon path).
+
+`hvsim-data validate` now warns about bodies the frame cannot place (five
+fabricated moons in Manticore and Yeltsin's Star have no orbit yet).
+
+Engine side, not data: phantom junction traffic now draws from the portable
+spec-§4 generator, so seeded queue depths changed once at this deploy.
+
+---
+
 ## 2026-12-11 — Data pipeline hardening (Sprint 042, contract v0.6.0)
 
 No new systems or ships. The dataset's **shape** changed, and the data is now
