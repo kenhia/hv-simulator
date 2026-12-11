@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hvsim.local/schema/nation.schema.json",
+  "title": "Honorverse Star Nation",
+  "description": "One nation (data/nations/<id>.json): its identity, its stable transponder nation code, and how the UI shows it. Later slices add per-junction control, alliances and ship affiliation here (korg #5299). Strict at the top level; lore and territory are narrative and stay open.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "name",
+    "short_name",
+    "code",
+    "color",
+    "canon"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "kind": {
+      "const": "star_nation"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "short_name": {
+      "type": "string",
+      "description": "Display name for boards and filters ('Manticore')."
+    },
+    "code": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 999,
+      "description": "Transponder nation code. NEVER renumber: transponders are identities. 0 is reserved for unaffiliated, 1 Sol, 2 Beowulf; others a hand-picked value in [42, 999]."
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "Map colour for this nation's ships."
+    },
+    "government": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "capital_system_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "capital_planet": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "capital_city": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "founded_pd": {
+      "type": [
+        "integer",
+        "string",
+        "null"
+      ],
+      "description": "Post-Diaspora year (or a canon phrase when only approximate)."
+    },
+    "succeeded_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "canon": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": "string"
+    },
+    "native_sentient_species": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "lore": {
+      "type": "object"
+    },
+    "territory": {
+      "type": "object"
+    },
+    "wiki_pages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^https?://"
+      }
+    },
+    "retrieved": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "canon": {
+      "type": "boolean",
+      "description": "true = established in canon; false = derived or fabricated by us."
+    }
+  }
+}

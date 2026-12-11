@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 
 from hvsim.api.app import create_app
 from hvsim.clock import SimClock
+from hvsim.universe import CONTRACT_VERSION, ContractMismatch
 
 DDL = pathlib.Path(__file__).resolve().parents[2] / "contracts" / "universe-artifact" / "schema.sql"
 
@@ -35,7 +36,7 @@ def artifact_path(tmp_path) -> str:
     db = tmp_path / "u.db"
     con = sqlite3.connect(db)
     con.executescript(DDL.read_text())
-    con.execute("INSERT INTO schema_meta (version) VALUES ('test')")
+    con.execute("INSERT INTO schema_meta (version) VALUES (?)", (CONTRACT_VERSION,))
 
     def system(sid, z):
         con.execute(
@@ -71,8 +72,8 @@ def artifact_path(tmp_path) -> str:
     )
     con.execute(
         "INSERT INTO ship_classes (id,name,navy,hull_classification,max_g,max_hyper_band,"
-        "real_cruise_velocity_c,mass_tons,code,canon) "
-        "VALUES ('warbird','Warbird','TSN','BC',600,7,0.6,2500000,1,1)"
+        "real_cruise_velocity_c,mass_tons,code,warship,canon) "
+        "VALUES ('warbird','Warbird','TSN','BC',600,7,0.6,2500000,1,1,1)"
     )
     con.execute(
         "INSERT INTO ships (id,name,class_id,hull_code,transponder,canon) "
@@ -374,7 +375,7 @@ def test_plan_errors(client: TestClient) -> None:
 def test_ship_catalog(client: TestClient) -> None:
     by = {s["transponder"]: s for s in client.get("/fleet/ships").json()}
     assert "1.1.1" in by and "1.1.2" in by
-    assert by["1.1.1"]["military"] is True  # warbird carries a navy
+    assert by["1.1.1"]["military"] is True  # warbird is a warship (ship_classes.warship)
     assert by["1.1.1"]["under_way"] is False and by["1.1.1"]["location_body"] is None  # idle
     # File a 1890 route; long after departure the ship has ARRIVED -> at rest at the
     # final body, NOT under way (the bug: a stale "active" row read as under way).
@@ -560,3 +561,46 @@ def test_the_memo_does_not_outlive_a_repeating_cycle(client: TestClient) -> None
     later = datetime(1890, 3, 1, tzinfo=UTC)  # many round trips downstream
     at_later = client.get("/fleet/1.1.1/state", params={"at": later.isoformat()}).json()
     assert at_later["cycle"] > 1
+
+
+# --- Sprint 042: contract guard + nations ------------------------------------
+
+
+def test_contract_version_matches_the_ddl() -> None:
+    """The engine's constant is pinned to the DDL's first line (the version's home)."""
+    first = DDL.read_text().splitlines()[0]
+    assert f"CONTRACT v{CONTRACT_VERSION}" in first
+
+
+def test_service_refuses_a_mismatched_artifact(artifact_path, tmp_path) -> None:
+    con = sqlite3.connect(artifact_path)
+    con.execute("UPDATE schema_meta SET version='0.0.1'")
+    con.commit()
+    con.close()
+    with pytest.raises(ContractMismatch, match="0.0.1"):
+        create_app(database_url=f"sqlite:///{tmp_path / 'x.db'}", universe_db=artifact_path)
+
+
+def test_nations_endpoint(artifact_path, tmp_path) -> None:
+    con = sqlite3.connect(artifact_path)
+    con.execute(
+        "INSERT INTO nations (id,name,short_name,code,color,canon) "
+        "VALUES ('star-kingdom','Star Kingdom','SK',347,'#ff6b6b',1)"
+    )
+    con.execute("INSERT INTO nations (id,name,code,canon) VALUES ('nameless','Nameless',9,1)")
+    con.commit()
+    con.close()
+    c = TestClient(
+        create_app(database_url=f"sqlite:///{tmp_path / 'n.db'}", universe_db=artifact_path)
+    )
+    got = {n["code"]: n for n in c.get("/nations").json()}
+    assert got[347] == {
+        "id": "star-kingdom",
+        "code": 347,
+        "name": "Star Kingdom",
+        "short_name": "SK",
+        "color": "#ff6b6b",
+    }
+    assert got[9]["short_name"] == "Nameless" and got[9]["color"] is None
+    bare = TestClient(create_app(database_url=f"sqlite:///{tmp_path / 'bare.db'}"))
+    assert bare.get("/nations").json() == []

@@ -22,8 +22,6 @@ def test_compiles_catalog(tmp_path) -> None:
     assert counts["ship_classes"] >= 1
 
     con = sqlite3.connect(out)
-    # schema_meta version recorded.
-    assert con.execute("SELECT version FROM schema_meta").fetchone()[0] == "0.5.0"
     # Ids are system-namespaced (no Sol/Manticore "titan" collision).
     bid = con.execute("SELECT id FROM bodies WHERE name='Manticore'").fetchone()[0]
     assert bid == "manticore:manticore"
@@ -89,63 +87,174 @@ def test_built_systems_point_at_authored_nations(tmp_path) -> None:
     con.close()
 
 
-def test_transponder_modified_and_validation(tmp_path) -> None:
-    """_assign_transponders derives modified from ovr_* and rejects missing codes."""
-    import pytest
+def _hyper() -> dict:
+    return {
+        "reference_cruise_c": {"warship": 0.6, "merchant": 0.5},
+        "class_defaults": {
+            "max_band": {
+                "warship": 6,
+                "warship_by_hull_prefix": {"BC": 7},
+                "merchant": 4,
+                "liner": 5,
+            }
+        },
+    }
 
+
+def test_transponders_and_modified_bit(tmp_path) -> None:
+    """Codes are read off the records; modified derives from ovr_*."""
     from hvsim_data.compile import _assign_transponders
 
     con = sqlite3.connect(tmp_path / "t.db")
     con.executescript(DDL.read_text())
-    con.execute("INSERT INTO nations (id,name,canon) VALUES ('n','N',1)")
+    con.execute("INSERT INTO nations (id,name,code,canon) VALUES ('n','N',42,1)")
     con.execute(
-        "INSERT INTO ship_classes (id,name,affiliation_nation_id,canon) VALUES ('c','C','n',1)"
+        "INSERT INTO ship_classes (id,name,affiliation_nation_id,code,canon) "
+        "VALUES ('c','C','n',3,1)"
     )
-    con.execute("INSERT INTO ships (id,name,class_id,canon) VALUES ('s1','S1','c',1)")
-    con.execute("INSERT INTO ships (id,name,class_id,ovr_max_g,canon) VALUES ('s2','S2','c',999,1)")
-    codes = {"nations": {"n": 42}, "classes": {"c": 3}}
-    _assign_transponders(con, codes)
+    con.execute("INSERT INTO ships (id,name,class_id,hull_code,canon) VALUES ('s1','S1','c',1,1)")
+    con.execute(
+        "INSERT INTO ships (id,name,class_id,hull_code,ovr_max_g,canon) "
+        "VALUES ('s2','S2','c',2,999,1)"
+    )
+    _assign_transponders(con)
     rows = dict(con.execute("SELECT id, transponder FROM ships").fetchall())
-    assert rows["s1"] == "42.3.1" and rows["s2"] == "42.3.2"
+    assert rows == {"s1": "42.3.1", "s2": "42.3.2"}
     mods = dict(con.execute("SELECT id, modified FROM ships").fetchall())
-    assert mods["s1"] == 0 and mods["s2"] == 1  # s2 has an override
-
-    # A nation without a registered code is a build error.
-    con.execute("INSERT INTO nations (id,name,canon) VALUES ('m','M',1)")
-    with pytest.raises(ValueError, match="no transponder code"):
-        _assign_transponders(con, codes)
+    assert mods == {"s1": 0, "s2": 1}  # s2 has an override
     con.close()
 
 
 def test_singleton_class_for_classless_ship(tmp_path) -> None:
     """A ship filed without a class gets an auto-created singleton class."""
-
-    from hvsim_data.compile import _load_ship_classes, _load_ships
+    from hvsim_data.compile import _assign_transponders, _load_ships
 
     con = sqlite3.connect(tmp_path / "s.db")
     con.executescript(DDL.read_text())
-    _load_ship_classes(con, {"classes": []})
-    _load_ships(con, {"ships": [{"id": "lone-ship", "name": "Lone Ship"}]})
-    row = con.execute("SELECT class_id FROM ships WHERE id='lone-ship'").fetchone()
-    assert row[0] == "lone-ship-class"
+    con.execute("INSERT INTO nations (id,name,code,canon) VALUES ('n','N',42,1)")
+    _load_ships(con, [{"id": "lone-ship", "name": "Lone Ship", "canon": False}], "n", _hyper())
+    _assign_transponders(con)
+    assert con.execute("SELECT class_id, transponder FROM ships").fetchone() == (
+        "lone-ship-class",
+        "42.900.1",
+    )
     cls = con.execute(
-        "SELECT name, singleton FROM ship_classes WHERE id='lone-ship-class'"
+        "SELECT name, singleton, warship, max_hyper_band, real_cruise_velocity_c "
+        "FROM ship_classes WHERE id='lone-ship-class'"
     ).fetchone()
-    assert cls == ("Lone Ship class", 1)
+    assert cls == ("Lone Ship class", 1, 0, 4, 0.5)
     con.close()
 
 
-def test_unknown_class_is_rejected(tmp_path) -> None:
-    import pytest
+def test_class_defaults_come_from_data(tmp_path) -> None:
+    """Band/cruise defaults and the warship rule: hyperspace.json, not literals."""
+    from hvsim_data.compile import _load_ship_classes
 
-    from hvsim_data.compile import _load_ship_classes, _load_ships
-
-    con = sqlite3.connect(tmp_path / "x.db")
+    con = sqlite3.connect(tmp_path / "c.db")
     con.executescript(DDL.read_text())
-    _load_ship_classes(con, {"classes": []})
-    with pytest.raises(ValueError, match="unknown class"):
-        _load_ships(con, {"ships": [{"id": "s1", "name": "S1", "class_id": "ghost"}]})
+    con.execute("INSERT INTO nations (id,name,code,canon) VALUES ('n','N',42,1)")
+    classes = [
+        {
+            "id": "bc",
+            "name": "BC",
+            "code": 1,
+            "ship_type": "battlecruiser",
+            "navy": "N Navy",
+            "hull_classification": "BC",
+            "canon": True,
+        },
+        {
+            "id": "ca",
+            "name": "CA",
+            "code": 2,
+            "ship_type": "heavy cruiser",
+            "navy": "N Navy",
+            "hull_classification": "CA",
+            "canon": True,
+        },
+        {"id": "liner", "name": "L", "code": 3, "ship_type": "passenger liner", "canon": True},
+        {"id": "hauler", "name": "H", "code": 4, "ship_type": "freighter", "canon": True},
+        # A navy without a hull classification is not a warship (the one rule).
+        {
+            "id": "aux",
+            "name": "A",
+            "code": 5,
+            "ship_type": "tender",
+            "navy": "N Navy",
+            "canon": True,
+        },
+    ]
+    _load_ship_classes(con, classes, "n", _hyper())
+    got = {
+        r[0]: r[1:]
+        for r in con.execute(
+            "SELECT id, warship, max_hyper_band, real_cruise_velocity_c, affiliation_nation_id "
+            "FROM ship_classes"
+        )
+    }
+    assert got == {
+        "bc": (1, 7, 0.6, "n"),
+        "ca": (1, 6, 0.6, "n"),
+        "liner": (0, 5, 0.5, "n"),
+        "hauler": (0, 4, 0.5, "n"),
+        "aux": (0, 4, 0.5, "n"),
+    }
     con.close()
+
+
+def test_contract_version_has_one_home(tmp_path) -> None:
+    """schema_meta.version is read from the DDL's first line, nowhere else."""
+    from hvsim_data.compile import contract_version
+
+    v = contract_version(DDL)
+    out = tmp_path / "u.db"
+    compile_universe(DATA, DDL, out)
+    con = sqlite3.connect(out)
+    assert con.execute("SELECT version FROM schema_meta").fetchone()[0] == v
+    con.close()
+
+
+def test_stub_systems_are_not_canon(tmp_path) -> None:
+    out = tmp_path / "u.db"
+    compile_universe(DATA, DDL, out)
+    con = sqlite3.connect(out)
+    stubs = con.execute(
+        "SELECT id, canon FROM star_systems WHERE id NOT IN (SELECT system_id FROM stars) "
+        "AND id != 'sol'"
+    ).fetchall()
+    assert stubs and all(canon == 0 for _, canon in stubs)
+    con.close()
+
+
+def test_wormhole_links_derive_from_termini(tmp_path) -> None:
+    out = tmp_path / "u.db"
+    compile_universe(DATA, DDL, out)
+    con = sqlite3.connect(out)
+    row = con.execute(
+        "SELECT junction_id, from_system_id, to_system_id, to_terminus_name, distance_ly "
+        "FROM wormhole_links WHERE id='wl-manticore-beowulf'"
+    ).fetchone()
+    assert row == ("manticore-junction", "manticore", "sigma-draconis", "beowulf-terminus", 475)
+    # The authored non-wormhole edges are still there.
+    assert con.execute(
+        "SELECT junction_id FROM wormhole_links WHERE id='hl-sol-sigma-draconis'"
+    ).fetchone() == (None,)
+    con.close()
+
+
+def test_a_failed_compile_writes_nothing(tmp_path) -> None:
+    import shutil
+
+    from hvsim_data.validate import DataError
+
+    bad = tmp_path / "data"
+    shutil.copytree(DATA, bad)
+    (bad / "nations" / "masada.json").unlink()  # Endicott now names a missing nation
+    out = tmp_path / "u.db"
+    with pytest.raises(DataError) as exc:
+        compile_universe(bad, DDL, out)
+    assert any("endicott-system.json" in p and "masada" in p for p in exc.value.problems)
+    assert not out.exists()
 
 
 HL = {

@@ -1,0 +1,234 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "ship_registry",
+  "nation_id": "protectorate-of-grayson",
+  "retrieved": "2026-06-13",
+  "classes": [
+    {
+      "id": "raoul-courvosier-ii",
+      "name": "Raoul Courvosier II class",
+      "code": 2,
+      "ship_type": "pod-laying battlecruiser",
+      "hull_classification": "BC(P)",
+      "navy": "Grayson Space Navy",
+      "date_introduced_pd": 1919,
+      "preceded_by": "raoul-courvosier",
+      "succeeded_by": null,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH11",
+        "Companion"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Raoul_Courvosier_II_class",
+      "retrieved": "2026-06-13",
+      "dimensions": {
+        "canon": true,
+        "source": "Companion",
+        "mass_tons": 1763500,
+        "length_m": 817,
+        "beam_m": 118,
+        "draught_m": 110,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Companion",
+        "normal_g": 542.8,
+        "max_g": 678.4,
+        "derived": [],
+        "notes": "Both figures canon. Ratio is exactly 80% (normal = 0.8 × max), the standard compensator safety margin. Use max_g (678.4) for the sim's emergency max_accel_g."
+      },
+      "crew": {
+        "canon": true,
+        "source": "HH11",
+        "total": 300,
+        "derived": [],
+        "notes": "~300, reduced via heavy automation from Manticoran Alliance technology transfers."
+      },
+      "armament": {
+        "canon": true,
+        "source": "Companion",
+        "summary": "Broadside: 6M, 6G, 26CM, 24PD | Fore: 4M, 3G, 8CM, 12PD | Aft: 4MP, 4CM, 12PD",
+        "by_arc": {
+          "broadside": {
+            "M": 6,
+            "G": 6,
+            "CM": 26,
+            "PD": 24
+          },
+          "fore": {
+            "M": 4,
+            "G": 3,
+            "CM": 8,
+            "PD": 12
+          },
+          "aft": {
+            "MP": 4,
+            "CM": 4,
+            "PD": 12
+          }
+        },
+        "derived": [],
+        "notes": "Conventional missile broadside cut by four-fifths versus prior BCs; remaining energy mounts are superdreadnought-sized grasers."
+      },
+      "magazines": {
+        "canon": true,
+        "source": "Companion",
+        "missile_pods": 360,
+        "derived": []
+      },
+      "lore": "The first pod-laying battlecruiser built by any navy. Massing nearly twice prior BC classes; criticized for retaining broadside mounts that compromised the pod-laying role. Over forty built by 1921 PD."
+    },
+    {
+      "id": "honor-harrington",
+      "name": "Honor Harrington class",
+      "code": 1,
+      "ship_type": "pod-laying superdreadnought",
+      "hull_classification": "SD(P)",
+      "navy": "Grayson Space Navy",
+      "date_introduced_pd": 1914,
+      "preceded_by": null,
+      "succeeded_by": null,
+      "also_known_as": [
+        "Medusa class (RMN designation)"
+      ],
+      "canon": true,
+      "sources": [
+        "HH8",
+        "HH9",
+        "HH11",
+        "Companion",
+        "House of Steel"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Honor_Harrington_class",
+      "retrieved": "2026-06-13",
+      "dimensions": {
+        "canon": true,
+        "source": "Medusa class (Companion)",
+        "mass_tons": 8554750,
+        "length_m": 1383,
+        "beam_m": 201,
+        "draught_m": 187,
+        "derived": [],
+        "notes": "The Honor Harrington class IS the joint Grayson-Manticoran Medusa-class design; the GSN simply uses a different name. Specs taken from the Medusa-class infobox — canon for the shared design, not separately tabulated on the Honor Harrington page."
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Medusa class (Companion)",
+        "normal_g": 402.3,
+        "max_g": 502.8,
+        "derived": [],
+        "notes": "From the Medusa-class infobox (same design). Ratio ~80%. Use max_g (502.8) for the sim."
+      },
+      "crew": {
+        "canon": false,
+        "source": null,
+        "total": null,
+        "derived": [
+          "total"
+        ],
+        "notes": "Not given in canon for this class; to be fabricated. A pod-SD with heavy automation would run a few thousand."
+      },
+      "armament": {
+        "canon": true,
+        "source": "Medusa class (Companion)",
+        "summary": "Broadside: 26M, 13L, 15G, 54CM, 52PD | Fore: 9M, 4L, 5G, 18CM, 22PD | Aft: 6MP, 4L, 5G, 14CM, 20PD",
+        "by_arc": {
+          "broadside": {
+            "M": 26,
+            "L": 13,
+            "G": 15,
+            "CM": 54,
+            "PD": 52
+          },
+          "fore": {
+            "M": 9,
+            "L": 4,
+            "G": 5,
+            "CM": 18,
+            "PD": 22
+          },
+          "aft": {
+            "MP": 6,
+            "L": 4,
+            "G": 5,
+            "CM": 14,
+            "PD": 20
+          }
+        },
+        "derived": [],
+        "notes": "Hollow-core pod bay runs ~30% of hull length; aft chase mounts sacrificed for the pod-flush door. Ships completed after early 1921 PD were Keyhole II capable as-built."
+      },
+      "magazines": {
+        "canon": true,
+        "source": "Companion, House of Steel",
+        "missile_pods": 492,
+        "missile_pods_max": 800,
+        "derived": [],
+        "notes": "492 missile pods; up to 800 Mk-17 flat-pack pods by 1921 PD."
+      },
+      "lore": "The GSN's pod-laying SD, named in memory of Steadholder Honor Harrington after Haven faked her execution; the Grayson Admiralty kept the name even after she returned alive (the RMN reverted theirs to 'Medusa'). The first warship designed from the keel up to deploy pods from an inboard hold."
+    }
+  ],
+  "ships": [
+    {
+      "id": "gns-raoul-courvosier-ii-bc-44",
+      "name": "GNS Raoul Courvosier II",
+      "prefix": "GNS",
+      "hull_number": "BC-44",
+      "class_id": "raoul-courvosier-ii",
+      "hull_code": 1,
+      "navy": "Grayson Space Navy",
+      "role": "lead ship",
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH11, Companion",
+      "lore": "Lead ship of the first pod-laying battlecruiser class built by any navy."
+    },
+    {
+      "id": "gns-honor-harrington",
+      "name": "GNS Honor Harrington",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "honor-harrington",
+      "hull_code": 1,
+      "navy": "Grayson Space Navy",
+      "role": "lead ship",
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH9",
+      "lore": "Name ship of the class, commissioned personally by Allison Chou Harrington, Honor's mother. (Wiki uses the 'GNS' prefix for this ship and 'GSNS' for others in the class — preserved as written; the inconsistency is unresolved in canon.)"
+    },
+    {
+      "id": "gsns-andrew-massengil",
+      "name": "GSNS Andrew Massengil",
+      "prefix": "GSNS",
+      "hull_number": null,
+      "class_id": "honor-harrington",
+      "hull_code": 2,
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH9"
+    },
+    {
+      "id": "gsns-isaiah-mackenzie",
+      "name": "GSNS Isaiah MacKenzie",
+      "prefix": "GSNS",
+      "hull_number": null,
+      "class_id": "honor-harrington",
+      "hull_code": 3,
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH9"
+    }
+  ]
+}

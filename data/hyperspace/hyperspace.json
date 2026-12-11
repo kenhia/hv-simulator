@@ -188,5 +188,15 @@
       "yeltsins-star (F6)": 23.76,
       "endicott (K4)": 15.84
     }
+  },
+  "class_defaults": {
+    "canon": false,
+    "notes": "Inferred (canon:false) defaults the compiler applies to a ship class that authors no `hyper` block. Canon hints only: warships commonly cruise Zeta (6), battlecruisers push Eta (7); merchants ~Delta (4), a military-grade liner a touch more (Epsilon, 5). A class overrides with hyper.max_band. The real cruise velocity default is apparent_velocity_model.reference_real_velocity_c (warship / merchant). A class is a warship iff it has a navy AND a hull classification.",
+    "max_band": {
+      "warship": 6,
+      "warship_by_hull_prefix": {"BC": 7},
+      "merchant": 4,
+      "liner": 5
+    }
   }
 }

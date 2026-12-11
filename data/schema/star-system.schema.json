@@ -2,110 +2,795 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hvsim.local/schema/star-system.schema.json",
   "title": "Honorverse Star System",
-  "description": "First-cut schema (v0.1.0) for an Honorverse star system data file. Every mapped object carries a 'canon' flag distinguishing established-universe facts from invented/derived data.",
+  "description": "One star system (data/systems/<id>-system.json). Strict: an unknown key is an error, because the compiler reads these fields by name and a typo would otherwise compile to NULL. Narrative containers (lore) stay open.",
   "type": "object",
-  "required": ["schema_version", "kind", "id", "name", "canon"],
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "name",
+    "canon",
+    "location",
+    "stars"
+  ],
   "properties": {
-    "schema_version": {"type": "string"},
-    "kind": {"const": "star_system"},
-    "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
-    "name": {"type": "string"},
-    "aliases": {"type": "array", "items": {"type": "string"}},
-    "star_nation_id": {"type": ["string", "null"]},
-    "canon": {"type": "boolean", "description": "Whether the system's existence/identity is established in canon."},
-    "sources": {"type": "array", "items": {"type": "string"}},
-    "wiki_pages": {"type": "array", "items": {"type": "string", "format": "uri"}},
-    "retrieved": {"type": "string"},
-    "location": {"$ref": "#/$defs/canonObject"},
-    "binary": {"type": "object"},
-    "stars": {"type": "array", "items": {"$ref": "#/$defs/star"}},
-    "bodies": {"type": "array", "items": {"$ref": "#/$defs/body"}},
-    "belts": {"type": "array"},
-    "places": {"type": "array", "items": {"$ref": "#/$defs/place"}},
-    "demographics": {"$ref": "#/$defs/canonObject"},
-    "lore": {"type": "object"}
+    "schema_version": {
+      "type": "string"
+    },
+    "kind": {
+      "const": "star_system"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "canon": {
+      "type": "boolean"
+    },
+    "star_nation_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "star_nation_note": {
+      "type": "string"
+    },
+    "occupied_by": {
+      "type": "string"
+    },
+    "occupied_since_pd": {
+      "type": [
+        "integer",
+        "string",
+        "null"
+      ],
+      "description": "Post-Diaspora year (or a canon phrase when only approximate)."
+    },
+    "allied_with": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "location": {
+      "type": "object",
+      "description": "Canon distance + bearing from a reference system; hvsim-data frame places the system from it.",
+      "required": [
+        "reference",
+        "distance_ly",
+        "direction"
+      ],
+      "properties": {
+        "canon": {
+          "type": "boolean"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "distance_ly": {
+          "type": "number"
+        },
+        "direction": {
+          "type": "string",
+          "description": "Compass words: north/south/east/west, intercardinals ('north-east' or 'northeast'), optionally prefixed 'galactic'."
+        },
+        "bearing_offset_deg": {
+          "type": "number"
+        },
+        "bearing_nudge_deg": {
+          "type": "number"
+        },
+        "distance_from_earth_ly": {
+          "type": "number"
+        },
+        "galactic_coordinates": {
+          "type": "null"
+        },
+        "borders": {
+          "type": "object"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "coordinates": {
+      "type": "object",
+      "description": "Written by hvsim-data frame; do not hand-edit.",
+      "required": [
+        "canon",
+        "frame",
+        "x_ly",
+        "y_ly",
+        "z_ly"
+      ],
+      "properties": {
+        "canon": {
+          "type": "boolean"
+        },
+        "frame": {
+          "const": "sol-galactic-north"
+        },
+        "x_ly": {
+          "type": "number"
+        },
+        "y_ly": {
+          "type": "number"
+        },
+        "z_ly": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "binary": {
+      "type": "object",
+      "properties": {
+        "canon": {
+          "type": "boolean"
+        },
+        "type": {
+          "type": "string"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "eccentricity": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "barycenter_distance_from_a_lmin": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "barycenter_distance_from_b_lmin": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "separation_periastron_lmin": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "separation_apastron_lmin": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "orbital_period_days": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "stars": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/star"
+      }
+    },
+    "bodies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/body"
+      }
+    },
+    "belts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "parent_star",
+          "canon"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "parent_star": {
+            "type": "string"
+          },
+          "after_body": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "canon": {
+            "type": "boolean"
+          },
+          "orbit": {
+            "type": "object",
+            "required": [
+              "canon",
+              "determined"
+            ],
+            "properties": {
+              "canon": {
+                "type": "boolean"
+              },
+              "determined": {
+                "type": "boolean"
+              },
+              "inner_au": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "outer_au": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "lore": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "places": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "canon"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "parent_star": {
+            "type": "string"
+          },
+          "rides_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Body id this place is fixed to (hvsim Station semantics)."
+          },
+          "status": {
+            "type": "string"
+          },
+          "canon": {
+            "type": "boolean"
+          },
+          "canon_owner": {
+            "type": "string"
+          },
+          "built_by": {
+            "type": "string"
+          },
+          "built_pd": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ],
+            "description": "Post-Diaspora year (or a canon phrase when only approximate)."
+          },
+          "established_pd": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ],
+            "description": "Post-Diaspora year (or a canon phrase when only approximate)."
+          },
+          "captured_pd": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ],
+            "description": "Post-Diaspora year (or a canon phrase when only approximate)."
+          },
+          "destroyed_pd": {
+            "type": [
+              "integer",
+              "string",
+              "null"
+            ],
+            "description": "Post-Diaspora year (or a canon phrase when only approximate)."
+          },
+          "links_to": {
+            "type": "string"
+          },
+          "position": {
+            "type": "object",
+            "properties": {
+              "canon": {
+                "type": "boolean"
+              },
+              "determined": {
+                "type": "boolean"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "termini": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "destination_label": {
+                  "type": "string"
+                },
+                "destination_system": {
+                  "type": "string"
+                },
+                "discovered_pd": {
+                  "type": [
+                    "integer",
+                    "string",
+                    "null"
+                  ],
+                  "description": "Post-Diaspora year (or a canon phrase when only approximate)."
+                },
+                "canon": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "lore": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "demographics": {
+      "type": "object",
+      "properties": {
+        "canon": {
+          "type": "boolean"
+        },
+        "total_population": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "as_of_pd": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "lore": {
+      "type": "object"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "wiki_pages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^https?://"
+      }
+    },
+    "retrieved": {
+      "type": "string"
+    },
+    "license": {
+      "type": "string"
+    }
   },
+  "additionalProperties": false,
   "$defs": {
-    "canonFlag": {
+    "canon": {
       "type": "boolean",
-      "description": "true = established in canon (books or wiki). false = invented or derived by us to fill a gap."
+      "description": "true = established in canon; false = derived or fabricated by us."
     },
     "orbit": {
       "type": "object",
-      "description": "Keplerian orbital elements aligned with the hvsim ephemeris. 'determined' is true once values are filled; until then they are null and canon is false.",
+      "description": "Keplerian elements. determined=false means not yet filled (hvsim-data orbits fills it, fill-only).",
+      "required": [
+        "canon",
+        "determined"
+      ],
       "properties": {
-        "canon": {"$ref": "#/$defs/canonFlag"},
-        "determined": {"type": "boolean"},
-        "a_au": {"type": ["number", "null"]},
-        "e": {"type": ["number", "null"]},
-        "i_deg": {"type": ["number", "null"]},
-        "L_deg": {"type": ["number", "null"]},
-        "long_peri_deg": {"type": ["number", "null"]},
-        "long_node_deg": {"type": ["number", "null"]},
-        "period_days": {"type": ["number", "null"]},
-        "notes": {"type": "string"}
+        "canon": {
+          "type": "boolean"
+        },
+        "determined": {
+          "type": "boolean"
+        },
+        "a_au": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "e": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "i_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "L_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "long_peri_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "long_node_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "period_days": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       },
-      "required": ["canon", "determined"]
+      "additionalProperties": false
     },
-    "canonObject": {
+    "orbit_anchor": {
       "type": "object",
+      "description": "A canon distance or period that orbit-derive spaces the star's other planets from.",
+      "required": [
+        "canon"
+      ],
       "properties": {
-        "canon": {"$ref": "#/$defs/canonFlag"},
-        "source": {"type": "string"},
-        "notes": {"type": "string"}
+        "canon": {
+          "type": "boolean"
+        },
+        "period_yr": {
+          "type": "number"
+        },
+        "a_lmin": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       },
-      "required": ["canon"]
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "period_yr"
+          ]
+        },
+        {
+          "required": [
+            "a_lmin"
+          ]
+        }
+      ]
     },
-    "star": {
+    "moon": {
       "type": "object",
-      "required": ["id", "name", "canon"],
+      "description": "A moon. named=false marks an aggregate 'N unnamed moons' entry (not compiled).",
+      "required": [
+        "id",
+        "name",
+        "canon"
+      ],
       "properties": {
-        "id": {"type": "string"},
-        "name": {"type": "string"},
-        "role": {"type": "string"},
-        "spectral_type": {"type": ["string", "null"]},
-        "mass_solar": {"type": ["number", "null"]},
-        "canon": {"$ref": "#/$defs/canonFlag"},
-        "source": {"type": "string"},
-        "notes": {"type": "string"}
-      }
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "canon": {
+          "type": "boolean"
+        },
+        "named": {
+          "type": "boolean"
+        },
+        "count": {
+          "type": "integer"
+        },
+        "orbit": {
+          "$ref": "#/$defs/orbit"
+        },
+        "lore": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
     },
     "body": {
       "type": "object",
-      "required": ["id", "name", "type", "canon"],
+      "required": [
+        "id",
+        "name",
+        "type",
+        "parent_star",
+        "canon"
+      ],
       "properties": {
-        "id": {"type": "string"},
-        "name": {"type": "string"},
-        "designation": {"type": ["string", "null"]},
-        "parent_star": {"type": "string"},
-        "orbit_index": {"type": ["integer", "null"]},
-        "type": {"type": "string", "enum": ["planet", "moon", "dwarf_planet"]},
-        "subtype": {"type": ["string", "null"]},
-        "habitable": {"type": "boolean"},
-        "capital": {"type": "boolean"},
-        "canon": {"$ref": "#/$defs/canonFlag"},
-        "source": {"type": "string"},
-        "lore": {"type": "string"},
-        "moons": {"type": "array"},
-        "orbit": {"$ref": "#/$defs/orbit"}
-      }
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "designation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parent_star": {
+          "type": "string"
+        },
+        "orbit_index": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "type": {
+          "enum": [
+            "planet",
+            "moon",
+            "dwarf_planet",
+            "gas_giant",
+            "asteroid"
+          ]
+        },
+        "subtype": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "habitable": {
+          "type": "boolean"
+        },
+        "capital": {
+          "type": "boolean"
+        },
+        "canon": {
+          "type": "boolean"
+        },
+        "gravity_g": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "diameter_km": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "axial_tilt_deg": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "orbit_anchor": {
+          "$ref": "#/$defs/orbit_anchor"
+        },
+        "orbit": {
+          "$ref": "#/$defs/orbit"
+        },
+        "moons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/moon"
+          }
+        },
+        "lore": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
     },
-    "place": {
+    "star": {
       "type": "object",
-      "description": "A visitable man-made or notable location: station, shipyard, wormhole junction, fortification, etc.",
-      "required": ["id", "name", "type", "canon"],
+      "description": "spectral_type must resolve in hyperspace.json's hyper-limit table (e.g. 'G2', 'M4V', 'Red Giant').",
+      "required": [
+        "id",
+        "name",
+        "spectral_type",
+        "canon"
+      ],
       "properties": {
-        "id": {"type": "string"},
-        "name": {"type": "string"},
-        "type": {"type": "string"},
-        "parent_star": {"type": "string"},
-        "rides_on": {"type": "string", "description": "Body this place is fixed to (orbits/sits on), aligning with hvsim Station semantics."},
-        "canon": {"$ref": "#/$defs/canonFlag"},
-        "status": {"type": "string"},
-        "source": {"type": "string"},
-        "lore": {"type": "string"},
-        "position": {"type": "object"}
-      }
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "spectral_type": {
+          "type": "string"
+        },
+        "mass_solar": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "canon": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

@@ -11,7 +11,7 @@
     type Camera,
     type Vec2
   } from './camera';
-  import { factionColor } from './factions';
+  import { factionColor } from './nations.svelte';
   import { DEFAULT_LAYERS, type Layers } from './layers';
   import { kmToLy, type LiveShip } from './live';
   import { drawScaleBar, labelHit } from './overlays';

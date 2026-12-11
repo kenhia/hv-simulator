@@ -18,6 +18,16 @@ from hvsim.ephemeris import heliocentric_position
 from hvsim.ephemeris.kepler import AU_M, _orbital_to_xyz, days_since_j2000
 from hvsim.kinematics import Vec3
 
+#: The universe-artifact contract this engine reads. The version's one home is the
+#: first line of contracts/universe-artifact/schema.sql; a test pins this constant to
+#: it, and the service refuses to start on an artifact built for another version.
+CONTRACT_VERSION = "0.6.0"
+
+
+class ContractMismatch(RuntimeError):
+    """The artifact was compiled for a different contract version than this engine."""
+
+
 LMIN_M = 1.798754748e10  # 1 light-minute in metres
 LY_M = 9.460730472580800e15  # 1 light-year in metres
 
@@ -56,6 +66,22 @@ class Universe:
             con.row_factory = sqlite3.Row
             self._local.con = con
         return con
+
+    def contract_version(self) -> str | None:
+        row = self.con.execute("SELECT version FROM schema_meta").fetchone()
+        return row[0] if row else None
+
+    def check_contract(self) -> None:
+        """Raise :class:`ContractMismatch` unless the artifact is this engine's contract."""
+        found = self.contract_version()
+        if found != CONTRACT_VERSION:
+            raise ContractMismatch(
+                f"universe artifact {self._path or '(connection)'} is contract {found!r}; "
+                f"this engine reads {CONTRACT_VERSION!r} -- rebuild it with `just compile-data`"
+            )
+
+    def nations(self) -> list[dict]:
+        return [dict(r) for r in self.con.execute("SELECT * FROM nations ORDER BY code")]
 
     def systems(self) -> list[dict]:
         return [dict(r) for r in self.con.execute("SELECT * FROM star_systems ORDER BY id")]

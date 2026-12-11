@@ -1,32 +1,39 @@
 """Compile the Honorverse JSON dataset (data/) into the read-only SQLite
 universe artifact (contracts/universe-artifact/schema.sql).
 
-A clean, extensible JSON -> SQLite *projection*: load -> validate (best-effort
-against the input schemas) -> resolve & namespace ids -> insert. The artifact is
-a derived build output; data/ JSON stays the source of truth. Re-runnable; add
-columns later (e.g. Phase 2.5 flavor) without changing this shape.
+load -> **validate (hard gate)** -> resolve & namespace ids -> insert. Nothing is
+compiled from a dataset that fails `hvsim-data validate`: schema, reference and
+uniqueness errors stop the build and name the file and id. The artifact is a
+derived build output; data/ JSON stays the source of truth.
 
-Compiles the full catalog: systems (+ coordinates, binary, stars with per-class
-hyper limits), bodies, belts, places, nations, ship classes & ships, the
-hyperspace bands + hyper-limit table, and the wormhole junctions/links + transit
-model. Referenced-but-unbuilt systems/nations are stubbed so FKs hold.
+Fabricated defaults (a class's hyper band and cruise velocity, a junction's nexus
+distance) are read from the data files, not written into this code.
+Referenced-but-unbuilt systems (wormhole termini, a nation's unbuilt capital) are
+stubbed with ``canon = 0`` so the foreign keys hold.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import math
 import pathlib
 import re
 import sqlite3
 
-CONTRACT_VERSION = "0.5.0"
+from hvsim_data import dataset
+from hvsim_data.validate import DataError, validate_dataset
 
-# Fabricated (canon:false) nexus radial distance when canon gives none, in
-# light-minutes. 7 light-hours (Manticore's canon figure) as a plausible default.
-_FABRICATED_NEXUS_DIST_LMIN = 420.0
+_VERSION_RE = re.compile(r"CONTRACT v(\d+\.\d+\.\d+)")
+
+
+def contract_version(schema_sql: pathlib.Path) -> str:
+    """The contract version, read from the DDL's first line -- its one home."""
+    first = schema_sql.read_text().splitlines()[0]
+    m = _VERSION_RE.search(first)
+    if not m:
+        raise ValueError(f"{schema_sql}: first line carries no 'CONTRACT vX.Y.Z'")
+    return m.group(1)
 
 
 def _b(v: object) -> int:
@@ -98,36 +105,6 @@ def _distance_from_sol(coords: dict) -> float | None:
     if any(v is None for v in xyz):
         return None
     return round(math.sqrt(sum(v * v for v in xyz)), 3)
-
-
-def _validate(data_dir: pathlib.Path) -> list[str]:
-    """Best-effort schema validation; returns a list of warning strings."""
-    try:
-        import jsonschema
-    except ImportError:
-        return ["jsonschema not installed; skipped validation"]
-
-    schema_dir = data_dir / "schema"
-    kind_schema = {
-        "star_system": "star-system.schema.json",
-        "star_nation": None,  # no schema file shipped; skip
-        "ship_class_registry": "ship-class.schema.json",
-        "ship_registry": "ship.schema.json",
-    }
-    warnings: list[str] = []
-    for path in sorted(data_dir.rglob("*.json")):
-        if path.parent.name == "schema":
-            continue
-        doc = json.loads(path.read_text())
-        sfile = kind_schema.get(doc.get("kind", ""))
-        if not sfile or not (schema_dir / sfile).exists():
-            continue
-        schema = json.loads((schema_dir / sfile).read_text())
-        try:
-            jsonschema.validate(doc, schema)
-        except jsonschema.ValidationError as e:  # pragma: no cover - data-dependent
-            warnings.append(f"{path.name}: {e.message}")
-    return warnings
 
 
 def _load_system(con: sqlite3.Connection, doc: dict, hyper_limits: dict[str, float]) -> None:
@@ -267,11 +244,15 @@ def _insert_body(
 
 def _load_nation(con: sqlite3.Connection, doc: dict) -> None:
     con.execute(
-        "INSERT INTO nations (id,name,government,capital_system_id,capital_planet,"
-        "capital_city,founded_pd,succeeded_by,canon) VALUES (?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO nations (id,name,short_name,code,color,government,capital_system_id,"
+        "capital_planet,capital_city,founded_pd,succeeded_by,canon) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             doc["id"],
             doc["name"],
+            doc.get("short_name"),
+            doc["code"],
+            doc.get("color"),
             doc.get("government"),
             doc.get("capital_system_id"),
             doc.get("capital_planet"),
@@ -283,64 +264,62 @@ def _load_nation(con: sqlite3.Connection, doc: dict) -> None:
     )
 
 
-def _is_warship(c: dict) -> bool:
-    """A class is a warship if it has a navy and a (military) hull classification.
+def is_warship(c: dict) -> bool:
+    """The one warship rule: a class with a navy AND a (military) hull classification.
 
-    Civilian hulls (freighters, liners) have no navy/hull_classification — they
-    carry an operator instead. Drives the Weber reference cruise velocity.
+    Civilian hulls (freighters, liners) carry an operator instead of a navy.
+    Compiled into ``ship_classes.warship`` so nothing downstream re-derives it.
     """
     return bool(c.get("navy")) and bool(c.get("hull_classification"))
 
 
-def _default_max_band(c: dict) -> int:
-    """Inferred (canon:false) max safe hyper band by hull type.
-
-    Canon hints only: warships commonly cruise Zeta (6), battlecruisers/couriers
-    push higher (Eta 7), an old light cruiser less; merchants ~Delta (4), a
-    military-grade liner a touch more. A class may override via hyper.max_band.
-    No per-class canon figures exist. (Bands: 4 Delta .. 8 Theta.)
-    """
-    hull = (c.get("hull_classification") or "").upper()
-    ship_type = (c.get("ship_type") or "").lower()
-    if not _is_warship(c):
-        return 5 if "liner" in ship_type else 4  # liner Epsilon, freighter Delta
-    if hull.startswith("BC"):
-        return 7  # battlecruisers — fast raiders, Eta
-    if hull.startswith(("DD", "FG", "CL")):
-        return 6  # destroyers/frigates/light cruisers, Zeta
-    return 6  # capital ships + heavy cruisers default to Zeta
+def _default_max_band(c: dict, defaults: dict) -> int:
+    """Inferred (canon:false) max safe hyper band from hyperspace.json class_defaults."""
+    table = defaults.get("max_band") or {}
+    if is_warship(c):
+        hull = (c.get("hull_classification") or "").upper()
+        for prefix, band in (table.get("warship_by_hull_prefix") or {}).items():
+            if hull.startswith(prefix.upper()):
+                return int(band)
+        return int(table["warship"])
+    if "liner" in (c.get("ship_type") or "").lower():
+        return int(table["liner"])
+    return int(table["merchant"])
 
 
-def _load_ship_classes(con: sqlite3.Connection, doc: dict) -> None:
-    for c in doc.get("classes", []):
+def _load_ship_classes(
+    con: sqlite3.Connection, classes: list[dict], nation_id: str, hyper: dict
+) -> None:
+    ref = hyper["reference_cruise_c"]
+    for c in classes:
         acc = c.get("acceleration") or {}
         dim = c.get("dimensions") or {}
         crew = c.get("crew") or {}
         mag = c.get("magazines") or {}
         hyp = c.get("hyper") or {}
-        # Real hyper cruise velocity: explicit, else the Weber reference (warship
-        # 0.6c / merchant 0.5c). The reference lives in hyperspace_model too.
+        warship = is_warship(c)
+        # Real hyper cruise velocity: explicit, else Weber's reference (data).
         cruise = hyp.get("real_cruise_velocity_c")
         if cruise is None:
-            cruise = 0.6 if _is_warship(c) else 0.5
+            cruise = ref["warship"] if warship else ref["merchant"]
         # Authored band wins; otherwise infer (canon:false) from the hull type.
         max_band = hyp.get("max_band")
         band_canon = hyp.get("canon") if max_band is not None else False
         if max_band is None:
-            max_band = _default_max_band(c)
+            max_band = _default_max_band(c, hyper["class_defaults"])
         con.execute(
             "INSERT INTO ship_classes (id,name,ship_type,hull_classification,navy,"
             "affiliation_nation_id,date_introduced_pd,normal_g,max_g,mass_tons,length_m,"
             "crew_total,missile_pods,max_hyper_band,max_hyper_band_canon,"
-            "real_cruise_velocity_c,singleton,canon) "
-            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "real_cruise_velocity_c,singleton,code,warship,canon) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 c["id"],
                 c["name"],
                 c.get("ship_type"),
                 c.get("hull_classification"),
                 c.get("navy"),
-                c.get("affiliation_nation_id"),
+                nation_id,
                 _int(c.get("date_introduced_pd")),
                 acc.get("normal_g"),
                 acc.get("max_g"),
@@ -348,47 +327,50 @@ def _load_ship_classes(con: sqlite3.Connection, doc: dict) -> None:
                 dim.get("length_m"),
                 crew.get("total"),
                 mag.get("missile_pods"),
-                _int(max_band),
+                int(max_band),
                 _b(band_canon),
                 cruise,
                 _b(c.get("singleton")),
+                c["code"],
+                _b(warship),
                 _b(c.get("canon")),
             ),
         )
 
 
-def _singleton_class_for(con: sqlite3.Connection, s: dict) -> str:
+def _singleton_class_for(con: sqlite3.Connection, s: dict, nation_id: str, hyper: dict) -> str:
     """Create (and return the id of) an auto singleton class for a classless ship.
 
     Tooling guard: every ship must resolve to a class. A hull filed without one
-    gets its own class (named for the ship, singleton=1) — later the UI can offer
-    to rename it if a second hull joins. Defaults to a merchant cruise velocity.
+    gets its own class (named for the ship, singleton=1) with the merchant
+    cruise velocity and a free class code >= 900 within its nation.
     """
     cid = f"{s['id']}-class"
+    code = con.execute(
+        "SELECT max(900, coalesce(max(code), 0) + 1) FROM ship_classes "
+        "WHERE affiliation_nation_id=? AND code >= 900",
+        (nation_id,),
+    ).fetchone()[0]
     con.execute(
-        "INSERT INTO ship_classes (id,name,navy,affiliation_nation_id,"
-        "real_cruise_velocity_c,singleton,canon) VALUES (?,?,?,?,?,1,?)",
+        "INSERT INTO ship_classes (id,name,navy,affiliation_nation_id,real_cruise_velocity_c,"
+        "max_hyper_band,singleton,code,warship,canon) VALUES (?,?,?,?,?,?,1,?,0,?)",
         (
             cid,
             f"{s['name']} class",
             s.get("navy"),
-            s.get("affiliation_nation_id"),
-            0.5,
+            nation_id,
+            hyper["reference_cruise_c"]["merchant"],
+            _default_max_band({}, hyper["class_defaults"]),
+            code,
             _b(s.get("canon")),
         ),
     )
     return cid
 
 
-def _load_ships(con: sqlite3.Connection, doc: dict) -> None:
-    known = {row[0] for row in con.execute("SELECT id FROM ship_classes")}
-    for s in doc.get("ships", []):
-        cid = s.get("class_id")
-        if not cid:
-            cid = _singleton_class_for(con, s)  # classless -> auto singleton
-            known.add(cid)
-        elif cid not in known:
-            raise ValueError(f"ship {s['id']!r} references unknown class {cid!r}")
+def _load_ships(con: sqlite3.Connection, ships: list[dict], nation_id: str, hyper: dict) -> None:
+    for s in ships:
+        cid = s.get("class_id") or _singleton_class_for(con, s, nation_id, hyper)
         ovr = s.get("overrides") or {}
         con.execute(
             "INSERT INTO ships (id,name,prefix,hull_number,class_id,navy,"
@@ -402,7 +384,7 @@ def _load_ships(con: sqlite3.Connection, doc: dict) -> None:
                 s.get("hull_number"),
                 cid,
                 s.get("navy"),
-                s.get("affiliation_nation_id"),
+                nation_id,
                 s.get("role"),
                 s.get("status"),
                 _int(s.get("fate_pd")),
@@ -410,14 +392,16 @@ def _load_ships(con: sqlite3.Connection, doc: dict) -> None:
                 ovr.get("normal_g"),
                 _int(ovr.get("max_band")),
                 ovr.get("real_cruise_velocity_c"),
-                _int(s.get("hull_code")),
+                s.get("hull_code"),
                 _b(s.get("canon")),
             ),
         )
 
 
-def _load_hyperspace(con: sqlite3.Connection, doc: dict) -> dict[str, float]:
-    """Load bands + the hyper-limit-by-class table. Returns the class->limit map."""
+def _load_hyperspace(con: sqlite3.Connection, doc: dict) -> dict:
+    """Load bands, the hyper-limit table and the model row. Returns what later
+    loaders need: ``limits`` (class -> lmin), ``reference_cruise_c`` and
+    ``class_defaults``."""
     for band in doc.get("bands", []):
         con.execute(
             "INSERT INTO hyperspace_bands (band_order,name,greek,entry_velocity_limit_c,"
@@ -436,40 +420,44 @@ def _load_hyperspace(con: sqlite3.Connection, doc: dict) -> dict[str, float]:
                 _b(band.get("canon")),
             ),
         )
-    model = doc.get("apparent_velocity_model") or {}
-    ref = model.get("reference_real_velocity_c") or {}
-    if ref or model:
-        con.execute(
-            "INSERT INTO hyperspace_model (id,warship_real_velocity_c,merchant_real_velocity_c,"
-            "non_crash_translation_c,alpha_entry_max_velocity_c,canon) VALUES (1,?,?,?,?,?)",
-            (
-                ref.get("warship"),
-                ref.get("merchant"),
-                model.get("non_crash_translation_velocity_c"),
-                model.get("alpha_entry_max_velocity_c"),
-                _b(model.get("canon")),
-            ),
-        )
-    hl = doc.get("hyper_limit") or {}
-    table = hl.get("by_spectral_class") or {}
+    model = doc["apparent_velocity_model"]
+    ref = model["reference_real_velocity_c"]
+    con.execute(
+        "INSERT INTO hyperspace_model (id,warship_real_velocity_c,merchant_real_velocity_c,"
+        "non_crash_translation_c,alpha_entry_max_velocity_c,canon) VALUES (1,?,?,?,?,?)",
+        (
+            ref["warship"],
+            ref["merchant"],
+            model.get("non_crash_translation_velocity_c"),
+            model.get("alpha_entry_max_velocity_c"),
+            _b(model.get("canon")),
+        ),
+    )
+    hl = doc["hyper_limit"]
+    table = hl["by_spectral_class"]
     canon = _b(hl.get("canon"))
     for cls, lim in table.items():
         con.execute(
             "INSERT INTO hyper_limits (spectral_class,limit_lmin,canon) VALUES (?,?,?)",
             (cls, lim, canon),
         )
-    return {k: float(v) for k, v in table.items()}
+    return {
+        "limits": {k: float(v) for k, v in table.items()},
+        "reference_cruise_c": ref,
+        "class_defaults": doc["class_defaults"],
+    }
 
 
 def _load_wormholes(con: sqlite3.Connection, doc: dict) -> None:
+    default_lh = (doc.get("defaults") or {})["nexus_distance_lighthours"]
     for j in doc.get("junctions", []):
         traffic = j.get("traffic") or {}
         # Nexus in-system location: canon radial distance where given (Manticore's
-        # 7 light-hours), a fabricated default otherwise, at a fabricated bearing.
+        # 7 light-hours), the data's fabricated default otherwise, at a fabricated
+        # bearing.
         nexus_pos = (j.get("nexus") or {}).get("position") or {}
         dist_lh = nexus_pos.get("distance_from_primary_lighthours")
-        nexus_dist_lmin = dist_lh * 60.0 if dist_lh is not None else _FABRICATED_NEXUS_DIST_LMIN
-        nexus_bearing_deg = _fabricated_bearing_deg(j["id"])
+        nexus_dist_lmin = (dist_lh if dist_lh is not None else default_lh) * 60.0
         con.execute(
             "INSERT INTO wormhole_junctions "
             "(id,name,host_system_id,traffic_intensity,nexus_dist_lmin,nexus_bearing_deg,canon) "
@@ -480,27 +468,23 @@ def _load_wormholes(con: sqlite3.Connection, doc: dict) -> None:
                 j.get("host_system_id"),
                 traffic.get("mean_queue_depth"),
                 nexus_dist_lmin,
-                nexus_bearing_deg,
+                _fabricated_bearing_deg(j["id"]),
                 _b(j.get("canon")),
             ),
         )
-    for link in doc.get("links", []):
-        eps = link.get("endpoints") or []
-        frm = eps[0].get("system_id") if eps else None
-        to = eps[1].get("system_id") if len(eps) > 1 else None
-        to_term = (eps[1].get("terminus") or eps[1].get("label")) if len(eps) > 1 else None
+    for link in dataset.wormhole_links(doc):
         con.execute(
             "INSERT INTO wormhole_links (id,junction_id,from_system_id,to_system_id,"
             "to_terminus_name,distance_ly,transit,canon) VALUES (?,?,?,?,?,?,?,?)",
             (
                 link["id"],
-                link.get("via_junction"),
-                frm,
-                to,
-                to_term,
-                link.get("distance_ly"),
-                link.get("transit"),
-                _b(link.get("canon")),
+                link["junction_id"],
+                link["from_system_id"],
+                link["to_system_id"],
+                link["to_terminus_name"],
+                link["distance_ly"],
+                link["transit"],
+                _b(link["canon"]),
             ),
         )
     tm = doc.get("transit_model") or {}
@@ -521,38 +505,26 @@ def _load_wormholes(con: sqlite3.Connection, doc: dict) -> None:
         )
 
 
-def _stub_missing_refs(con: sqlite3.Connection) -> dict[str, int]:
-    """Insert placeholder rows for nations/systems referenced but not yet built.
+def _stub_missing_systems(con: sqlite3.Connection) -> int:
+    """Insert placeholder rows for systems referenced but not yet built.
 
-    The dataset references systems/nations that don't have files yet (e.g. terminus
-    systems like `hennesy`, Silesia's capital `silesia`). Stubbing keeps the real foreign
-    keys intact; a later build with those files fills them in. Returns stub counts.
+    Wormhole termini lead to systems nobody has authored yet (``hennesy``), and a
+    nation's capital may be unbuilt. A stub keeps the foreign key real; it is
+    ``canon = 0`` because nothing about the row is sourced -- its name is its id.
+    Nations are never stubbed: validation requires every referenced nation to
+    have a ``nations/`` record.
     """
-    have_nations = {r[0] for r in con.execute("SELECT id FROM nations")}
-    have_systems = {r[0] for r in con.execute("SELECT id FROM star_systems")}
-
-    ref_nations: set[str] = set()
-    for q in (
-        "SELECT star_nation_id FROM star_systems",
-        "SELECT affiliation_nation_id FROM ship_classes",
-        "SELECT affiliation_nation_id FROM ships",
-        "SELECT succeeded_by FROM nations",
-    ):
-        ref_nations |= {r[0] for r in con.execute(q) if r[0]}
-    ref_systems: set[str] = set()
+    have = {r[0] for r in con.execute("SELECT id FROM star_systems")}
+    refs: set[str] = set()
     for q in (
         "SELECT capital_system_id FROM nations",
         "SELECT host_system_id FROM wormhole_junctions",
         "SELECT from_system_id FROM wormhole_links",
         "SELECT to_system_id FROM wormhole_links",
     ):
-        ref_systems |= {r[0] for r in con.execute(q) if r[0]}
-
-    stub_n = ref_nations - have_nations
-    stub_s = ref_systems - have_systems
-    for nid in sorted(stub_n):
-        con.execute("INSERT INTO nations (id,name,canon) VALUES (?,?,1)", (nid, nid))
-    for sid in sorted(stub_s):
+        refs |= {r[0] for r in con.execute(q) if r[0]}
+    stubs = sorted(refs - have)
+    for sid in stubs:
         if sid == "sol":
             # Sol is the galactic frame's origin by definition (it has no system
             # file -- it keeps the JPL ephemeris). Place the stub at (0,0,0) so it
@@ -564,145 +536,148 @@ def _stub_missing_refs(con: sqlite3.Connection) -> dict[str, int]:
             )
         else:
             con.execute(
-                "INSERT INTO star_systems (id,name,canon,is_binary) VALUES (?,?,1,0)", (sid, sid)
+                "INSERT INTO star_systems (id,name,canon,is_binary) VALUES (?,?,0,0)", (sid, sid)
             )
-    return {"nations": len(stub_n), "systems": len(stub_s)}
+    return len(stubs)
 
 
-def _assign_transponders(con: sqlite3.Connection, codes: dict) -> None:
-    """Assign stable transponder codes + compute each ship's transponder.
+def _assign_transponders(con: sqlite3.Connection) -> None:
+    """Compute each ship's dotted ``nation.class.hull`` transponder + ``modified``.
 
-    Runs after stubbing so every nation/class/ship exists. A transponder is the
-    dotted ``nation.class.hull`` (stored on ``ships.transponder``); ``modified`` is
-    1 iff the hull carries any ``ovr_*`` override. Codes come from the registry
-    (data/transponder-codes.json); a missing nation/class code is a build error
-    (assign one — never renumber). Auto singleton classes (none in canon data) get
-    a high per-nation code so they don't clash with authored ones.
+    The three codes are authored on the records themselves (nation ``code``,
+    class ``code``, ship ``hull_code``); validation has already proven every
+    triple unique. ``modified`` is 1 iff the hull carries any ``ovr_*`` override.
+    A ship without a ``hull_code`` (only an auto-singleton's lone hull) takes the
+    next free hull in its class.
     """
-    nation_codes = codes.get("nations", {})
-    class_codes = codes.get("classes", {})
-
-    for (nid,) in con.execute("SELECT id FROM nations").fetchall():
-        code = nation_codes.get(nid)
-        if code is None:
-            raise ValueError(
-                f"nation {nid!r} has no transponder code (add it to transponder-codes.json)"
-            )
-        con.execute("UPDATE nations SET code=? WHERE id=?", (code, nid))
-
-    auto_class: dict[str | None, int] = {}
-    for cid, nat in con.execute("SELECT id, affiliation_nation_id FROM ship_classes").fetchall():
-        code = class_codes.get(cid)
-        if code is None:  # auto singleton class -> next free high code in its nation
-            code = auto_class.get(nat, 900)
-            auto_class[nat] = code + 1
-        con.execute("UPDATE ship_classes SET code=? WHERE id=?", (code, cid))
-
     rows = con.execute(
-        "SELECT s.id, s.class_id, c.code, c.affiliation_nation_id, s.hull_code, s.ovr_max_g, "
-        "s.ovr_normal_g, s.ovr_max_hyper_band, s.ovr_real_cruise_velocity_c "
-        "FROM ships s JOIN ship_classes c ON s.class_id=c.id ORDER BY s.class_id, s.id"
+        "SELECT s.id, s.class_id, n.code, c.code, s.hull_code, s.ovr_max_g, s.ovr_normal_g, "
+        "s.ovr_max_hyper_band, s.ovr_real_cruise_velocity_c "
+        "FROM ships s JOIN ship_classes c ON s.class_id=c.id "
+        "JOIN nations n ON n.id = c.affiliation_nation_id ORDER BY s.class_id, s.id"
     ).fetchall()
-    hull_counter: dict[str, int] = {}
-    for sid, cls, ccode, nat, hull_code, *ovr in rows:
-        # Authored hull_code wins (stable); otherwise auto-assign per class (ad-hoc).
-        if hull_code is not None:
-            hull = hull_code
-        else:
-            hull = hull_counter.get(cls, 0) + 1
-        hull_counter[cls] = max(hull_counter.get(cls, 0), hull)
+    hull_max: dict[str, int] = {}
+    for _, cls, _, _, hull, *_ in rows:
+        if hull is not None:
+            hull_max[cls] = max(hull_max.get(cls, 0), hull)
+    for sid, cls, ncode, ccode, hull, *ovr in rows:
+        if hull is None:
+            hull = hull_max.get(cls, 0) + 1
+            hull_max[cls] = hull
         modified = 1 if any(o is not None for o in ovr) else 0
-        nrow = (
-            con.execute("SELECT code FROM nations WHERE id=?", (nat,)).fetchone() if nat else None
-        )
-        ncode = nrow[0] if nrow and nrow[0] is not None else 0
-        transponder = f"{ncode}.{ccode}.{hull}"
         con.execute(
             "UPDATE ships SET hull_code=?, modified=?, transponder=? WHERE id=?",
-            (hull, modified, transponder, sid),
+            (hull, modified, f"{ncode}.{ccode}.{hull}", sid),
         )
-
     dups = con.execute(
         "SELECT transponder, count(*) c FROM ships GROUP BY transponder HAVING c > 1"
     ).fetchall()
     if dups:
-        raise ValueError(f"duplicate transponders: {dups}")
+        raise DataError([f"duplicate transponders: {dups}"])
+
+
+def _foreign_key_errors(con: sqlite3.Connection) -> list[str]:
+    """Name every row that breaks a foreign key, before COMMIT would fail anonymously."""
+    out = []
+    for table, rowid, parent, _ in con.execute("PRAGMA foreign_key_check").fetchall():
+        row = con.execute(f"SELECT * FROM {table} WHERE rowid=?", (rowid,)).fetchone()
+        ident = row[0] if row else rowid
+        out.append(f"{table} row {ident!r} references a missing {parent} row")
+    return out
 
 
 def compile_universe(data_dir: pathlib.Path, schema_sql: pathlib.Path, out: pathlib.Path) -> dict:
-    """Build the artifact at `out`. Returns a small summary dict."""
+    """Validate, then build the artifact at `out`. Returns table row counts.
+
+    Raises :class:`DataError` (listing every problem, with file and id) if the
+    dataset does not validate; nothing is written in that case.
+    """
+    ds = dataset.load(data_dir)
+    validate_dataset(ds, schema_dir=data_dir / "schema")  # raises DataError
+    version = contract_version(schema_sql)
+
     out.parent.mkdir(parents=True, exist_ok=True)
-    if out.exists():
-        out.unlink()
-    con = sqlite3.connect(out)
-    con.executescript(schema_sql.read_text())  # creates tables (own transaction)
-    con.execute("PRAGMA foreign_keys = ON")
-
-    # One deferred transaction: order/circular refs (systems<->nations) are fine
-    # as long as everything is consistent by COMMIT.
-    con.execute("BEGIN")
-    con.execute("PRAGMA defer_foreign_keys = ON")
-    con.execute("INSERT INTO schema_meta (version) VALUES (?)", (CONTRACT_VERSION,))
-    # Hyperspace first: it yields the class->hyper-limit map used to set per-star limits.
-    hyper_limits: dict[str, float] = {}
-    if (hf := data_dir / "hyperspace" / "hyperspace.json").exists():
-        hyper_limits = _load_hyperspace(con, json.loads(hf.read_text()))
-    for path in sorted((data_dir / "systems").glob("*.json")):
-        _load_system(con, json.loads(path.read_text()), hyper_limits)
-    for path in sorted((data_dir / "nations").glob("*.json")):
-        _load_nation(con, json.loads(path.read_text()))
-    if (cf := data_dir / "ships" / "ship-classes.json").exists():
-        _load_ship_classes(con, json.loads(cf.read_text()))
-    if (sf := data_dir / "ships" / "ships.json").exists():
-        _load_ships(con, json.loads(sf.read_text()))
-    if (wf := data_dir / "wormholes" / "wormhole-network.json").exists():
-        _load_wormholes(con, json.loads(wf.read_text()))
-    stubs = _stub_missing_refs(con)
-    # Transponders run last: stub nations now exist, so every nation/class/ship
-    # is present to receive a code.
-    codes = {}
-    if (tf := data_dir / "transponder-codes.json").exists():
-        codes = json.loads(tf.read_text())
-    _assign_transponders(con, codes)
-    con.commit()
-
-    print(f"  stubbed {stubs['nations']} unbuilt nations, {stubs['systems']} unbuilt systems")
-    counts = {
-        t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
-        for t in (
-            "star_systems",
-            "stars",
-            "bodies",
-            "belts",
-            "places",
-            "nations",
-            "ship_classes",
-            "ships",
-            "hyperspace_bands",
-            "hyperspace_model",
-            "hyper_limits",
-            "wormhole_junctions",
-            "wormhole_links",
-        )
-    }
+    tmp = out.with_name(out.name + ".tmp")
+    if tmp.exists():
+        tmp.unlink()
+    con = sqlite3.connect(tmp)
+    try:
+        con.executescript(schema_sql.read_text())  # creates tables (own transaction)
+        con.execute("PRAGMA foreign_keys = ON")
+        # One deferred transaction: order/circular refs (systems<->nations) are fine
+        # as long as everything is consistent by COMMIT.
+        con.execute("BEGIN")
+        con.execute("PRAGMA defer_foreign_keys = ON")
+        con.execute("INSERT INTO schema_meta (version) VALUES (?)", (version,))
+        # Hyperspace first: it yields the hyper-limit table and the class defaults.
+        assert ds.hyperspace is not None  # validation requires it
+        hyper = _load_hyperspace(con, ds.hyperspace.data)
+        for doc in ds.systems:
+            _load_system(con, doc.data, hyper["limits"])
+        for doc in ds.nations:
+            _load_nation(con, doc.data)
+        for doc in ds.ship_files:
+            nid = doc.data["nation_id"]
+            _load_ship_classes(con, doc.data.get("classes", []), nid, hyper)
+        for doc in ds.ship_files:  # after every class, so cross-file refs resolve
+            _load_ships(con, doc.data.get("ships", []), doc.data["nation_id"], hyper)
+        if ds.wormholes is not None:
+            _load_wormholes(con, ds.wormholes.data)
+        stubs = _stub_missing_systems(con)
+        _assign_transponders(con)
+        if errors := _foreign_key_errors(con):
+            raise DataError(errors)
+        con.commit()
+        counts = {
+            t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
+            for t in (
+                "star_systems",
+                "stars",
+                "bodies",
+                "belts",
+                "places",
+                "nations",
+                "ship_classes",
+                "ships",
+                "hyperspace_bands",
+                "hyperspace_model",
+                "hyper_limits",
+                "wormhole_junctions",
+                "wormhole_links",
+            )
+        }
+    except BaseException:
+        con.close()
+        tmp.unlink(missing_ok=True)
+        raise
     con.close()
+    tmp.replace(out)  # a failed build never leaves a half-written artifact behind
+    counts["_stubbed_systems"] = stubs
+    counts["_version"] = version
     return counts
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="hvsim-compile")
+    parser = argparse.ArgumentParser(prog="hvsim-data compile")
     parser.add_argument("--data", required=True)
     parser.add_argument("--schema", required=True, help="contracts/universe-artifact/schema.sql")
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
 
-    data_dir = pathlib.Path(args.data)
-    for w in _validate(data_dir):
-        print(f"  warning: {w}")
-    counts = compile_universe(data_dir, pathlib.Path(args.schema), pathlib.Path(args.out))
-    print(f"compiled {args.out} (contract {CONTRACT_VERSION}):")
+    try:
+        counts = compile_universe(
+            pathlib.Path(args.data), pathlib.Path(args.schema), pathlib.Path(args.out)
+        )
+    except DataError as e:
+        print(f"compile FAILED ({len(e.problems)} error(s)); nothing written:")
+        for p in e.problems:
+            print(f"  - {p}")
+        return 1
+    version = counts.pop("_version")
+    stubs = counts.pop("_stubbed_systems")
+    print(f"compiled {args.out} (contract {version}); stubbed {stubs} unbuilt systems:")
     for table, n in counts.items():
-        print(f"  {table:14} {n}")
+        print(f"  {table:18} {n}")
     return 0
 
 

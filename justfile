@@ -121,6 +121,8 @@ check:
     cd tools/hvsim-data && uv run ruff check . && uv run ruff format --check .
     cd tools/nav-planner && uv run pytest -q
     just validate-data
+    cd tools/hvsim-data && uv run hvsim-data orbits --check --data ../../data
+    cd tools/hvsim-data && uv run hvsim-data frame --check --data ../../data
     just ui-check
 
 # UI dev server (Vite); proxies the API to {{base_url}}.
@@ -141,7 +143,7 @@ ui-check:
 contracts:
     uv run --with openapi-spec-validator --with pyyaml python contracts/validate.py
 
-# Fill first-pass (fabricated) orbits into data/ JSON. Commit the result.
+# Fill fabricated orbits for planets that have none (fill-only). Commit the result.
 derive-orbits:
     cd tools/hvsim-data && uv run hvsim-data orbits --data ../../data
 
@@ -149,7 +151,7 @@ derive-orbits:
 frame:
     cd tools/hvsim-data && uv run hvsim-data frame --data ../../data
 
-# Validate the authored dataset (ship identity / transponder uniqueness, etc.).
+# Validate the authored dataset: strict schemas, references, uniqueness, attribution.
 validate-data:
     cd tools/hvsim-data && uv run hvsim-data validate --data ../../data
 
@@ -180,7 +182,9 @@ plan ship="hms-nike-bc-562" fromsys="sol" frombody="earth" tosys="yeltsins-star"
         --ship {{ship}} --from-system {{fromsys}} --from-body {{frombody}} \
         --to-system {{tosys}} --to-body {{tobody}}
 
-# Compile data/ JSON into the read-only SQLite universe artifact (build/universe.db).
-compile-data:
+# Fill orbits + place systems (both write data/: commit the result), validate, and
+# compile data/ JSON into the read-only SQLite universe artifact (build/universe.db).
+# Fails -- writing nothing -- on any schema, reference or uniqueness error.
+compile-data: derive-orbits frame
     cd tools/hvsim-data && uv run hvsim-data compile --data ../../data \
         --schema ../../contracts/universe-artifact/schema.sql --out ../../build/universe.db

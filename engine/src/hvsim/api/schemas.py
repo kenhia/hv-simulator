@@ -57,12 +57,20 @@ class FiledOriginIn(BaseModel):
     body: str
 
 
+class NationOut(BaseModel):
+    id: str
+    code: int  # transponder nation code (the first transponder component)
+    name: str
+    short_name: str  # for boards and filters
+    color: str | None  # "#rrggbb" map colour
+
+
 class ShipCatalogEntry(BaseModel):
     transponder: str
     name: str
     nation_code: str  # first transponder component
     ship_class: str | None
-    military: bool  # has a navy -> drives the UI min-layover rule
+    military: bool  # class is a warship (navy + hull) -> drives the UI min-layover rule
     under_way: bool  # in motion now (can't re-file without 409); arrived ≠ under way
     location_system: str | None  # current navigable point (for origin prefill), if at rest
     location_body: str | None

@@ -1,7 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { setNations } from '$lib/nations.svelte';
   import {
     fetchGalaxy,
+    fetchNations,
     fetchShipCatalog,
     fetchShipRoute,
     fetchShipState,
@@ -263,6 +265,9 @@
       .then((g) => (galaxy = g))
       .catch((e) => (error = e instanceof Error ? e.message : String(e)))
       .finally(() => (loading = false));
+    fetchNations()
+      .then(setNations)
+      .catch(() => setNations([])); // names fall back to "Nation <code>"
     fetchShipCatalog()
       .then((ships) => (catalog = ships))
       .catch(() => (catalog = []));

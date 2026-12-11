@@ -1,8 +1,11 @@
-# Universe artifact — contract v0.5.0
+# Universe artifact
+
+The contract version lives in exactly one place: the first line of
+[`schema.sql`](schema.sql).
 
 The **compiled, read-only SQLite** the engine loads to know the galaxy. It is the
 seam between the data side (authored JSON in `data/`) and the engine: the
-**universe-compiler** (Phase 2a) reads the JSON, validates it, resolves foreign
+**`hvsim-data compile`** (`tools/hvsim-data`) reads the JSON, validates it, resolves foreign
 keys, namespaces ids, and writes a database matching [`schema.sql`](schema.sql).
 The engine never reads loose JSON.
 
