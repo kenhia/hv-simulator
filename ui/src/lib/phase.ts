@@ -1,6 +1,10 @@
 // Phase → glyph/colour/label for the Fleet Board (Sprint 031). A compact leading
 // glyph replaces the old phase+ETA text columns so the ship name gets the row.
 // Colours echo the ShipTimeline segment palette; the label is the tooltip text.
+// Keyed by the engine's Phase enum (generated from the contract), so a phase added
+// to the engine fails the type check here until it has a style.
+
+import type { Phase } from './api';
 
 export interface PhaseStyle {
   glyph: string;
@@ -8,9 +12,8 @@ export interface PhaseStyle {
   label: string;
 }
 
-const PHASE_STYLE: Record<string, PhaseStyle> = {
+const PHASE_STYLE: Record<Phase, PhaseStyle> = {
   predeparture: { glyph: '○', color: '#6b7689', label: 'at origin (pre-departure)' },
-  idle: { glyph: '○', color: '#6b7689', label: 'idle' },
   transit: { glyph: '▸', color: '#5b7bb5', label: 'in transit (n-space)' },
   hyper_cruise: { glyph: '✦', color: '#9a7bd0', label: 'hyperspace cruise' },
   layover: { glyph: '‖', color: '#5aa06e', label: 'layover' },
@@ -19,8 +22,8 @@ const PHASE_STYLE: Record<string, PhaseStyle> = {
   arrived: { glyph: '●', color: '#8aa0c0', label: 'arrived' }
 };
 
-const FALLBACK: PhaseStyle = { glyph: '·', color: '#888', label: 'unknown' };
+export const PHASES = Object.keys(PHASE_STYLE) as Phase[];
 
-export function phaseStyle(phase: string): PhaseStyle {
-  return PHASE_STYLE[phase] ?? { ...FALLBACK, label: phase || 'unknown' };
+export function phaseStyle(phase: Phase): PhaseStyle {
+  return PHASE_STYLE[phase];
 }

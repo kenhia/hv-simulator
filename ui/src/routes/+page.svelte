@@ -18,7 +18,7 @@
   import { actionForKey } from '$lib/keymap';
   import { breadcrumb, GALAXY, type Scene } from '$lib/scene';
   import { shipRows, shipStateRows, systemRows, type Detail } from '$lib/detail';
-  import { kmToAu, kmToLy } from '$lib/live';
+  import { kmToAu, kmToLy } from '$lib/units';
   import { DEFAULT_LAYERS, type Layers } from '$lib/layers';
   import { LiveFleet } from '$lib/live';
   import AtAGlance from '$lib/AtAGlance.svelte';
@@ -55,7 +55,9 @@
   let selectedShip = $state<string | null>(null);
   let selectedRoute = $state<RouteOut | null>(null);
   let junctionQueueId = $state<string | null>(null);
-  let planetShips = $state<{ name: string; tps: string[] } | null>(null); // #78 parked-ships panel
+  // #78 parked-ships panel. `current` re-reads the map's grouping, so the list is
+  // refreshed on each roster poll rather than frozen at the click (#5293 bug 12).
+  let planetShips = $state<{ name: string; tps: string[]; current: () => string[] } | null>(null);
   const ships = () => live.ships();
 
   // Locate-ship (Sprint 031): a one-shot camera-centre target per scene + a signal.
@@ -74,6 +76,14 @@
   let showPlanner = $state(false); // Controller: the Flight Planner (menu `m`)
   let catalog = $state<ShipCatalogEntry[]>([]);
   let previewPath = $state<string[] | null>(null); // planned route, highlighted on the galaxy
+
+  function loadCatalog() {
+    fetchShipCatalog()
+      .then((ships) => (catalog = ships))
+      .catch(() => {
+        /* keep the last catalog */
+      });
+  }
 
   function toggleLayer(key: keyof Layers) {
     layers = { ...layers, [key]: !layers[key] };
@@ -154,31 +164,57 @@
     selectedShip = tp;
     panel = shipRows(entry); // immediate lightweight rows; enriched below
     selectedRoute = null;
+    // Both fetches are guarded: a reply for a ship that is no longer selected (a
+    // quick second click) must not overwrite the newer one's timeline (#5293 bug 7).
     try {
-      selectedRoute = await fetchShipRoute(tp);
+      const route = await fetchShipRoute(tp);
+      if (selectedShip === tp) selectedRoute = route;
     } catch {
-      selectedRoute = null;
+      if (selectedShip === tp) selectedRoute = null;
     }
-    // Enrich with live state (velocity + hyper band/apparent, destination, distance).
+    await refreshShipPanel(tp);
+  }
+
+  // Enrich the ship's data panel with live state (velocity + hyper band/apparent,
+  // destination, distance). Re-run on a timer while the panel is open, so it shows
+  // the ship now rather than at the moment it was clicked (#5293 bug 12).
+  async function refreshShipPanel(tp: string) {
     try {
       const state = await fetchShipState(tp);
+      const entry = roster.find((e) => e.transponder === tp);
       const ship = catalog.find((c) => c.transponder === tp);
-      if (selectedShip === tp) panel = shipStateRows(state, entry, ship);
+      if (selectedShip === tp && panel?.kind === 'ship' && entry)
+        panel = shipStateRows(state, entry, ship);
     } catch {
-      /* keep the lightweight rows on failure */
+      /* keep the rows already shown */
     }
   }
+  const PANEL_REFRESH_MS = 5000;
+  $effect(() => {
+    const tp = selectedShip;
+    if (!tp) return;
+    const t = setInterval(() => {
+      if (!document.hidden && panel?.kind === 'ship') void refreshShipPanel(tp);
+    }, PANEL_REFRESH_MS);
+    return () => clearInterval(t);
+  });
 
   // Locate-ship: centre the camera on a ship, LOD-aware. Interstellar ships frame on
   // the galaxy scene (no drill-in, so they stay visible); in-system ships frame
   // within their system.
   async function locateShip(tp: string) {
-    const sh = ships().find((s) => s.transponder === tp);
-    if (!sh) return;
     if (!live.tracked.has(tp)) {
       live.tracked.add(tp); // locate implies show
       tracked = new Set(live.tracked);
     }
+    // A ship that was hidden has no sample yet (only shown ships are polled), so
+    // fetch it now rather than doing nothing (#5293 bug 2).
+    let sh = ships().find((s) => s.transponder === tp);
+    if (!sh) {
+      await live.refreshShip(tp);
+      sh = ships().find((s) => s.transponder === tp);
+    }
+    if (!sh) return;
     if (sh.frame === 'galactic') {
       if (scene.kind !== 'galaxy') exitToGalaxy();
       // Lock the galaxy scene so zooming in follows the ship instead of drilling
@@ -203,7 +239,9 @@
 
   function onkey(e: KeyboardEvent) {
     const t = e.target as HTMLElement | null;
-    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    // Typing into a form control is not a shortcut: a planner <select>'s type-ahead
+    // 'm' used to close the planner (#5293 bug 8).
+    if (t && (['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) || t.isContentEditable)) return;
     const action = actionForKey(e);
     if (!action) return;
     if (action === 'enter' && scene.kind === 'galaxy' && selectedSystem) {
@@ -254,6 +292,7 @@
       if (showPlanner) {
         panel = null;
         junctionQueueId = null;
+        loadCatalog(); // where each ship is now, not where it was at page load
       } else {
         previewPath = null;
       }
@@ -268,12 +307,11 @@
     fetchNations()
       .then(setNations)
       .catch(() => setNations([])); // names fall back to "Nation <code>"
-    fetchShipCatalog()
-      .then((ships) => (catalog = ships))
-      .catch(() => (catalog = []));
+    loadCatalog();
     live.onchange = () => {
       roster = [...live.roster];
       tracked = new Set(live.tracked);
+      if (planetShips) planetShips = { ...planetShips, tps: planetShips.current() };
       dev = live.dev;
       clockRate = live.rate;
     };
@@ -328,10 +366,10 @@
         onexit={exitToGalaxy}
         onsummary={(s) => (summary = s)}
         onjunction={openQueue}
-        onbodyships={(name, tps) => {
+        onbodyships={(name, current) => {
           panel = null;
           junctionQueueId = null;
-          planetShips = { name, tps };
+          planetShips = { name, tps: current(), current };
         }}
       />
     {/key}

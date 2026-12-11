@@ -1,11 +1,11 @@
 <script lang="ts">
-  import type { RouteOut, RouteSegment } from './api';
+  import type { RouteOut, RouteSegment, SegmentKind } from './api';
   import { legDurationS, legLabel, legProgress, splitLegs } from './timeline';
 
   let { route, percent = null }: { route: RouteOut; percent?: number | null } = $props();
 
   // Short glyph + colour per segment kind (see docs/terminology + the ASCII legend).
-  const STYLE: Record<string, { glyph: string; color: string }> = {
+  const STYLE: Record<SegmentKind, { glyph: string; color: string }> = {
     transit: { glyph: '-', color: '#3a4a6b' },
     hyper_cruise: { glyph: '*', color: '#5b4b8a' },
     wormhole_queue: { glyph: 'W', color: '#8a6d2f' },
@@ -21,7 +21,7 @@
   function segViews(segments: RouteSegment[], total: number) {
     return segments.map((s) => ({
       pct: Math.max(s.duration_seconds / (total || 1), 0.02),
-      style: STYLE[s.kind] ?? { glyph: '?', color: '#444' },
+      style: STYLE[s.kind],
       title: `${s.kind} · ${s.duration_human}`
     }));
   }

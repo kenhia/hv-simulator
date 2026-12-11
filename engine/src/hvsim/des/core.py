@@ -20,7 +20,15 @@ from datetime import datetime
 from hvsim.kinematics import ZERO, Vec3
 
 from .event import Event, EventQueue
-from .model import BodyResolver, NoBodyResolver, evaluate, queue_position, segment_end
+from .model import (
+    BodyResolver,
+    Frame,
+    NoBodyResolver,
+    Phase,
+    evaluate,
+    queue_position,
+    segment_end,
+)
 from .segment import Segment
 
 
@@ -35,18 +43,17 @@ class ShipState:
     when: datetime
     position: Vec3
     velocity: Vec3
-    # predeparture | transit | layover | hyper_cruise | queued | wormhole_transit | arrived
-    phase: str
+    phase: Phase
     segment_seq: int | None
     eta: datetime | None  # end of the current segment / overall arrival
     system: str | None = None
-    frame: str = "heliocentric"
+    frame: Frame = "heliocentric"
     queue_position: int | None = None  # set while phase == "queued" (1 == next to transit)
     band: dict | None = None  # hyper_cruise: the active band (order/name/multiplier)
     acceleration_m_s2: float = 0.0  # current *real* felt accel magnitude (0 at rest/coast)
 
 
-def _context(segment: Segment) -> tuple[str | None, str]:
+def _context(segment: Segment) -> tuple[str | None, Frame]:
     """The (system, frame) a segment's position is reported in."""
     if segment.kind == "hyper_cruise":
         return None, "galactic"

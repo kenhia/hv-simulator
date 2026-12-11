@@ -31,13 +31,28 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal, get_args
 
 from hvsim.kinematics import ZERO, Vec3
 
 # The closed set of segment kinds. Each addition must extend the dispatch below
-# too, or evaluation raises.
-SEGMENT_KINDS = ("transit", "layover", "hyper_cruise", "wormhole_queue", "wormhole_transit")
+# too, or evaluation raises. The API contract's enum is this type (#5290).
+SegmentKind = Literal["transit", "layover", "hyper_cruise", "wormhole_queue", "wormhole_transit"]
+SEGMENT_KINDS: tuple[SegmentKind, ...] = get_args(SegmentKind)
+
+# What a ship is doing at an instant: one per segment kind as :func:`evaluate`
+# reports it, plus the two states outside any segment (Simulation.state).
+Phase = Literal[
+    "predeparture",
+    "transit",
+    "layover",
+    "hyper_cruise",
+    "queued",
+    "wormhole_transit",
+    "arrived",
+]
+# The frame a position is reported in: per-system heliocentric, or galactic.
+Frame = Literal["heliocentric", "galactic"]
 
 # A position resolver maps (system_id, body_id, when) -> heliocentric Vec3 (m).
 BodyResolver = Callable[[str, str, datetime], Vec3]
@@ -85,7 +100,7 @@ def segment_end(segment: Any, when: datetime) -> datetime:
 
 def evaluate(
     segment: Any, when: datetime, resolve_body: BodyResolver | None = None
-) -> tuple[Vec3, Vec3, str]:
+) -> tuple[Vec3, Vec3, Phase]:
     """Return ``(position, velocity, phase)`` for an active segment at ``when``.
 
     Positions are in the segment's frame: heliocentric (per ``system``) for

@@ -1,0 +1,2 @@
+# Generated from contracts/engine-openapi.json by `just openapi` -- never hand-edited.
+src/lib/api.gen.ts

@@ -5,7 +5,8 @@ import {
   CIVILIAN_LAYOVER_S,
   cycleLabel,
   defaultLayoverS,
-  isLoop,
+  parseCycles,
+  parseHours,
   loopWaypoints,
   repeatSpec,
   routeSystems
@@ -89,9 +90,20 @@ describe('repeating routes (#59)', () => {
     expect(spec.cycles).toBe(3);
   });
 
-  it('recognises a closed loop', () => {
-    expect(isLoop(filed)).toBe(true);
-    expect(isLoop({ ...filed, legs: filed.legs.slice(0, 2) })).toBe(false);
+  it('reads hours fields, refusing blanks and nonsense (#5293 bug 11)', () => {
+    expect(parseHours('2.5')).toBe(2.5);
+    expect(parseHours('0')).toBe(0);
+    expect(parseHours('')).toBeNull(); // Number('') would have been a 0 h layover
+    expect(parseHours('-1')).toBeNull();
+    expect(parseHours('abc')).toBeNull();
+  });
+
+  it('reads the cycles field: blank is forever, else a whole number >= 1', () => {
+    expect(parseCycles('')).toBeNull();
+    expect(parseCycles('3')).toBe(3);
+    expect(parseCycles('0')).toBeUndefined();
+    expect(parseCycles('1.5')).toBeUndefined();
+    expect(parseCycles('-2')).toBeUndefined();
   });
 
   it('labels the cycle', () => {

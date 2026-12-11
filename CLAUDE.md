@@ -239,7 +239,12 @@ the portable spec-§4 generator (`hvsim.rng`). `just golden` regenerates the
 queue depth and filing-order fairness marked as intended breaks), which the test
 suite checks. The gate gained `ty`, ruff over every tool, and GitHub CI. Deploy
 gates on `hvsim-route-check` (every active route must compile against the new
-artifact) and `compose up --wait`.
+artifact) and `compose up --wait`. Sprint 045 (korg #5298, slice 4) made the API
+shape **single-source**: `engine/src/hvsim/api/schemas.py` -> `hvsim-openapi` ->
+`contracts/engine-openapi.json` -> openapi-typescript -> `ui/src/lib/api.gen.ts`,
+both generated (`just openapi`) and drift-gated in `just contracts`; never
+hand-edit either. `Phase`/`SegmentKind`/`Frame` are defined once in `hvsim.des`
+and are enums in the contract. It also swept the review's UI bugs.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `frame` (fabricated orbits
@@ -349,7 +354,8 @@ HVSIM_DEV_CLOCK=1 uv run uvicorn --factory hvsim.api.app:create_app --port 4667
 ```
 
 From the repo root, the `justfile` orchestrates: `just check` (engine gate),
-`just contracts` (validate the DDL + OpenAPI), `just build`/`deploy`/`health`/
+`just contracts` (the generated OpenAPI + UI types are current, the DDL builds,
+the spec lints), `just openapi` (regenerate both after an API change), `just build`/`deploy`/`health`/
 `fleet`/`seed-routes`, `just artifact` (compile only), `just golden` (regenerate
 the parity dump). The validation gate before shipping is `just check` (artifact,
 pytest, ty, ruff over engine and tools, data checks, contracts, UI), all clean;

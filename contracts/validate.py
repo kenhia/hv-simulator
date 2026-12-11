@@ -2,9 +2,11 @@
 
 1. Build an empty SQLite database from the universe-artifact DDL in memory — this
    proves the schema parses and its foreign keys/indexes are well-formed.
-2. Lint the engine OpenAPI spec with openapi-spec-validator.
+2. Lint the engine OpenAPI spec with openapi-spec-validator. The spec itself is
+   generated from the engine (``hvsim-openapi``); `just contracts` checks it is
+   current before this lints it.
 
-Run with the ad-hoc deps: `uv run --with openapi-spec-validator --with pyyaml
+Run with the ad-hoc deps: `uv run --with openapi-spec-validator
 python contracts/validate.py`.
 """
 
@@ -16,7 +18,7 @@ import sys
 
 HERE = pathlib.Path(__file__).parent
 DDL = HERE / "universe-artifact" / "schema.sql"
-OPENAPI = HERE / "engine-openapi.yaml"
+OPENAPI = HERE / "engine-openapi.json"
 
 
 def check_ddl() -> int:
@@ -37,10 +39,11 @@ def check_ddl() -> int:
 
 
 def check_openapi() -> int:
-    import yaml
+    import json
+
     from openapi_spec_validator import validate
 
-    spec = yaml.safe_load(OPENAPI.read_text())
+    spec = json.loads(OPENAPI.read_text())
     validate(spec)  # raises on an invalid spec
     paths = len(spec.get("paths", {}))
     print(f"  engine OpenAPI {spec['info']['version']}: OK — {paths} paths")

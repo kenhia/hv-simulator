@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { RouteSegment } from './api';
+import type { RouteSegment, SegmentKind } from './api';
 import { legDurationS, legLabel, legProgress, splitLegs } from './timeline';
 
-const seg = (kind: string, duration_seconds: number, body: string | null = null): RouteSegment => ({
+const seg = (
+  kind: SegmentKind,
+  duration_seconds: number,
+  body: string | null = null
+): RouteSegment => ({
   seq: 0,
   kind,
   t_start: '',

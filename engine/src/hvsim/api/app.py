@@ -16,6 +16,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import cast
 
 from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.responses import RedirectResponse
@@ -28,10 +29,13 @@ from hvsim.clock import SimClock
 from hvsim.des import segment_end
 from hvsim.ephemeris import AU_M
 from hvsim.route import (
-    FILED_ROUTE_SCHEMA,
-    REPEATING_ROUTE_SCHEMA,
     ActiveRoute,
+    CycleRule,
+    LayoverSpec,
     NotAtOrigin,
+    RepeatingRoute,
+    Route,
+    RouteLeg,
     compile_route,
     compiled_at,
     fly_filed,
@@ -39,10 +43,12 @@ from hvsim.route import (
     resolve_fleet_junctions,
     resolve_route,
     route_graph,
+    ship_from_transponder,
     simulation_for_route,
     to_filed,
 )
 from hvsim.route.repeat import CycleWalkTooLong
+from hvsim.route.repeat import to_filed as repeating_to_filed
 from hvsim.universe import (
     LMIN_M,
     Universe,
@@ -56,12 +62,19 @@ from .db import RouteRow, init_db, make_engine, make_session_factory
 from .metrics import CONTENT_TYPE_LATEST
 from .metrics import render as render_metrics
 from .schemas import (
+    AbortOut,
     BandOut,
+    BinaryOut,
+    BodyOut,
     ClockOut,
     ClockUpdate,
+    DistanceOut,
     FiledRouteIn,
+    FiledRouteOut,
     FleetEntry,
     FleetOut,
+    HealthOut,
+    JunctionOut,
     JunctionQueue,
     JunctionQueueEntry,
     NationOut,
@@ -69,11 +82,15 @@ from .schemas import (
     PlanOut,
     PlanRequest,
     RouteOut,
+    RouteStatus,
     SegmentOut,
     ShipCatalogEntry,
     StarOut,
     StateOut,
+    SystemCoords,
     SystemDetail,
+    SystemOut,
+    WormholeLinkOut,
 )
 from .units import accel_out, as_utc, human_duration, position_out, velocity_out
 
@@ -108,6 +125,13 @@ class _FleetResolve:
         )
 
 
+def _coords(s: dict) -> SystemCoords | None:
+    """A system row's galactic coordinates, or None for an unplaced stub."""
+    if s["coord_x_ly"] is None:
+        return None
+    return SystemCoords(x_ly=s["coord_x_ly"], y_ly=s["coord_y_ly"], z_ly=s["coord_z_ly"])
+
+
 def _ui_dir() -> Path | None:
     """Locate the built Phase 2.5 SPA (galaxy app), or None if not built.
 
@@ -139,7 +163,16 @@ def create_app(
     init_db(engine)
     session_factory = make_session_factory(engine)
 
-    app = FastAPI(title="Honorverse Ship Simulator", version="0.1.0")
+    app = FastAPI(
+        title="Honorverse Ship Simulator",
+        version="0.1.0",
+        description=(
+            "The hvsim engine: it loads a compiled universe artifact, accepts filed routes "
+            "by transponder, and answers where everything is at a time, analytically. "
+            "Units are human-facing (km/AU, km/s + fraction of c, g); SI stays internal. "
+            "This document is generated from the app (`just openapi`); do not edit it."
+        ),
+    )
     app.state.clock = clock or SimClock()
     app.state.dev_clock = dev_clock
     # The galaxy artifact. Not configured -> the galaxy endpoints 503 (tests, a bare
@@ -330,7 +363,7 @@ def create_app(
             out.append((j["id"], depth, wait))
         return out
 
-    def compiled_route_out(active: ActiveRoute, transponder: str, status: str) -> RouteOut:
+    def compiled_route_out(active: ActiveRoute, transponder: str, status: RouteStatus) -> RouteOut:
         compiled = active.compiled
         segments = [
             SegmentOut(
@@ -361,7 +394,9 @@ def create_app(
         )
 
     def route_out(row: RouteRow, when: datetime | None = None) -> RouteOut:
-        return compiled_route_out(route_active(row, when), row.transponder, row.status)
+        # RouteRow.status is a plain column; its values are exactly RouteStatus's.
+        status = cast("RouteStatus", row.status)
+        return compiled_route_out(route_active(row, when), row.transponder, status)
 
     def clock_out() -> ClockOut:
         c = app.state.clock
@@ -380,34 +415,30 @@ def create_app(
         """The galaxy app lives at /ui (the Phase 1 Sol map that was here is gone)."""
         return RedirectResponse("/ui/")
 
-    @app.get("/health")
-    def health() -> dict[str, str]:
-        return {"status": "ok"}
+    @app.get("/health", response_model=HealthOut)
+    def health() -> HealthOut:
+        return HealthOut(status="ok")
 
-    @app.get("/systems")
-    def list_systems() -> list[dict]:
+    @app.get("/systems", response_model=list[SystemOut])
+    def list_systems() -> list[SystemOut]:
         """Star systems in the loaded universe artifact (empty if none loaded)."""
         u = app.state.universe
         if u is None:
             return []
         return [
-            {
-                "id": s["id"],
-                "name": s["name"],
-                "star_nation_id": s["star_nation_id"],
-                "is_binary": bool(s["is_binary"]),
-                "distance_ly": s["distance_ly"],
-                "coordinates": (
-                    None
-                    if s["coord_x_ly"] is None
-                    else {"x_ly": s["coord_x_ly"], "y_ly": s["coord_y_ly"], "z_ly": s["coord_z_ly"]}
-                ),
-            }
+            SystemOut(
+                id=s["id"],
+                name=s["name"],
+                star_nation_id=s["star_nation_id"],
+                is_binary=bool(s["is_binary"]),
+                distance_ly=s["distance_ly"],
+                coordinates=_coords(s),
+            )
             for s in u.systems()
         ]
 
-    @app.get("/junctions")
-    def list_junctions() -> list[dict]:
+    @app.get("/junctions", response_model=list[JunctionOut])
+    def list_junctions() -> list[JunctionOut]:
         u = app.state.universe
         if u is None:
             return []
@@ -416,7 +447,7 @@ def create_app(
             pos = u.junction_nexus_position(j["id"])
             # nexus_position: the host-system in-system point (km+AU) the ship runs
             # out to and holds while queued; the UI draws the ⚲ marker there.
-            out.append({**j, "nexus_position": position_out(pos).model_dump() if pos else None})
+            out.append(JunctionOut(**j, nexus_position=position_out(pos) if pos else None))
         return out
 
     @app.get("/junctions/{junction_id}/queue", response_model=JunctionQueue)
@@ -471,18 +502,18 @@ def create_app(
             for n in u.nations()
         ]
 
-    @app.get("/wormholes")
-    def list_wormholes() -> list[dict]:
+    @app.get("/wormholes", response_model=list[WormholeLinkOut])
+    def list_wormholes() -> list[WormholeLinkOut]:
         """Wormhole links (the route-graph edges)."""
         u = app.state.universe
-        return [] if u is None else u.wormhole_links()
+        return [] if u is None else [WormholeLinkOut(**lk) for lk in u.wormhole_links()]
 
-    @app.get("/systems/{a}/distance/{b}")
-    def system_distance(a: str, b: str) -> dict:
+    @app.get("/systems/{a}/distance/{b}", response_model=DistanceOut)
+    def system_distance(a: str, b: str) -> DistanceOut:
         u = app.state.universe
         if u is None:
             raise HTTPException(404, "no universe loaded")
-        return {"from": a, "to": b, **inter_system_distance(u, a, b)}
+        return DistanceOut(from_=a, to=b, **inter_system_distance(u, a, b))
 
     @app.get("/systems/{system_id}", response_model=SystemDetail)
     def system_detail(system_id: str, at: datetime | None = None) -> SystemDetail:
@@ -496,18 +527,14 @@ def create_app(
         # Binary-aware placement: a single star sits at the origin, a binary's stars
         # at their barycentre offsets.
         spos = star_positions(u, system_id, resolve_when(at))
-        coords = (
-            None
-            if s["coord_x_ly"] is None
-            else {"x_ly": s["coord_x_ly"], "y_ly": s["coord_y_ly"], "z_ly": s["coord_z_ly"]}
-        )
+        binary = u.binary(system_id)
         return SystemDetail(
             id=s["id"],
             name=s["name"],
             star_nation_id=s["star_nation_id"],
             is_binary=bool(s["is_binary"]),
             distance_ly=s["distance_ly"],
-            coordinates=coords,
+            coordinates=_coords(s),
             primary_hyper_limit_lmin=hl,
             primary_hyper_limit_au=(hl * LMIN_M / AU_M) if hl is not None else None,
             stars=[
@@ -522,7 +549,7 @@ def create_app(
                 )
                 for st in u.stars(system_id)
             ],
-            binary=u.binary(system_id),
+            binary=BinaryOut(**binary) if binary else None,
         )
 
     @app.get("/systems/{system_id}/places", response_model=list[PlaceOut])
@@ -547,8 +574,8 @@ def create_app(
             )
         return out
 
-    @app.get("/systems/{system_id}/bodies")
-    def system_bodies(system_id: str, at: datetime | None = None) -> list[dict]:
+    @app.get("/systems/{system_id}/bodies", response_model=list[BodyOut])
+    def system_bodies(system_id: str, at: datetime | None = None) -> list[BodyOut]:
         """Placeable body positions in a system at a time (km + AU)."""
         u = app.state.universe
         if u is None or u.system(system_id) is None:
@@ -559,13 +586,13 @@ def create_app(
         for bid, vec in sorted(body_positions(u, system_id, when).items()):
             b = names.get(bid, {})
             out.append(
-                {
-                    "id": bid,
-                    "name": b.get("name", bid),
-                    "type": b.get("type"),
-                    "parent_star_id": b.get("parent_star_id"),  # group planets by star (binaries)
-                    "position": position_out(vec).model_dump(),
-                }
+                BodyOut(
+                    id=bid,
+                    name=b.get("name", bid),
+                    type=b.get("type"),
+                    parent_star_id=b.get("parent_star_id"),  # group planets by star (binaries)
+                    position=position_out(vec),
+                )
             )
         return out
 
@@ -615,7 +642,7 @@ def create_app(
         except ValueError as e:
             raise HTTPException(422, str(e)) from e
         return PlanOut(
-            filed=to_filed(route, body.ship),
+            filed=FiledRouteOut.model_validate(to_filed(route, body.ship)),
             route=compiled_route_out(ActiveRoute(compiled), body.ship, "planned"),
         )
 
@@ -625,46 +652,38 @@ def create_app(
         if u.ship_by_transponder(body.ship) is None:
             raise HTTPException(404, f"no ship with transponder {body.ship!r}")
         depart = as_utc(body.depart_at) if body.depart_at else app.state.clock.now()
-        origin = {"system": body.origin.system, "body": body.origin.body}
+        # The stored document comes from the route package's own serializers, the
+        # same ones the planner and from_filed round-trip through (#5290), rather
+        # than a second hand-built copy of each schema here.
+        ship = ship_from_transponder(u, body.ship)
+        legs = [
+            RouteLeg(lg.mode, lg.to_system, lg.to_body, timedelta(seconds=lg.layover_s))
+            for lg in body.legs
+        ]
         if body.repeat is None:
-            doc = {
-                "schema": FILED_ROUTE_SCHEMA,
-                "ship": body.ship,
-                "origin": origin,
-                "depart_at": depart.isoformat(),
-                "legs": [
-                    {
-                        "mode": lg.mode,
-                        "to_system": lg.to_system,
-                        "to_body": lg.to_body,
-                        "layover_s": lg.layover_s,
-                    }
-                    for lg in body.legs
-                ],
-            }
+            route = Route(ship, body.origin.system, body.origin.body, legs, depart)
+            doc = to_filed(route, body.ship)
         else:
             # A loop the ship lives on: the legs are one cycle, and the per-stop
             # layover ranges supersede their fixed layover_s (#59).
             rep = body.repeat
-            layovers = [{"min_s": r.min_s, "max_s": r.max_s} for r in rep.layovers] or [
-                {"min_s": lg.layover_s, "max_s": lg.layover_s} for lg in body.legs
+            layovers = [LayoverSpec(r.min_s, r.max_s) for r in rep.layovers] or [
+                LayoverSpec.fixed(lg.layover_s) for lg in body.legs
             ]
-            doc = {
-                "schema": REPEATING_ROUTE_SCHEMA,
-                "ship": body.ship,
-                "origin": origin,
-                "start_at": depart.isoformat(),
-                "legs": [
-                    {"mode": lg.mode, "to_system": lg.to_system, "to_body": lg.to_body}
-                    for lg in body.legs
-                ],
-                "repeat": {
-                    "layovers": layovers,
-                    "cycles": rep.cycles,
-                    "seed": rep.seed,
-                    "rules": [r.model_dump() for r in rep.rules],
-                },
-            }
+            doc = repeating_to_filed(
+                RepeatingRoute(
+                    ship=ship,
+                    transponder=body.ship,
+                    origin_system=body.origin.system,
+                    origin_body=body.origin.body,
+                    legs=legs,
+                    start_at=depart,
+                    layovers=layovers,
+                    seed=rep.seed,
+                    cycles=rep.cycles,
+                    rules=tuple(CycleRule(r.every, r.stop, r.layover_s) for r in rep.rules),
+                )
+            )
         existing = active_route(session, body.ship)
         current = None
         if existing is not None:
@@ -724,14 +743,14 @@ def create_app(
         active = fleet_route(session, transponder, when)
         return compiled_route_out(active, transponder, "active")
 
-    @app.delete("/fleet/{transponder}/route")
-    def abort_route(transponder: str, session: Session = Depends(get_db)) -> dict[str, str]:
+    @app.delete("/fleet/{transponder}/route", response_model=AbortOut)
+    def abort_route(transponder: str, session: Session = Depends(get_db)) -> AbortOut:
         row = active_route(session, transponder)
         if row is None:
             raise HTTPException(404, f"no active route for {transponder!r}")
         row.status = "aborted"
         session.commit()
-        return {"transponder": transponder, "status": "aborted"}
+        return AbortOut(transponder=transponder, status="aborted")
 
     @app.get("/fleet/ships", response_model=list[ShipCatalogEntry])
     def fleet_ships(session: Session = Depends(get_db)) -> list[ShipCatalogEntry]:

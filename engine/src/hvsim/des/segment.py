@@ -29,13 +29,15 @@ from datetime import datetime
 
 from hvsim.kinematics import Trajectory, Vec3
 
+from .model import SegmentKind
+
 
 @dataclass(frozen=True)
 class Segment:
     """One contiguous piece of a compiled route, in absolute time."""
 
     seq: int
-    kind: str  # see hvsim.des.model.SEGMENT_KINDS
+    kind: SegmentKind  # the closed set, hvsim.des.model.SEGMENT_KINDS
     t_start: datetime
     t_end: datetime | None  # None => open-ended, fixed by a resolver (Phase 2c)
     trajectory: Trajectory | None = None  # transit

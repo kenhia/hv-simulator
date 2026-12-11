@@ -13,7 +13,8 @@
   } from './camera';
   import { factionColor } from './nations.svelte';
   import { DEFAULT_LAYERS, type Layers } from './layers';
-  import { kmToLy, type LiveShip } from './live';
+  import type { LiveShip } from './live';
+  import { kmToLy } from './units';
   import { drawScaleBar, labelHit } from './overlays';
 
   let {

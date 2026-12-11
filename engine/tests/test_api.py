@@ -160,3 +160,20 @@ def test_metrics_reflects_transit_speed(make_client) -> None:
     ]
     assert lines, "no speed series emitted"
     assert any(float(ln.rsplit(" ", 1)[1]) > 0.05 for ln in lines)
+
+
+def test_segment_kind_enum_is_the_engines_own() -> None:
+    """The contract's SegmentKind enum is SEGMENT_KINDS, not a second copy that drifts."""
+    from typing import get_args
+
+    from hvsim.api.schemas import SegmentKind
+    from hvsim.des import SEGMENT_KINDS
+
+    assert set(get_args(SegmentKind)) == set(SEGMENT_KINDS)
+
+
+def test_checked_in_openapi_contract_is_current() -> None:
+    """contracts/engine-openapi.json is generated; an API change must regenerate it."""
+    from hvsim.api.openapi import CONTRACT, render
+
+    assert CONTRACT.read_text() == render(), "stale contract: run `just openapi`"

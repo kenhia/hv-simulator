@@ -10,13 +10,12 @@ import type {
   SystemBody,
   SystemDetail
 } from './api';
+import { AU_PER_LY, kmToAu } from './units';
 import { cycleLabel } from './planner';
 
 function whenShort(iso: string | null): string {
   return iso ? iso.replace('T', ' ').slice(0, 16) : '—';
 }
-
-const AU_PER_LY = 63241.077;
 
 // "0.382c" in n-space; in hyper "0.382c real · 1640c apparent (Zeta)" — velocity is
 // the apparent speed there, real = apparent / band multiplier (Sprint 031, #72).
@@ -32,7 +31,7 @@ function velocityText(s: ShipState): string {
 
 function distanceText(km: number | null): string {
   if (km == null) return '—';
-  const au = km / 1.495978707e8;
+  const au = kmToAu(km);
   return au >= 1000 ? `${(au / AU_PER_LY).toFixed(2)} ly` : `${au.toFixed(2)} AU`;
 }
 

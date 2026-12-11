@@ -6,16 +6,25 @@
 //   system: AU -> light-minutes -> light-seconds -> km (zooming in)
 // Kept out of the components for testing, like camera.ts / planner.ts.
 
+import {
+  M_PER_AU,
+  M_PER_KM,
+  M_PER_LIGHT_HOUR,
+  M_PER_LIGHT_MINUTE,
+  M_PER_LIGHT_SECOND,
+  M_PER_LY
+} from './units';
+
 export type BaseUnit = 'ly' | 'au';
 
 // Metres per unit (matches the engine constants).
 const M_PER: Record<string, number> = {
-  km: 1e3,
-  ls: 2.99792458e8, // light-second
-  lmin: 1.798754748e10, // light-minute
-  lhr: 1.0792528488e12, // light-hour (60 light-minutes)
-  au: 1.495978707e11,
-  ly: 9.4607304725808e15
+  km: M_PER_KM,
+  ls: M_PER_LIGHT_SECOND,
+  lmin: M_PER_LIGHT_MINUTE,
+  lhr: M_PER_LIGHT_HOUR,
+  au: M_PER_AU,
+  ly: M_PER_LY
 };
 
 const LABEL: Record<string, string> = {

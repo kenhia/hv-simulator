@@ -25,7 +25,10 @@
   onMount(() => {
     nowMs = simNow();
     poll();
-    const p = setInterval(poll, 4000); // refresh the entry set
+    // Refresh the entry set; a hidden tab skips it, as LiveFleet does (#477).
+    const p = setInterval(() => {
+      if (!document.hidden) poll();
+    }, 4000);
     const t = setInterval(() => (nowMs = simNow()), 1000); // smooth the countdown
     return () => {
       clearInterval(p);

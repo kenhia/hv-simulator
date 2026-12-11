@@ -110,7 +110,9 @@ convention.
 - **n-space (normal space)** `[lore][sim]` — ordinary space (vs hyperspace); impeller
   travel happens here.
 - **OpenAPI** `[sim]` — the machine-readable HTTP API spec
-  (`contracts/engine-openapi.yaml`), the other half of the boundary contract.
+  (`contracts/engine-openapi.json`), the other half of the boundary contract.
+  Generated from the engine and never hand-edited; the UI's types are generated
+  from it in turn (`just openapi`, Sprint 045).
 - **OpenEndedSegment** `[sim]` — a segment with no fixed end time, resolved at
   arrival by a stateful resolver (the seam the wormhole queue uses).
 - **PD (Post Diaspora)** `[lore]` — the Honorverse calendar. `SimClock` carries a

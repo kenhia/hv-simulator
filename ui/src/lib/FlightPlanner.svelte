@@ -13,6 +13,8 @@
     DEFAULT_REPEAT,
     defaultLayoverS,
     loopWaypoints,
+    parseCycles,
+    parseHours,
     repeatSpec,
     routeSystems,
     toPlanRequest,
@@ -107,11 +109,30 @@
     waypoints = waypoints.map((w, j) => (j === i ? { ...w, body } : w));
     invalidate();
   }
-  function setWpLayoverH(i: number, hours: number) {
-    waypoints = waypoints.map((w, j) =>
-      j === i ? { ...w, layover_s: Math.max(0, hours) * 3600 } : w
-    );
+  function setWpLayoverH(i: number, input: HTMLInputElement) {
+    const hours = parseHours(input.value);
+    if (hours === null) {
+      input.value = String(waypoints[i].layover_s / 3600); // refuse: show what stands
+      return;
+    }
+    waypoints = waypoints.map((w, j) => (j === i ? { ...w, layover_s: hours * 3600 } : w));
     invalidate();
+  }
+  function setRepeatHours(key: 'minLayoverH' | 'maxLayoverH', input: HTMLInputElement) {
+    const hours = parseHours(input.value);
+    if (hours === null) {
+      input.value = String(repeatOpts[key]);
+      return;
+    }
+    setRepeatOpt({ [key]: hours });
+  }
+  function setRepeatCycles(input: HTMLInputElement) {
+    const cycles = parseCycles(input.value);
+    if (cycles === undefined) {
+      input.value = repeatOpts.cycles == null ? '' : String(repeatOpts.cycles);
+      return;
+    }
+    setRepeatOpt({ cycles });
   }
   function removeWaypoint(i: number) {
     waypoints = waypoints.filter((_, j) => j !== i);
@@ -215,7 +236,7 @@
         step="0.5"
         value={w.layover_s / 3600}
         title="layover (hours)"
-        onchange={(e) => setWpLayoverH(i, Number(e.currentTarget.value))}
+        onchange={(e) => setWpLayoverH(i, e.currentTarget)}
       />h
       <button class="rm" onclick={() => removeWaypoint(i)} aria-label="remove">×</button>
     </div>
@@ -239,7 +260,7 @@
         step="0.5"
         value={repeatOpts.minLayoverH}
         title="minimum layover at each stop (hours)"
-        onchange={(e) => setRepeatOpt({ minLayoverH: Number(e.currentTarget.value) })}
+        onchange={(e) => setRepeatHours('minLayoverH', e.currentTarget)}
       />
       <span class="muted">–</span>
       <input
@@ -249,7 +270,7 @@
         step="0.5"
         value={repeatOpts.maxLayoverH}
         title="maximum layover at each stop (hours)"
-        onchange={(e) => setRepeatOpt({ maxLayoverH: Number(e.currentTarget.value) })}
+        onchange={(e) => setRepeatHours('maxLayoverH', e.currentTarget)}
       />h
       <input
         class="lay cyc"
@@ -259,8 +280,7 @@
         placeholder="∞"
         value={repeatOpts.cycles ?? ''}
         title="number of cycles (blank = forever)"
-        onchange={(e) =>
-          setRepeatOpt({ cycles: e.currentTarget.value ? Number(e.currentTarget.value) : null })}
+        onchange={(e) => setRepeatCycles(e.currentTarget)}
       />
       <span class="muted">cycles</span>
     </div>
