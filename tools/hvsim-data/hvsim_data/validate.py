@@ -18,6 +18,8 @@ Checks, in order:
    nation; a ship's class -> a class; a junction's host -> a built system;
    every star's spectral type -> a hyper limit.
 5. **Attribution.** Every cited wiki page appears in ``ATTRIBUTION.md`` (CC BY-SA).
+6. **Fan map.** ``placement/fan-map.json`` rows have unique names and system ids,
+   name authored systems, and their ly coordinates follow from their pixels.
 """
 
 from __future__ import annotations
@@ -46,6 +48,7 @@ KINDS = {
     "ship_registry": ("ships", "ship-registry.schema.json"),
     "wormhole_network": ("wormholes", "wormhole.schema.json"),
     "hyperspace_model": ("hyperspace", "hyperspace.schema.json"),
+    "fan_map": ("placement", "fan-map.schema.json"),
 }
 
 
@@ -238,6 +241,28 @@ def _structure_errors(ds: Dataset) -> list[str]:
                 )
             if sum(1 for t in j.get("termini", []) if t.get("is_nexus")) != 1:
                 errors.append(f"{where} junction {j['id']}: needs exactly one is_nexus terminus")
+
+    # --- fan map (Sprint 046): names and system ids unique, ids authored, and
+    # every row's ly coordinates still follow from its pixels at the stated scale
+    if ds.fan_map is not None:
+        fm = ds.fan_map.data
+        where = rel(ds.fan_map.path)
+        rows = fm.get("systems", [])
+        errors += _dups(((r["name"], where) for r in rows), "fan-map name")
+        errors += _dups(
+            ((r["system_id"], where) for r in rows if "system_id" in r), "fan-map system_id"
+        )
+        k = fm["scale"]["grid_ly"] / fm["scale"]["grid_px"]
+        ox, oy = fm["origin_px"]
+        for r in rows:
+            if (sid := r.get("system_id")) is not None and sid not in systems:
+                errors.append(f"{where} {r['name']}: system_id {sid!r} is not a built system")
+            x, z = (r["px"][0] - ox) * k, -(r["px"][1] - oy) * k
+            if abs(x - r["x_ly"]) > 0.06 or abs(z - r["z_ly"]) > 0.06:
+                errors.append(
+                    f"{where} {r['name']}: x_ly/z_ly ({r['x_ly']}, {r['z_ly']}) do not follow "
+                    f"from px at the stated scale (expected {x:.1f}, {z:.1f})"
+                )
     return errors
 
 

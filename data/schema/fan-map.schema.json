@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hvsim.local/schema/fan-map.schema.json",
+  "title": "Digitised fan map (placement guide)",
+  "description": "data/placement/fan-map.json: system positions read off a fan-made Honorverse map, used by `hvsim-data place` as a soft bearing guide (Sprint 046, korg #5288). Positions only -- the image itself is never committed. Strict: unknown keys are errors.",
+  "type": "object",
+  "required": [
+    "kind",
+    "id",
+    "title",
+    "author",
+    "wiki_page",
+    "canon",
+    "image",
+    "scale",
+    "origin_px",
+    "digitised",
+    "systems"
+  ],
+  "properties": {
+    "kind": {
+      "const": "fan_map"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "wiki_page": {
+      "type": "string",
+      "format": "uri"
+    },
+    "canon": {
+      "const": false
+    },
+    "notes": {
+      "type": "string"
+    },
+    "confidence_notes": {
+      "type": "string"
+    },
+    "image": {
+      "type": "object",
+      "required": [
+        "file",
+        "md5",
+        "width_px",
+        "height_px"
+      ],
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "md5": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        },
+        "width_px": {
+          "type": "integer"
+        },
+        "height_px": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "scale": {
+      "type": "object",
+      "required": [
+        "grid_ly",
+        "grid_px"
+      ],
+      "properties": {
+        "grid_ly": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "grid_px": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "origin_px": {
+      "description": "Sol's dot centre in image pixels: the frame origin.",
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "digitised": {
+      "type": "string",
+      "format": "date"
+    },
+    "systems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "px",
+          "x_ly",
+          "z_ly",
+          "confidence"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "system_id": {
+            "description": "The authored data/systems id this row is, when there is one.",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "map_label": {
+            "description": "The map's numbered-legend label, e.g. 'Alliance #30'.",
+            "type": "string"
+          },
+          "px": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "x_ly": {
+            "type": "number"
+          },
+          "z_ly": {
+            "type": "number"
+          },
+          "confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

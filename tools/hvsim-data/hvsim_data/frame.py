@@ -2,10 +2,16 @@
 
 Canon gives only qualitative bearings ("512 ly to the galactic north of Sol"),
 never absolute coordinates. We define a frame -- **Sol at the origin, +Z galactic
-north, +X galactic east** -- and place each system from its
-``location`` (distance_ly + direction + reference), resolving reference chains
-(Sol -> Manticore -> ...). All `canon:false`; deterministic; first-pass and
-hand-tunable later. Writes a `coordinates` block into `data/systems/*.json`.
+north, +X galactic east, +Y out of the galactic plane** -- and place each system
+from its ``location`` (distance_ly + direction + reference), resolving reference
+chains (Sol -> Manticore -> ...). All `canon:false`; deterministic; hand-tunable.
+Writes a `coordinates` block into `data/systems/*.json`.
+
+Since Sprint 046 a system also sits off the plane: ``location.y_offset_ly`` (frozen
+in data by ``hvsim-data place``; a stable hash draw if absent) is its height, and
+the canon distance to the reference still holds exactly -- the in-plane leg
+shrinks to ``sqrt(d^2 - dy^2)``, with the Y gap capped at half the distance so a
+close pair cannot collapse onto one another in the plane.
 """
 
 from __future__ import annotations
@@ -15,8 +21,9 @@ import hashlib
 import json
 import math
 import pathlib
+from statistics import NormalDist
 
-# Galactic compass -> unit axis. +Z north, +X east (Y reserved for future use).
+# Galactic compass -> unit axis. +Z north, +X east; Y is out of plane (no compass word).
 _AXIS = {
     "north": (0.0, 0.0, 1.0),
     "south": (0.0, 0.0, -1.0),
@@ -29,7 +36,7 @@ _AXIS = {
 # anywhere in the NW-NE arc about due north. Without this every pure-cardinal
 # system lands on one axis (X=0 for north) and the galaxy map renders as a vertical
 # column. The offset is a pure in-plane (X-Z) rotation, so canon distance is
-# preserved and Y stays reserved (~0).
+# preserved; the out-of-plane height is separate (y_offset_ly, below).
 #
 # The deflection magnitude is bounded to [_ARC_MIN, _ARC_MAX]: a >=3 deg floor so no
 # system ever sits ~on the cardinal (looks unplaced), capped at 22.5 deg (half the
@@ -63,6 +70,41 @@ def _deflection_rad(system_id: str, loc: dict) -> float:
     base = loc.get("bearing_offset_deg")
     theta = math.radians(float(base)) if base is not None else _jitter_rad(system_id)
     return theta + math.radians(float(loc.get("bearing_nudge_deg") or 0.0))
+
+
+# Out-of-plane spread (Ken, 2026-12-11, korg #5288). The systems placed before
+# Sprint 046 drew uniform in [-10, +10] ly; every new system draws from a normal
+# with sd 35 ly truncated at +/-100. Either way the pick is frozen into
+# ``location.y_offset_ly``; the hash draw below is only the fallback.
+Y_EXISTING_LY = 10.0
+Y_SD_LY = 35.0
+Y_MAX_LY = 100.0
+
+
+def _hash_unit(system_id: str, salt: str) -> float:
+    """A stable fraction in (0, 1) from sha256 of ``salt:id`` (never Python's
+    per-process-salted ``hash()``)."""
+    h = int(hashlib.sha256(f"{salt}:{system_id}".encode()).hexdigest()[:13], 16)
+    return (h + 0.5) / float(1 << 52)
+
+
+def y_draw_existing(system_id: str) -> float:
+    """The narrow draw the pre-046 systems got: uniform in [-10, +10] ly."""
+    return round((2.0 * _hash_unit(system_id, "y") - 1.0) * Y_EXISTING_LY, 2)
+
+
+def y_draw_new(system_id: str) -> float:
+    """The draw for a new system: normal, sd 35 ly, truncated at +/-100 ly
+    (inverse CDF over the truncated range, so every draw lands inside it)."""
+    nd = NormalDist(0.0, Y_SD_LY)
+    lo, hi = nd.cdf(-Y_MAX_LY), nd.cdf(Y_MAX_LY)
+    return round(nd.inv_cdf(lo + _hash_unit(system_id, "y") * (hi - lo)), 2)
+
+
+def _y_target(system_id: str, loc: dict) -> float:
+    """The system's chosen height: the frozen ``y_offset_ly`` or the new-system draw."""
+    stored = loc.get("y_offset_ly")
+    return float(stored) if stored is not None else y_draw_new(system_id)
 
 
 def _rotate_in_plane(unit: tuple[float, float, float], theta: float) -> tuple[float, float, float]:
@@ -147,10 +189,15 @@ def solve_frame(systems: dict[str, dict]) -> dict[str, tuple[float, float, float
             except ValueError as e:
                 problems.append(f"{sid}: {e}")
                 continue
-            ux, uy, uz = _rotate_in_plane(unit, _deflection_rad(sid, loc))
+            ux, _uy, uz = _rotate_in_plane(unit, _deflection_rad(sid, loc))
             dist = float(loc["distance_ly"])
             rx, ry, rz = positions[ref]
-            positions[sid] = (rx + ux * dist, ry + uy * dist, rz + uz * dist)
+            # Height off the plane, keeping the canon distance to the reference:
+            # cap the Y gap at half of it, then shorten the in-plane leg to match.
+            dy = _y_target(sid, loc) - ry
+            dy = max(-dist / 2.0, min(dist / 2.0, dy))
+            flat = math.sqrt(dist * dist - dy * dy)
+            positions[sid] = (rx + ux * flat, ry + dy, rz + uz * flat)
     for sid, loc in pending.items():
         problems.append(f"{sid}: reference {loc.get('reference')!r} is not a placeable system")
     if problems:

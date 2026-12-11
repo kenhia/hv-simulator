@@ -3,7 +3,7 @@ name: expand-galaxy
 description: >-
   Orchestrates a full Honorverse galaxy expansion for the hv-simulator: scrape
   new systems / ship classes with the scribe skills, run the data pipeline
-  (hvsim-data: validate -> orbits -> frame -> compile), verify the engine sees
+  (hvsim-data: validate -> orbits -> place -> frame -> compile), verify the engine sees
   the new content, and append a dated entry to docs/galaxy-changelog.md. Use when
   asked to "expand the galaxy", "add a system / ship class to the dataset", or
   "scrape and compile <system>" — anything that grows data/ and must end with a
@@ -37,7 +37,7 @@ Not for: schema/contract changes, engine features, or travel/routing (Phase 2b).
 
 - Scribe skills exist under `.claude/skills/honorverse-{system,ship,wormhole}-scribe/`
   — they fetch Fandom wikitext via the MediaWiki API and own the canon flagging.
-- `just` recipes: `validate-data`, `compile-data` (runs `derive-orbits` + `frame`
+- `just` recipes: `validate-data`, `compile-data` (runs `derive-orbits` + `place` + `frame`
   first, then validates, then compiles), `galaxy-summary`, `check`. All are
   subcommands of the one `tools/hvsim-data` package.
 - `docs/galaxy-changelog.md` exists with a baseline entry (newest-first).
@@ -72,17 +72,35 @@ the scribe's job, not this skill's.
     Prefer a **specific** canon bearing (an intercardinal like `north-east`, or a
     terminus direction) over a bare cardinal when canon supports it — the more
     specific, the less the frame has to fabricate.
-  - **Natural placement (canon:false).** Canon gives only a coarse compass bearing,
-    so the frame spreads systems within a wedge about it. Give each new system a
-    **`location.bearing_offset_deg`** — its deflection from the cardinal, **+CCW in
-    the galactic plane**, picked **varied per system within ±[3°, 22.5°]** (never
-    ~0° → looks on-axis/unplaced; never a *repeated* constant → looks as unnatural
-    as all-90°; ≤22.5° keeps it inside the wedge). Pick it freshly when you add the
-    system (e.g. `+7.4`, `-16.2`, `+12.8` — avoid round/repeating values) and it
-    stays **frozen** in data for reproducible coords. (Omit it and the frame falls
-    back to a stable per-id hash, also floored to ≥3° — fine, but an explicit value
-    is clearer and hand-tunable.) `location.bearing_nudge_deg` adds on top for a
-    later tweak. Distance is always preserved (deflection is a pure rotation).
+  - **Placement knobs (canon:false) come from `just place`, not from you.**
+    Canon gives only a coarse compass bearing, so the frame spreads systems within
+    a wedge about it (`location.bearing_offset_deg`: deflection from the
+    direction, **+CCW in the galactic plane**, magnitude in [3°, 22.5°]) and lifts
+    each off the plane (`location.y_offset_ly`). Since Sprint 046 `just place`
+    (run by `compile-data`) chooses both and freezes them into the system file:
+    - **Bearing — the fan map is a soft guide.** `data/placement/fan-map.json`
+      holds ~170 positions digitised from the fan map "Honorverse map recreation"
+      by starfleet. If the new system and its reference are both in it (match by
+      `system_id`; add the `system_id` to the row when you author a system the
+      map names), `place` sets the offset toward the map's bearing **inside the
+      direction's arc** and writes `bearing_source: "fan-map"`. When the map
+      disagrees with a canon direction it reports a CLASH and canon wins. When
+      the direction itself is fabricated (canon:false), prefer the compass word
+      the map fits. For a system not yet authored, `just place --suggest
+      <Name> --reference <ref>` prints the map's distance, nearest compass word
+      and offset as a starting point — **use canon distances over the map's**.
+    - Off the map, pick `bearing_offset_deg` yourself, varied per system (never
+      ~0°, never a repeated constant; e.g. `+7.4`, `-16.2`) and mark it
+      `bearing_source: "hand"` — `place --refresh` never overwrites `hand`. The
+      UI-driven rules (no collinear stacks, nothing on a cardinal) beat the map:
+      if a map-derived offset reads wrong, set a `hand` value.
+    - **Y (out of plane):** leave `y_offset_ly` out; `place` draws it once
+      (normal, sd 35 ly, truncated at ±100 ly — Ken, 2026-12-11) and freezes it.
+      The frame keeps the canon distance to the reference exactly: it caps the Y
+      gap at half that distance and shortens the in-plane leg to
+      `sqrt(d^2 - dy^2)`. (The twelve systems placed before Sprint 046 drew a
+      narrow ±10 ly instead, once.)
+    - `location.bearing_nudge_deg` still adds on top for a later tweak.
   - **Do not** hand-write `coordinates` — the frame writes them. Leave a
     fabricated planet's `orbit` out (or `determined: false`) and the orbit fill
     supplies it; it is **fill-only**, so a canon or hand-tuned orbit you author
@@ -117,7 +135,7 @@ the scribe's job, not this skill's.
 ### 3. Run the pipeline
 
 ```sh
-just compile-data    # orbits (fill-only) -> frame -> validate -> build/universe.db
+just compile-data    # orbits (fill-only) -> place (fill-only) -> frame -> validate -> build/universe.db
 ```
 
 One command. It writes the filled orbits and coordinates back into `data/`
@@ -130,8 +148,9 @@ commit them fails the gate.
 **Eyeball the spread** after `just frame`: no two placed systems should share an
 axis (collinear stack) or sit ~on a pure cardinal, and new systems shouldn't
 collide with neighbours on the map. If one reads wrong, adjust its
-`bearing_offset_deg` (or add a `bearing_nudge_deg`) and re-run `just frame` — it's
-cheap and deterministic. Distance to the reference never changes (pure rotation).
+`bearing_offset_deg` (mark it `bearing_source: "hand"`, or add a
+`bearing_nudge_deg`) and re-run `just frame` — it's cheap and deterministic.
+Distance to the reference never changes (rotation in the plane, Y gap capped).
 
 ### 4. Verify the engine sees it
 

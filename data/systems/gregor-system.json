@@ -22,10 +22,12 @@
     "reference": "manticore",
     "distance_ly": 180,
     "direction": "galactic west",
-    "bearing_offset_deg": -10.0,
+    "bearing_offset_deg": -17.6,
     "galactic_coordinates": null,
     "source": "HH3, HH4, HH6",
-    "notes": "Canon: Gregor lies 180 ly from Manticore and 49 ly from New Berlin. Canon describes the Andermani as galactic *east* of Manticore, but the placement here follows the downloaded reference fan map (and balances the galaxy view) by putting the Andermani cluster to the galactic *west*/left of Manticore. Distance is canon (180 ly); the bearing (west) and bearing_offset_deg are fabricated artistic license (canon:false)."
+    "notes": "Canon: Gregor lies 180 ly from Manticore and 49 ly from New Berlin. Canon describes the Andermani as galactic *east* of Manticore, but the placement here follows the downloaded reference fan map (and balances the galaxy view) by putting the Andermani cluster to the galactic *west*/left of Manticore. Distance is canon (180 ly); the bearing (west) and bearing_offset_deg are fabricated artistic license (canon:false).",
+    "bearing_source": "fan-map",
+    "y_offset_ly": 6.69
   },
   "star_nation_note": "System-level nation set to Star Kingdom of Manticore because the Gregor Terminus (the Junction-relevant part, associated with Gregor-A) is Manticoran. Gregor-B and its inhabited world belong to the Anderman Empire (the former Gregor Republic, annexed c.1869 PD) \u2014 see lore. A single star_nation_id field can't express the binary split; this is a modeling choice (canon:false), not a claim that the whole system is Manticoran.",
   "stars": [
@@ -180,9 +182,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -320.965,
-    "y_ly": 0.0,
-    "z_ly": 522.677,
+    "x_ly": -129.564,
+    "y_ly": 6.69,
+    "z_ly": 564.683,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to manticore; Sol origin, +Z galactic north, +X galactic east."
   }
 }

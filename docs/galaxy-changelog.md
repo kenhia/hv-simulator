@@ -9,6 +9,27 @@ Maintained by the `expand-galaxy` skill: every expansion appends an entry.
 
 ---
 
+## 2026-12-11 — Re-placed from the fan map, systems off the plane (Sprint 046, contract v0.8.0)
+
+No new systems or ships. The fan map "Honorverse map recreation" (by starfleet)
+is digitised into `data/placement/fan-map.json` — 168 positions, attributed;
+the image itself stays out of git — and `hvsim-data place` now uses it as a soft
+bearing guide: inside each canon direction's arc it points the system toward
+where the map has it. Every placed system was re-placed that way. Manticore had
+been sitting 16° west of north from Sol (a hash fallback); the map has it
+4.7° east, so the whole Manticore-anchored cluster swung ~180–265 ly east and
+now has the map's shape (Haven beside Trevor's Star to the north-east, Erewhon
+east, the Andermani west). Durandel's fabricated direction became `west` to fit
+the map; Yeltsin's Star and Trevor's Star keep their canon directions and are
+clamped at the arc's edge. Canon distances are unchanged.
+
+Systems are no longer flat: `location.y_offset_ly` lifts each off the galactic
+plane, ±10 ly for these twelve (a one-time narrow draw), normal sd 35 ly within
+±100 for every new one. The canon distance to the reference is kept exactly.
+`coord_y_ly` is therefore populated, hence **v0.8.0**.
+
+---
+
 ## 2026-12-11 — Sol becomes an authored system (Sprint 044, contract v0.7.0)
 
 No new systems or ships. **Sol** used to be a compiler stub that the engine

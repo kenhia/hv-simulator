@@ -62,10 +62,13 @@ convention.
 - **g (gee)** `[sci]` — standard gravity, 9.80665 m/s²; ship accelerations are given
   in g (e.g. a 250 g impeller).
 - **galactic north / south / east / west** `[sci][lore]` — coarse compass bearings
-  canon gives for inter-system directions. Our frame: +Z north, +X east, Y reserved
-  (the disk is the X–Z plane; "north" is in-plane, not "up").
+  canon gives for inter-system directions. Our frame: +Z north, +X east, +Y out of
+  the plane (the disk is the X–Z plane; "north" is in-plane, not "up").
 - **galactic plane / midplane / thin disk** `[sci]` — the disk the galaxy's stars
-  lie in. Settled systems sit within ~±300 ly of the midplane (see KWI #68).
+  lie in. Settled systems sit within ~±300 ly of the midplane (see KWI #68). Each
+  system's height is `location.y_offset_ly` (Sprint 046): a frozen draw, normal with
+  sd 35 ly truncated at ±100 (the twelve pre-046 systems: ±10 ly). The 2D map ignores
+  it; routes and distances use it.
 - **heliocentric** `[sci]` — centered on a system's star. See *frame*.
 - **HMS / GNS / SLNS / RHNS …** `[lore]` — ship-name prefixes by navy (Her Majesty's
   Ship / Grayson Navy Ship / Solarian League Navy Ship / Republic of Haven …).

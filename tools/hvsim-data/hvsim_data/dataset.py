@@ -16,6 +16,8 @@ Layout (Sprint 042):
   are derived from the termini (the ``links`` array holds only non-wormhole
   edges such as a hyper leg)
 - ``hyperspace/hyperspace.json``  bands, hyper limits, class defaults
+- ``placement/fan-map.json``      digitised fan-map positions (kind ``fan_map``):
+  the soft bearing guide ``hvsim-data place`` reads (Sprint 046)
 """
 
 from __future__ import annotations
@@ -43,6 +45,7 @@ class Dataset:
     ship_files: list[Doc] = field(default_factory=list)
     wormholes: Doc | None = None
     hyperspace: Doc | None = None
+    fan_map: Doc | None = None
     #: files that are not valid JSON: (path, message)
     unreadable: list[tuple[pathlib.Path, str]] = field(default_factory=list)
 
@@ -54,7 +57,7 @@ class Dataset:
 
     def all_docs(self) -> list[Doc]:
         docs = [*self.systems, *self.nations, *self.ship_files]
-        docs += [d for d in (self.wormholes, self.hyperspace) if d is not None]
+        docs += [d for d in (self.wormholes, self.hyperspace, self.fan_map) if d is not None]
         return docs
 
 
@@ -80,6 +83,8 @@ def load(data_dir: pathlib.Path) -> Dataset:
         ds.wormholes = _read(ds, p)
     if (p := data_dir / "hyperspace" / "hyperspace.json").exists():
         ds.hyperspace = _read(ds, p)
+    if (p := data_dir / "placement" / "fan-map.json").exists():
+        ds.fan_map = _read(ds, p)
     return ds
 
 

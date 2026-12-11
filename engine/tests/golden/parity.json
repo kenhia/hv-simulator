@@ -1,5 +1,5 @@
 {
- "contract": "0.7.0",
+ "contract": "0.8.0",
  "ephemeris": [
   {
    "bodies": {
@@ -631,7 +631,7 @@
  "length_unit": "metres; velocity m/s; acceleration m/s^2",
  "plans": [
   {
-   "arrival_us": 1797031585250081,
+   "arrival_us": 1797031584848259,
    "filed": {
     "depart_at": "2026-12-01T00:00:00+00:00",
     "legs": [
@@ -674,7 +674,7 @@
    ]
   },
   {
-   "arrival_us": 1797354306007377,
+   "arrival_us": 1797354297384226,
    "filed": {
     "depart_at": "2026-12-01T00:00:00+00:00",
     "legs": [
@@ -723,7 +723,7 @@
    ]
   },
   {
-   "arrival_us": 1798844712413388,
+   "arrival_us": 1797965711779140,
    "filed": {
     "depart_at": "2026-12-01T00:00:00+00:00",
     "legs": [
@@ -731,7 +731,7 @@
       "layover_s": 0.0,
       "mode": "hyper",
       "to_body": null,
-      "to_system": "basilisk"
+      "to_system": "trevors-star"
      },
      {
       "layover_s": 0.0,
@@ -772,7 +772,7 @@
    ]
   },
   {
-   "arrival_us": 1798959181083009,
+   "arrival_us": 1800943054299846,
    "filed": {
     "depart_at": "2026-12-01T00:00:00+00:00",
     "legs": [
@@ -1650,7 +1650,7 @@
    ]
   },
   {
-   "arrival_us": 1796622222156821,
+   "arrival_us": 1796622218512100,
    "depart_us": 1796083200000000,
    "filed": {
     "depart_at": "2026-12-01T00:00:00+00:00",
@@ -1694,7 +1694,7 @@
      "kind": "hyper_cruise",
      "seq": 1,
      "system": null,
-     "t_end_us": 1796612205974020,
+     "t_end_us": 1796612202329244,
      "t_start_us": 1796095055810629,
      "to_system": "sigma-draconis"
     },
@@ -1706,8 +1706,8 @@
      "kind": "transit",
      "seq": 2,
      "system": "sigma-draconis",
-     "t_end_us": 1796622222156821,
-     "t_start_us": 1796612205974020,
+     "t_end_us": 1796622218512100,
+     "t_start_us": 1796612202329244,
      "to_system": null
     }
    ],
@@ -1757,148 +1757,148 @@
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1796612205974020,
+     "eta_us": 1796612202329244,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      4826933162044167.0,
-      0.0,
-      3.201738845519586e+16
+      3960775277688741.5,
+      7050552354111781.0,
+      3.1352697334036444e+16
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796150577769603,
+     "t_us": 1796150577314012,
      "velocity_m_s": [
-      115143438468.71272,
-      0.0,
-      763754556725.3049
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1796612205974020,
+     "eta_us": 1796612202329244,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      1.2585041230371156e+16,
-      0.0,
-      8.347746701071109e+16
+      1.0326773683292682e+16,
+      1.838262799539736e+16,
+      8.17446552833215e+16
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796217955539205,
+     "t_us": 1796217954628025,
      "velocity_m_s": [
-      115143438468.71272,
-      0.0,
-      763754556725.3049
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1796612205974020,
+     "eta_us": 1796612202329244,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      2.034314929881329e+16,
-      0.0,
-      1.3493754556699008e+17
+      1.6692772088896622e+16,
+      2.9714703636682936e+16,
+      1.3213661323260658e+17
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796285333308808,
+     "t_us": 1796285331942038,
      "velocity_m_s": [
-      115143438468.71272,
-      0.0,
-      763754556725.3049
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1796612205974020,
+     "eta_us": 1796612202329244,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      2.8101257367140276e+16,
-      0.0,
-      1.863976241225053e+17
+      2.305877049440608e+16,
+      4.104677927780033e+16,
+      1.8252857118114374e+17
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796352711078410,
+     "t_us": 1796352709256050,
      "velocity_m_s": [
-      115143438468.71272,
-      0.0,
-      763754556725.3049
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1796612205974020,
+     "eta_us": 1796612202329244,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      3.585936543558241e+16,
-      0.0,
-      2.378577026787843e+17
+      2.9424768899915536e+16,
+      5.237885491891771e+16,
+      2.3292052912968086e+17
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796420088848013,
+     "t_us": 1796420086570062,
      "velocity_m_s": [
-      115143438468.71272,
-      0.0,
-      763754556725.3049
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1796612205974020,
+     "eta_us": 1796612202329244,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      4.3617473504024536e+16,
-      0.0,
-      2.8931778123506323e+17
+      3.579076730551948e+16,
+      6.37109305602033e+16,
+      2.8331248707896595e+17
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796487466617616,
+     "t_us": 1796487463884075,
      "velocity_m_s": [
-      115143438468.71272,
-      0.0,
-      763754556725.3049
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1796612205974020,
+     "eta_us": 1796612202329244,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      5.137558157235154e+16,
-      0.0,
-      3.4077785979057856e+17
+      4.215676571112342e+16,
+      7.504300620148886e+16,
+      3.33704445028251e+17
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796554844387218,
+     "t_us": 1796554841198088,
      "velocity_m_s": [
-      115143438468.71272,
-      0.0,
-      763754556725.3049
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
      ]
     },
     {
@@ -1908,14 +1908,14 @@
      "frame": "heliocentric",
      "phase": "arrived",
      "position_m": [
-      143496669191.48105,
-      -46133070683.88557,
-      -175026446.73462152
+      143496638586.61465,
+      -46133159973.24117,
+      -175024470.8740632
      ],
      "queue_position": null,
      "segment_seq": null,
      "system": "sigma-draconis",
-     "t_us": 1796622222156821,
+     "t_us": 1796622218512100,
      "velocity_m_s": [
       0.0,
       0.0,
@@ -1929,14 +1929,14 @@
      "frame": "heliocentric",
      "phase": "arrived",
      "position_m": [
-      143511777097.2557,
-      -46088971608.10431,
-      -176002247.10576105
+      143511746519.75372,
+      -46089060906.2527,
+      -176000271.27867106
      ],
      "queue_position": null,
      "segment_seq": null,
      "system": "sigma-draconis",
-     "t_us": 1796624022156821,
+     "t_us": 1796624018512100,
      "velocity_m_s": [
       0.0,
       0.0,
@@ -1946,7 +1946,7 @@
    ]
   },
   {
-   "arrival_us": 1804529124877717,
+   "arrival_us": 1804620923878631,
    "depart_us": 1796101200000000,
    "filed": {
     "depart_at": "2026-12-01T05:00:00+00:00",
@@ -1996,7 +1996,7 @@
      "kind": "hyper_cruise",
      "seq": 1,
      "system": null,
-     "t_end_us": 1804002893882181,
+     "t_end_us": 1804022645096766,
      "t_start_us": 1796121875715937,
      "to_system": "yeltsins-star"
     },
@@ -2008,8 +2008,8 @@
      "kind": "transit",
      "seq": 2,
      "system": "yeltsins-star",
-     "t_end_us": 1804021737099363,
-     "t_start_us": 1804002893882181,
+     "t_end_us": 1804041488032750,
+     "t_start_us": 1804022645096766,
      "to_system": null
     },
     {
@@ -2020,8 +2020,8 @@
      "kind": "layover",
      "seq": 3,
      "system": "yeltsins-star",
-     "t_end_us": 1804108137099363,
-     "t_start_us": 1804021737099363,
+     "t_end_us": 1804127888032750,
+     "t_start_us": 1804041488032750,
      "to_system": null
     },
     {
@@ -2032,8 +2032,8 @@
      "kind": "transit",
      "seq": 4,
      "system": "yeltsins-star",
-     "t_end_us": 1804126979020188,
-     "t_start_us": 1804108137099363,
+     "t_end_us": 1804146729669652,
+     "t_start_us": 1804127888032750,
      "to_system": null
     },
     {
@@ -2044,8 +2044,8 @@
      "kind": "hyper_cruise",
      "seq": 5,
      "system": null,
-     "t_end_us": 1804508519101536,
-     "t_start_us": 1804126979020188,
+     "t_end_us": 1804600315548399,
+     "t_start_us": 1804146729669652,
      "to_system": "endicott"
     },
     {
@@ -2056,8 +2056,8 @@
      "kind": "transit",
      "seq": 6,
      "system": "endicott",
-     "t_end_us": 1804529124877717,
-     "t_start_us": 1804508519101536,
+     "t_end_us": 1804620923878631,
+     "t_start_us": 1804600315548399,
      "to_system": null
     }
    ],
@@ -2107,148 +2107,148 @@
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1804002893882181,
+     "eta_us": 1804022645096766,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      2.0968915774749667e+17,
-      0.0,
-      6.611673872558917e+18
+      2.558678592074569e+18,
+      7.40784878289089e+16,
+      6.099977701334671e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1797154690609715,
+     "t_us": 1797166165484829,
      "velocity_m_s": [
-      -198174543569.15262,
-      0.0,
-      -259445782994.12112
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1804002893882181,
+     "eta_us": 1804022645096766,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      914137013036416.0,
-      0.0,
-      6.338350176444714e+18
+      2.26263886303025e+18,
+      5.65005820201258e+16,
+      5.918496761794518e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1798208181219429,
+     "t_us": 1798231130969658,
      "velocity_m_s": [
-      -198174543569.15262,
-      0.0,
-      -259445782994.12112
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1804002893882181,
+     "eta_us": 1804022645096766,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -2.0786088372162195e+17,
-      0.0,
-      6.065026480330252e+18
+      1.9665991339859305e+18,
+      3.89226762113427e+16,
+      5.737015822254366e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1799261671829144,
+     "t_us": 1799296096454487,
      "velocity_m_s": [
-      -198174543569.15262,
-      0.0,
-      -259445782994.12112
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1804002893882181,
+     "eta_us": 1804022645096766,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -4.1663590445608224e+17,
-      0.0,
-      5.79170278421605e+18
+      1.670559404941611e+18,
+      2.134477040255961e+16,
+      5.555534882714212e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1800315162438858,
+     "t_us": 1800361061939316,
      "velocity_m_s": [
-      -198174543569.15262,
-      0.0,
-      -259445782994.12112
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1804002893882181,
+     "eta_us": 1804022645096766,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -6.254109251907405e+17,
-      0.0,
-      5.518379088101587e+18
+      1.3745196758975695e+18,
+      3766864593793024.0,
+      5.37405394317423e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1801368653048573,
+     "t_us": 1801426027424144,
      "velocity_m_s": [
-      -198174543569.15262,
-      0.0,
-      -259445782994.12112
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1804002893882181,
+     "eta_us": 1804022645096766,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -8.34185945925399e+17,
-      0.0,
-      5.245055391987124e+18
+      1.07847994685325e+18,
+      -1.381104121499008e+16,
+      5.192573003634078e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1802422143658288,
+     "t_us": 1802490992908973,
      "velocity_m_s": [
-      -198174543569.15262,
-      0.0,
-      -259445782994.12112
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1804002893882181,
+     "eta_us": 1804022645096766,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.0429609666598592e+18,
-      0.0,
-      4.971731695872923e+18
+      7.824402178089311e+17,
+      -3.138894702377315e+16,
+      5.011092064093924e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1803475634268002,
+     "t_us": 1803555958393802,
      "velocity_m_s": [
-      -198174543569.15262,
-      0.0,
-      -259445782994.12112
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
      ]
     },
     {
@@ -2258,14 +2258,14 @@
      "frame": "heliocentric",
      "phase": "arrived",
      "position_m": [
-      60461142612.38369,
-      8953186323.83538,
-      -299491171.9359236
+      59752779168.2896,
+      12591613183.632593,
+      -280254649.21594745
      ],
      "queue_position": null,
      "segment_seq": null,
      "system": "endicott",
-     "t_us": 1804529124877717,
+     "t_us": 1804620923878631,
      "velocity_m_s": [
       0.0,
       0.0,
@@ -2279,14 +2279,14 @@
      "frame": "heliocentric",
      "phase": "arrived",
      "position_m": [
-      60449381989.51785,
-      9024889074.19918,
-      -299124337.9560253
+      59736682071.81771,
+      12662536024.514317,
+      -279866913.5275237
      ],
      "queue_position": null,
      "segment_seq": null,
      "system": "endicott",
-     "t_us": 1804530924877717,
+     "t_us": 1804622723878631,
      "velocity_m_s": [
       0.0,
       0.0,
@@ -2296,7 +2296,7 @@
    ]
   },
   {
-   "arrival_us": 1797031585250081,
+   "arrival_us": 1797031584848259,
    "depart_us": 1796083200000000,
    "filed": {
     "depart_at": "2026-12-01T00:00:00+00:00",
@@ -2353,7 +2353,7 @@
      "kind": "hyper_cruise",
      "seq": 1,
      "system": null,
-     "t_end_us": 1796612205974020,
+     "t_end_us": 1796612202329244,
      "t_start_us": 1796095055810629,
      "to_system": "sigma-draconis"
     },
@@ -2365,8 +2365,8 @@
      "kind": "wormhole_queue",
      "seq": 2,
      "system": null,
-     "t_end_us": 1796614005974020,
-     "t_start_us": 1796612205974020,
+     "t_end_us": 1796614002329244,
+     "t_start_us": 1796612202329244,
      "to_system": "manticore"
     },
     {
@@ -2377,8 +2377,8 @@
      "kind": "wormhole_transit",
      "seq": 3,
      "system": null,
-     "t_end_us": 1796614005974020,
-     "t_start_us": 1796614005974020,
+     "t_end_us": 1796614002329244,
+     "t_start_us": 1796614002329244,
      "to_system": "manticore"
     },
     {
@@ -2389,8 +2389,8 @@
      "kind": "transit",
      "seq": 4,
      "system": "manticore",
-     "t_end_us": 1796614005974020,
-     "t_start_us": 1796614005974020,
+     "t_end_us": 1796614002329244,
+     "t_start_us": 1796614002329244,
      "to_system": null
     },
     {
@@ -2401,8 +2401,8 @@
      "kind": "hyper_cruise",
      "seq": 5,
      "system": null,
-     "t_end_us": 1797020915673129,
-     "t_start_us": 1796614005974020,
+     "t_end_us": 1797020915271307,
+     "t_start_us": 1796614002329244,
      "to_system": "yeltsins-star"
     },
     {
@@ -2413,8 +2413,8 @@
      "kind": "transit",
      "seq": 6,
      "system": "yeltsins-star",
-     "t_end_us": 1797031585250081,
-     "t_start_us": 1797020915673129,
+     "t_end_us": 1797031584848259,
+     "t_start_us": 1797020915271307,
      "to_system": null
     }
    ],
@@ -2464,148 +2464,148 @@
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1796612205974020,
+     "eta_us": 1796612202329244,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      1.0718867429504686e+16,
-      0.0,
-      7.109900443387536e+16
+      8795535837451616.0,
+      1.5656880675291966e+16,
+      6.962368568489188e+16
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796201748156260,
+     "t_us": 1796201748106032,
      "velocity_m_s": [
-      115143438468.71272,
-      0.0,
-      763754556725.3049
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1796612205974020,
+     "eta_us": 1796612202329244,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      2.4368909765407332e+16,
-      0.0,
-      1.616406989688338e+17
+      1.9996294802818428e+16,
+      3.559528463775772e+16,
+      1.5828663198503235e+17
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796320296312520,
+     "t_us": 1796320296212065,
      "velocity_m_s": [
-      115143438468.71272,
-      0.0,
-      763754556725.3049
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1796612205974020,
+     "eta_us": 1796612202329244,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      3.8018952101309976e+16,
-      0.0,
-      2.521823935037923e+17
+      3.1197053768090756e+16,
+      5.553368860005529e+16,
+      2.4694957828442493e+17
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796438844468780,
+     "t_us": 1796438844318097,
      "velocity_m_s": [
-      115143438468.71272,
-      0.0,
-      763754556725.3049
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1796612205974020,
+     "eta_us": 1796612202329244,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      5.166899443721263e+16,
-      0.0,
-      3.427240880387508e+17
+      4.2397812733457576e+16,
+      7.547209256252106e+16,
+      3.3561252458456544e+17
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796557392625040,
+     "t_us": 1796557392424130,
      "velocity_m_s": [
-      115143438468.71272,
-      0.0,
-      763754556725.3049
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1797020915673129,
+     "eta_us": 1797020915271307,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.3316170888974574e+18,
-      0.0,
-      4.674018191482256e+18
+      4.30719600961849e+17,
+      1.1693604927321988e+16,
+      4.841575014032702e+18
      ],
      "queue_position": null,
      "segment_seq": 5,
      "system": null,
-     "t_us": 1796675940781301,
+     "t_us": 1796675940530162,
      "velocity_m_s": [
-      577025325763.0073,
-      0.0,
-      513440169610.01465
+      699729731294.973,
+      -151486852523.6233,
+      289843183455.1506
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1797020915673129,
+     "eta_us": 1797020915271307,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.263211800412927e+18,
-      0.0,
-      4.734885576939346e+18
+      5.1367123534114835e+17,
+      -6264874528102452.0,
+      4.875935374477596e+18
      ],
      "queue_position": null,
      "segment_seq": 5,
      "system": null,
-     "t_us": 1796794488937561,
+     "t_us": 1796794488636194,
      "velocity_m_s": [
-      577025325763.0073,
-      0.0,
-      513440169610.01465
+      699729731294.973,
+      -151486852523.6233,
+      289843183455.1506
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1797020915673129,
+     "eta_us": 1797020915271307,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.1948065119283968e+18,
-      0.0,
-      4.795752962396434e+18
+      5.966228697211474e+17,
+      -2.4223353983678372e+16,
+      4.91029573492278e+18
      ],
      "queue_position": null,
      "segment_seq": 5,
      "system": null,
-     "t_us": 1796913037093821,
+     "t_us": 1796913036742227,
      "velocity_m_s": [
-      577025325763.0073,
-      0.0,
-      513440169610.01465
+      699729731294.973,
+      -151486852523.6233,
+      289843183455.1506
      ]
     },
     {
@@ -2615,14 +2615,14 @@
      "frame": "heliocentric",
      "phase": "arrived",
      "position_m": [
-      -136420320267.69104,
-      196471599204.99014,
+      -136420311337.58293,
+      196471605406.3932,
       0.0
      ],
      "queue_position": null,
      "segment_seq": null,
      "system": "yeltsins-star",
-     "t_us": 1797031585250081,
+     "t_us": 1797031584848259,
      "velocity_m_s": [
       0.0,
       0.0,
@@ -2636,14 +2636,14 @@
      "frame": "heliocentric",
      "phase": "arrived",
      "position_m": [
-      -136460322112.09468,
-      196443814469.8379,
+      -136460313182.33739,
+      196443820673.65308,
       0.0
      ],
      "queue_position": null,
      "segment_seq": null,
      "system": "yeltsins-star",
-     "t_us": 1797033385250081,
+     "t_us": 1797033384848259,
      "velocity_m_s": [
       0.0,
       0.0,
@@ -3581,7 +3581,7 @@
    ]
   },
   {
-   "arrival_us": 1796993683391024,
+   "arrival_us": 1796993689877302,
    "cycle_segments": {
     "1": [
      {
@@ -3604,7 +3604,7 @@
       "kind": "hyper_cruise",
       "seq": 1,
       "system": null,
-      "t_end_us": 1796490109699109,
+      "t_end_us": 1796490112942063,
       "t_start_us": 1796083200000000,
       "to_system": "yeltsins-star"
      },
@@ -3616,8 +3616,8 @@
       "kind": "transit",
       "seq": 2,
       "system": "yeltsins-star",
-      "t_end_us": 1796500779071858,
-      "t_start_us": 1796490109699109,
+      "t_end_us": 1796500782314814,
+      "t_start_us": 1796490112942063,
       "to_system": null
      },
      {
@@ -3628,8 +3628,8 @@
       "kind": "layover",
       "seq": 3,
       "system": "yeltsins-star",
-      "t_end_us": 1796514879458626,
-      "t_start_us": 1796500779071858,
+      "t_end_us": 1796514882701582,
+      "t_start_us": 1796500782314814,
       "to_system": null
      },
      {
@@ -3640,8 +3640,8 @@
       "kind": "transit",
       "seq": 4,
       "system": "yeltsins-star",
-      "t_end_us": 1796525548830253,
-      "t_start_us": 1796514879458626,
+      "t_end_us": 1796525552073211,
+      "t_start_us": 1796514882701582,
       "to_system": null
      },
      {
@@ -3652,8 +3652,8 @@
       "kind": "hyper_cruise",
       "seq": 5,
       "system": null,
-      "t_end_us": 1796932458529362,
-      "t_start_us": 1796525548830253,
+      "t_end_us": 1796932465015274,
+      "t_start_us": 1796525552073211,
       "to_system": "manticore"
      },
      {
@@ -3664,8 +3664,8 @@
       "kind": "transit",
       "seq": 6,
       "system": "manticore",
-      "t_end_us": 1796985840912068,
-      "t_start_us": 1796932458529362,
+      "t_end_us": 1796985847398346,
+      "t_start_us": 1796932465015274,
       "to_system": null
      },
      {
@@ -3676,8 +3676,8 @@
       "kind": "layover",
       "seq": 7,
       "system": "manticore",
-      "t_end_us": 1796993683391024,
-      "t_start_us": 1796985840912068,
+      "t_end_us": 1796993689877302,
+      "t_start_us": 1796985847398346,
       "to_system": null
      }
     ],
@@ -3690,8 +3690,8 @@
       "kind": "transit",
       "seq": 0,
       "system": "manticore",
-      "t_end_us": 1796993683391024,
-      "t_start_us": 1796993683391024,
+      "t_end_us": 1796993689877302,
+      "t_start_us": 1796993689877302,
       "to_system": null
      },
      {
@@ -3702,8 +3702,8 @@
       "kind": "hyper_cruise",
       "seq": 1,
       "system": null,
-      "t_end_us": 1797400593090133,
-      "t_start_us": 1796993683391024,
+      "t_end_us": 1797400602819365,
+      "t_start_us": 1796993689877302,
       "to_system": "yeltsins-star"
      },
      {
@@ -3714,8 +3714,8 @@
       "kind": "transit",
       "seq": 2,
       "system": "yeltsins-star",
-      "t_end_us": 1797411262591711,
-      "t_start_us": 1797400593090133,
+      "t_end_us": 1797411272320939,
+      "t_start_us": 1797400602819365,
       "to_system": null
      },
      {
@@ -3726,8 +3726,8 @@
       "kind": "layover",
       "seq": 3,
       "system": "yeltsins-star",
-      "t_end_us": 1797417826816563,
-      "t_start_us": 1797411262591711,
+      "t_end_us": 1797417836545791,
+      "t_start_us": 1797411272320939,
       "to_system": null
      },
      {
@@ -3738,8 +3738,8 @@
       "kind": "transit",
       "seq": 4,
       "system": "yeltsins-star",
-      "t_end_us": 1797428496303996,
-      "t_start_us": 1797417826816563,
+      "t_end_us": 1797428506033219,
+      "t_start_us": 1797417836545791,
       "to_system": null
      },
      {
@@ -3750,8 +3750,8 @@
       "kind": "hyper_cruise",
       "seq": 5,
       "system": null,
-      "t_end_us": 1797835406003105,
-      "t_start_us": 1797428496303996,
+      "t_end_us": 1797835418975282,
+      "t_start_us": 1797428506033219,
       "to_system": "manticore"
      },
      {
@@ -3762,8 +3762,8 @@
       "kind": "transit",
       "seq": 6,
       "system": "manticore",
-      "t_end_us": 1797888845582546,
-      "t_start_us": 1797835406003105,
+      "t_end_us": 1797888858555632,
+      "t_start_us": 1797835418975282,
       "to_system": null
      },
      {
@@ -3774,8 +3774,8 @@
       "kind": "layover",
       "seq": 7,
       "system": "manticore",
-      "t_end_us": 1797898837046932,
-      "t_start_us": 1797888845582546,
+      "t_end_us": 1797898850020018,
+      "t_start_us": 1797888858555632,
       "to_system": null
      }
     ],
@@ -3788,8 +3788,8 @@
       "kind": "transit",
       "seq": 0,
       "system": "manticore",
-      "t_end_us": 1797898837046932,
-      "t_start_us": 1797898837046932,
+      "t_end_us": 1797898850020402,
+      "t_start_us": 1797898850020018,
       "to_system": null
      },
      {
@@ -3800,8 +3800,8 @@
       "kind": "hyper_cruise",
       "seq": 1,
       "system": null,
-      "t_end_us": 1798305746746041,
-      "t_start_us": 1797898837046932,
+      "t_end_us": 1798305762962465,
+      "t_start_us": 1797898850020402,
       "to_system": "yeltsins-star"
      },
      {
@@ -3812,8 +3812,8 @@
       "kind": "transit",
       "seq": 2,
       "system": "yeltsins-star",
-      "t_end_us": 1798316415323731,
-      "t_start_us": 1798305746746041,
+      "t_end_us": 1798316431540129,
+      "t_start_us": 1798305762962465,
       "to_system": null
      },
      {
@@ -3824,8 +3824,8 @@
       "kind": "layover",
       "seq": 3,
       "system": "yeltsins-star",
-      "t_end_us": 1798329442258454,
-      "t_start_us": 1798316415323731,
+      "t_end_us": 1798329458474852,
+      "t_start_us": 1798316431540129,
       "to_system": null
      },
      {
@@ -3836,8 +3836,8 @@
       "kind": "transit",
       "seq": 4,
       "system": "yeltsins-star",
-      "t_end_us": 1798340110804013,
-      "t_start_us": 1798329442258454,
+      "t_end_us": 1798340127020385,
+      "t_start_us": 1798329458474852,
       "to_system": null
      },
      {
@@ -3848,8 +3848,8 @@
       "kind": "hyper_cruise",
       "seq": 5,
       "system": null,
-      "t_end_us": 1798747020503122,
-      "t_start_us": 1798340110804013,
+      "t_end_us": 1798747039962448,
+      "t_start_us": 1798340127020385,
       "to_system": "manticore"
      },
      {
@@ -3860,8 +3860,8 @@
       "kind": "transit",
       "seq": 6,
       "system": "manticore",
-      "t_end_us": 1798800529819056,
-      "t_start_us": 1798747020503122,
+      "t_end_us": 1798800549279992,
+      "t_start_us": 1798747039962448,
       "to_system": null
      },
      {
@@ -3872,8 +3872,8 @@
       "kind": "layover",
       "seq": 7,
       "system": "manticore",
-      "t_end_us": 1798812361848775,
-      "t_start_us": 1798800529819056,
+      "t_end_us": 1798812381309711,
+      "t_start_us": 1798800549279992,
       "to_system": null
      }
     ],
@@ -3886,8 +3886,8 @@
       "kind": "transit",
       "seq": 0,
       "system": "manticore",
-      "t_end_us": 1798812361848775,
-      "t_start_us": 1798812361848775,
+      "t_end_us": 1798812381309711,
+      "t_start_us": 1798812381309711,
       "to_system": null
      },
      {
@@ -3898,8 +3898,8 @@
       "kind": "hyper_cruise",
       "seq": 1,
       "system": null,
-      "t_end_us": 1799219271547884,
-      "t_start_us": 1798812361848775,
+      "t_end_us": 1799219294251774,
+      "t_start_us": 1798812381309711,
       "to_system": "yeltsins-star"
      },
      {
@@ -3910,8 +3910,8 @@
       "kind": "transit",
       "seq": 2,
       "system": "yeltsins-star",
-      "t_end_us": 1799229938139555,
-      "t_start_us": 1799219271547884,
+      "t_end_us": 1799229960843383,
+      "t_start_us": 1799219294251774,
       "to_system": null
      },
      {
@@ -3922,8 +3922,8 @@
       "kind": "layover",
       "seq": 3,
       "system": "yeltsins-star",
-      "t_end_us": 1799235706423717,
-      "t_start_us": 1799229938139555,
+      "t_end_us": 1799235729127545,
+      "t_start_us": 1799229960843383,
       "to_system": null
      },
      {
@@ -3934,8 +3934,8 @@
       "kind": "transit",
       "seq": 4,
       "system": "yeltsins-star",
-      "t_end_us": 1799246372988319,
-      "t_start_us": 1799235706423717,
+      "t_end_us": 1799246395692085,
+      "t_start_us": 1799235729127545,
       "to_system": null
      },
      {
@@ -3946,8 +3946,8 @@
       "kind": "hyper_cruise",
       "seq": 5,
       "system": null,
-      "t_end_us": 1799653282687428,
-      "t_start_us": 1799246372988319,
+      "t_end_us": 1799653308634148,
+      "t_start_us": 1799246395692085,
       "to_system": "manticore"
      },
      {
@@ -3958,8 +3958,8 @@
       "kind": "transit",
       "seq": 6,
       "system": "manticore",
-      "t_end_us": 1799706872351110,
-      "t_start_us": 1799653282687428,
+      "t_end_us": 1799706898300278,
+      "t_start_us": 1799653308634148,
       "to_system": null
      },
      {
@@ -3970,8 +3970,8 @@
       "kind": "layover",
       "seq": 7,
       "system": "manticore",
-      "t_end_us": 1799712574839965,
-      "t_start_us": 1799706872351110,
+      "t_end_us": 1799712600789133,
+      "t_start_us": 1799706898300278,
       "to_system": null
      }
     ]
@@ -4038,7 +4038,7 @@
      "kind": "hyper_cruise",
      "seq": 1,
      "system": null,
-     "t_end_us": 1796490109699109,
+     "t_end_us": 1796490112942063,
      "t_start_us": 1796083200000000,
      "to_system": "yeltsins-star"
     },
@@ -4050,8 +4050,8 @@
      "kind": "transit",
      "seq": 2,
      "system": "yeltsins-star",
-     "t_end_us": 1796500779071858,
-     "t_start_us": 1796490109699109,
+     "t_end_us": 1796500782314814,
+     "t_start_us": 1796490112942063,
      "to_system": null
     },
     {
@@ -4062,8 +4062,8 @@
      "kind": "layover",
      "seq": 3,
      "system": "yeltsins-star",
-     "t_end_us": 1796514879458626,
-     "t_start_us": 1796500779071858,
+     "t_end_us": 1796514882701582,
+     "t_start_us": 1796500782314814,
      "to_system": null
     },
     {
@@ -4074,8 +4074,8 @@
      "kind": "transit",
      "seq": 4,
      "system": "yeltsins-star",
-     "t_end_us": 1796525548830253,
-     "t_start_us": 1796514879458626,
+     "t_end_us": 1796525552073211,
+     "t_start_us": 1796514882701582,
      "to_system": null
     },
     {
@@ -4086,8 +4086,8 @@
      "kind": "hyper_cruise",
      "seq": 5,
      "system": null,
-     "t_end_us": 1796932458529362,
-     "t_start_us": 1796525548830253,
+     "t_end_us": 1796932465015274,
+     "t_start_us": 1796525552073211,
      "to_system": "manticore"
     },
     {
@@ -4098,8 +4098,8 @@
      "kind": "transit",
      "seq": 6,
      "system": "manticore",
-     "t_end_us": 1796985840912068,
-     "t_start_us": 1796932458529362,
+     "t_end_us": 1796985847398346,
+     "t_start_us": 1796932465015274,
      "to_system": null
     },
     {
@@ -4110,8 +4110,8 @@
      "kind": "layover",
      "seq": 7,
      "system": "manticore",
-     "t_end_us": 1796993683391024,
-     "t_start_us": 1796985840912068,
+     "t_end_us": 1796993689877302,
+     "t_start_us": 1796985847398346,
      "to_system": null
     }
    ],
@@ -4140,13 +4140,13 @@
     {
      "acceleration_m_s2": 6612.624094999999,
      "cycle": 1,
-     "eta_us": 1796490109699109,
+     "eta_us": 1796490112942063,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.3595069689098609e+18,
-      0.0,
-      4.649201629566129e+18
+      3.968965647857097e+17,
+      1.9016068249887404e+16,
+      4.827564781165695e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
@@ -4154,281 +4154,281 @@
      "t_us": 1796083200000000,
      "velocity_m_s": [
       0.0,
-      0.0,
+      -0.0,
       0.0
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": 1,
-     "eta_us": 1796490109699109,
+     "eta_us": 1796490112942063,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.2360120474179878e+18,
-      0.0,
-      4.759088060205752e+18
+      5.466538095747831e+17,
+      -1.3405383406485124e+16,
+      4.889597469836514e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796310820847756,
+     "t_us": 1796310822469326,
      "velocity_m_s": [
-      577025325763.0073,
-      0.0,
-      513440169610.01465
+      699729731294.973,
+      -151486852523.6233,
+      289843183455.1506
      ]
     },
     {
      "acceleration_m_s2": 6612.624094999999,
      "cycle": 1,
-     "eta_us": 1796932458529362,
+     "eta_us": 1796932465015274,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.142168966036118e+18,
-      0.0,
-      4.842590127567737e+18
+      6.604537518054892e+17,
+      -3.8042317203760904e+16,
+      4.936735866360151e+18
      ],
      "queue_position": null,
      "segment_seq": 5,
      "system": null,
-     "t_us": 1796538441695512,
+     "t_us": 1796538444938651,
      "velocity_m_s": [
-      -273492990943.20364,
-      0.0,
-      -243355501721.43076
+      -331651265908.1478,
+      71800302546.70058,
+      -137377124922.00172
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": 1,
-     "eta_us": 1796932458529362,
+     "eta_us": 1796932465015274,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.2713403431633283e+18,
-      0.0,
-      4.727652756849638e+18
+      5.038129533193418e+17,
+      -4130621761666616.0,
+      4.87185186091971e+18
      ],
      "queue_position": null,
      "segment_seq": 5,
      "system": null,
-     "t_us": 1796766062543268,
+     "t_us": 1796766067407976,
      "velocity_m_s": [
-      -577025325763.0073,
-      0.0,
-      -513440169610.01465
+      -699729731294.973,
+      151486852523.6233,
+      -289843183455.1506
      ]
     },
     {
      "acceleration_m_s2": 6612.624094999999,
      "cycle": 2,
-     "eta_us": 1797400593090133,
+     "eta_us": 1797400602819365,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.3595069689098609e+18,
-      0.0,
-      4.649201629566129e+18
+      3.968965647857097e+17,
+      1.9016068249887404e+16,
+      4.827564781165695e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796993683391024,
+     "t_us": 1796993689877302,
      "velocity_m_s": [
       0.0,
-      0.0,
+      -0.0,
       0.0
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": 2,
-     "eta_us": 1797400593090133,
+     "eta_us": 1797400602819365,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.2360120474179878e+18,
-      0.0,
-      4.759088060205752e+18
+      5.466538095747831e+17,
+      -1.3405383406485124e+16,
+      4.889597469836514e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1797221304238780,
+     "t_us": 1797221312346628,
      "velocity_m_s": [
-      577025325763.0073,
-      0.0,
-      513440169610.01465
+      699729731294.973,
+      -151486852523.6233,
+      289843183455.1506
      ]
     },
     {
      "acceleration_m_s2": 6612.624094999999,
      "cycle": 2,
-     "eta_us": 1797835406003105,
+     "eta_us": 1797835418975282,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.1448323228507831e+18,
-      0.0,
-      4.84022025866667e+18
+      6.57224032260698e+17,
+      -3.7343104312707976e+16,
+      4.935398046695411e+18
      ],
      "queue_position": null,
      "segment_seq": 5,
      "system": null,
-     "t_us": 1797448925086536,
+     "t_us": 1797448934815953,
      "velocity_m_s": [
-      -433350440414.5341,
-      0.0,
-      -385597500998.4167
+      -525502394035.19385,
+      113767787912.4761,
+      -217674453418.72348
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": 2,
-     "eta_us": 1797835406003105,
+     "eta_us": 1797835418975282,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.2756887582873203e+18,
-      0.0,
-      4.723783514202715e+18
+      4.9853984793615e+17,
+      -2989029369920220.0,
+      4.869667626660962e+18
      ],
      "queue_position": null,
      "segment_seq": 5,
      "system": null,
-     "t_us": 1797676545934292,
+     "t_us": 1797676557285278,
      "velocity_m_s": [
-      -577025325763.0073,
-      0.0,
-      -513440169610.01465
+      -699729731294.973,
+      151486852523.6233,
+      -289843183455.1506
      ]
     },
     {
      "acceleration_m_s2": 6612.624094999999,
      "cycle": 3,
-     "eta_us": 1798305746746041,
+     "eta_us": 1798305762962465,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.3592056835616714e+18,
-      0.0,
-      4.649469714853497e+18
+      3.972619183222225e+17,
+      1.893697162896453e+16,
+      4.827716118499773e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1797904166782048,
+     "t_us": 1797904179754604,
      "velocity_m_s": [
-      113058282121.76018,
-      0.0,
-      100599854038.73738
+      137100096427.2262,
+      -29681262864.17659,
+      56789824161.014366
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": 3,
-     "eta_us": 1798305746746041,
+     "eta_us": 1798305762962465,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.2329366552764472e+18,
-      0.0,
-      4.761824560307688e+18
+      5.503831830558222e+17,
+      -1.4212768065533612e+16,
+      4.891142256964592e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1798131787629804,
+     "t_us": 1798131802223930,
      "velocity_m_s": [
-      577025325763.0073,
-      0.0,
-      513440169610.01465
+      699729731294.973,
+      -151486852523.6233,
+      289843183455.1506
      ]
     },
     {
      "acceleration_m_s2": 6612.624094999999,
      "cycle": 3,
-     "eta_us": 1798747020503122,
+     "eta_us": 1798747039962448,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.144355726140029e+18,
-      0.0,
-      4.840644336926462e+18
+      6.578019776752366e+17,
+      -3.746822566722994e+16,
+      4.935637444181786e+18
      ],
      "queue_position": null,
      "segment_seq": 5,
      "system": null,
-     "t_us": 1798359408477560,
+     "t_us": 1798359424693255,
      "velocity_m_s": [
-      -409356520105.5958,
-      0.0,
-      -364247584516.4316
+      -496406145414.3913,
+      107468642790.183,
+      -205622158154.30966
      ]
     },
     {
      "acceleration_m_s2": 0.0,
      "cycle": 3,
-     "eta_us": 1798747020503122,
+     "eta_us": 1798747039962448,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.275036079752161e+18,
-      0.0,
-      4.724364270995928e+18
+      4.993313191373518e+17,
+      -3160377643075996.0,
+      4.869995471144781e+18
      ],
      "queue_position": null,
      "segment_seq": 5,
      "system": null,
-     "t_us": 1798587029325316,
+     "t_us": 1798587047162580,
      "velocity_m_s": [
-      -577025325763.0073,
-      0.0,
-      -513440169610.01465
+      -699729731294.973,
+      151486852523.6233,
+      -289843183455.1506
      ]
     },
     {
      "acceleration_m_s2": 6612.624094999999,
      "cycle": 4,
-     "eta_us": 1799219271547884,
+     "eta_us": 1799219294251774,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.3594514294176323e+18,
-      0.0,
-      4.649251048898413e+18
+      3.969639146243418e+17,
+      1.900148745588073e+16,
+      4.827592678925017e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1798814650173072,
+     "t_us": 1798814669631906,
      "velocity_m_s": [
-      48541626989.98652,
-      0.0,
-      43192594990.39921
+      58863947375.337036,
+      -12743654751.532873,
+      24382719691.543156
      ]
     },
     {
      "acceleration_m_s2": 6612.624094999999,
      "cycle": 4,
-     "eta_us": 1799219271547884,
+     "eta_us": 1799219294251774,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      -1.3593296898512118e+18,
-      0.0,
-      4.649359373404878e+18
+      3.9711154200590637e+17,
+      1.8969527105506416e+16,
+      4.827653829378291e+18
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1798816450173072,
+     "t_us": 1798816469631906,
      "velocity_m_s": [
-      86724557921.8149,
-      0.0,
-      77167967748.81667
+      105166476585.21811,
+      -22767845664.36854,
+      43562228390.39475
      ]
     }
    ]

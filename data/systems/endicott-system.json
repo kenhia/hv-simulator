@@ -27,7 +27,10 @@
     "direction": "galactic north-east",
     "galactic_coordinates": null,
     "source": "HH2, HH3",
-    "notes": "~38 ly galactic north-east of Manticore, roughly halfway between Manticore and the Republic of Haven (strategically contested by both). Canonically ~two days' travel east of Yeltsin's Star (Grayson lies 'two days travel west of the Endicott System')."
+    "notes": "~38 ly galactic north-east of Manticore, roughly halfway between Manticore and the Republic of Haven (strategically contested by both). Canonically ~two days' travel east of Yeltsin's Star (Grayson lies 'two days travel west of the Endicott System').",
+    "bearing_offset_deg": -17.3,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 6.46
   },
   "stars": [
     {
@@ -167,9 +170,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -122.03,
-    "y_ly": 0.0,
-    "z_ly": 522.637,
+    "x_ly": 75.366,
+    "y_ly": 6.46,
+    "z_ly": 527.817,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to manticore; Sol origin, +Z galactic north, +X galactic east."
   }
 }

@@ -14,6 +14,8 @@ from hvsim_data.frame import (
     _direction_unit,
     _jitter_rad,
     solve_frame,
+    y_draw_existing,
+    y_draw_new,
 )
 
 
@@ -38,7 +40,7 @@ def test_reference_chain_placement() -> None:
     # distance: Manticore is still 512 ly from Sol (no longer pinned to the +Z axis).
     mx, my, mz = pos["manticore"]
     assert math.isclose(math.sqrt(mx * mx + my * my + mz * mz), 512.0, abs_tol=1e-6)
-    assert my == 0.0  # Y stays reserved (in-plane rotation only)
+    assert my != 0.0  # off the plane since Sprint 046 (hash draw: no y_offset_ly here)
     # Yeltsin's is placed off Manticore; ~31 ly from it (matches canon).
     yx, yy, yz = pos["yeltsins-star"]
     d = math.sqrt((yx - mx) ** 2 + (yy - my) ** 2 + (yz - mz) ** 2)
@@ -117,3 +119,62 @@ def test_unplaceable_systems_fail_loudly() -> None:
     text = " ".join(exc.value.problems)
     assert "lost" in text and "orphan" in text and "spun" in text
     assert "ok:" not in text
+
+
+# --- out-of-plane Y (Sprint 046, korg #5288) -------------------------------------
+
+
+def _dist(a: tuple[float, float, float], b: tuple[float, float, float]) -> float:
+    return math.dist(a, b)
+
+
+def test_y_offset_keeps_canon_distance() -> None:
+    """A frozen y_offset_ly lifts the system; the distance to its reference holds."""
+    systems = {
+        "manticore": {
+            "distance_ly": 512,
+            "direction": "galactic north",
+            "reference": "Sol",
+            "y_offset_ly": 9.5,
+        },
+        "yeltsins-star": {
+            "distance_ly": 31,
+            "direction": "galactic north-east",
+            "reference": "manticore",
+            "y_offset_ly": -5.0,
+        },
+    }
+    pos = solve_frame(systems)
+    assert pos["manticore"][1] == pytest.approx(9.5)
+    assert _dist(pos["manticore"], (0.0, 0.0, 0.0)) == pytest.approx(512.0)
+    assert pos["yeltsins-star"][1] == pytest.approx(-5.0)  # gap 14.5 <= 31/2
+    assert _dist(pos["yeltsins-star"], pos["manticore"]) == pytest.approx(31.0)
+
+
+def test_y_gap_is_capped_at_half_the_distance() -> None:
+    """A close pair cannot collapse in-plane: |dy| <= d/2, distance still exact."""
+    systems = {
+        "near": {"distance_ly": 20, "direction": "east", "reference": "Sol", "y_offset_ly": 90.0},
+    }
+    pos = solve_frame(systems)
+    assert pos["near"][1] == pytest.approx(10.0)
+    assert _dist(pos["near"], (0.0, 0.0, 0.0)) == pytest.approx(20.0)
+    assert math.hypot(pos["near"][0], pos["near"][2]) == pytest.approx(math.sqrt(300.0))
+
+
+def test_sol_stays_on_the_plane() -> None:
+    assert solve_frame({})["sol"] == (0.0, 0.0, 0.0)
+
+
+def test_y_draws_are_stable_and_bounded() -> None:
+    ids = [f"sys-{i}" for i in range(400)]
+    narrow = [y_draw_existing(i) for i in ids]
+    wide = [y_draw_new(i) for i in ids]
+    assert all(-10.0 <= y <= 10.0 for y in narrow)
+    assert all(-100.0 <= y <= 100.0 for y in wide)
+    # A bell, not a flat band: most within one sd (35), some well beyond it.
+    assert 0.55 < sum(abs(y) <= 35.0 for y in wide) / len(wide) < 0.80
+    assert any(abs(y) > 60.0 for y in wide)
+    # Stable across calls/processes (sha256, not hash()).
+    assert y_draw_new("haven") == y_draw_new("haven")
+    assert y_draw_existing("haven") != y_draw_existing("manticore")

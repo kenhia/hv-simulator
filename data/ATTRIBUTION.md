@@ -89,6 +89,7 @@ secondarily from the Honorverse Wiki.
 | 2026-11-09 | Masada (re-read for the nation record) | https://honorverse.fandom.com/wiki/Masada |
 | 2026-11-09 | Silesian Confederacy | https://honorverse.fandom.com/wiki/Silesian_Confederacy |
 | 2026-11-09 | Star Empire of Manticore | https://honorverse.fandom.com/wiki/Star_Empire_of_Manticore |
+| 2026-12-11 | File: Honorverse map recreation by starfleet (fan map; positions digitised into `placement/fan-map.json`, image not redistributed) | https://honorverse.fandom.com/wiki/File:Honorverse_map_recreation_by_starfleet-d36b6y3.png |
 
 ## In-text source tag legend
 
