@@ -194,3 +194,34 @@ The four flags raised at the clearance request were ruled on before the ship:
 
 None filed. The open questions are already owned elsewhere: the PD anchor is
 with Ken, and the slice-8 work is on #5301.
+
+## CI time
+
+`check.yml` took 51–63 s for the last six runs before this sprint.
+
+- **PR #58, cold cache:** 2m01s. Of that, `just check` took 89 s and installing
+  the pinned toolchain 11 s.
+- **PR #58 re-run, warm cache:** 82 s. Of that, `just check` took 53 s and the
+  toolchain install 13 s.
+- **`main` after the merge (8647412):** 94 s, passed.
+
+The Rust gate adds about 25 s to a warm run. Roughly half of that is the
+toolchain download, which includes the wasm32 std.
+
+## Deployed
+
+On 2026-12-11 at 23:26 UTC, `just deploy` from merged `main` (8647412) put
+`kubsdb.encke-wahoo.ts.net:5000/hvsim:8647412b60e6` on kubsdb. The container's
+revision label reads 8647412b60e68f3ab6c340ddf2a3026765fb4e9e.
+
+The deployed service is still the Python engine, and nothing in `engine/`
+changed, so this deploy was a behavioural no-op. That was checked against a
+capture taken before it:
+
+- `/health` ok;
+- `/fleet` 18 entries, before and after;
+- `/systems` 177, before and after;
+- `/ui/` 200.
+
+The Docker build context was 292 kB, confirming that the new `.dockerignore`
+lines keep `target/` and `crates/` out of the image.
