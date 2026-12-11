@@ -19,7 +19,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from hvsim.clock import T_YEAR, SimClock
+from hvsim.clock import PD_ANCHOR, T_YEAR, SimClock
 from hvsim.des import (
     Event,
     EventQueue,
@@ -191,16 +191,26 @@ def test_segment_end_resolves_closed_and_rejects_open_ended() -> None:
 # --- PD calendar ----------------------------------------------------------------
 
 
-def test_pd_epoch_reads_1890() -> None:
+def test_pd_anchor_reads_1890() -> None:
     clock = SimClock()
-    assert clock.to_pd(clock.sim_epoch) == pytest.approx(1890.0)
-    assert clock.pd_now() == pytest.approx(1890.0, abs=1e-3)  # ~now == epoch
+    assert clock.to_pd(PD_ANCHOR) == pytest.approx(1890.0)
+
+
+def test_pd_calendar_survives_restart_and_jump() -> None:
+    # Regression (Sprint 044, E7): the PD date was anchored to process start, so
+    # every restart -- and every dev jump -- read 1890.0 again.
+    when = PD_ANCHOR + 3 * T_YEAR
+    a = SimClock(sim_epoch=when)
+    b = SimClock(sim_epoch=when + timedelta(days=40))
+    b.jump_to(when)
+    assert a.pd_now() == pytest.approx(1893.0, abs=1e-6)
+    assert b.to_pd(when) == a.to_pd(when) == pytest.approx(1893.0)
 
 
 def test_pd_year_advances_one_per_terran_year() -> None:
     clock = SimClock()
-    assert clock.to_pd(clock.sim_epoch + T_YEAR) == pytest.approx(1891.0)
-    assert clock.to_pd(clock.sim_epoch + 10 * T_YEAR) == pytest.approx(1900.0)
+    assert clock.to_pd(PD_ANCHOR + T_YEAR) == pytest.approx(1891.0)
+    assert clock.to_pd(PD_ANCHOR + 10 * T_YEAR) == pytest.approx(1900.0)
 
 
 def test_pd_round_trips() -> None:
@@ -211,4 +221,4 @@ def test_pd_round_trips() -> None:
 
 def test_pd_epoch_year_is_configurable() -> None:
     clock = SimClock(pd_epoch_year=1900.0)
-    assert clock.to_pd(clock.sim_epoch) == pytest.approx(1900.0)
+    assert clock.to_pd(PD_ANCHOR) == pytest.approx(1900.0)

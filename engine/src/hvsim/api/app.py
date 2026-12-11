@@ -9,6 +9,7 @@ For production/Docker, run with uvicorn's factory mode:
 from __future__ import annotations
 
 import json
+import logging
 import os
 import threading
 from collections.abc import Iterator
@@ -20,6 +21,7 @@ from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from hvsim.clock import SimClock
@@ -40,6 +42,7 @@ from hvsim.route import (
     simulation_for_route,
     to_filed,
 )
+from hvsim.route.repeat import CycleWalkTooLong
 from hvsim.universe import (
     LMIN_M,
     Universe,
@@ -75,6 +78,9 @@ from .schemas import (
 from .units import accel_out, as_utc, human_duration, position_out, velocity_out
 
 DEFAULT_DB_URL = "sqlite:///hvsim.db"
+# What a stored route can raise when it no longer compiles against the artifact.
+UNCOMPILABLE = (CycleWalkTooLong, ValueError, KeyError)
+log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -147,6 +153,7 @@ def create_app(
     # concurrent pollers onto one compute; it guards nothing mutable, since a
     # _FleetResolve is frozen and its contents are never edited after publication.
     app.state.fleet_resolve = None
+    app.state.fleet_failed = {}
     app.state.fleet_resolve_lock = threading.Lock()
 
     def get_db() -> Iterator[Session]:
@@ -170,6 +177,16 @@ def create_app(
         return session.scalars(
             select(RouteRow).where(RouteRow.transponder == transponder, RouteRow.status == "active")
         ).first()
+
+    def fleet_route(session: Session, transponder: str, when: datetime) -> ActiveRoute:
+        """The resolved active route for one ship (404 none, 422 cannot compile)."""
+        if active_route(session, transponder) is None:
+            raise HTTPException(404, f"no active route for {transponder!r}")
+        by_tp, _ = resolved_fleet(session, when)
+        if transponder not in by_tp:
+            reason = app.state.fleet_failed.get(transponder, "not resolved")
+            raise HTTPException(422, f"route for {transponder!r} cannot be compiled: {reason}")
+        return by_tp[transponder]
 
     def route_active(row: RouteRow, when: datetime | None = None) -> ActiveRoute:
         """What ``row`` is flying at ``when`` — the cycle of a repeating route (#59).
@@ -209,7 +226,17 @@ def create_app(
             if cached is not None and cached.key == key and cached.covers(when):
                 return cached.by_tp, cached.servers
 
-            active = [(r.transponder, compiled_at(json.loads(r.filed_json), u, when)) for r in rows]
+            # One route that cannot compile (a repeating loop past MAX_CYCLE_WALK, a
+            # body the artifact no longer has) degrades that ship alone; it used to
+            # 500 every fleet endpoint (Sprint 044, E3).
+            active: list[tuple[str, ActiveRoute]] = []
+            failed: dict[str, str] = {}
+            for r in rows:
+                try:
+                    active.append((r.transponder, compiled_at(json.loads(r.filed_json), u, when)))
+                except UNCOMPILABLE as e:
+                    failed[r.transponder] = f"{type(e).__name__}: {e}"
+                    log.warning("route %s for %s cannot compile: %s", r.id, r.transponder, e)
             items = [(a.compiled, tp) for tp, a in active]
             # Filing order decides contested junction slots, so an in-flight ship never
             # loses its place to a ship filed after it departed (Sprint 039, #67).
@@ -224,6 +251,7 @@ def create_app(
             # neither bound -- its compilation does not depend on ``when`` at all.
             starts = [a.valid_from for a in by_tp.values() if a.valid_from is not None]
             ends = [a.valid_until for a in by_tp.values() if a.valid_until is not None]
+            app.state.fleet_failed = failed
             app.state.fleet_resolve = _FleetResolve(
                 key=key,
                 valid_from=max(starts) if starts else None,
@@ -327,6 +355,7 @@ def create_app(
             segments=segments,
             cycle=active.cycle,
             cycles=active.cycles,
+            warnings=list(compiled.warnings),
         )
 
     def route_out(row: RouteRow, when: datetime | None = None) -> RouteOut:
@@ -635,24 +664,40 @@ def create_app(
                 },
             }
         existing = active_route(session, body.ship)
-        current = simulation_for_route(route_active(existing).compiled, u) if existing else None
+        current = None
+        if existing is not None:
+            try:
+                current = simulation_for_route(route_active(existing).compiled, u)
+            except UNCOMPILABLE:
+                current = None  # a route that cannot compile must not block its fix
+
         try:
             fly_filed(doc, u, current=current, now=app.state.clock.now(), dev=app.state.dev_clock)
         except NotAtOrigin as e:
             raise HTTPException(409, str(e)) from e
         except ValueError as e:
             raise HTTPException(422, str(e)) from e
-        if existing is not None:  # "abort the current plan, accept the new one"
-            existing.status = "superseded"
-        row = RouteRow(
-            transponder=body.ship,
-            status="active",
-            filed_json=json.dumps(doc),
-            depart_at=depart,
-            created_at=datetime.now(UTC),
-        )
-        session.add(row)
-        session.commit()
+        # Supersede + insert in one transaction. The flush puts the UPDATE ahead of
+        # the INSERT, which the one-active-route index needs; a concurrent filing
+        # that got in first makes this commit fail on that index -> 409 (E5).
+        try:
+            if existing is not None:  # "abort the current plan, accept the new one"
+                existing.status = "superseded"
+                session.flush()
+            row = RouteRow(
+                transponder=body.ship,
+                status="active",
+                filed_json=json.dumps(doc),
+                depart_at=depart,
+                created_at=datetime.now(UTC),
+            )
+            session.add(row)
+            session.commit()
+        except IntegrityError as e:
+            session.rollback()
+            raise HTTPException(
+                409, f"{body.ship} was re-filed concurrently; fetch its route and retry"
+            ) from e
         # Echo the cycle that was *filed* (cycle 1), not whatever is flying now.
         return route_out(row, when=depart)
 
@@ -660,19 +705,22 @@ def create_app(
     def get_route_state(
         transponder: str, at: datetime | None = None, session: Session = Depends(get_db)
     ) -> StateOut:
-        if active_route(session, transponder) is None:
-            raise HTTPException(404, f"no active route for {transponder!r}")
         when = resolve_when(at)
-        by_tp, _ = resolved_fleet(session, when)
-        return state_out(by_tp[transponder], transponder, when)
+        return state_out(fleet_route(session, transponder, when), transponder, when)
 
     @app.get("/fleet/{transponder}/route", response_model=RouteOut)
-    def get_fleet_route(transponder: str, session: Session = Depends(get_db)) -> RouteOut:
-        """The active route's compiled segments (for the UI's Ship Timeline)."""
-        row = active_route(session, transponder)
-        if row is None:
-            raise HTTPException(404, f"no active route for {transponder!r}")
-        return route_out(row)
+    def get_fleet_route(
+        transponder: str, at: datetime | None = None, session: Session = Depends(get_db)
+    ) -> RouteOut:
+        """The active route's compiled segments (for the UI's Ship Timeline).
+
+        From the fleet-wide resolve, so its times agree with ``/fleet/{tp}/state``
+        when real ships share a junction, and at ``at`` so a time-scrub shows the
+        cycle flying then (Sprint 044, E1).
+        """
+        when = resolve_when(at)
+        active = fleet_route(session, transponder, when)
+        return compiled_route_out(active, transponder, "active")
 
     @app.delete("/fleet/{transponder}/route")
     def abort_route(transponder: str, session: Session = Depends(get_db)) -> dict[str, str]:

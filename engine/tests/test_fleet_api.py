@@ -175,7 +175,7 @@ def test_abort_route(client: TestClient) -> None:
 
 
 def test_routes_need_artifact(tmp_path) -> None:
-    # No universe_db -> galaxy routes unavailable (503), Phase-1 endpoints unaffected.
+    # No universe_db configured -> galaxy routes unavailable (503); /health still up.
     bare = TestClient(create_app(database_url=f"sqlite:///{tmp_path / 'bare.db'}"))
     assert bare.post("/fleet/routes", json=ROUTE).status_code == 503
     assert bare.get("/health").status_code == 200
@@ -604,3 +604,130 @@ def test_nations_endpoint(artifact_path, tmp_path) -> None:
     assert got[9]["short_name"] == "Nameless" and got[9]["color"] is None
     bare = TestClient(create_app(database_url=f"sqlite:///{tmp_path / 'bare.db'}"))
     assert bare.get("/nations").json() == []
+
+
+# --- Sprint 044: engine bugs from the 2026-12-10 review (#5283) -------------------
+
+
+@pytest.fixture
+def dev_client(artifact_path: str, tmp_path) -> TestClient:
+    """Dev mode: the at-origin guard is off, so a ship can be re-filed at will."""
+    db = tmp_path / "api.db"
+    return TestClient(
+        create_app(database_url=f"sqlite:///{db}", universe_db=artifact_path, dev_clock=True)
+    )
+
+
+def test_route_endpoint_agrees_with_state_under_contention(client: TestClient) -> None:
+    """E1: /route came from an isolated resolve, so with two real ships at one
+    junction its times disagreed with /state's ETA. It now reads the fleet resolve."""
+    _file_wormhole(client, "1.1.1")
+    _file_wormhole(client, "1.1.2")
+    for tp in ("1.1.1", "1.1.2"):
+        route = client.get(f"/fleet/{tp}/route", params={"at": WORM_AT}).json()
+        state = client.get(f"/fleet/{tp}/state", params={"at": WORM_AT}).json()
+        assert route["arrival"] == state["eta"]
+        queue = next(sg for sg in route["segments"] if sg["kind"] == "wormhole_queue")
+        assert queue["t_end"] > queue["t_start"] or tp == "1.1.1"
+
+
+def test_route_endpoint_takes_at_for_a_repeating_route(loop_client: TestClient) -> None:
+    """E1: /route took no ``at``, so a time-scrub always showed the current cycle."""
+    assert loop_client.post("/fleet/routes", json=LOOP).status_code == 201
+    first = loop_client.get("/fleet/1.1.1/route", params={"at": DEPART}).json()
+    later_at = "1890-03-01T00:00:00+00:00"
+    later = loop_client.get("/fleet/1.1.1/route", params={"at": later_at}).json()
+    assert first["cycle"] == 1
+    assert later["cycle"] > 1
+    assert later["depart_at"] > first["depart_at"]
+
+
+def test_a_route_that_cannot_compile_degrades_only_its_ship(dev_client, monkeypatch) -> None:
+    """E3: one CycleWalkTooLong (a long-lived shuttle) used to 500 every fleet endpoint."""
+    client = dev_client
+    import hvsim.api.app as app_mod
+    from hvsim.route.repeat import CycleWalkTooLong
+
+    assert client.post("/fleet/routes", json=ROUTE).status_code == 201
+    _file_wormhole(client, "1.1.2")
+    real = app_mod.compiled_at
+
+    def flaky(doc, u, when):
+        if doc["ship"] == "1.1.2":
+            raise CycleWalkTooLong("10001 cycles")
+        return real(doc, u, when)
+
+    monkeypatch.setattr(app_mod, "compiled_at", flaky)
+    client.app.state.fleet_resolve = None  # drop the memo so the fold re-runs
+
+    board = client.get("/fleet")
+    assert board.status_code == 200
+    assert [s["transponder"] for s in board.json()["ships"]] == ["1.1.1"]
+    assert client.get("/fleet/1.1.1/state").status_code == 200
+    bad = client.get("/fleet/1.1.2/state")
+    assert bad.status_code == 422 and "CycleWalkTooLong" in bad.json()["detail"]
+    assert client.get("/metrics").status_code == 200
+    # ... and re-filing the broken ship is not blocked by its broken route.
+    monkeypatch.setattr(app_mod, "compiled_at", real)
+    client.app.state.fleet_resolve = None
+    _file_wormhole(client, "1.1.2")
+    assert client.get("/fleet/1.1.2/state").status_code == 200
+
+
+def test_one_active_route_per_ship_is_enforced(dev_client: TestClient, tmp_path) -> None:
+    """E5: check-then-insert with no constraint let two filings both stay active."""
+    import sqlalchemy
+
+    client = dev_client
+    assert client.post("/fleet/routes", json=ROUTE).status_code == 201
+    assert client.post("/fleet/routes", json=ROUTE).status_code == 201  # supersedes
+    engine = sqlalchemy.create_engine(f"sqlite:///{tmp_path / 'api.db'}")
+    with engine.begin() as con:
+        statuses = sorted(r[0] for r in con.execute(sqlalchemy.text("SELECT status FROM routes")))
+        assert statuses == ["active", "superseded"]
+        with pytest.raises(sqlalchemy.exc.IntegrityError):
+            con.execute(
+                sqlalchemy.text(
+                    "INSERT INTO routes (id,transponder,status,filed_json,depart_at,created_at) "
+                    "VALUES ('x','1.1.1','active','{}','1890-01-01','1890-01-01')"
+                )
+            )
+
+
+def test_init_db_repairs_duplicate_active_routes(tmp_path) -> None:
+    """E5: a database the old race left with two active rows gets the index anyway;
+    the older row is superseded, as a sequential re-file would have done."""
+    import sqlalchemy
+
+    from hvsim.api.db import init_db, make_engine
+
+    url = f"sqlite:///{tmp_path / 'old.db'}"
+    engine = make_engine(url)
+    with engine.begin() as con:
+        con.execute(
+            sqlalchemy.text(
+                "CREATE TABLE routes (id VARCHAR PRIMARY KEY, transponder VARCHAR, "
+                "status VARCHAR, filed_json VARCHAR, depart_at DATETIME, created_at DATETIME)"
+            )
+        )
+        for rid, created in (("old", "1890-01-01 00:00:00"), ("new", "1890-01-02 00:00:00")):
+            con.execute(
+                sqlalchemy.text("INSERT INTO routes VALUES (:id,'1.1.1','active','{}',:c,:c)"),
+                {"id": rid, "c": created},
+            )
+    init_db(engine)
+    with engine.begin() as con:
+        rows = dict(con.execute(sqlalchemy.text("SELECT id, status FROM routes")).all())
+    assert rows == {"old": "superseded", "new": "active"}
+
+
+def test_missing_data_is_a_warning_on_the_route(dev_client: TestClient) -> None:
+    """E6: a body with no placeable position silently became the star centre."""
+    client = dev_client
+    doc = {**ROUTE, "legs": [{"mode": "hyper", "to_system": "beta", "to_body": "beta:nowhere"}]}
+    r = client.post("/fleet/routes", json=doc)
+    assert r.status_code == 201, r.text
+    warnings = r.json()["warnings"]
+    assert any("beta/beta:nowhere" in w and "star centre" in w for w in warnings)
+    ok = client.post("/fleet/routes", json=ROUTE).json()
+    assert ok["warnings"] == []

@@ -198,6 +198,8 @@ class RouteOut(BaseModel):
     # For a repeating route these are the *active cycle's* segments (#59).
     cycle: int | None = None
     cycles: int | None = None
+    # Data the artifact lacks that the compiler papered over (Sprint 044, E6).
+    warnings: list[str] = []
 
 
 class PlanOut(BaseModel):
