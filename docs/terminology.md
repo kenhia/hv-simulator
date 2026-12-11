@@ -17,7 +17,7 @@ convention.
   (here, of a binary pair's mutual orbit). Manticore-A↔B: 827 / 650 light-minutes.
 - **artifact (universe artifact)** `[sim][proj]` — the compiled read-only SQLite
   (`build/universe.db`) the engine loads: systems, bodies, wormholes, ships,
-  hyperspace model. Built from `data/` JSON by the universe-compiler.
+  hyperspace model. Built from `data/` JSON by `hvsim-data compile` (`just compile-data`).
 - **AU (astronomical unit)** `[sci]` — Earth–Sun distance, ~1.496e11 m. In-system
   positions are reported in AU. 1 AU ≈ 8.317 light-minutes.
 - **barycenter** `[sci]` — the common center of mass two stars orbit. A binary's

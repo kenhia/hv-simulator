@@ -214,12 +214,24 @@ never serve a stale cycle, and still a memo of a pure function rather than a tic
 **Masada**, the **Silesian Confederacy**, the **Star Empire of Manticore** — so
 no nation is a compiler stub; `just validate-data` now fails a built system whose
 `star_nation_id` has no `nations/` record, and the system scribe authors a new
-system's nation in the same pass.
+system's nation in the same pass. Sprint 042 (**data pipeline hardening**, korg
+#5296, program #5320 slice 1) made validation a **hard gate**: `hvsim-data
+validate` (in `just check`) and `compile` fail on any schema, reference or
+uniqueness error, naming file and id; every data kind has a **strict** schema
+(unknown keys fail). The data tools are one package, `tools/hvsim-data`
+(validate/orbits/frame/compile/summary). Ships live per nation in
+`data/ships/<nation-id>.json` with class `code`/`hull_code` on the records;
+nation `code`/`short_name`/`color` on the nation (served by `GET /nations`, so the
+UI has no nation tables); wormhole links derive from termini; orbit-derive is
+fill-only with canon `orbit_anchor`s in data; contract **v0.6.0** (version's one
+home is `schema.sql` line 1, the engine refuses a mismatch). Seven tool bugs fixed
+(T1-T7), incl. `distance_ly` now from Sol. The 2026-12-10 review that drives
+program #5320 is in `docs/reviews/`.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
-derive-orbits` + `just frame` (fabricated orbits + Sol-origin galactic coords,
-canon:false) → `just compile-data` → `build/universe.db` (artifact, contract
-v0.5.0) → engine loads it (`HVSIM_UNIVERSE_DB`). The artifact carries systems
+compile-data`, which runs `derive-orbits` (fill-only) + `frame` (fabricated orbits
++ Sol-origin galactic coords, canon:false), validates, and compiles →
+`build/universe.db` (artifact, contract version on `schema.sql` line 1) → engine loads it (`HVSIM_UNIVERSE_DB`). The artifact carries systems
 (coords, binary, per-star hyper limits), bodies, the wormhole route graph +
 transit model (+ per-junction nexus location), and the hyperspace bands. Query via `where-is --system <sys>
 <body>`, `GET /systems`, `/wormholes`, `/junctions`, `/systems/{a}/distance/{b}`
@@ -294,7 +306,7 @@ without running the service.
 
 ```
 engine/      the hvsim engine — Python package + FastAPI service (MIT)
-tools/       standalone tools, each its own pyproject (universe-compiler, etc.)
+tools/       hvsim-data (one package: validate/orbits/frame/compile/summary), nav-planner, scribe helpers
 data/        Honorverse dataset, JSON source of truth — SEPARATE license (CC BY-SA)
 contracts/   the language-agnostic seam: universe-artifact SQL DDL + engine OpenAPI
 ui/          Phase 2.5 front-end — SvelteKit + Canvas-2D galaxy app (Sprint 021)
@@ -415,8 +427,9 @@ is deferred (the at-origin guard). Remaining Controller extras (a later sprint):
 saved routes, non-traditional waypoints, re-route a moving ship.
 
 **Transponder identity** (Sprint 017): every ship has a canonical dotted
-**`nation.class.hull`** transponder (stable integer codes from
-`data/transponder-codes.json` — nation codes are non-sequential: 0 unaffiliated,
+**`nation.class.hull`** transponder (stable integer codes authored on the records
+since Sprint 042 — nation `code` in `data/nations/<id>.json`, class `code` and ship
+`hull_code` in `data/ships/<nation-id>.json`; nation codes are non-sequential: 0 unaffiliated,
 1 Sol, 2 Beowulf reserved, others random-ish in [42,999]) plus an engine-only
 **`modified`** bit (1 iff the hull carries an `ovr_*` override). The compiler
 assigns + validates uniqueness; the engine resolves a transponder → effective

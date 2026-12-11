@@ -100,9 +100,11 @@ and `grafana/`.
   code. Production runs at rate 1.0; rate/jump exist for dev and tests.
 - **Physics never mixes with world-building.** `ephemeris/` and `kinematics/`
   stay pure functions, testable without the service running.
-- Universe data flows `data/` JSON → `just derive-orbits` + `just frame` →
-  `just compile-data` → `build/universe.db` (contract v0.5.0), which the
-  engine loads via `HVSIM_UNIVERSE_DB`. Never hand-edit the artifact.
+- Universe data flows `data/` JSON → `just compile-data` (fills orbits +
+  frame, then validates as a hard gate, then compiles) → `build/universe.db`,
+  which the engine loads via `HVSIM_UNIVERSE_DB`. The contract version lives
+  on line 1 of `contracts/universe-artifact/schema.sql`. Never hand-edit the
+  artifact.
 - SI units (m, s) internally; convert to km/AU and human-readable durations
   only at the API boundary.
 - In comments/docstrings/strings write math with the ASCII hyphen-minus `-`,

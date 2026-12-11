@@ -3,15 +3,19 @@
 
 Fandom blocks naive HTML scrapers (HTTP 403), but the api.php endpoint works
 fine with an ordinary browser User-Agent. Going through the API also means you
-get the *source wikitext* (infobox templates, the system body chart, citation
-templates) instead of rendered HTML you'd have to re-parse.
+get the *source wikitext* (the {{Ship}} infobox, a system's body chart, a
+junction's 'Known termini' list, citation templates) instead of rendered HTML
+you'd have to re-parse.
+
+The one copy shared by every honorverse-*-scribe skill (Sprint 042; there used
+to be three, drifting).
 
 Stdlib only -- runs the same on Windows and Linux with no pip installs.
 
 Usage:
-    python fetch_wikitext.py "Manticore System"
-    python fetch_wikitext.py "Basilisk System" --save _raw/basilisk-system.wiki
-    python fetch_wikitext.py "Grayson" --section "Astrography"   # not yet; see notes
+    python tools/scribe/fetch_wikitext.py "Basilisk System"
+    python tools/scribe/fetch_wikitext.py "Reliant class" --save _raw/reliant-class.wiki
+    python tools/scribe/fetch_wikitext.py "Manticore Wormhole Junction"
 """
 
 from __future__ import annotations
@@ -23,7 +27,7 @@ import urllib.parse
 import urllib.request
 
 API = "https://honorverse.fandom.com/api.php"
-UA = "Mozilla/5.0 (compatible; honorverse-system-scribe/0.1; Honorverse-Data tooling)"
+UA = "Mozilla/5.0 (compatible; honorverse-scribe/0.1; Honorverse-Data tooling)"
 
 
 def fetch_wikitext(title: str) -> str:
@@ -48,7 +52,7 @@ def fetch_wikitext(title: str) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Fetch Honorverse Wiki page source.")
-    ap.add_argument("title", help="exact page title, e.g. 'Manticore System'")
+    ap.add_argument("title", help="exact page title, e.g. 'Manticore System' or 'Reliant class'")
     ap.add_argument(
         "--save",
         metavar="PATH",

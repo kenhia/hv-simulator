@@ -3,7 +3,7 @@ name: expand-galaxy
 description: >-
   Orchestrates a full Honorverse galaxy expansion for the hv-simulator: scrape
   new systems / ship classes with the scribe skills, run the data pipeline
-  (orbit-derive -> coordinate-frame -> universe-compiler), verify the engine sees
+  (hvsim-data: validate -> orbits -> frame -> compile), verify the engine sees
   the new content, and append a dated entry to docs/galaxy-changelog.md. Use when
   asked to "expand the galaxy", "add a system / ship class to the dataset", or
   "scrape and compile <system>" — anything that grows data/ and must end with a
@@ -37,7 +37,9 @@ Not for: schema/contract changes, engine features, or travel/routing (Phase 2b).
 
 - Scribe skills exist under `.claude/skills/honorverse-{system,ship,wormhole}-scribe/`
   — they fetch Fandom wikitext via the MediaWiki API and own the canon flagging.
-- `just` recipes: `derive-orbits`, `frame`, `compile-data`, `galaxy-summary`, `check`.
+- `just` recipes: `validate-data`, `compile-data` (runs `derive-orbits` + `frame`
+  first, then validates, then compiles), `galaxy-summary`, `check`. All are
+  subcommands of the one `tools/hvsim-data` package.
 - `docs/galaxy-changelog.md` exists with a baseline entry (newest-first).
 
 ## Workflow
@@ -61,7 +63,9 @@ the scribe's job, not this skill's.
   - Pick the system `id` to match any existing stub it resolves (e.g. the
     wormhole terminus already points at `sigma-draconis`).
   - Author `location` with a **reference + distance_ly + direction** the frame
-    can resolve (`north/south/east/west` tokens; reference chains back to `sol`).
+    can resolve (`north/south/east/west` and intercardinals such as `north-east`
+    or `northwest`, optionally prefixed `galactic`; the reference chains back to
+    `sol`). An unknown word (`spinward`) is an error, not a silent north.
     Choose a bearing consistent with canon distances to *other* anchors when you
     can (e.g. Sigma Draconis is 40 ly from Sol and ~475 from Manticore → roughly
     on the Sol-Manticore line → `reference: sol, direction: galactic north`).
@@ -79,23 +83,32 @@ the scribe's job, not this skill's.
     back to a stable per-id hash, also floored to ≥3° — fine, but an explicit value
     is clearer and hand-tunable.) `location.bearing_nudge_deg` adds on top for a
     later tweak. Distance is always preserved (deflection is a pure rotation).
-  - **Do not** hand-write `orbit` or `coordinates` blocks — the pipeline fills
-    them. Bodies only need `type` (`planet` for gas giants too, with
+  - **Do not** hand-write `coordinates` — the frame writes them. Leave a
+    fabricated planet's `orbit` out (or `determined: false`) and the orbit fill
+    supplies it; it is **fill-only**, so a canon or hand-tuned orbit you author
+    with `determined: true` is never overwritten. Where canon gives one planet's
+    period or distance, put it on that body as `orbit_anchor` (`period_yr` or
+    `a_lmin`, with `canon`/`notes`); the star's other planets are spaced from it.
+    Bodies otherwise need `type` (`planet` for gas giants too, with
     `subtype: gas_giant`), `orbit_index`, `habitable`, and lore.
   - Spectral type drives the hyper-limit lookup; use a class the hyperspace
-    table covers (O/B/A, F0–F9, G0–G9, K0–K9, M0–M9). Fabricated → flag it.
+    table covers (O/B/A with an optional subclass, F0–F9, G0–G9, K0–K9, M0–M9,
+    with or without a luminosity class like `M2V`). An unresolvable type fails
+    the build. Fabricated → flag it.
   - **The system's nation comes in with it.** If `star_nation_id` names a nation
     with no `data/nations/<id>.json`, the system scribe authors that record in
     the same pass (its step 5) — `just validate-data` (in `just check`) fails on
     a built system pointing at a compiler stub (#66).
-- **Ship class** → `honorverse-ship-scribe` (appends to
-  `data/ships/ship-classes.json` `classes[]`; ships to `data/ships/ships.json`).
+- **Ship class** → `honorverse-ship-scribe` (appends the class and its ships to
+  the nation's `data/ships/<nation-id>.json`, with a class `code` and per-ship
+  `hull_code`).
   - Normalize European decimal commas in infobox accel (`487,7` → `487.7`).
   - Read the unlabelled accel as **max**; the `80%` figure is normal. Use
     `max_g` for the sim.
-  - A new `affiliation_nation_id` on a ship or class is fine — the compiler
-    stubs unbuilt nations there (only a *system's* nation must be authored).
-    It still needs a code in `transponder-codes.json`.
+  - A class for a nation with no ship file yet starts `data/ships/<nation-id>.json`.
+    The nation itself must be authored (`data/nations/<id>.json`, with its
+    transponder `code`, `short_name` and map `color`); nations are never
+    stubbed.
 
 > **Editing JSON by hand:** append to existing registry files with a targeted
 > edit (match the last object's close + `]`), not a full rewrite — preserve the
@@ -104,13 +117,15 @@ the scribe's job, not this skill's.
 ### 3. Run the pipeline
 
 ```sh
-just derive-orbits   # fabricate Keplerian orbits (canon:false) into data/
-just frame           # fabricate galactic coordinates into data/ systems
-just compile-data    # data/ JSON -> build/universe.db (read-only artifact)
+just compile-data    # orbits (fill-only) -> frame -> validate -> build/universe.db
 ```
 
-Watch the output: `frame` prints each system's XYZ (new systems should appear
-with sane coordinates); `compile-data` prints the row counts.
+One command. It writes the filled orbits and coordinates back into `data/`
+(commit them), then **refuses to compile** on any schema, reference or
+uniqueness error, printing the file and id of each — fix and re-run. Watch the
+output: `frame` prints each system whose XYZ changed; `compile-data` prints the
+row counts. `just check` re-runs both fills in `--check` mode, so forgetting to
+commit them fails the gate.
 
 **Eyeball the spread** after `just frame`: no two placed systems should share an
 axis (collinear stack) or sit ~on a pure cardinal, and new systems shouldn't

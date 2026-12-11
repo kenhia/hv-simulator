@@ -1,17 +1,26 @@
 # tools/
 
-Standalone tools, each in its own `tools/<name>/` with its own `pyproject.toml`
-(or `Cargo.toml` if a tool ever goes Rust). They build the universe artifact the
-engine consumes and help author the dataset; they are **not** part of the engine.
+Standalone tools. They build the universe artifact the engine consumes and help
+author the dataset; they are **not** part of the engine.
 
-Planned (Phase 2a+):
+- [`hvsim-data/`](hvsim-data) — one package, one CLI, for everything that reads
+  `data/`:
+  - `hvsim-data validate` — strict schemas, references, uniqueness, attribution
+    (the hard gate; `just validate-data`, in `just check`)
+  - `hvsim-data orbits` — fill fabricated planet orbits, fill-only (`just derive-orbits`)
+  - `hvsim-data frame` — place systems in the Sol-origin galactic frame (`just frame`)
+  - `hvsim-data compile` — validate, then compile into the read-only SQLite
+    [`contracts/universe-artifact`](../contracts/universe-artifact) (`just compile-data`)
+  - `hvsim-data summary` — markdown snapshot of a compiled artifact (`just galaxy-summary`)
 
-- `universe-compiler` — `data/` JSON → validate → resolve FKs → namespace ids →
-  the read-only SQLite [`contracts/universe-artifact`](../contracts/universe-artifact).
-- `coordinate-frame` — triangulate canon bearings/distances into a fabricated
-  Sol-origin galactic frame.
-- `orbit-derive` — first-pass Keplerian elements from canon anchors.
-- `route-validator` — wormhole-graph connectivity / dangling-terminus checks.
+  `orbits` and `frame` take `--check` (write nothing, exit 1 if anything is
+  missing or stale); `just check` runs both.
+- [`nav-planner/`](nav-planner) — route-finder CLI (`just plan`); a thin wrapper
+  over the engine's `hvsim.route.find`.
+- [`scribe/`](scribe) — `fetch_wikitext.py` and `list_category.py`, the
+  stdlib-only Honorverse Wiki helpers every `honorverse-*-scribe` skill uses.
+- `seed-routes.py`, `shakedown.py` — HTTP clients for a running service
+  (`just seed-routes`, `just shakedown`).
 
 The dataset's **scribe skills** (`honorverse-{system,ship,wormhole}-scribe`) live
 in the repo's `.claude/skills/` and write the JSON source of truth under `data/`.

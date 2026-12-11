@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """List the page members of an Honorverse Wiki category via the MediaWiki API.
 
-The discovery half of the ship-scribe loop: the wiki is poorly organized for
+The discovery half of the scribe loop: the wiki is poorly organized for
 browsing, but its categories are a reliable index. Use this to see what exists
-before scraping.
+before scraping. Shared by every honorverse-*-scribe skill (Sprint 042).
 
-    python list_category.py "Manticoran Ship Classes"
+For wormholes, the best index is the two concept pages rather than a category:
+'Wormhole junction' and 'Wormhole terminus' (fetch those with fetch_wikitext.py).
+
+    python tools/scribe/list_category.py "Manticoran Ship Classes"
+    python tools/scribe/list_category.py "Wormhole Junctions"
     python list_category.py "Grayson Ship Classes"
     python list_category.py "Havenite Ship Classes"     # note: 'Havenite', not 'Haven'
     python list_category.py "Andermani Ship Classes"
@@ -21,7 +25,7 @@ import urllib.parse
 import urllib.request
 
 API = "https://honorverse.fandom.com/api.php"
-UA = "Mozilla/5.0 (compatible; honorverse-ship-scribe/0.1; Honorverse-Data tooling)"
+UA = "Mozilla/5.0 (compatible; honorverse-scribe/0.1; Honorverse-Data tooling)"
 
 
 def list_category(cat: str) -> list[str]:

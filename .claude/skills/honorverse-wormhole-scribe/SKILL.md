@@ -51,8 +51,8 @@ All paths are relative to the **dataset root** (the directory holding
 The wiki's two concept pages are the index (better than the category):
 
 ```sh
-python .claude/skills/honorverse-wormhole-scribe/scripts/fetch_wikitext.py "Wormhole junction"
-python .claude/skills/honorverse-wormhole-scribe/scripts/fetch_wikitext.py "Wormhole terminus"
+python tools/scribe/fetch_wikitext.py "Wormhole junction"
+python tools/scribe/fetch_wikitext.py "Wormhole terminus"
 ```
 
 `Wormhole junction` lists every junction (with terminus counts), bridge, and
@@ -64,7 +64,7 @@ Felix, Manticore, Visigoth, Yildun) plus ~14 bridges — small enough to finish.
 ### 2. Scrape each junction/bridge
 
 ```sh
-python .claude/skills/honorverse-wormhole-scribe/scripts/fetch_wikitext.py "Asgard Wormhole Junction"
+python tools/scribe/fetch_wikitext.py "Asgard Wormhole Junction"
 ```
 
 Capture: host system (where the nexus is), nexus astrophysics if given (node
@@ -93,53 +93,47 @@ the payload; cross-check the `Wormhole terminus` page for the terminus list.
   (7 light-hours from Manticore-A, canon).
 - Never invent a terminus or destination not in a source.
 
-### 5. Build the routing links
+### 5. Routing links come from the termini
 
-For each external terminus, add a `links[]` edge of `type: "wormhole"` whose two
-endpoints are **the host system and the terminus's far system**, with
-`via_junction` set and the canon `distance_ly`. This automatically encodes the
-nexus<->terminus rule (every wormhole edge has the host system as an endpoint, so
-the router can never shortcut terminus-to-terminus).
+**Do not write wormhole links.** The compiler derives one per non-nexus
+terminus: host system -> `leads_to_system_id`, with the terminus's canon
+`distance_ly`, id `wl-<host>-<terminus slug>` (from the terminus id, so it holds
+when an unidentified far system is authored later). Every wormhole edge
+therefore has the host as an endpoint, which encodes the nexus<->terminus rule:
+the router can never shortcut terminus-to-terminus. So the terminus record is
+the whole job — `leads_to_system_id` (null when canon names no system) and
+`distance_ly` are what the network is built from.
 
-Two non-wormhole link types exist for gluing the graph together, both
+The `links[]` array holds only the two non-wormhole types, both
 `canon: false`:
-- `hyper_leg` — ordinary hyperspace travel (out of scope until Phase 2b); used to
-  attach systems with no terminus (e.g. Sol attaches via Beowulf/Sigma Draconis).
+- `hyper_leg` — ordinary hyperspace travel; used to attach systems with no
+  terminus (e.g. Sol attaches via Beowulf/Sigma Draconis).
 - `transfer` — a fabricated short leg bridging two termini that share a region
   (e.g. Phoenix Cluster). Use sparingly and flag clearly.
+
+A junction with no canon nexus distance takes `defaults.nexus_distance_lighthours`
+(fabricated) from the same file; don't copy a number onto the junction.
 
 ### 6. Attribute and validate
 
 - Append the junction page(s) to the `ATTRIBUTION.md` source table with the date.
-- Append to `wormholes/wormhole-network.json` (`junctions[]` and `links[]`) —
-  don't overwrite existing entries.
-- Validate: the file parses; every `links` endpoint with a non-null
-  `system_id` is consistent; the intended route is reachable. Quick BFS check:
+- Append to `wormholes/wormhole-network.json` `junctions[]` — don't overwrite
+  existing entries.
+- Validate — the strict `schema/wormhole.schema.json`, plus duplicate
+  junction/terminus/link ids, exactly one `is_nexus` terminus per junction, and
+  a host system that is built; every message names the file and id:
 
 ```sh
-python - <<'PY'
-import json, collections
-net=json.load(open("wormholes/wormhole-network.json"))
-adj=collections.defaultdict(list)
-for l in net["links"]:
-    a,b=[ (e["system_id"] or e["label"]) for e in l["endpoints"] ]
-    adj[a].append(b); adj[b].append(a)
-def reach(s,d):
-    seen={s}; q=collections.deque([s])
-    while q:
-        n=q.popleft()
-        if n==d: return True
-        for m in adj[n]:
-            if m not in seen: seen.add(m); q.append(m)
-    return False
-print("sol->manticore reachable:", reach("sol","manticore"))
-PY
+just validate-data
 ```
+
+- Then confirm the intended route is reachable: `just compile-data` and plan it
+  (`just plan <ship> <from-system> <from-body> <to-system> <to-body>`).
 
 ## Output checklist
 
 - [ ] Each junction has host_system_id, nexus, and termini with ly-distances.
 - [ ] In-system positions flagged `canon:false` (except where canon gives one).
-- [ ] A `wormhole` link per external terminus, host system as an endpoint.
+- [ ] Every external terminus has `leads_to_system_id` (or null) and `distance_ly`; no hand-written wormhole links.
 - [ ] Fabricated `hyper_leg`/`transfer` edges flagged and explained.
-- [ ] `ATTRIBUTION.md` updated; file parses; intended routes reachable.
+- [ ] `ATTRIBUTION.md` updated; `just validate-data` passes; intended routes plan.

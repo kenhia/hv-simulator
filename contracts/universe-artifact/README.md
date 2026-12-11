@@ -48,5 +48,7 @@ the tools, the engine, and a possible future Rust engine independent.
 ## Validation
 
 `just contracts` (root) builds an empty database from `schema.sql` in memory to
-prove the DDL is valid, and lints the engine OpenAPI. The compiler that populates
-it from `data/` arrives in Phase 2a.
+prove the DDL is valid, and lints the engine OpenAPI. `just compile-data`
+populates it from `data/`, refusing to write anything if `hvsim-data validate`
+finds an error; the engine refuses to start on an artifact whose
+`schema_meta.version` is not the one it was built for.

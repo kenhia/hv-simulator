@@ -9,6 +9,32 @@ Maintained by the `expand-galaxy` skill: every expansion appends an entry.
 
 ---
 
+## 2026-12-11 — Data pipeline hardening (Sprint 042, contract v0.6.0)
+
+No new systems or ships. The dataset's **shape** changed, and the data is now
+gated:
+
+- **Layout.** `data/ships/ship-classes.json` + `ships.json` became one file per
+  nation, `data/ships/<nation-id>.json`. `data/transponder-codes.json` is gone:
+  each code lives on its record (nation `code`, class `code`, ship `hull_code`).
+  Nations gained `short_name` and map `color`, which the UI now reads from
+  `GET /nations`. Wormhole links derive from the junction termini, so two link
+  ids moved (`wl-manticore-sigma-draconis` -> `wl-manticore-beowulf`,
+  `wl-erewhon-phoenix` -> `wl-erewhon-terra-haute`). Canon orbit anchors
+  (Manticore 1.73 T-yr, Grayson 13.5 lm, Medusa 7 lm, Masada 3.4 lm) moved from
+  code into the system files (`orbit_anchor`).
+- **Gate.** Strict schemas for every file; `just check` and `just compile-data`
+  fail on any schema, reference or uniqueness error. The first run caught New
+  Berlin's **Alpha Station**, which had `rides_on_body` instead of `rides_on`
+  and so rode nothing; it now rides **Potsdam**.
+- **Artifact.** `star_systems.distance_ly` is now distance from Sol (it held the
+  distance from each system's reference: Erewhon read 250 ly, it is ~460).
+  Stub systems are `canon = 0`. Ship classes carry `warship`.
+- Every transponder, orbit, coordinate and class stat is unchanged (artifact
+  diffed table by table against the pre-sprint build).
+- **Systems** 18 — built 12, stubbed 6; **nations** 11; ship classes 15,
+  ships 40, junctions 2, links 12 — all unchanged
+
 ## 2026-11-09 — The last three nation stubs authored (Sprint 041, #66)
 
 No new systems or ships: the three nations that were still **compiler stubs**

@@ -4,7 +4,7 @@
 Used to seed accurate `docs/galaxy-changelog.md` entries (counts + system/class
 lists from the artifact, not from memory). Stdlib only.
 
-Usage: python3 tools/galaxy-summary.py build/universe.db
+Usage: hvsim-data summary build/universe.db   (just galaxy-summary)
 """
 
 from __future__ import annotations
