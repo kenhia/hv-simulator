@@ -179,3 +179,15 @@ Manticore → Maya routes through Hennesy, Terra Haute and Erewhon.
 
 `docs/galaxy-changelog.md` (new entry), `data/ATTRIBUTION.md` (41 pages, the
 legend), `CLAUDE.md` status.
+
+## Deployed
+
+2026-12-11 14:01 PST (22:01 UTC). `just deploy` ran from merged `main` (b3a25dd, PR #54) to kubsdb:4667, with image `kubsdb.encke-wahoo.ts.net:5000/hvsim:b3a25dd26557`. The remote check confirmed that the running container's revision label is b3a25dd2655778e9…. Health is ok; the clock runs at rate 1.0 with dev controls off. CI passed on the merge commit (run 48884698787). The deploy and live checks were run from kai.
+
+- **Route-check: `active routes OK`.** Every live route compiled against the 40-system artifact, so the `phoenix` -> `terra-haute` rename needed no re-filing.
+- **Fleet:** 18 ships before and after.
+- **`/systems`:** 41 systems listed, 40 with coordinates; `silesia` is the only stub. Spindle is at (-478.4, 10.9, 77.0).
+- **`/junctions`:** `asgard-junction`, `erewhon-junction`, `manticore-junction`.
+- **`/wormholes`:** 14 links, including `wl-erewhon-terra-haute`, `tr-terra-haute-hennesy`, `wl-asgard-durandel` and `wl-asgard-midgard`.
+- **Distance:** `/systems/erewhon/distance/terra-haute` returns 390 ly (`wormhole-canon`).
+- **UI:** `/ui/` serves 200. A rendered screenshot was not taken (headless turn).
