@@ -456,7 +456,7 @@ def create_app(
 
     @app.get("/nations", response_model=list[NationOut])
     def get_nations() -> list[NationOut]:
-        """Every nation's transponder code, names and map colour (contract v0.6.0)."""
+        """Every nation's transponder code, names and map colour (contract v0.6.0+)."""
         u = app.state.universe
         if u is None:
             return []
