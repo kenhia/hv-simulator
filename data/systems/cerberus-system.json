@@ -1,0 +1,124 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "cerberus",
+  "name": "Cerberus System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH7",
+    "HH8",
+    "HH9"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Cerberus_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "barnett",
+    "distance_ly": 170.5,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "HH7",
+    "notes": "Canon gives only bounds: more than 168 ly from Barnett and more than 135 ly from Trevor's Star (HH7, HH8). Distance and bearing from the fan map (canon:false); both bounds are checked after framing.",
+    "bearing_offset_deg": -14.1,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 31.85
+  },
+  "stars": [
+    {
+      "id": "cerberus-a",
+      "name": "Cerberus-A",
+      "role": "primary",
+      "spectral_type": "F4",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH7",
+      "notes": "Canon: a trinary; Cerberus-A is F4, Cerberus-B G3, Cerberus-C an M9 with no planets (HH7). Only the primary is modelled."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "hades",
+      "name": "Hades",
+      "designation": null,
+      "parent_star": "cerberus-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "HH7",
+      "lore": "The People's Republic's secret prison planet, site of the 1913 PD Battle of Cerberus and the escape Honor Harrington led (HH8).",
+      "moons": [
+        {
+          "id": "tartarus",
+          "name": "Tartarus",
+          "canon": true,
+          "source": "HH7",
+          "orbit": {
+            "canon": false,
+            "determined": false
+          }
+        },
+        {
+          "id": "sheol",
+          "name": "Sheol",
+          "canon": true,
+          "source": "HH7",
+          "orbit": {
+            "canon": false,
+            "determined": false
+          }
+        },
+        {
+          "id": "niflheim",
+          "name": "Niflheim",
+          "canon": true,
+          "source": "HH7",
+          "orbit": {
+            "canon": false,
+            "determined": false
+          }
+        }
+      ],
+      "notes": "Which component Hades orbits is not stated; placed on the primary.",
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.024,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 55.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 331.947,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.3 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A trinary Havenite system in the Shilo Sector whose location was a closely guarded secret: Hades, the State Security prison planet nicknamed 'Hell', and its three moons. Site of the Battle of Cerberus (1913 PD)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 258.66,
+    "y_ly": 31.85,
+    "z_ly": 749.797,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to barnett; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

@@ -259,7 +259,14 @@ fan-map systems with a canon distance or direction (the Maya Sector, the
 Talbott/Lynx chain, Casca, Candor, Barnett, Tiberian) and the **Asgard junction**
 — 40 built systems, 18 nations, 3 junctions. The rest of #5306 (bound-only and
 map-only systems, Silesia, the other junctions, the ship registry) is listed in
-`sprints/047-canon-systems-batch-1.md`.
+`sprints/047-canon-systems-batch-1.md`. Sprint 048 (korg #5334, slice 6.3) loaded **batch 2**:
+the bound-only systems (each bound checked after framing), the rest of the
+Talbott Cluster (Celebrant and Tillerman moved apart to canon's 400 ly), the
+off-map systems with canon distances, and the **Visigoth, Yildun and Felix
+junctions** plus the Idaho and Mannerheim–Warner **bridges** (junctions of
+`class: "bridge"`) — 71 built systems, 23 nations, 8 junctions. What is still
+missing (map-only systems, Silesia, stub termini, unanchored bridges, ships) is
+listed in `sprints/048-canon-systems-batch-2.md`.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `place` (fan-map bearing guide + out-of-plane Y, fill-only) + `frame` (fabricated orbits

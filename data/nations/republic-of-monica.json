@@ -23,8 +23,7 @@
     "head_of_state": "President (Roberto Tyler, c.1920 PD)",
     "military": [
       "Republic of Monica System Navy"
-    ],
-    "other_systems": "Taylor System (uninhabited land reserve), not yet built."
+    ]
   },
   "territory": {
     "member_systems": [
@@ -34,6 +33,13 @@
         "role": "capital",
         "canon": true,
         "source": "SI1"
+      },
+      {
+        "system_id": "taylor",
+        "name": "Taylor System",
+        "notes": "Uninhabited land reserve.",
+        "source": "SI1",
+        "canon": true
       }
     ]
   }

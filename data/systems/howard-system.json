@@ -1,0 +1,63 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "howard",
+  "name": "Howard System",
+  "aliases": [],
+  "star_nation_id": "solarian-league",
+  "star_nation_note": "Madras Sector: a Solarian League protectorate sector run by the OFS (SI1).",
+  "canon": true,
+  "sources": [
+    "SI1"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Howard_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "monica",
+    "distance_ly": 68.9,
+    "direction": "galactic south-east",
+    "galactic_coordinates": null,
+    "source": "SI1",
+    "notes": "Canon gives no location. Distance and compass word from the fan map, measured from monica (canon:false). Canon: just galactic south of the Talbott Cluster (SI1).",
+    "bearing_offset_deg": 18.6,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 25.33
+  },
+  "stars": [
+    {
+      "id": "howard-a",
+      "name": "Howard",
+      "role": "primary",
+      "spectral_type": "G5",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI1",
+      "notes": "System existence is canon; spectral type not stated. G5 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Madras Sector system, administered by the Office of Frontier Security, just galactic south of the Talbott Cluster."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -500.894,
+    "y_ly": 25.33,
+    "z_ly": -78.043,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to monica; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

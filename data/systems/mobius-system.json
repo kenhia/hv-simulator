@@ -1,0 +1,107 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "mobius",
+  "name": "Mobius System",
+  "aliases": [],
+  "star_nation_id": "mobius",
+  "canon": true,
+  "sources": [
+    "SI4"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Mobius_System",
+    "https://honorverse.fandom.com/wiki/Mobius_System_(star_nation)"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "montana",
+    "distance_ly": 190,
+    "direction": "galactic north-west",
+    "galactic_coordinates": null,
+    "source": "SI4",
+    "notes": "Distance canon: roughly 190 ly from Montana (wiki, from Weber's Mesa-region map). No direction in the sources used and no fan-map row: seeded compass word, hashed offset (canon:false).",
+    "y_offset_ly": -12.25
+  },
+  "stars": [
+    {
+      "id": "mobius-a",
+      "name": "Mobius",
+      "role": "primary",
+      "spectral_type": "G3",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI4",
+      "notes": "System existence is canon; spectral type not stated. G3 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "mobius-beta",
+      "name": "Mobius Beta",
+      "designation": null,
+      "parent_star": "mobius-a",
+      "orbit_index": 2,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "SI4",
+      "lore": "The only habitable planet; capital Landing.",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.64,
+        "e": 0.02,
+        "i_deg": 0.8,
+        "L_deg": 266.0,
+        "long_peri_deg": 194.0,
+        "long_node_deg": 106.0,
+        "period_days": 187.008,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [
+    {
+      "id": "delta-belt",
+      "name": "Delta Belt",
+      "parent_star": "mobius-a",
+      "after_body": "mobius-beta",
+      "type": "asteroid_belt",
+      "canon": true,
+      "source": "SI4",
+      "lore": "Holds some habitats.",
+      "orbit": {
+        "canon": false,
+        "determined": false,
+        "inner_au": null,
+        "outer_au": null,
+        "notes": "Belt extent not given in canon."
+      }
+    }
+  ],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Verge system, home of the authoritarian Mobian republic."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -587.679,
+    "y_ly": -12.25,
+    "z_ly": 169.394,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to montana; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

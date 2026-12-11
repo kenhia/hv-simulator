@@ -1,0 +1,46 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "republic-of-mannerheim",
+  "name": "Republic of Mannerheim",
+  "short_name": "Mannerheim",
+  "code": 811,
+  "color": "#9b3d5a",
+  "government": "Republic (Alignment-controlled presidency)",
+  "capital_system_id": "mannerheim",
+  "capital_planet": null,
+  "capital_city": null,
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "HH14",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Republic_of_Mannerheim"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "A star nation in the Solarian League's sphere, secretly controlled for generations by the Hurskainen alpha line of the Mesan Alignment. Its System-Defense Force was the strongest of the Alignment's component navies; it held the Mannerheim-Warner Hyper Bridge and, covertly, the Felix Junction and the SGC-902-36-G anomaly.",
+    "head_of_state": "President Stanley Hurskainen (1922 PD)",
+    "military": [
+      "Mannerheim System-Defense Force"
+    ]
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "mannerheim",
+        "name": "Mannerheim System",
+        "role": "capital",
+        "canon": true,
+        "source": "HH14"
+      },
+      {
+        "system_id": "felix",
+        "name": "Felix System",
+        "role": "held",
+        "canon": true,
+        "source": "CS2"
+      }
+    ]
+  }
+}

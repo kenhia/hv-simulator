@@ -1,0 +1,66 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "visigoth",
+  "name": "Visigoth System",
+  "aliases": [],
+  "star_nation_id": "visigoth",
+  "canon": true,
+  "sources": [
+    "SI2",
+    "HH12",
+    "HH14",
+    "CS2"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Visigoth_System",
+    "https://honorverse.fandom.com/wiki/Visigoth_Wormhole_Junction"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "sigma-draconis",
+    "distance_ly": 60,
+    "direction": "galactic north-east",
+    "galactic_coordinates": null,
+    "source": "SI2",
+    "notes": "Distance canon: about 60 ly from Sigma Draconis (SI2). Canon also puts the Mesa Terminus 568 ly from Visigoth, which the frame cannot honour (Mesa sits ~394 ly from Sigma Draconis, so at most ~454). Best fit: the bearing points directly away from Mesa (hand-set, canon:false); the wormhole link carries the canon 568 ly span.",
+    "bearing_offset_deg": -20.3,
+    "bearing_source": "hand",
+    "y_offset_ly": -31.62
+  },
+  "stars": [
+    {
+      "id": "visigoth-a",
+      "name": "Visigoth",
+      "role": "primary",
+      "spectral_type": "G5",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI2",
+      "notes": "System existence is canon; spectral type not stated. G5 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A single-system star nation in Solarian space and host of the Visigoth Wormhole Junction, discovered 1454 PD. Its president, Roman Hitchcock, was a Mesan Alignment alpha line: Visigoth was an Alignment puppet."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 52.101,
+    "y_ly": -21.29,
+    "z_ly": 60.445,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to sigma-draconis; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

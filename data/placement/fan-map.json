@@ -497,7 +497,8 @@
       ],
       "x_ly": 247.6,
       "z_ly": 766.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "cerberus"
     },
     {
       "name": "Gaston",
@@ -537,7 +538,8 @@
       ],
       "x_ly": 202.8,
       "z_ly": 665.7,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "secour"
     },
     {
       "name": "Tequila",
@@ -547,7 +549,8 @@
       ],
       "x_ly": 266.6,
       "z_ly": 655.9,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "tequila"
     },
     {
       "name": "Elf",
@@ -828,7 +831,8 @@
       ],
       "x_ly": 59.8,
       "z_ly": 581.2,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "zanzibar"
     },
     {
       "name": "Talisman",
@@ -1236,7 +1240,8 @@
       ],
       "x_ly": -400.1,
       "z_ly": 231.4,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "celebrant"
     },
     {
       "name": "Pequod",
@@ -1246,7 +1251,8 @@
       ],
       "x_ly": -486.0,
       "z_ly": 230.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "pequod"
     },
     {
       "name": "Nunico",
@@ -1256,7 +1262,8 @@
       ],
       "x_ly": -339.5,
       "z_ly": 200.8,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "nuncio"
     },
     {
       "name": "Foshee",
@@ -1276,7 +1283,8 @@
       ],
       "x_ly": -425.2,
       "z_ly": 184.4,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "prairie"
     },
     {
       "name": "New Tuscany",
@@ -1297,7 +1305,8 @@
       ],
       "x_ly": -397.9,
       "z_ly": 167.9,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "rembrandt"
     },
     {
       "name": "Redoubt",
@@ -1307,7 +1316,8 @@
       ],
       "x_ly": -461.6,
       "z_ly": 152.9,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "redoubt"
     },
     {
       "name": "San Miguel",
@@ -1317,7 +1327,8 @@
       ],
       "x_ly": -426.6,
       "z_ly": 146.7,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "san-miguel"
     },
     {
       "name": "Mainwaring",
@@ -1327,7 +1338,8 @@
       ],
       "x_ly": -351.0,
       "z_ly": 150.8,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "mainwaring"
     },
     {
       "name": "Scarlet",
@@ -1348,7 +1360,8 @@
       ],
       "x_ly": -510.1,
       "z_ly": 113.0,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "marian"
     },
     {
       "name": "Dresden",
@@ -1358,7 +1371,8 @@
       ],
       "x_ly": -460.3,
       "z_ly": 101.8,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "dresden"
     },
     {
       "name": "Spindle",
@@ -1390,7 +1404,8 @@
       ],
       "x_ly": -483.1,
       "z_ly": 69.5,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "talbott"
     },
     {
       "name": "Tillerman",
@@ -1400,7 +1415,8 @@
       ],
       "x_ly": -510.8,
       "z_ly": 48.8,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "tillerman"
     },
     {
       "name": "Montana",
@@ -1433,7 +1449,8 @@
       ],
       "x_ly": -608.4,
       "z_ly": -17.2,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "zale"
     },
     {
       "name": "Monica",
@@ -1454,7 +1471,8 @@
       ],
       "x_ly": -556.7,
       "z_ly": -49.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "taylor"
     },
     {
       "name": "Howard",
@@ -1464,7 +1482,8 @@
       ],
       "x_ly": -483.4,
       "z_ly": -65.4,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "howard"
     },
     {
       "name": "Meyers",
@@ -1485,7 +1504,8 @@
       ],
       "x_ly": -347.9,
       "z_ly": -94.8,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "saltash"
     },
     {
       "name": "Mesa",

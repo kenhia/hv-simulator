@@ -1,0 +1,171 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "saltash",
+  "name": "Saltash System",
+  "aliases": [],
+  "star_nation_id": null,
+  "star_nation_note": "Disputed between the Republics of Lochore and McPhee, both technically independent, with the Solarian OFS managing its traffic (SI3); neither republic is modelled, so no polity is recorded.",
+  "canon": true,
+  "sources": [
+    "SI1",
+    "SI3",
+    "SI4"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Saltash_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "lynx",
+    "distance_ly": 108.2,
+    "direction": "galactic south",
+    "galactic_coordinates": null,
+    "source": "SI1",
+    "notes": "Canon gives no location. Distance and compass word from the fan map, measured from lynx (canon:false). Canon: just galactic south of the Talbott Cluster (SI1).",
+    "bearing_offset_deg": -17.3,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -17.83
+  },
+  "stars": [
+    {
+      "id": "saltash-a",
+      "name": "Saltash",
+      "role": "primary",
+      "spectral_type": "G2",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI1",
+      "notes": "System existence is canon; spectral type not stated. G2 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "cinnamon",
+      "name": "Cinnamon",
+      "designation": null,
+      "parent_star": "saltash-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "SI3",
+      "lore": "The sole inhabited planet, home of the rival Republics of Lochore and McPhee.",
+      "moons": [],
+      "orbit_anchor": {
+        "canon": true,
+        "a_lmin": 9.0,
+        "source": "SI3",
+        "notes": "Canon: about nine light-minutes from the primary."
+      },
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.082154,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 147.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 411.172,
+        "notes": "Fabricated by orbit-derive (canon:false): anchored on canon distance/period; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    },
+    {
+      "id": "saltash-delta",
+      "name": "Saltash Delta",
+      "designation": null,
+      "parent_star": "saltash-a",
+      "orbit_index": 4,
+      "type": "planet",
+      "subtype": null,
+      "habitable": false,
+      "capital": false,
+      "canon": true,
+      "source": "SI3",
+      "lore": "One of the system's large bodies; its nature is not given.",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.731446,
+        "e": 0.01,
+        "i_deg": 1.6,
+        "L_deg": 161.0,
+        "long_peri_deg": 28.0,
+        "long_node_deg": 212.0,
+        "period_days": 832.154,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    },
+    {
+      "id": "himalaya",
+      "name": "Himalaya",
+      "designation": null,
+      "parent_star": "saltash-a",
+      "orbit_index": 6,
+      "type": "planet",
+      "subtype": "gas_giant",
+      "habitable": false,
+      "capital": false,
+      "canon": true,
+      "source": "SI3",
+      "lore": "Gas giant.",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 4.432503,
+        "e": 0.02,
+        "i_deg": 0.4,
+        "L_deg": 327.0,
+        "long_peri_deg": 222.0,
+        "long_node_deg": 318.0,
+        "period_days": 3408.503,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [
+    {
+      "id": "casper-belt",
+      "name": "Casper Belt",
+      "parent_star": "saltash-a",
+      "after_body": "saltash-delta",
+      "type": "asteroid_belt",
+      "canon": true,
+      "source": "SI3",
+      "lore": "Asteroid belt; its position among the planets is fabricated.",
+      "orbit": {
+        "canon": false,
+        "determined": false,
+        "inner_au": null,
+        "outer_au": null,
+        "notes": "Belt extent not given in canon."
+      }
+    }
+  ],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A system just south of the Talbott Cluster, contested by the Republics of Lochore and McPhee on Cinnamon until the OFS was called in around 1860 PD to manage its traffic for a 35% fee. In April 1922 PD Commodore Zavala's DesRon 301 destroyed most of the Solarian picket here (the Battle of Saltash)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -328.21,
+    "y_ly": -17.83,
+    "z_ly": -102.004,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to lynx; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

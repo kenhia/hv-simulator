@@ -1,0 +1,91 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "rembrandt",
+  "name": "Rembrandt System",
+  "aliases": [],
+  "star_nation_id": "star-empire-of-manticore",
+  "canon": true,
+  "sources": [
+    "SI1",
+    "SI2"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Rembrandt_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "spindle",
+    "distance_ly": 51.2,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "SI1",
+    "notes": "Canon gives no location. Distance and compass word from the fan map, measured from spindle (canon:false).",
+    "bearing_offset_deg": -3.4,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -18.13
+  },
+  "stars": [
+    {
+      "id": "rembrandt-a",
+      "name": "Rembrandt",
+      "role": "primary",
+      "spectral_type": "G2",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI1",
+      "notes": "System existence is canon; spectral type not stated. G2 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "rembrandt",
+      "name": "Rembrandt",
+      "designation": null,
+      "parent_star": "rembrandt-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "SI1",
+      "lore": "The inhabited planet; home of the van Dort family.",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.024,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 261.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 378.478,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "Founding member of the Rembrandt Trade Union and the richest system in the Cluster. Talbott Quadrant member from 1921 PD (SI2)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -475.764,
+    "y_ly": -14.71,
+    "z_ly": 121.305,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to spindle; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

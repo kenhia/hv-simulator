@@ -2,7 +2,7 @@
   "schema_version": "0.1.0",
   "kind": "wormhole_network",
   "retrieved": "2026-06-13",
-  "_notes": "First cut: the two junctions needed to connect the implemented Sol System to Manticore. The Asgard junction was added in Sprint 047; the wider network (Felix, Visigoth, Yildun junctions + ~14 bridges) is not yet captured. RULE: transit is nexus<->terminus only; terminus<->terminus needs two transits through the nexus. The 'links' array encodes this correctly (every wormhole edge has the host system as one endpoint). In-system positions of nexus/termini are essentially uncharted in canon — treated as non-canon.",
+  "_notes": "First cut: the two junctions needed to connect the implemented Sol System to Manticore. The Asgard junction was added in Sprint 047; Visigoth, Yildun and Felix, plus the Idaho and Mannerheim-Warner bridges (class 'bridge', the built end as nexus), in Sprint 048. The other twelve known bridges are not captured: neither end has a canon distance to a built system or a fan-map row (Congo and Limbo are map-only, a later batch). RULE: transit is nexus<->terminus only; terminus<->terminus needs two transits through the nexus. The 'links' array encodes this correctly (every wormhole edge has the host system as one endpoint). In-system positions of nexus/termini are essentially uncharted in canon \u2014 treated as non-canon.",
   "defaults": {
     "canon": false,
     "nexus_distance_lighthours": 7,
@@ -42,7 +42,7 @@
           "canon": true,
           "determined": true,
           "distance_from_primary_lighthours": 7,
-          "notes": "Canon: the nexus lies 7 light-hours from Manticore-A (SI1). Direction/exact vector within the system not specified — the radial distance is canon, the bearing is not. This is the in-system leg a ship must cross to reach the Junction before transiting."
+          "notes": "Canon: the nexus lies 7 light-hours from Manticore-A (SI1). Direction/exact vector within the system not specified \u2014 the radial distance is canon, the bearing is not. This is the in-system leg a ship must cross to reach the Junction before transiting."
         }
       },
       "termini": [
@@ -370,6 +370,391 @@
         }
       ],
       "lore": "A junction in the Asgard System with at least three termini: Asgard itself (the nexus), Durandel in the Andermani Empire (332 ly) and Midgard. Controller recorded as the host's Asgard Association (canon:false inference: canon names no controller)."
+    },
+    {
+      "id": "visigoth-junction",
+      "name": "Visigoth Wormhole Junction",
+      "class": "junction",
+      "host_system_id": "visigoth",
+      "traffic": {
+        "mean_queue_depth": 2.0,
+        "canon": false,
+        "notes": "Fabricated traffic knob (Sprint 048): a League junction carrying Mesa's main link to the Core, assumed moderate. Tunable."
+      },
+      "controlled_by": "visigoth",
+      "canon": true,
+      "sources": [
+        "SI2",
+        "CS2",
+        "HH14"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Visigoth_Wormhole_Junction",
+      "retrieved": "2026-12-11",
+      "nexus": {
+        "terminus_id": "visigoth-terminus",
+        "node_diameter": null,
+        "canon": true,
+        "source": "SI2",
+        "position": {
+          "canon": false,
+          "determined": false,
+          "notes": "In-system position not given in canon; the dataset default nexus distance applies."
+        }
+      },
+      "termini": [
+        {
+          "id": "visigoth-terminus",
+          "name": "Visigoth Terminus",
+          "is_nexus": true,
+          "leads_to_system_id": "visigoth",
+          "leads_to_label": "Visigoth System (central node)",
+          "distance_ly": 0,
+          "canon": true,
+          "source": "SI2",
+          "position": {
+            "canon": false,
+            "determined": false
+          }
+        },
+        {
+          "id": "mesa-terminus",
+          "name": "Mesa Terminus",
+          "is_nexus": false,
+          "leads_to_system_id": "mesa",
+          "leads_to_label": "Mesa System",
+          "distance_ly": 568,
+          "discovered_pd": "15th Century PD",
+          "controlled_by": "mesa",
+          "canon": true,
+          "source": "SI2",
+          "position": {
+            "canon": false,
+            "determined": false,
+            "notes": "In the Mesa System, 568 ly from Visigoth (wiki, junction page). The frame cannot honour the span (see Visigoth's location notes); the link carries it."
+          }
+        },
+        {
+          "id": "epsilon-virgo-terminus",
+          "name": "Epsilon Virgo Terminus",
+          "is_nexus": false,
+          "leads_to_system_id": "epsilon-virgo",
+          "leads_to_label": "Epsilon Virgo System (Gupta Sector)",
+          "distance_ly": null,
+          "controlled_by": "solarian-league",
+          "canon": true,
+          "source": "CS2",
+          "position": {
+            "canon": false,
+            "determined": false,
+            "notes": "Canon gives no span and the fan map has no Epsilon Virgo row, so the system stays a compiler stub. Controller recorded as the Solarian League (canon:false inference: the Gupta Sector is a League sector)."
+          }
+        }
+      ],
+      "lore": "A junction discovered in 1454 PD with two secondary termini, Mesa (568 ly) and Epsilon Virgo, whose only major trade link it was. Traffic is run by Visigoth System Control (HH14)."
+    },
+    {
+      "id": "yildun-junction",
+      "name": "Yildun Wormhole Junction",
+      "class": "junction",
+      "host_system_id": "yildun",
+      "traffic": {
+        "mean_queue_depth": 3.0,
+        "canon": false,
+        "notes": "Fabricated traffic knob (Sprint 048): an old League commerce hub, assumed busy. Tunable."
+      },
+      "controlled_by": "solarian-league",
+      "canon": true,
+      "sources": [
+        "CS1",
+        "CS4",
+        "HH13",
+        "Infodump"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Yildun_Wormhole_Junction",
+      "retrieved": "2026-12-11",
+      "nexus": {
+        "terminus_id": "yildun-terminus",
+        "node_diameter": null,
+        "canon": true,
+        "source": "CS1",
+        "position": {
+          "canon": false,
+          "determined": false,
+          "notes": "In-system position not given in canon; the dataset default nexus distance applies."
+        }
+      },
+      "termini": [
+        {
+          "id": "yildun-terminus",
+          "name": "Yildun Terminus",
+          "is_nexus": true,
+          "leads_to_system_id": "yildun",
+          "leads_to_label": "Yildun System (central node)",
+          "distance_ly": 0,
+          "canon": true,
+          "source": "CS1",
+          "position": {
+            "canon": false,
+            "determined": false
+          }
+        },
+        {
+          "id": "templar-terminus",
+          "name": "Templar Terminus",
+          "is_nexus": false,
+          "leads_to_system_id": "templar",
+          "leads_to_label": "Templar System",
+          "distance_ly": 135,
+          "controlled_by": "solarian-league",
+          "canon": true,
+          "source": "Infodump",
+          "position": {
+            "canon": false,
+            "determined": false,
+            "notes": "In the Templar System, 135 ly from Yildun in normal space (Infodump)."
+          }
+        },
+        {
+          "id": "dickerson-terminus",
+          "name": "Dickerson Terminus",
+          "is_nexus": false,
+          "leads_to_system_id": "dickerson",
+          "leads_to_label": "Dickerson System",
+          "distance_ly": null,
+          "controlled_by": "solarian-league",
+          "canon": true,
+          "source": "Infodump, CS4",
+          "position": {
+            "canon": false,
+            "determined": false,
+            "notes": "Canon gives no span and the fan map has no row: Dickerson stays a compiler stub. Controller recorded as the Solarian League (canon:false inference: 'influence sphere of the League')."
+          }
+        },
+        {
+          "id": "mascot-terminus",
+          "name": "Mascot Terminus",
+          "is_nexus": false,
+          "leads_to_system_id": "mascot",
+          "leads_to_label": "Mascot System",
+          "distance_ly": null,
+          "controlled_by": "solarian-league",
+          "canon": true,
+          "source": "HH13, Infodump",
+          "position": {
+            "canon": false,
+            "determined": false,
+            "notes": "Canon gives no span (only Mascot-Olivia 42 ly, both unbuilt): Mascot stays a compiler stub. Controller recorded as the Solarian League (canon:false inference)."
+          }
+        }
+      ],
+      "lore": "The second-oldest known junction, with at least three termini: Templar (135 ly, linking Yildun to the League's heart), and the shorter legs to Dickerson and Mascot. Mascot lies 42 ly from Olivia, joining the junction to the Syou-tang-Olivia Hyper Bridge."
+    },
+    {
+      "id": "felix-junction",
+      "name": "Felix Wormhole Junction",
+      "class": "junction",
+      "host_system_id": "felix",
+      "traffic": {
+        "mean_queue_depth": 0.5,
+        "canon": false,
+        "notes": "Fabricated traffic knob (Sprint 048): a secret Alignment junction, near-empty. Tunable."
+      },
+      "controlled_by": "republic-of-mannerheim",
+      "canon": true,
+      "sources": [
+        "CS2",
+        "HH14",
+        "SI2"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Felix_Wormhole_Junction",
+      "retrieved": "2026-12-11",
+      "nexus": {
+        "terminus_id": "felix-terminus",
+        "node_diameter": null,
+        "canon": true,
+        "source": "CS2",
+        "position": {
+          "canon": false,
+          "determined": false,
+          "notes": "In-system position not given in canon; the dataset default nexus distance applies."
+        }
+      },
+      "termini": [
+        {
+          "id": "felix-terminus",
+          "name": "Felix Terminus",
+          "is_nexus": true,
+          "leads_to_system_id": "felix",
+          "leads_to_label": "Felix System (central node)",
+          "distance_ly": 0,
+          "canon": true,
+          "source": "CS2",
+          "position": {
+            "canon": false,
+            "determined": false
+          }
+        },
+        {
+          "id": "darius-terminus",
+          "name": "Darius Terminus",
+          "is_nexus": false,
+          "leads_to_system_id": "darius",
+          "leads_to_label": "Darius System (Mesan Alignment)",
+          "distance_ly": 130,
+          "controlled_by": "mesa",
+          "canon": true,
+          "source": "HH14, CS2",
+          "position": {
+            "canon": false,
+            "determined": false,
+            "notes": "In the Darius System, 130 ly from Felix (HH14). Controller recorded as Mesa for the Alignment (CS2)."
+          }
+        },
+        {
+          "id": "sgc-902-36-g-terminus",
+          "name": "SGC-902-36-G Terminus",
+          "is_nexus": false,
+          "leads_to_system_id": "sgc-902-36-g",
+          "leads_to_label": "SGC-902-36-G System (the SGC-902-36-G anomaly)",
+          "distance_ly": null,
+          "controlled_by": "republic-of-mannerheim",
+          "canon": true,
+          "source": "CS2",
+          "position": {
+            "canon": false,
+            "determined": false,
+            "notes": "Canon gives no span and the fan map has no row: SGC-902-36-G stays a compiler stub. It also holds the far end of the Congo Wormhole Bridge, and the MSDF controls it (CS2)."
+          }
+        }
+      ],
+      "lore": "A junction ten light-years from Mannerheim with four secondary termini: Darius (130 ly), SGC-902-36-G, and two unnamed ones, one somewhere in the Haven Quadrant (SI2). Found by an Alignment survey in the 1700s PD and kept secret under the Mannerheim System-Defense Force. The two unnamed termini are not modelled."
+    },
+    {
+      "id": "idaho-bridge",
+      "name": "Idaho Hyper Bridge",
+      "class": "bridge",
+      "host_system_id": "idaho",
+      "traffic": {
+        "mean_queue_depth": 1.0,
+        "canon": false,
+        "notes": "Fabricated traffic knob (Sprint 048): a feeder bridge, assumed light. Tunable."
+      },
+      "controlled_by": "star-kingdom-of-manticore",
+      "canon": true,
+      "sources": [
+        "HH13"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Idaho_Hyper_Bridge",
+      "retrieved": "2026-12-11",
+      "nexus": {
+        "terminus_id": "idaho-terminus",
+        "node_diameter": null,
+        "canon": true,
+        "source": "HH13",
+        "position": {
+          "canon": false,
+          "determined": false,
+          "notes": "In-system position not given in canon; the dataset default nexus distance applies."
+        }
+      },
+      "termini": [
+        {
+          "id": "idaho-terminus",
+          "name": "Idaho Terminus",
+          "is_nexus": true,
+          "leads_to_system_id": "idaho",
+          "leads_to_label": "Idaho System",
+          "distance_ly": 0,
+          "canon": true,
+          "source": "HH13",
+          "position": {
+            "canon": false,
+            "determined": false
+          }
+        },
+        {
+          "id": "zunker-terminus",
+          "name": "Zunker Terminus",
+          "is_nexus": false,
+          "leads_to_system_id": "zunker",
+          "leads_to_label": "Zunker System (Verge)",
+          "distance_ly": null,
+          "discovered_pd": 1905,
+          "controlled_by": "star-kingdom-of-manticore",
+          "canon": true,
+          "source": "HH13",
+          "position": {
+            "canon": false,
+            "determined": false,
+            "notes": "Canon: the bridge is 'over four hundred light-years' long (a bound, not a value) and the terminus lies 6.5 light-hours from Zunker's primary. No span value and no fan-map row, so Zunker stays a compiler stub. Controller: Idahoan extraterritoriality, Manticoran protection (canon:false reading)."
+          }
+        }
+      ],
+      "lore": "A two-terminus bridge over 400 ly long between Idaho, near the Star Empire, and Zunker in the Verge, discovered in 1905 PD by a Manticoran survey ship under charter to the Idahoans. Modelled as a junction of class 'bridge' with Idaho as its nexus. Controller recorded as Manticore, whose protection backed the Idahoan claim (canon:false inference)."
+    },
+    {
+      "id": "mannerheim-warner-bridge",
+      "name": "Mannerheim-Warner Hyper Bridge",
+      "class": "bridge",
+      "host_system_id": "mannerheim",
+      "traffic": {
+        "mean_queue_depth": 1.0,
+        "canon": false,
+        "notes": "Fabricated traffic knob (Sprint 048): canon says slightly more traffic than a single Manticore terminus. Tunable."
+      },
+      "controlled_by": "republic-of-mannerheim",
+      "canon": true,
+      "sources": [
+        "HH14",
+        "CS4"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Mannerheim-Warner_Hyper_Bridge",
+      "retrieved": "2026-12-11",
+      "nexus": {
+        "terminus_id": "mannerheim-terminus",
+        "node_diameter": null,
+        "canon": true,
+        "source": "HH14",
+        "position": {
+          "canon": false,
+          "determined": false,
+          "notes": "In-system position not given in canon; the dataset default nexus distance applies."
+        }
+      },
+      "termini": [
+        {
+          "id": "mannerheim-terminus",
+          "name": "Mannerheim Terminus",
+          "is_nexus": true,
+          "leads_to_system_id": "mannerheim",
+          "leads_to_label": "Mannerheim System",
+          "distance_ly": 0,
+          "canon": true,
+          "source": "HH14",
+          "position": {
+            "canon": false,
+            "determined": false
+          }
+        },
+        {
+          "id": "warner-terminus",
+          "name": "Warner Terminus",
+          "is_nexus": false,
+          "leads_to_system_id": "warner",
+          "leads_to_label": "Warner System",
+          "distance_ly": null,
+          "discovered_pd": "1300s PD",
+          "controlled_by": "republic-of-mannerheim",
+          "canon": true,
+          "source": "HH14, CS4",
+          "position": {
+            "canon": false,
+            "determined": false,
+            "notes": "Canon gives no span and the fan map has no row: Warner stays a compiler stub. Controller: within the Republic of Mannerheim's sphere (HH14)."
+          }
+        }
+      ],
+      "lore": "The first wormhole discovered (1300s PD), a bridge from Mannerheim to Warner in the Republic of Mannerheim's sphere. Modelled as a junction of class 'bridge' with Mannerheim as its nexus."
     }
   ],
   "links": [
@@ -391,7 +776,7 @@
       "transit": null,
       "canon": false,
       "source": null,
-      "notes": "FABRICATED integration edge. Sol has no wormhole terminus, so it attaches to the network via Beowulf over a hyperspace leg. This is the ONLY non-wormhole hop in the Sol->Manticore route and is out of scope for wormhole-only Phase 2 — implement with hyperspace in Phase 2b. Real-world Sol<->Sigma Draconis is ~18.8 ly; canonical Honorverse distance not captured here. Until hyperspace exists, the router can treat this as a stub edge to enable end-to-end Sol->Manticore testing."
+      "notes": "FABRICATED integration edge. Sol has no wormhole terminus, so it attaches to the network via Beowulf over a hyperspace leg. This is the ONLY non-wormhole hop in the Sol->Manticore route and is out of scope for wormhole-only Phase 2 \u2014 implement with hyperspace in Phase 2b. Real-world Sol<->Sigma Draconis is ~18.8 ly; canonical Honorverse distance not captured here. Until hyperspace exists, the router can treat this as a stub edge to enable end-to-end Sol->Manticore testing."
     },
     {
       "id": "tr-terra-haute-hennesy",
@@ -417,8 +802,8 @@
   "transit_model": {
     "canon": false,
     "status": "fabricated",
-    "summary": "A junction transit destabilizes the nexus for a period that scales with the mass transited in one transit event. The junction is unusable for that period, so transits serialize into a queue — which is what produces the 'SS Tankersley is 3rd in queue, expected transit 5:27' dashboard detail.",
-    "canon_basis": "The MECHANIC is book-canon: destabilization grows with transited mass; navies choose between sending ships through one-at-a-time (junction stays usable, ships arrive piecemeal) and a simultaneous 'mass transit' (all arrive together but the junction locks for far longer) — e.g. Admiral White Haven favouring first-come-first-through over a ~48-hour mass transit of a large force, and 8th Fleet's mass transit at the Battle of Manticore. The wiki gives NO quantitative figures (no 'Mass transit' page; Battle of Manticore confirms the mechanic only). All numbers below are therefore FABRICATED.",
+    "summary": "A junction transit destabilizes the nexus for a period that scales with the mass transited in one transit event. The junction is unusable for that period, so transits serialize into a queue \u2014 which is what produces the 'SS Tankersley is 3rd in queue, expected transit 5:27' dashboard detail.",
+    "canon_basis": "The MECHANIC is book-canon: destabilization grows with transited mass; navies choose between sending ships through one-at-a-time (junction stays usable, ships arrive piecemeal) and a simultaneous 'mass transit' (all arrive together but the junction locks for far longer) \u2014 e.g. Admiral White Haven favouring first-come-first-through over a ~48-hour mass transit of a large force, and 8th Fleet's mass transit at the Battle of Manticore. The wiki gives NO quantitative figures (no 'Mass transit' page; Battle of Manticore confirms the mechanic only). All numbers below are therefore FABRICATED.",
     "formula": "destabilization_seconds = A*sqrt(M) + B*M^2",
     "variables": {
       "M": "total mass transited in a single transit event, in metric tons"
@@ -427,7 +812,7 @@
       "A": 0.01684,
       "B": 6.9e-13
     },
-    "model_notes": "Two-term by design: the sqrt(M) term governs single-ship transits (seconds scale — the per-ship queue granularity), while the M^2 term governs simultaneous 'mass transits' (hours-to-days at fleet scale), matching the canon sense that mass transit cost rises steeply (~'square'). A single power law cannot fit both the few-second single ship and the ~48-hour fleet.",
+    "model_notes": "Two-term by design: the sqrt(M) term governs single-ship transits (seconds scale \u2014 the per-ship queue granularity), while the M^2 term governs simultaneous 'mass transits' (hours-to-days at fleet scale), matching the canon sense that mass transit cost rises steeply (~'square'). A single power law cannot fit both the few-second single ship and the ~48-hour fleet.",
     "anchors": [
       {
         "case": "single light cruiser",
@@ -553,23 +938,23 @@
       "effective_interval_examples": [
         {
           "ship": "freighter (~26 s destabilization)",
-          "normal": "300 s — 5 min, buffer-bound",
-          "emergency": "60 s — buffer-bound"
+          "normal": "300 s \u2014 5 min, buffer-bound",
+          "emergency": "60 s \u2014 buffer-bound"
         },
         {
           "ship": "SD(P) (~103 s destabilization)",
-          "normal": "300 s — buffer-bound",
-          "emergency": "103 s — destabilization-bound (exceeds the 60 s buffer)"
+          "normal": "300 s \u2014 buffer-bound",
+          "emergency": "103 s \u2014 destabilization-bound (exceeds the 60 s buffer)"
         },
         {
           "ship": "large fleet mass-transit (~48 h destabilization)",
-          "normal": "~48 h — destabilization-bound",
-          "emergency": "~48 h — destabilization-bound"
+          "normal": "~48 h \u2014 destabilization-bound",
+          "emergency": "~48 h \u2014 destabilization-bound"
         }
       ],
       "notes": "Non-canon, based on vague recollections of book traffic practice. Peacetime junctions run a relaxed ~5-minute spacing; under threat the Astro-Control Service / Junction Defense Command can compress to ~1 minute; anything tighter is Condition Zulu (authorized combat risk)."
     },
-    "queue_semantics": "Transits serialize: a transit is ~instantaneous, but the junction cannot accept the next ship until BOTH the nexus has restabilized (tau(M) seconds) AND the arriving ship has cleared the terminus (the safety buffer). So the effective inter-transit interval is interval(M) = max(tau(M), buffer_seconds), where buffer_seconds is set by traffic posture (normal 300, emergency 60, Condition Zulu <60). A ship's expected wait = (time remaining on the in-progress interval) + the sum of interval(M_i) for every ship ahead of it in the queue. The Royal Manticoran Astro-Control Service orders the queue; dashboard ETA for 'your transit' = that running sum. A 'mass transit' bundles several ships into one event of total mass M (they all clear together, then the junction is locked for interval(M) — at fleet scale tau(M) dominates).",
+    "queue_semantics": "Transits serialize: a transit is ~instantaneous, but the junction cannot accept the next ship until BOTH the nexus has restabilized (tau(M) seconds) AND the arriving ship has cleared the terminus (the safety buffer). So the effective inter-transit interval is interval(M) = max(tau(M), buffer_seconds), where buffer_seconds is set by traffic posture (normal 300, emergency 60, Condition Zulu <60). A ship's expected wait = (time remaining on the in-progress interval) + the sum of interval(M_i) for every ship ahead of it in the queue. The Royal Manticoran Astro-Control Service orders the queue; dashboard ETA for 'your transit' = that running sum. A 'mass transit' bundles several ships into one event of total mass M (they all clear together, then the junction is locked for interval(M) \u2014 at fleet scale tau(M) dominates).",
     "tuning": "All values FABRICATED (canon:false). Coefficient B sets fleet-scale drama (raise for longer lockouts); A sets per-ship granularity. Re-anchor freely as the novels are re-checked for hard numbers.",
     "deferred": "Not modelled yet: a minimum settling floor for tiny craft, junction-size tolerance (a larger nexus may absorb more mass), per-terminus vs whole-junction effects, and Astro-Control prioritization rules. Add when needed."
   }

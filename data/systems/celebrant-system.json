@@ -1,0 +1,97 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "celebrant",
+  "name": "Celebrant System",
+  "aliases": [],
+  "star_nation_id": "star-empire-of-manticore",
+  "canon": true,
+  "sources": [
+    "SI1",
+    "SI2"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Celebrant_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "new-tuscany",
+    "distance_ly": 165.4,
+    "direction": "galactic north-east",
+    "galactic_coordinates": null,
+    "source": "SI1",
+    "notes": "Canon: 400 ly from Tillerman and 75 from Nuncio (SI1); no direction. The fan map puts Celebrant and Tillerman ~213 ly apart, so per the overseer's ruling on #5331 (canon separation wins) both kept their map bearings from their references (Celebrant from New Tuscany, Tillerman from Monica) and were then moved apart symmetrically, 62.4 ly each, along the line joining them until the frame separation is 400 ly. Distance, bearing and height here are that result (the distance trimmed to 165.4 so the framed separation is exactly 400 after the Y cap on Tillerman), hand-set (canon:false).",
+    "bearing_offset_deg": -3.5,
+    "bearing_source": "hand",
+    "y_offset_ly": 29.3
+  },
+  "stars": [
+    {
+      "id": "celebrant-a",
+      "name": "Celebrant",
+      "role": "primary",
+      "spectral_type": "G4",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI1",
+      "notes": "Canon: G4 with a 20.24 light-minute hyper limit (SI1)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "celebrant",
+      "name": "Celebrant",
+      "designation": null,
+      "parent_star": "celebrant-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "SI1",
+      "lore": "The single habitable planet.",
+      "moons": [],
+      "orbit_anchor": {
+        "canon": true,
+        "a_lmin": 11.0,
+        "source": "SI1",
+        "notes": "Canon: eleven light-minutes from the primary."
+      },
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.322633,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 45.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 555.583,
+        "notes": "Fabricated by orbit-derive (canon:false): anchored on canon distance/period; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A G4 Talbott Cluster system 75 ly from Nuncio and 400 ly from Tillerman, led by President Shaw in the early 1920s PD. HMS Hexapuma called here on her first Talbott patrol. Talbott Quadrant member from 1921 PD (SI2)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -372.351,
+    "y_ly": 29.3,
+    "z_ly": 336.239,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to new-tuscany; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "zanzibar",
+  "name": "Zanzibar System",
+  "aliases": [],
+  "star_nation_id": "caliphate-of-zanzibar",
+  "canon": true,
+  "sources": [
+    "HH2",
+    "HH3",
+    "HH8",
+    "HH9",
+    "HH11"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Zanzibar_System",
+    "https://honorverse.fandom.com/wiki/Caliphate_of_Zanzibar"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "manticore",
+    "distance_ly": 39.8,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "HH8",
+    "notes": "Canon says only 'near Manticore' and more than 150 ly from Secour (HH8). Distance and bearing from the fan map (Alliance legend #17, medium confidence; canon:false); the bound is checked after framing.",
+    "bearing_offset_deg": -22.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 48.14
+  },
+  "stars": [
+    {
+      "id": "zanzibar-a",
+      "name": "Zanzibar",
+      "role": "primary",
+      "spectral_type": "G4",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH2",
+      "notes": "Spectral type G4 is canon (HH2)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "zanzibar",
+      "name": "Zanzibar",
+      "designation": null,
+      "parent_star": "zanzibar-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "HH3",
+      "lore": "Seat of the Caliphate of Zanzibar.",
+      "moons": [],
+      "notes": "The inhabited planet is not named separately in the sources used; recorded under the system's name.",
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.024,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 221.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 378.478,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [
+    {
+      "id": "zanzibar-belt",
+      "name": "Zanzibar asteroid belt",
+      "parent_star": "zanzibar-a",
+      "after_body": "zanzibar",
+      "type": "asteroid_belt",
+      "canon": true,
+      "source": "HH8",
+      "lore": "At least one asteroid belt.",
+      "orbit": {
+        "canon": false,
+        "determined": false,
+        "inner_au": null,
+        "outer_au": null,
+        "notes": "Belt extent not given in canon."
+      }
+    }
+  ],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "Home of the Caliphate of Zanzibar, a Manticoran Alliance member from 1904 PD. Its orbital industry was wrecked twice by Lester Tourville: the First Battle of Zanzibar (Operation Icarus) and the Second (Operation Gobi)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 54.864,
+    "y_ly": 21.91,
+    "z_ly": 542.232,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to manticore; Sol origin, +Z galactic north, +X galactic east."
+  }
+}
