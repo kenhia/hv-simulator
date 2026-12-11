@@ -158,3 +158,26 @@ needs deciding there.
 - Runtime validation of responses in the UI (the `as T` casts) was not in
   #5290's "Do" list and was not done. The natural place for it is slice 11's
   feed client.
+
+## Deployed
+
+2026-12-11 13:25 PST. `just deploy` from merged `main` (`8ee5af7`, PR #52) to
+kubsdb. The image `kubsdb.encke-wahoo.ts.net:5000/hvsim:8ee5af79d2b4` passed
+`hvsim-route-check` ("active routes OK") and came up healthy on that
+revision. CI passed on the PR and on the merge commit. Live checks, run from
+kai against `https://kubsdb.encke-wahoo.ts.net:4667`:
+
+- The fleet showed 17 ships before the deploy and 17 after, so every existing
+  route survived. `/health` is ok, and the clock runs at rate 1.0 with dev
+  controls off.
+- `/ui/` returns 200 (the new bundle). The live `/openapi.json` equals the
+  committed `contracts/engine-openapi.json`.
+- Planner: `POST /plan` for SLNS Nevada (`1.2.3`, never filed before),
+  Earth -> Mars, returned an `hvsim.filed-route/v1` document and a 3h 14m
+  preview. Filing it through `POST /fleet/routes` gave `active`. The live
+  fleet went to **18** ships with `1.2.3` in `transit`. That roster entry is
+  what the fixed `LiveFleet` tracks on first sight, which is how a ship filed
+  after page load now appears.
+- Not done live: the browser half of that check (watching the open page pick
+  the ship up). No browser is available to a headless leg. The tracking logic
+  is covered by `live.test.ts` ("shows a ship filed after the first poll").
