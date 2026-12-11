@@ -5,11 +5,12 @@ from __future__ import annotations
 import sys
 
 from hvsim_data import compile as compile_mod
-from hvsim_data import frame, orbits, summary, validate
+from hvsim_data import frame, orbits, place, summary, validate
 
 COMMANDS = {
     "validate": (validate.main, "check schemas, references and uniqueness (exit 1 on error)"),
     "orbits": (orbits.main, "fill fabricated planet orbits where none are determined"),
+    "place": (place.main, "choose bearing offsets (fan-map guide) and out-of-plane Y"),
     "frame": (frame.main, "place systems in the Sol-origin galactic frame"),
     "compile": (compile_mod.main, "validate, then compile data/ into the SQLite artifact"),
     "summary": (summary.main, "markdown snapshot of a compiled artifact"),

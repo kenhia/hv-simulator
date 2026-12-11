@@ -244,10 +244,18 @@ shape **single-source**: `engine/src/hvsim/api/schemas.py` -> `hvsim-openapi` ->
 `contracts/engine-openapi.json` -> openapi-typescript -> `ui/src/lib/api.gen.ts`,
 both generated (`just openapi`) and drift-gated in `just contracts`; never
 hand-edit either. `Phase`/`SegmentKind`/`Frame` are defined once in `hvsim.des`
-and are enums in the contract. It also swept the review's UI bugs.
+and are enums in the contract. It also swept the review's UI bugs. Sprint 046 (korg #5313,
+slice 5) **re-placed the galaxy from a fan map**: `data/placement/fan-map.json` is
+168 positions digitised from "Honorverse map recreation" by starfleet (attributed;
+the image is gitignored, never committed), and `hvsim-data place` (`just place`, in
+`compile-data`) uses it as a soft bearing guide inside each canon direction's arc,
+freezing `location.bearing_offset_deg` + `bearing_source` (`fan-map`/`hand`) and an
+out-of-plane `location.y_offset_ly` (normal sd 35 ly within ±100 for new systems;
+the 12 pre-046 ones ±10). The frame keeps canon distances exactly (Y gap capped at
+d/2). `coord_y_ly` is now populated: contract **v0.8.0**.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
-compile-data`, which runs `derive-orbits` (fill-only) + `frame` (fabricated orbits
+compile-data`, which runs `derive-orbits` (fill-only) + `place` (fan-map bearing guide + out-of-plane Y, fill-only) + `frame` (fabricated orbits
 + Sol-origin galactic coords, canon:false), validates, and compiles →
 `build/universe.db` (artifact, contract version on `schema.sql` line 1) → engine loads it (`HVSIM_UNIVERSE_DB`). The artifact carries systems
 (coords, binary, per-star hyper limits), bodies, the wormhole route graph +

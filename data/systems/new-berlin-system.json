@@ -22,10 +22,12 @@
     "reference": "gregor",
     "distance_ly": 49,
     "direction": "galactic north-west",
-    "bearing_offset_deg": -4,
+    "bearing_offset_deg": 3.0,
     "galactic_coordinates": null,
     "source": "HH6 (Gregor 49 ly from New Berlin)",
-    "notes": "Canon gives 49 ly between Gregor and New Berlin (HH6). Placed relative to Gregor at that distance; the bearing (north-west, putting the Andermani cluster to the galactic west/left of Manticore to match the downloaded fan map and balance the galaxy view) is fabricated (canon:false) \u2014 canon describes the Andermani as east of Manticore, but the demo map follows the reference layout."
+    "notes": "Canon gives 49 ly between Gregor and New Berlin (HH6). Placed relative to Gregor at that distance; the bearing (north-west, putting the Andermani cluster to the galactic west/left of Manticore to match the downloaded fan map and balance the galaxy view) is fabricated (canon:false) \u2014 canon describes the Andermani as east of Manticore, but the demo map follows the reference layout.",
+    "bearing_source": "fan-map",
+    "y_offset_ly": -5.53
   },
   "stars": [
     {
@@ -153,9 +155,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -353.112,
-    "y_ly": 0.0,
-    "z_ly": 559.658,
+    "x_ly": -164.828,
+    "y_ly": -5.53,
+    "z_ly": 596.434,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to gregor; Sol origin, +Z galactic north, +X galactic east."
   }
 }

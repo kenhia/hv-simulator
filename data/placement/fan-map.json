@@ -1,0 +1,1797 @@
+{
+  "kind": "fan_map",
+  "id": "starfleet-honorverse-map",
+  "title": "Honorverse map recreation",
+  "author": "starfleet",
+  "wiki_page": "https://honorverse.fandom.com/wiki/File:Honorverse_map_recreation_by_starfleet-d36b6y3.png",
+  "canon": false,
+  "notes": "Digitised positions read off a fan-made map (not canon, and not the map itself: the image is someone else's artwork: it is never committed or copied into the repository tree (.gitignore guards data/placement/*.webp and *.png in case it is)). Used by `hvsim-data place` as a SOFT bearing guide only: canon distances and directions win, and the bearing-arc rules that keep the galaxy view natural win over the map. Positions are dot centres in image pixels, converted at the measured grid scale with Sol at the origin, +X = map right = galactic east, +Z = map up = galactic north. The map is flat: it has no Y.",
+  "image": {
+    "file": "Honorverse_map_recreation_by_starfleet-d36b6y3.webp",
+    "md5": "e5ce00c13e4c3accc77a31687d677d71",
+    "width_px": 2000,
+    "height_px": 1600
+  },
+  "scale": {
+    "grid_ly": 15,
+    "grid_px": 21.57,
+    "notes": "The map states 1 square = 15 ly; the square measured 21.61 px across and 21.53 px down (fit to the grid lines), so 21.57 px. Its labelled route distances do not all agree with that scale (Manticore-Sol is labelled 475 ly and measures ~546 ly; canon is 512), which is why it is a prior and not a constraint."
+  },
+  "origin_px": [
+    983.0,
+    1247.0
+  ],
+  "digitised": "2026-12-11",
+  "confidence_notes": "high: a labelled dot, centre refined to sub-pixel. medium: a numbered-legend dot or a label whose dot is a judgment call. low: dense-cluster numbers (Silesia), duplicated names, or no dot drawn (label position). Not digitised: Alliance #19 (no legend entry), Silesia #30 and #31 (dashed leaders off the cluster), and five unlabelled dots.",
+  "systems": [
+    {
+      "name": "Sol",
+      "system_id": "sol",
+      "px": [
+        983.0,
+        1247.0
+      ],
+      "x_ly": 0.0,
+      "z_ly": -0.0,
+      "confidence": "high"
+    },
+    {
+      "name": "Sigma Draconis",
+      "system_id": "sigma-draconis",
+      "px": [
+        990.4,
+        1188.8
+      ],
+      "x_ly": 5.1,
+      "z_ly": 40.5,
+      "confidence": "high"
+    },
+    {
+      "name": "Manticore",
+      "system_id": "manticore",
+      "px": [
+        1047.6,
+        464.3
+      ],
+      "x_ly": 44.9,
+      "z_ly": 544.3,
+      "confidence": "high"
+    },
+    {
+      "name": "Basilisk",
+      "system_id": "basilisk",
+      "px": [
+        1078.7,
+        146.5
+      ],
+      "x_ly": 66.6,
+      "z_ly": 765.3,
+      "confidence": "high"
+    },
+    {
+      "name": "Gregor",
+      "system_id": "gregor",
+      "px": [
+        821.6,
+        392.6
+      ],
+      "x_ly": -112.2,
+      "z_ly": 594.2,
+      "confidence": "high",
+      "notes": "drawn as binary 'B A'; the dot is between the components"
+    },
+    {
+      "name": "Trevor's Star",
+      "system_id": "trevors-star",
+      "px": [
+        1334.1,
+        341.9
+      ],
+      "x_ly": 244.2,
+      "z_ly": 629.4,
+      "confidence": "high",
+      "notes": "labelled 'TREAVOR'S STAR'"
+    },
+    {
+      "name": "Haven",
+      "system_id": "haven",
+      "px": [
+        1425.8,
+        240.2
+      ],
+      "x_ly": 307.9,
+      "z_ly": 700.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Erewhon",
+      "system_id": "erewhon",
+      "px": [
+        1580.4,
+        636.6
+      ],
+      "x_ly": 415.4,
+      "z_ly": 424.5,
+      "confidence": "high"
+    },
+    {
+      "name": "New Berlin",
+      "system_id": "new-berlin",
+      "px": [
+        767.5,
+        341.6
+      ],
+      "x_ly": -149.9,
+      "z_ly": 629.6,
+      "confidence": "high"
+    },
+    {
+      "name": "Durandel",
+      "system_id": "durandel",
+      "px": [
+        748.7,
+        412.3
+      ],
+      "x_ly": -162.9,
+      "z_ly": 580.5,
+      "confidence": "high"
+    },
+    {
+      "name": "Yeltsin",
+      "system_id": "yeltsins-star",
+      "map_label": "Alliance #30",
+      "px": [
+        1086.1,
+        460.2
+      ],
+      "x_ly": 71.7,
+      "z_ly": 547.1,
+      "confidence": "medium",
+      "notes": "numbered dot in the Manticore cluster"
+    },
+    {
+      "name": "Endicott",
+      "system_id": "endicott",
+      "map_label": "Alliance #20",
+      "px": [
+        1086.0,
+        444.1
+      ],
+      "x_ly": 71.6,
+      "z_ly": 558.3,
+      "confidence": "medium",
+      "notes": "numbered dot in the Manticore cluster"
+    },
+    {
+      "name": "Midgard",
+      "px": [
+        337.0,
+        301.1
+      ],
+      "x_ly": -449.2,
+      "z_ly": 657.8,
+      "confidence": "high"
+    },
+    {
+      "name": "Matapan",
+      "px": [
+        334.2,
+        610.2
+      ],
+      "x_ly": -451.2,
+      "z_ly": 442.8,
+      "confidence": "medium",
+      "notes": "two dots in the Matapan bubble; this is the junction-line end"
+    },
+    {
+      "name": "Asgard",
+      "px": [
+        560.2,
+        671.9
+      ],
+      "x_ly": -294.0,
+      "z_ly": 399.9,
+      "confidence": "high",
+      "notes": "Asgard Junction hub"
+    },
+    {
+      "name": "Tamiu",
+      "px": [
+        427.0,
+        680.0
+      ],
+      "x_ly": -386.6,
+      "z_ly": 394.3,
+      "confidence": "low",
+      "notes": "no dot drawn; label position"
+    },
+    {
+      "name": "Portillo",
+      "px": [
+        427.1,
+        722.6
+      ],
+      "x_ly": -386.6,
+      "z_ly": 364.7,
+      "confidence": "medium",
+      "notes": "dot sits between the Tamiu and Portillo labels"
+    },
+    {
+      "name": "Rasmussen",
+      "px": [
+        617.7,
+        696.4
+      ],
+      "x_ly": -254.0,
+      "z_ly": 382.9,
+      "confidence": "high"
+    },
+    {
+      "name": "Corovic",
+      "px": [
+        126.7,
+        729.0
+      ],
+      "x_ly": -595.5,
+      "z_ly": 360.2,
+      "confidence": "high"
+    },
+    {
+      "name": "Chommand",
+      "px": [
+        262.9,
+        770.5
+      ],
+      "x_ly": -500.8,
+      "z_ly": 331.4,
+      "confidence": "high"
+    },
+    {
+      "name": "Osmani",
+      "px": [
+        40.0,
+        777.7
+      ],
+      "x_ly": -655.8,
+      "z_ly": 326.4,
+      "confidence": "high"
+    },
+    {
+      "name": "Babiiha",
+      "px": [
+        674.8,
+        814.4
+      ],
+      "x_ly": -214.3,
+      "z_ly": 300.8,
+      "confidence": "medium"
+    },
+    {
+      "name": "Tyrel",
+      "px": [
+        73.7,
+        868.1
+      ],
+      "x_ly": -632.3,
+      "z_ly": 263.5,
+      "confidence": "high"
+    },
+    {
+      "name": "Marsh",
+      "px": [
+        774.5,
+        259.2
+      ],
+      "x_ly": -145.0,
+      "z_ly": 686.9,
+      "confidence": "high"
+    },
+    {
+      "name": "Reevesport",
+      "px": [
+        937.8,
+        362.2
+      ],
+      "x_ly": -31.4,
+      "z_ly": 615.3,
+      "confidence": "high"
+    },
+    {
+      "name": "Minorca",
+      "px": [
+        944.0,
+        416.7
+      ],
+      "x_ly": -27.1,
+      "z_ly": 577.4,
+      "confidence": "high"
+    },
+    {
+      "name": "Aphid",
+      "px": [
+        1108.9,
+        249.2
+      ],
+      "x_ly": 87.6,
+      "z_ly": 693.9,
+      "confidence": "high"
+    },
+    {
+      "name": "Gemini",
+      "px": [
+        1057.5,
+        293.8
+      ],
+      "x_ly": 51.8,
+      "z_ly": 662.9,
+      "confidence": "high"
+    },
+    {
+      "name": "Hannah's Star",
+      "px": [
+        1049.7,
+        314.7
+      ],
+      "x_ly": 46.4,
+      "z_ly": 648.3,
+      "confidence": "high"
+    },
+    {
+      "name": "Nuada",
+      "px": [
+        1087.8,
+        305.0
+      ],
+      "x_ly": 72.9,
+      "z_ly": 655.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Yalta",
+      "px": [
+        1101.8,
+        317.8
+      ],
+      "x_ly": 82.6,
+      "z_ly": 646.2,
+      "confidence": "high"
+    },
+    {
+      "name": "Santander",
+      "px": [
+        1109.7,
+        341.4
+      ],
+      "x_ly": 88.1,
+      "z_ly": 629.8,
+      "confidence": "high"
+    },
+    {
+      "name": "Suchien",
+      "px": [
+        1082.8,
+        348.7
+      ],
+      "x_ly": 69.4,
+      "z_ly": 624.7,
+      "confidence": "high"
+    },
+    {
+      "name": "Reiko",
+      "px": [
+        1043.9,
+        364.2
+      ],
+      "x_ly": 42.4,
+      "z_ly": 613.9,
+      "confidence": "high"
+    },
+    {
+      "name": "Poicters",
+      "px": [
+        1114.9,
+        379.1
+      ],
+      "x_ly": 91.7,
+      "z_ly": 603.5,
+      "confidence": "medium"
+    },
+    {
+      "name": "York",
+      "px": [
+        1029.7,
+        397.1
+      ],
+      "x_ly": 32.5,
+      "z_ly": 591.0,
+      "confidence": "high"
+    },
+    {
+      "name": "Alizon",
+      "px": [
+        1040.3,
+        433.0
+      ],
+      "x_ly": 39.8,
+      "z_ly": 566.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Quentin",
+      "px": [
+        1096.4,
+        510.1
+      ],
+      "x_ly": 78.9,
+      "z_ly": 512.4,
+      "confidence": "high"
+    },
+    {
+      "name": "Minette",
+      "px": [
+        1129.5,
+        485.4
+      ],
+      "x_ly": 101.9,
+      "z_ly": 529.6,
+      "confidence": "high"
+    },
+    {
+      "name": "Sun-Yat",
+      "px": [
+        1239.2,
+        343.4
+      ],
+      "x_ly": 178.2,
+      "z_ly": 628.4,
+      "confidence": "medium"
+    },
+    {
+      "name": "Welladay",
+      "px": [
+        1283.7,
+        414.5
+      ],
+      "x_ly": 209.1,
+      "z_ly": 578.9,
+      "confidence": "medium"
+    },
+    {
+      "name": "Allman",
+      "px": [
+        1258.8,
+        455.9
+      ],
+      "x_ly": 191.8,
+      "z_ly": 550.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Elric",
+      "px": [
+        1201.2,
+        487.0
+      ],
+      "x_ly": 151.7,
+      "z_ly": 528.5,
+      "confidence": "high"
+    },
+    {
+      "name": "Solway",
+      "px": [
+        1204.0,
+        515.0
+      ],
+      "x_ly": 153.7,
+      "z_ly": 509.0,
+      "confidence": "high"
+    },
+    {
+      "name": "Cerberus",
+      "px": [
+        1339.0,
+        145.4
+      ],
+      "x_ly": 247.6,
+      "z_ly": 766.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Gaston",
+      "px": [
+        1364.9,
+        247.9
+      ],
+      "x_ly": 265.6,
+      "z_ly": 694.8,
+      "confidence": "high"
+    },
+    {
+      "name": "Tambourin",
+      "px": [
+        1403.9,
+        261.7
+      ],
+      "x_ly": 292.7,
+      "z_ly": 685.2,
+      "confidence": "high"
+    },
+    {
+      "name": "Joust",
+      "px": [
+        1348.5,
+        269.4
+      ],
+      "x_ly": 254.2,
+      "z_ly": 679.8,
+      "confidence": "high"
+    },
+    {
+      "name": "Secour",
+      "px": [
+        1274.6,
+        289.7
+      ],
+      "x_ly": 202.8,
+      "z_ly": 665.7,
+      "confidence": "high"
+    },
+    {
+      "name": "Tequila",
+      "px": [
+        1366.4,
+        303.8
+      ],
+      "x_ly": 266.6,
+      "z_ly": 655.9,
+      "confidence": "medium"
+    },
+    {
+      "name": "Elf",
+      "px": [
+        1399.2,
+        299.8
+      ],
+      "x_ly": 289.4,
+      "z_ly": 658.7,
+      "confidence": "high"
+    },
+    {
+      "name": "Michael",
+      "px": [
+        1375.5,
+        311.4
+      ],
+      "x_ly": 272.9,
+      "z_ly": 650.6,
+      "confidence": "high"
+    },
+    {
+      "name": "Maastricht",
+      "px": [
+        1316.1,
+        318.1
+      ],
+      "x_ly": 231.6,
+      "z_ly": 646.0,
+      "confidence": "high"
+    },
+    {
+      "name": "Lowell",
+      "px": [
+        1267.0,
+        326.6
+      ],
+      "x_ly": 197.5,
+      "z_ly": 640.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Seabring",
+      "px": [
+        1355.7,
+        330.0
+      ],
+      "x_ly": 259.2,
+      "z_ly": 637.7,
+      "confidence": "high"
+    },
+    {
+      "name": "Thetis",
+      "px": [
+        1304.0,
+        342.0
+      ],
+      "x_ly": 223.2,
+      "z_ly": 629.3,
+      "confidence": "high"
+    },
+    {
+      "name": "Gault",
+      "px": [
+        1338.1,
+        374.1
+      ],
+      "x_ly": 246.9,
+      "z_ly": 607.0,
+      "confidence": "high"
+    },
+    {
+      "name": "Slocum",
+      "px": [
+        1307.2,
+        395.3
+      ],
+      "x_ly": 225.5,
+      "z_ly": 592.3,
+      "confidence": "high",
+      "notes": "a Silesian world #29 shares the name"
+    },
+    {
+      "name": "Casca",
+      "px": [
+        1344.3,
+        421.0
+      ],
+      "x_ly": 251.3,
+      "z_ly": 574.4,
+      "confidence": "medium",
+      "notes": "Alliance #28 shares the name"
+    },
+    {
+      "name": "Hallman",
+      "map_label": "Alliance #1",
+      "px": [
+        1371.7,
+        292.4
+      ],
+      "x_ly": 270.3,
+      "z_ly": 663.8,
+      "confidence": "medium"
+    },
+    {
+      "name": "Tahlman",
+      "map_label": "Alliance #2",
+      "px": [
+        1342.8,
+        325.0
+      ],
+      "x_ly": 250.2,
+      "z_ly": 641.2,
+      "confidence": "medium"
+    },
+    {
+      "name": "Samson",
+      "map_label": "Alliance #3",
+      "px": [
+        1255.7,
+        364.7
+      ],
+      "x_ly": 189.6,
+      "z_ly": 613.6,
+      "confidence": "medium"
+    },
+    {
+      "name": "Solan",
+      "map_label": "Alliance #4",
+      "px": [
+        1319.8,
+        364.7
+      ],
+      "x_ly": 234.2,
+      "z_ly": 613.6,
+      "confidence": "medium"
+    },
+    {
+      "name": "MacGregor",
+      "map_label": "Alliance #5",
+      "px": [
+        1292.5,
+        374.6
+      ],
+      "x_ly": 215.2,
+      "z_ly": 606.7,
+      "confidence": "medium"
+    },
+    {
+      "name": "Owens",
+      "map_label": "Alliance #6",
+      "px": [
+        1267.1,
+        379.6
+      ],
+      "x_ly": 197.6,
+      "z_ly": 603.2,
+      "confidence": "medium"
+    },
+    {
+      "name": "Mylar",
+      "map_label": "Alliance #7",
+      "px": [
+        1268.1,
+        392.5
+      ],
+      "x_ly": 198.3,
+      "z_ly": 594.2,
+      "confidence": "medium"
+    },
+    {
+      "name": "Barnett",
+      "map_label": "Alliance #8",
+      "px": [
+        1279.5,
+        383.2
+      ],
+      "x_ly": 206.2,
+      "z_ly": 600.7,
+      "confidence": "low"
+    },
+    {
+      "name": "Seljuk",
+      "map_label": "Alliance #9",
+      "px": [
+        1204.9,
+        361.1
+      ],
+      "x_ly": 154.3,
+      "z_ly": 616.1,
+      "confidence": "medium"
+    },
+    {
+      "name": "Madras",
+      "map_label": "Alliance #10",
+      "px": [
+        1216.9,
+        379.8
+      ],
+      "x_ly": 162.7,
+      "z_ly": 603.1,
+      "confidence": "medium"
+    },
+    {
+      "name": "Sallah",
+      "map_label": "Alliance #11",
+      "px": [
+        1181.0,
+        400.2
+      ],
+      "x_ly": 137.7,
+      "z_ly": 588.9,
+      "confidence": "medium"
+    },
+    {
+      "name": "Talbot",
+      "map_label": "Alliance #12",
+      "px": [
+        1143.4,
+        384.2
+      ],
+      "x_ly": 111.5,
+      "z_ly": 600.0,
+      "confidence": "medium",
+      "notes": "not the Talbott Cluster's Talbott"
+    },
+    {
+      "name": "Chelsea",
+      "map_label": "Alliance #13",
+      "px": [
+        1126.8,
+        410.2
+      ],
+      "x_ly": 100.0,
+      "z_ly": 581.9,
+      "confidence": "medium"
+    },
+    {
+      "name": "Mendoza",
+      "map_label": "Alliance #14",
+      "px": [
+        1102.6,
+        398.5
+      ],
+      "x_ly": 83.2,
+      "z_ly": 590.1,
+      "confidence": "medium"
+    },
+    {
+      "name": "Seaford 9",
+      "map_label": "Alliance #15",
+      "px": [
+        1076.6,
+        382.5
+      ],
+      "x_ly": 65.1,
+      "z_ly": 601.2,
+      "confidence": "medium"
+    },
+    {
+      "name": "Hancock",
+      "map_label": "Alliance #16",
+      "px": [
+        1066.6,
+        394.1
+      ],
+      "x_ly": 58.1,
+      "z_ly": 593.1,
+      "confidence": "medium"
+    },
+    {
+      "name": "Zanzibar",
+      "map_label": "Alliance #17",
+      "px": [
+        1069.0,
+        411.3
+      ],
+      "x_ly": 59.8,
+      "z_ly": 581.2,
+      "confidence": "medium"
+    },
+    {
+      "name": "Talisman",
+      "map_label": "Alliance #18",
+      "px": [
+        1098.2,
+        419.8
+      ],
+      "x_ly": 80.1,
+      "z_ly": 575.2,
+      "confidence": "medium"
+    },
+    {
+      "name": "Corrigan",
+      "map_label": "Alliance #21",
+      "px": [
+        1217.1,
+        410.9
+      ],
+      "x_ly": 162.8,
+      "z_ly": 581.4,
+      "confidence": "medium"
+    },
+    {
+      "name": "Mathias",
+      "map_label": "Alliance #22",
+      "px": [
+        1240.3,
+        435.0
+      ],
+      "x_ly": 178.9,
+      "z_ly": 564.7,
+      "confidence": "medium"
+    },
+    {
+      "name": "Adler",
+      "map_label": "Alliance #23",
+      "px": [
+        1195.1,
+        433.3
+      ],
+      "x_ly": 147.5,
+      "z_ly": 565.9,
+      "confidence": "medium"
+    },
+    {
+      "name": "Micha",
+      "map_label": "Alliance #24",
+      "px": [
+        1199.7,
+        445.0
+      ],
+      "x_ly": 150.7,
+      "z_ly": 557.7,
+      "confidence": "medium"
+    },
+    {
+      "name": "Treadway",
+      "map_label": "Alliance #25",
+      "px": [
+        1203.1,
+        465.0
+      ],
+      "x_ly": 153.1,
+      "z_ly": 543.8,
+      "confidence": "medium"
+    },
+    {
+      "name": "Clairmont",
+      "map_label": "Alliance #26",
+      "px": [
+        1145.1,
+        433.1
+      ],
+      "x_ly": 112.7,
+      "z_ly": 566.0,
+      "confidence": "medium"
+    },
+    {
+      "name": "Quest",
+      "map_label": "Alliance #27",
+      "px": [
+        1153.7,
+        449.7
+      ],
+      "x_ly": 118.7,
+      "z_ly": 554.5,
+      "confidence": "medium"
+    },
+    {
+      "name": "Casca (Alliance #28)",
+      "map_label": "Alliance #28",
+      "px": [
+        1116.4,
+        460.1
+      ],
+      "x_ly": 92.8,
+      "z_ly": 547.2,
+      "confidence": "low",
+      "notes": "duplicate of the named Casca in Haven space"
+    },
+    {
+      "name": "Candor",
+      "map_label": "Alliance #29",
+      "px": [
+        1115.7,
+        474.2
+      ],
+      "x_ly": 92.3,
+      "z_ly": 537.4,
+      "confidence": "medium"
+    },
+    {
+      "name": "Clearaway",
+      "map_label": "Alliance #31",
+      "px": [
+        1070.5,
+        471.3
+      ],
+      "x_ly": 60.8,
+      "z_ly": 539.4,
+      "confidence": "medium"
+    },
+    {
+      "name": "Zuckerman",
+      "map_label": "Alliance #32",
+      "px": [
+        1083.1,
+        484.1
+      ],
+      "x_ly": 69.6,
+      "z_ly": 530.5,
+      "confidence": "medium"
+    },
+    {
+      "name": "Doreas",
+      "map_label": "Alliance #33",
+      "px": [
+        1111.0,
+        496.1
+      ],
+      "x_ly": 89.0,
+      "z_ly": 522.2,
+      "confidence": "medium"
+    },
+    {
+      "name": "Gendelsbane",
+      "map_label": "Alliance #34",
+      "px": [
+        1129.8,
+        515.4
+      ],
+      "x_ly": 102.1,
+      "z_ly": 508.8,
+      "confidence": "medium"
+    },
+    {
+      "name": "Congo",
+      "px": [
+        1536.3,
+        611.3
+      ],
+      "x_ly": 384.8,
+      "z_ly": 442.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Kay",
+      "px": [
+        1442.7,
+        653.2
+      ],
+      "x_ly": 319.7,
+      "z_ly": 412.9,
+      "confidence": "high"
+    },
+    {
+      "name": "Isaac",
+      "px": [
+        1669.7,
+        674.6
+      ],
+      "x_ly": 477.5,
+      "z_ly": 398.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Tiberian",
+      "px": [
+        1390.3,
+        698.6
+      ],
+      "x_ly": 283.2,
+      "z_ly": 381.4,
+      "confidence": "high"
+    },
+    {
+      "name": "Sprague",
+      "px": [
+        1534.7,
+        697.8
+      ],
+      "x_ly": 383.7,
+      "z_ly": 381.9,
+      "confidence": "high"
+    },
+    {
+      "name": "Maya",
+      "px": [
+        1583.4,
+        729.3
+      ],
+      "x_ly": 417.5,
+      "z_ly": 360.0,
+      "confidence": "high"
+    },
+    {
+      "name": "Degenhart",
+      "px": [
+        1352.3,
+        748.8
+      ],
+      "x_ly": 256.8,
+      "z_ly": 346.5,
+      "confidence": "medium"
+    },
+    {
+      "name": "Poul",
+      "px": [
+        1515.5,
+        765.2
+      ],
+      "x_ly": 370.3,
+      "z_ly": 335.0,
+      "confidence": "high"
+    },
+    {
+      "name": "Murray",
+      "px": [
+        1690.2,
+        785.3
+      ],
+      "x_ly": 491.8,
+      "z_ly": 321.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Robert",
+      "px": [
+        1646.4,
+        811.8
+      ],
+      "x_ly": 461.3,
+      "z_ly": 302.6,
+      "confidence": "high"
+    },
+    {
+      "name": "Okada",
+      "px": [
+        1187.3,
+        882.3
+      ],
+      "x_ly": 142.1,
+      "z_ly": 253.6,
+      "confidence": "high"
+    },
+    {
+      "name": "Sherkhan",
+      "px": [
+        1305.3,
+        928.7
+      ],
+      "x_ly": 224.1,
+      "z_ly": 221.3,
+      "confidence": "high"
+    },
+    {
+      "name": "Limbo",
+      "px": [
+        1351.6,
+        976.5
+      ],
+      "x_ly": 256.3,
+      "z_ly": 188.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Johansen",
+      "px": [
+        1445.0,
+        967.0
+      ],
+      "x_ly": 321.3,
+      "z_ly": 194.7,
+      "confidence": "low",
+      "notes": "no dot drawn; label position"
+    },
+    {
+      "name": "Meroa",
+      "px": [
+        1513.2,
+        947.3
+      ],
+      "x_ly": 368.7,
+      "z_ly": 208.4,
+      "confidence": "high"
+    },
+    {
+      "name": "Ajax",
+      "px": [
+        1260.3,
+        1016.7
+      ],
+      "x_ly": 192.8,
+      "z_ly": 160.2,
+      "confidence": "high"
+    },
+    {
+      "name": "Aral",
+      "px": [
+        1492.7,
+        1017.2
+      ],
+      "x_ly": 354.5,
+      "z_ly": 159.8,
+      "confidence": "high"
+    },
+    {
+      "name": "Dockhorn",
+      "px": [
+        1585.3,
+        1017.3
+      ],
+      "x_ly": 418.8,
+      "z_ly": 159.7,
+      "confidence": "high"
+    },
+    {
+      "name": "Sankar",
+      "px": [
+        1122.1,
+        1001.0
+      ],
+      "x_ly": 96.7,
+      "z_ly": 171.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Lima",
+      "px": [
+        1213.6,
+        1046.3
+      ],
+      "x_ly": 160.4,
+      "z_ly": 139.6,
+      "confidence": "high"
+    },
+    {
+      "name": "Hennesy",
+      "px": [
+        1939.6,
+        1050.8
+      ],
+      "x_ly": 665.2,
+      "z_ly": 136.4,
+      "confidence": "high"
+    },
+    {
+      "name": "Terra Haute",
+      "px": [
+        1966.2,
+        1063.5
+      ],
+      "x_ly": 683.7,
+      "z_ly": 127.6,
+      "confidence": "high"
+    },
+    {
+      "name": "Joshua",
+      "px": [
+        1166.9,
+        1390.9
+      ],
+      "x_ly": 127.9,
+      "z_ly": -100.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Celebrant",
+      "px": [
+        407.6,
+        914.2
+      ],
+      "x_ly": -400.1,
+      "z_ly": 231.4,
+      "confidence": "high"
+    },
+    {
+      "name": "Pequod",
+      "px": [
+        284.1,
+        916.1
+      ],
+      "x_ly": -486.0,
+      "z_ly": 230.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Nunico",
+      "px": [
+        494.8,
+        958.2
+      ],
+      "x_ly": -339.5,
+      "z_ly": 200.8,
+      "confidence": "high"
+    },
+    {
+      "name": "Foshee",
+      "px": [
+        601.7,
+        971.1
+      ],
+      "x_ly": -265.2,
+      "z_ly": 191.9,
+      "confidence": "high"
+    },
+    {
+      "name": "Prairie",
+      "px": [
+        371.6,
+        981.9
+      ],
+      "x_ly": -425.2,
+      "z_ly": 184.4,
+      "confidence": "high"
+    },
+    {
+      "name": "New Tuscany",
+      "px": [
+        264.8,
+        989.2
+      ],
+      "x_ly": -499.4,
+      "z_ly": 179.3,
+      "confidence": "high"
+    },
+    {
+      "name": "Rembrandt",
+      "px": [
+        410.8,
+        1005.6
+      ],
+      "x_ly": -397.9,
+      "z_ly": 167.9,
+      "confidence": "high"
+    },
+    {
+      "name": "Redoubt",
+      "px": [
+        319.2,
+        1027.2
+      ],
+      "x_ly": -461.6,
+      "z_ly": 152.9,
+      "confidence": "high"
+    },
+    {
+      "name": "San Miguel",
+      "px": [
+        369.6,
+        1036.1
+      ],
+      "x_ly": -426.6,
+      "z_ly": 146.7,
+      "confidence": "high"
+    },
+    {
+      "name": "Mainwaring",
+      "px": [
+        478.2,
+        1030.2
+      ],
+      "x_ly": -351.0,
+      "z_ly": 150.8,
+      "confidence": "high"
+    },
+    {
+      "name": "Scarlet",
+      "px": [
+        212.7,
+        1055.7
+      ],
+      "x_ly": -535.7,
+      "z_ly": 133.0,
+      "confidence": "high"
+    },
+    {
+      "name": "Marian",
+      "px": [
+        249.5,
+        1084.5
+      ],
+      "x_ly": -510.1,
+      "z_ly": 113.0,
+      "confidence": "high"
+    },
+    {
+      "name": "Dresden",
+      "px": [
+        321.1,
+        1100.6
+      ],
+      "x_ly": -460.3,
+      "z_ly": 101.8,
+      "confidence": "high"
+    },
+    {
+      "name": "Spindle",
+      "px": [
+        406.5,
+        1079.1
+      ],
+      "x_ly": -400.9,
+      "z_ly": 116.8,
+      "confidence": "high"
+    },
+    {
+      "name": "Split",
+      "px": [
+        531.7,
+        1080.1
+      ],
+      "x_ly": -313.8,
+      "z_ly": 116.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Talbott",
+      "px": [
+        288.3,
+        1147.1
+      ],
+      "x_ly": -483.1,
+      "z_ly": 69.5,
+      "confidence": "high"
+    },
+    {
+      "name": "Tillerman",
+      "px": [
+        248.5,
+        1176.8
+      ],
+      "x_ly": -510.8,
+      "z_ly": 48.8,
+      "confidence": "high"
+    },
+    {
+      "name": "Montana",
+      "px": [
+        358.2,
+        1198.6
+      ],
+      "x_ly": -434.5,
+      "z_ly": 33.7,
+      "confidence": "high"
+    },
+    {
+      "name": "Lynx",
+      "px": [
+        528.9,
+        1234.8
+      ],
+      "x_ly": -315.8,
+      "z_ly": 8.5,
+      "confidence": "high",
+      "notes": "Lynx Terminus; 'LYNX B' marks a second dot just north"
+    },
+    {
+      "name": "Zale",
+      "px": [
+        108.1,
+        1271.8
+      ],
+      "x_ly": -608.4,
+      "z_ly": -17.2,
+      "confidence": "high"
+    },
+    {
+      "name": "Monica",
+      "px": [
+        199.1,
+        1297.1
+      ],
+      "x_ly": -545.1,
+      "z_ly": -34.8,
+      "confidence": "high"
+    },
+    {
+      "name": "Taylor",
+      "px": [
+        182.5,
+        1317.6
+      ],
+      "x_ly": -556.7,
+      "z_ly": -49.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Howard",
+      "px": [
+        287.8,
+        1341.1
+      ],
+      "x_ly": -483.4,
+      "z_ly": -65.4,
+      "confidence": "high"
+    },
+    {
+      "name": "Meyers",
+      "px": [
+        143.0,
+        1399.6
+      ],
+      "x_ly": -584.1,
+      "z_ly": -106.1,
+      "confidence": "high"
+    },
+    {
+      "name": "Saltash",
+      "px": [
+        482.7,
+        1383.3
+      ],
+      "x_ly": -347.9,
+      "z_ly": -94.8,
+      "confidence": "high"
+    },
+    {
+      "name": "Mesa",
+      "px": [
+        679.3,
+        1475.3
+      ],
+      "x_ly": -211.2,
+      "z_ly": -158.8,
+      "confidence": "high"
+    },
+    {
+      "name": "Willis",
+      "map_label": "Silesia #1",
+      "px": [
+        885.0,
+        134.4
+      ],
+      "x_ly": -68.2,
+      "z_ly": 773.7,
+      "confidence": "low"
+    },
+    {
+      "name": "Hendrikson",
+      "map_label": "Silesia #2",
+      "px": [
+        893.6,
+        138.0
+      ],
+      "x_ly": -62.2,
+      "z_ly": 771.2,
+      "confidence": "low"
+    },
+    {
+      "name": "Jarmon",
+      "map_label": "Silesia #3",
+      "px": [
+        886.6,
+        142.0
+      ],
+      "x_ly": -67.0,
+      "z_ly": 768.4,
+      "confidence": "low"
+    },
+    {
+      "name": "Terrance",
+      "map_label": "Silesia #4",
+      "px": [
+        916.6,
+        164.4
+      ],
+      "x_ly": -46.2,
+      "z_ly": 752.9,
+      "confidence": "low"
+    },
+    {
+      "name": "Tumult",
+      "map_label": "Silesia #5",
+      "px": [
+        875.4,
+        169.0
+      ],
+      "x_ly": -74.8,
+      "z_ly": 749.7,
+      "confidence": "low"
+    },
+    {
+      "name": "Sarah",
+      "map_label": "Silesia #6",
+      "px": [
+        841.2,
+        148.6
+      ],
+      "x_ly": -98.6,
+      "z_ly": 763.8,
+      "confidence": "low"
+    },
+    {
+      "name": "Carlton",
+      "map_label": "Silesia #7",
+      "px": [
+        815.0,
+        153.0
+      ],
+      "x_ly": -116.8,
+      "z_ly": 760.8,
+      "confidence": "low"
+    },
+    {
+      "name": "Silesia",
+      "map_label": "Silesia #8",
+      "px": [
+        860.0,
+        213.6
+      ],
+      "x_ly": -85.5,
+      "z_ly": 718.6,
+      "confidence": "low"
+    },
+    {
+      "name": "Brinkman",
+      "map_label": "Silesia #9",
+      "px": [
+        826.4,
+        198.0
+      ],
+      "x_ly": -108.9,
+      "z_ly": 729.5,
+      "confidence": "low"
+    },
+    {
+      "name": "Hume",
+      "map_label": "Silesia #10",
+      "px": [
+        804.4,
+        201.4
+      ],
+      "x_ly": -124.2,
+      "z_ly": 727.1,
+      "confidence": "low"
+    },
+    {
+      "name": "Breslau",
+      "map_label": "Silesia #11",
+      "px": [
+        788.8,
+        203.2
+      ],
+      "x_ly": -135.0,
+      "z_ly": 725.9,
+      "confidence": "low"
+    },
+    {
+      "name": "Telmach",
+      "map_label": "Silesia #12",
+      "px": [
+        816.8,
+        217.4
+      ],
+      "x_ly": -115.6,
+      "z_ly": 716.0,
+      "confidence": "low"
+    },
+    {
+      "name": "Libau",
+      "map_label": "Silesia #13",
+      "px": [
+        783.6,
+        224.8
+      ],
+      "x_ly": -138.7,
+      "z_ly": 710.8,
+      "confidence": "low"
+    },
+    {
+      "name": "Gosset",
+      "map_label": "Silesia #14",
+      "px": [
+        793.2,
+        213.8
+      ],
+      "x_ly": -132.0,
+      "z_ly": 718.5,
+      "confidence": "low"
+    },
+    {
+      "name": "Lua Hiler",
+      "map_label": "Silesia #15",
+      "px": [
+        805.6,
+        238.0
+      ],
+      "x_ly": -123.4,
+      "z_ly": 701.7,
+      "confidence": "low"
+    },
+    {
+      "name": "Hillman",
+      "map_label": "Silesia #16",
+      "px": [
+        913.0,
+        231.0
+      ],
+      "x_ly": -48.7,
+      "z_ly": 706.5,
+      "confidence": "low"
+    },
+    {
+      "name": "Tyler's Star",
+      "map_label": "Silesia #17",
+      "px": [
+        844.8,
+        226.0
+      ],
+      "x_ly": -96.1,
+      "z_ly": 710.0,
+      "confidence": "low"
+    },
+    {
+      "name": "Zorester",
+      "map_label": "Silesia #18",
+      "px": [
+        827.6,
+        247.6
+      ],
+      "x_ly": -108.1,
+      "z_ly": 695.0,
+      "confidence": "low"
+    },
+    {
+      "name": "Lutrell",
+      "map_label": "Silesia #19",
+      "px": [
+        891.4,
+        249.6
+      ],
+      "x_ly": -63.7,
+      "z_ly": 693.6,
+      "confidence": "low"
+    },
+    {
+      "name": "Posnan",
+      "map_label": "Silesia #20",
+      "px": [
+        839.8,
+        249.4
+      ],
+      "x_ly": -99.6,
+      "z_ly": 693.7,
+      "confidence": "low"
+    },
+    {
+      "name": "Arendschelt",
+      "map_label": "Silesia #21",
+      "px": [
+        855.6,
+        246.6
+      ],
+      "x_ly": -88.6,
+      "z_ly": 695.7,
+      "confidence": "low"
+    },
+    {
+      "name": "Sigma",
+      "map_label": "Silesia #22",
+      "px": [
+        865.0,
+        251.0
+      ],
+      "x_ly": -82.1,
+      "z_ly": 692.6,
+      "confidence": "low"
+    },
+    {
+      "name": "Creswell",
+      "map_label": "Silesia #23",
+      "px": [
+        841.4,
+        257.4
+      ],
+      "x_ly": -98.5,
+      "z_ly": 688.2,
+      "confidence": "low",
+      "notes": "legend prints this as a second '24'"
+    },
+    {
+      "name": "Hera",
+      "map_label": "Silesia #24",
+      "px": [
+        877.4,
+        263.6
+      ],
+      "x_ly": -73.4,
+      "z_ly": 683.9,
+      "confidence": "low"
+    },
+    {
+      "name": "Saginaw",
+      "map_label": "Silesia #25",
+      "px": [
+        891.4,
+        277.0
+      ],
+      "x_ly": -63.7,
+      "z_ly": 674.5,
+      "confidence": "low"
+    },
+    {
+      "name": "Psyche",
+      "map_label": "Silesia #26",
+      "px": [
+        859.0,
+        282.4
+      ],
+      "x_ly": -86.2,
+      "z_ly": 670.8,
+      "confidence": "low"
+    },
+    {
+      "name": "Sachsen",
+      "map_label": "Silesia #27",
+      "px": [
+        799.6,
+        259.2
+      ],
+      "x_ly": -127.5,
+      "z_ly": 686.9,
+      "confidence": "low"
+    },
+    {
+      "name": "Trellis",
+      "map_label": "Silesia #28",
+      "px": [
+        809.0,
+        269.6
+      ],
+      "x_ly": -121.0,
+      "z_ly": 679.7,
+      "confidence": "low"
+    },
+    {
+      "name": "Slocum (Silesia)",
+      "map_label": "Silesia #29",
+      "px": [
+        820.0,
+        279.0
+      ],
+      "x_ly": -113.4,
+      "z_ly": 673.2,
+      "confidence": "low"
+    }
+  ]
+}

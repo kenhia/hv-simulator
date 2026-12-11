@@ -28,7 +28,10 @@
     "direction": "galactic north",
     "galactic_coordinates": null,
     "source": "HH1, HH3",
-    "notes": "Canon: 40 ly from Sol and 475 ly from Manticore; ~60 ly from Visigoth. Manticore is 512 ly galactic-north of Sol, so Sigma Draconis sits roughly on the Sol-Manticore line (40 + ~472 = ~512), making galactic-north of Sol a consistent bearing. (Real-world Sigma Draconis is ~18 ly from Sol; the in-universe 40 ly is canon.) Direction along that line is fabricated; absolute coordinates not in canon."
+    "notes": "Canon: 40 ly from Sol and 475 ly from Manticore; ~60 ly from Visigoth. Manticore is 512 ly galactic-north of Sol, so Sigma Draconis sits roughly on the Sol-Manticore line (40 + ~472 = ~512), making galactic-north of Sol a consistent bearing. (Real-world Sigma Draconis is ~18 ly from Sol; the in-universe 40 ly is canon.) Direction along that line is fabricated; absolute coordinates not in canon.",
+    "bearing_offset_deg": -7.2,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 8.71
   },
   "stars": [
     {
@@ -190,9 +193,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": 5.963,
-    "y_ly": 0.0,
-    "z_ly": 39.553,
+    "x_ly": 4.893,
+    "y_ly": 8.71,
+    "z_ly": 38.732,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to sol; Sol origin, +Z galactic north, +X galactic east."
   }
 }

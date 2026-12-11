@@ -22,7 +22,8 @@
     "bearing_offset_deg": 11,
     "galactic_coordinates": null,
     "source": "fan tribute (non-canon)",
-    "notes": "Wholly fictitious. Placed ~250 ly to the galactic north-east of Sol; everything here is canon:false (a non-Honorverse Easter egg)."
+    "notes": "Wholly fictitious. Placed ~250 ly to the galactic north-east of Sol; everything here is canon:false (a non-Honorverse Easter egg).",
+    "y_offset_ly": -1.29
   },
   "stars": [
     {
@@ -185,9 +186,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": 139.798,
-    "y_ly": 0.0,
-    "z_ly": 207.259,
+    "x_ly": 139.796,
+    "y_ly": -1.29,
+    "z_ly": 207.257,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to sol; Sol origin, +Z galactic north, +X galactic east."
   }
 }

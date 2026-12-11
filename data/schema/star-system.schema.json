@@ -90,6 +90,17 @@
         "bearing_nudge_deg": {
           "type": "number"
         },
+        "bearing_source": {
+          "enum": [
+            "fan-map",
+            "hand"
+          ],
+          "description": "Where bearing_offset_deg came from: `fan-map` = derived by `hvsim-data place` from data/placement/fan-map.json (refreshable); `hand` = chosen by an author (place never overwrites it). Absent = a legacy pick."
+        },
+        "y_offset_ly": {
+          "type": "number",
+          "description": "Out-of-plane height (ly, +Y) chosen once and frozen (Sprint 046). The frame keeps the canon distance to the reference: it caps the Y gap at half that distance and shortens the in-plane leg to sqrt(d^2 - dy^2). Absent -> a stable sha256-of-id draw (truncated normal, sd 35, +/-100)."
+        },
         "distance_from_earth_ly": {
           "type": "number"
         },

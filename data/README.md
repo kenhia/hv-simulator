@@ -16,19 +16,22 @@ data/
   ATTRIBUTION.md                      license + source citations (validated: every cited page listed)
   schema/                             strict JSON Schemas (draft 2020-12); unknown keys are errors
     star-system.schema.json  nation.schema.json  ship-registry.schema.json
-    wormhole.schema.json     hyperspace.schema.json
+    wormhole.schema.json     hyperspace.schema.json  fan-map.schema.json
   systems/<id>-system.json            one physical star system (stars, planets, stations)
   nations/<id>.json                   one political entity: name, transponder code,
                                       short_name + map color, territory (systems by id)
   ships/<nation-id>.json              that nation's ship classes and ships
   wormholes/wormhole-network.json     junctions + termini (links are derived from termini)
   hyperspace/hyperspace.json          bands, hyper limits, class defaults
+  placement/fan-map.json              positions digitised from a fan map: the soft
+                                      bearing guide `hvsim-data place` reads (the
+                                      map image itself is never committed)
 ```
 
 Adding a system touches its system file, its nation file (new nation only),
 `ATTRIBUTION.md`, and `docs/galaxy-changelog.md`; then `just compile-data`
 fills orbits and coordinates, validates and compiles in one step. The tooling
-is `tools/hvsim-data` (`hvsim-data validate | orbits | frame | compile | summary`).
+is `tools/hvsim-data` (`hvsim-data validate | orbits | place | frame | compile | summary`).
 
 ## Two layers: systems vs. nations
 

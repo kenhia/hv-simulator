@@ -1,4 +1,4 @@
--- Universe artifact — compiled SQLite schema (CONTRACT v0.7.0)
+-- Universe artifact — compiled SQLite schema (CONTRACT v0.8.0)
 -- This first line is the ONE place the contract version is written: the compiler
 -- reads it into schema_meta.version, and the engine refuses an artifact whose
 -- version differs from the one it was built against (tests pin the two together).
@@ -72,9 +72,9 @@ CREATE TABLE star_systems (
     star_nation_id  TEXT REFERENCES nations(id),
     canon           INTEGER NOT NULL DEFAULT 1,
     distance_ly     REAL,          -- from Sol, derived from the frame coords (canon = 0)
-    -- Fabricated galactic frame (Sol origin, +Z galactic north); canon = 0.
+    -- Fabricated galactic frame (Sol origin, +Z galactic north, +X galactic east); canon = 0.
     coord_x_ly      REAL,
-    coord_y_ly      REAL,
+    coord_y_ly      REAL,          -- out of plane (v0.8.0: populated, no longer always 0)
     coord_z_ly      REAL,
     coord_canon     INTEGER NOT NULL DEFAULT 0,
     is_binary       INTEGER NOT NULL DEFAULT 0,

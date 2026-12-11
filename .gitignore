@@ -44,3 +44,8 @@ htmlcov/
 # start-sprint local marker (never commit)
 .korg-sprint-proposal
 .sprint-defaults
+
+# Fan map (someone else's artwork): a local working reference for digitising
+# data/placement/fan-map-coordinates.json. NEVER commit it.
+data/placement/*.webp
+data/placement/*.png

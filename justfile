@@ -177,6 +177,12 @@ openapi:
 derive-orbits:
     cd tools/hvsim-data && uv run hvsim-data orbits --data ../../data
 
+# Choose bearing offsets (the fan map as a soft guide) and out-of-plane Y for systems
+# that have none (fill-only; `--refresh` re-derives map offsets). Commit the result.
+# `just place --suggest Asgard --reference manticore` prints a starting location.
+place *args:
+    cd tools/hvsim-data && uv run hvsim-data place --data ../../data {{args}}
+
 # Fabricate the galactic coordinate frame into data/ JSON. Commit the result.
 frame:
     cd tools/hvsim-data && uv run hvsim-data frame --data ../../data
@@ -223,9 +229,10 @@ artifact:
 golden: artifact
     cd engine && uv run golden-dump ../build/universe.db
 
-# Fill orbits + place systems (both write data/: commit the result), validate, and
+# Fill orbits, choose placement knobs + place systems (all write data/: commit the
+# result), validate, and
 # compile data/ JSON into the read-only SQLite universe artifact (build/universe.db).
 # Fails -- writing nothing -- on any schema, reference or uniqueness error.
-compile-data: derive-orbits frame
+compile-data: derive-orbits place frame
     cd tools/hvsim-data && uv run hvsim-data compile --data ../../data \
         --schema ../../contracts/universe-artifact/schema.sql --out ../../build/universe.db

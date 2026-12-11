@@ -32,7 +32,10 @@
     "distance_from_earth_ly": 500,
     "galactic_coordinates": null,
     "source": "HH2, HH3",
-    "notes": "~31 ly galactic north-east of Manticore and over 500 ly from Earth; ~two days' travel west of the Endicott System. Its position between Manticore and Haven made it strategically pivotal. 'distance_from_earth_ly' is the canon 'over five hundred' lower bound, not exact."
+    "notes": "~31 ly galactic north-east of Manticore and over 500 ly from Earth; ~two days' travel west of the Endicott System. Its position between Manticore and Haven made it strategically pivotal. 'distance_from_earth_ly' is the canon 'over five hundred' lower bound, not exact.",
+    "bearing_offset_deg": -22.5,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -4.07
   },
   "stars": [
     {
@@ -433,9 +436,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -120.541,
-    "y_ly": 0.0,
-    "z_ly": 512.028,
+    "x_ly": 70.036,
+    "y_ly": -4.07,
+    "z_ly": 521.907,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to manticore; Sol origin, +Z galactic north, +X galactic east."
   }
 }
