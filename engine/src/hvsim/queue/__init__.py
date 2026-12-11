@@ -38,15 +38,15 @@ single-wormhole routes that exist today.
 
 from __future__ import annotations
 
-import hashlib
 import math
-import random
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
+from hvsim.rng import WORLD_SEED, Stream
+
 # The one global source of "randomness". Same (seed, junction, ship) -> same draw,
 # always; combined with the per-junction knob it is the only entropy in the fold.
-SIM_SEED = 0x484F4E52  # "HONR"
+SIM_SEED = WORLD_SEED  # "HONR" (spec §4)
 
 # Typical phantom-ship displacement (tons): a lognormal around a freighter. Mass
 # only bites tau above ~1e7 t, so for normal traffic interval == buffer; the draw
@@ -68,35 +68,30 @@ def interval(mass_tons: float, coeff_a: float, coeff_b: float, buffer_s: float) 
     return max(tau(mass_tons, coeff_a, coeff_b), buffer_s)
 
 
-def _seed_int(seed: int, junction_id: str, ship_key: str) -> int:
-    """A process-stable integer seed (Python's ``hash`` is salted, so use SHA)."""
-    raw = f"{seed}|{junction_id}|{ship_key}".encode()
-    return int.from_bytes(hashlib.sha256(raw).digest()[:8], "big")
+def phantom_stream(junction_id: str, ship_key: str) -> str:
+    """The §4 stream name for the phantom a ship finds ahead at a junction.
 
-
-def _poisson(rng: random.Random, mean: float) -> int:
-    """Knuth's algorithm — a Poisson draw with the given mean (small means)."""
-    if mean <= 0.0:
-        return 0
-    target = math.exp(-mean)
-    k, p = 0, 1.0
-    while True:
-        p *= rng.random()
-        if p <= target:
-            return k
-        k += 1
+    Spec §6.6 gives phantom traffic to a junction-owned stream
+    (``junction:<id>``) in the event-model engine. This Python engine still draws
+    a per-ship background (v1 model), so it keys a sub-stream of the junction's
+    by the arriving ship; the generator itself is §4 exactly.
+    """
+    return f"junction:{junction_id}/ship:{ship_key}"
 
 
 def phantom_masses(seed: int, junction_id: str, ship_key: str, mean_depth: float) -> list[float]:
     """The phantom ships a ship finds ahead on arrival: count ~ Poisson(mean), masses drawn.
 
-    A pure function of ``(seed, junction, ship_key)`` — reproducible, never a
-    constant. ``mean_depth`` is the junction's ``traffic_intensity`` knob.
+    A pure function of ``(seed, junction, ship_key)`` over the portable §4
+    generator (``hvsim.rng``) — reproducible in any language. ``mean_depth`` is
+    the junction's ``traffic_intensity`` knob. Poisson is Knuth's (one uniform per
+    factor); each mass is lognormal via one §4 normal (two draws).
     """
-    rng = random.Random(_seed_int(seed, junction_id, ship_key))
-    count = _poisson(rng, mean_depth)
+    rng = Stream(phantom_stream(junction_id, ship_key), world_seed=seed)
+    count = rng.poisson(mean_depth)
     return [
-        _PHANTOM_MASS_MEDIAN_T * math.exp(rng.gauss(0.0, _PHANTOM_MASS_SIGMA)) for _ in range(count)
+        _PHANTOM_MASS_MEDIAN_T * math.exp(rng.normal(0.0, _PHANTOM_MASS_SIGMA))
+        for _ in range(count)
     ]
 
 

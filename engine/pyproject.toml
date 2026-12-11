@@ -16,12 +16,14 @@ dependencies = [
 where-is = "hvsim.ephemeris.cli:main"
 demo-route = "hvsim.route.cli:main"
 queue-demo = "hvsim.queue.cli:main"
+golden-dump = "hvsim.golden:main"
 
 [dependency-groups]
 dev = [
     "httpx>=0.28.1",
     "pytest>=8.0",
     "ruff>=0.6",
+    "ty>=1.4.0",
 ]
 
 [build-system]

@@ -114,6 +114,7 @@ queue-board junction="manticore-junction" at="":
 
 # Run the validation gate: engine (tests + lint + format), the tools, and the UI.
 check:
+    just artifact
     cd engine && uv run pytest
     cd engine && uv run ruff check .
     cd engine && uv run ruff format --check .
@@ -181,6 +182,17 @@ plan ship="hms-nike-bc-562" fromsys="sol" frombody="earth" tosys="yeltsins-star"
     cd tools/nav-planner && uv run nav-plan --db ../../build/universe.db \
         --ship {{ship}} --from-system {{fromsys}} --from-body {{frombody}} \
         --to-system {{tosys}} --to-body {{tobody}}
+
+# Compile data/ into build/universe.db without touching data/ (the gate's build; the
+# golden-state test runs against it). Use compile-data to also fill orbits/frame.
+artifact:
+    cd tools/hvsim-data && uv run hvsim-data compile --data ../../data \
+        --schema ../../contracts/universe-artifact/schema.sql --out ../../build/universe.db
+
+# Regenerate the golden-state parity file (engine/tests/golden/parity.json) from the
+# compiled artifact. Review the diff: it is every engine output that changed.
+golden: artifact
+    cd engine && uv run golden-dump ../build/universe.db
 
 # Fill orbits + place systems (both write data/: commit the result), validate, and
 # compile data/ JSON into the read-only SQLite universe artifact (build/universe.db).
