@@ -1,0 +1,90 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "ship_registry",
+  "nation_id": "silesia",
+  "retrieved": "2026-06-13",
+  "classes": [
+    {
+      "id": "starhauler",
+      "name": "Starhauler class",
+      "code": 1,
+      "ship_type": "freighter",
+      "hull_classification": null,
+      "navy": null,
+      "operator": "Silesian Confederacy merchant marine",
+      "date_introduced_pd": null,
+      "preceded_by": null,
+      "succeeded_by": "masquerade",
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Companion"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Starhauler_class",
+      "retrieved": "2026-06-14",
+      "dimensions": {
+        "canon": true,
+        "source": "Companion",
+        "mass_tons": 1927000,
+        "length_m": 767,
+        "beam_m": 128,
+        "draught_m": 119,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Companion",
+        "normal_g": 172,
+        "max_g": 215,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Single unlabeled canon figure 215 G, read as the MAXIMUM (civilian freighters run far below warship accels); normal_g = 172 derived as 0.8 x max."
+      },
+      "crew": {
+        "canon": true,
+        "source": "Companion",
+        "total": null,
+        "range": "23-35",
+        "derived": [],
+        "notes": "Crew 23-35 (minimal merchant complement)."
+      },
+      "cargo_tons": 1799750,
+      "power": {
+        "canon": true,
+        "source": "Companion",
+        "summary": "1 Burke-11 Micro-Core fusion reactor",
+        "derived": []
+      },
+      "electronics": {
+        "canon": true,
+        "source": "Companion",
+        "summary": "Stevenson GravDTC gravitic detection array",
+        "derived": []
+      },
+      "auxiliary_craft": {
+        "canon": true,
+        "source": "Companion",
+        "summary": "1 passenger shuttle; 8 cargo loaders/utility craft; 2 heavy cargo shuttles",
+        "derived": []
+      },
+      "lore": "A common Silesian Confederacy bulk freighter (cargo ~1.8 Mt), succeeded by the Masquerade class. A well-known Q-ship 'Missile Platform' conversion exists — fitting 24 missile launchers, 8 rapid-fire laser clusters, and military sensors into the hull at the cost of cargo — making it a favourite armed-merchant disguise."
+    }
+  ],
+  "ships": [
+    {
+      "id": "cms-starhauler",
+      "name": "CMS Starhauler",
+      "prefix": "CMS",
+      "hull_number": null,
+      "class_id": "starhauler",
+      "hull_code": 1,
+      "navy": null,
+      "role": "lead ship",
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Companion"
+    }
+  ]
+}

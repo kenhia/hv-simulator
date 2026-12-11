@@ -1,0 +1,124 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "ship_registry",
+  "nation_id": "all-the-vibes",
+  "retrieved": "2026-06-13",
+  "classes": [
+    {
+      "id": "starterkit",
+      "name": "StarterKit class",
+      "code": 1,
+      "ship_type": "personal transport",
+      "hull_classification": "PT",
+      "navy": null,
+      "operator": "All-The-Vibes",
+      "date_introduced_pd": null,
+      "preceded_by": null,
+      "succeeded_by": null,
+      "also_known_as": [
+        "the weekend-hackathon starship"
+      ],
+      "canon": false,
+      "sources": [
+        "fan tribute (non-canon)"
+      ],
+      "wiki_page": null,
+      "retrieved": "2026-06-18",
+      "dimensions": {
+        "canon": false,
+        "source": "fan tribute (non-canon)",
+        "mass_tons": 1200,
+        "length_m": 64,
+        "beam_m": 12,
+        "draught_m": 10,
+        "derived": [],
+        "notes": "A tiny experimental personal transport — barely more than an impeller wedge, a couch, and a coffee machine."
+      },
+      "acceleration": {
+        "canon": false,
+        "source": "fan tribute (non-canon)",
+        "normal_g": 741.6,
+        "max_g": 927.0,
+        "derived": [],
+        "notes": "Wildly over-powered for its mass: 927 G max (~741.6 G sustained at 80%). Use max_g (927) for the sim."
+      },
+      "crew": {
+        "canon": false,
+        "source": "fan tribute (non-canon)",
+        "total": 2,
+        "derived": [],
+        "notes": "A pilot and a rubber duck."
+      },
+      "hyper": {
+        "canon": false,
+        "source": "fan tribute (non-canon)",
+        "max_band": 8,
+        "real_cruise_velocity_c": 0.6,
+        "notes": "Experimentally rated to translate up to the Theta band (8) — apparent = 5000 x 0.6c. Reckless, but it ships."
+      },
+      "lore": "A highly experimental light personal transport from the All-The-Vibes community: 927 G and Theta-band-capable in a 1,200-ton hull. Officially a prototype; unofficially, it absolutely rips. Hulls: ATV Phoenix, ATV TokenMasterX, ATV PaperBoard."
+    }
+  ],
+  "ships": [
+    {
+      "id": "atv-phoenix",
+      "name": "ATV Phoenix",
+      "prefix": "ATV",
+      "hull_number": null,
+      "class_id": "starterkit",
+      "hull_code": 1,
+      "navy": null,
+      "role": "flagship of the vibes",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "fan tribute (non-canon)",
+      "lore": "Lead StarterKit hull — rebuilt from the ashes of three previous prototypes, hence the name."
+    },
+    {
+      "id": "atv-tokenmasterx",
+      "name": "ATV TokenMasterX",
+      "prefix": "ATV",
+      "hull_number": null,
+      "class_id": "starterkit",
+      "hull_code": 2,
+      "navy": null,
+      "role": "long-context courier",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "fan tribute (non-canon)",
+      "lore": "Optimised for very long hauls; never drops a token."
+    },
+    {
+      "id": "atv-paperboard",
+      "name": "ATV PaperBoard",
+      "prefix": "ATV",
+      "hull_number": null,
+      "class_id": "starterkit",
+      "hull_code": 3,
+      "navy": null,
+      "role": "rapid prototyping shuttle",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "fan tribute (non-canon)",
+      "lore": "Held together by sketches and good intentions; somehow flies."
+    },
+    {
+      "id": "atv-singularity",
+      "name": "ATV Singularity",
+      "prefix": "ATV",
+      "hull_number": null,
+      "class_id": "starterkit",
+      "hull_code": 4,
+      "navy": null,
+      "role": "personal transport",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "community request (GH #37)",
+      "lore": "Added by community request — GH issue #37, submitted by @shyamsridhar123. Commanded by Captain Shyam. The point past which the vibes become unstoppable."
+    }
+  ]
+}

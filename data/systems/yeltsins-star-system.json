@@ -163,6 +163,11 @@
       "diameter_km": 12484,
       "lore": "Capital world of the Protectorate of Grayson, settled in 988 PD by the Church of Humanity Unchained under Reverend Austin Grayson (originally 'Zion', later 'Grayson's World'). Blue-green from heavy chlorophyll; soil and dust laden with heavy metals (arsenic, cadmium) toxic to humans, forcing filtration masks, orbital/dome farms, and historically stunted lifespans until the Manticoran alliance brought modern medicine. Capital: Austin City. Continents include Idaho and New Covenant. Hosts 42 transplanted Sphinxian treecats.",
       "moons": [],
+      "orbit_anchor": {
+        "canon": true,
+        "a_lmin": 13.5,
+        "notes": "Canon: Grayson orbits ~13.5 light-minutes from Yeltsin's Star."
+      },
       "orbit": {
         "canon": false,
         "determined": true,

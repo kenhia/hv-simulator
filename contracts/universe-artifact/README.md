@@ -1,8 +1,11 @@
-# Universe artifact — contract v0.5.0
+# Universe artifact
+
+The contract version lives in exactly one place: the first line of
+[`schema.sql`](schema.sql).
 
 The **compiled, read-only SQLite** the engine loads to know the galaxy. It is the
 seam between the data side (authored JSON in `data/`) and the engine: the
-**universe-compiler** (Phase 2a) reads the JSON, validates it, resolves foreign
+**`hvsim-data compile`** (`tools/hvsim-data`) reads the JSON, validates it, resolves foreign
 keys, namespaces ids, and writes a database matching [`schema.sql`](schema.sql).
 The engine never reads loose JSON.
 
@@ -45,5 +48,7 @@ the tools, the engine, and a possible future Rust engine independent.
 ## Validation
 
 `just contracts` (root) builds an empty database from `schema.sql` in memory to
-prove the DDL is valid, and lints the engine OpenAPI. The compiler that populates
-it from `data/` arrives in Phase 2a.
+prove the DDL is valid, and lints the engine OpenAPI. `just compile-data`
+populates it from `data/`, refusing to write anything if `hvsim-data validate`
+finds an error; the engine refuses to start on an artifact whose
+`schema_meta.version` is not the one it was built for.

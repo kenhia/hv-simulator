@@ -2,74 +2,254 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hvsim.local/schema/hyperspace.schema.json",
   "title": "Honorverse Hyperspace Model",
-  "description": "First-cut schema (v0.1.0) for the hyperspace travel model: the discrete hyper bands (with apparent-velocity multipliers), translation mechanics, and the hyper-limit table by spectral class. Gravity waves, the Tellerman/grav-wave 'sail' riding, and dimensional shear are deliberately deferred. Canon values are flagged canon:true; interpolated/invented values (e.g. the Eta band speed) are canon:false with a documented method.",
+  "description": "Weber's hyper-band chart, the hyper-limit-by-spectral-class table and the class defaults the compiler applies (data/hyperspace/hyperspace.json). Strict where the compiler reads; translation and normal_space are reference text.",
   "type": "object",
-  "required": ["schema_version", "kind"],
+  "required": [
+    "schema_version",
+    "kind",
+    "apparent_velocity_model",
+    "bands",
+    "hyper_limit",
+    "class_defaults"
+  ],
   "properties": {
-    "schema_version": {"type": "string"},
-    "kind": {"const": "hyperspace_model"},
-    "retrieved": {"type": "string"},
-    "bands": {"type": "array", "items": {"$ref": "#/$defs/band"}},
-    "translation": {"type": "object"},
-    "normal_space": {"type": "object"},
-    "hyper_limit": {"$ref": "#/$defs/hyperLimit"}
-  },
-  "$defs": {
-    "canonFlag": {"type": "boolean", "description": "true = established in canon; false = interpolated/invented by us."},
-    "band": {
-      "type": "object",
-      "required": ["order", "name", "canon"],
-      "properties": {
-        "order": {"type": "integer", "description": "1 = Alpha (lowest), ascending."},
-        "name": {"type": "string"},
-        "greek": {"type": "string"},
-        "canon": {"$ref": "#/$defs/canonFlag", "description": "Whether the band's existence is canon (all listed bands are)."},
-        "entry_velocity_limit_c": {"type": ["number", "null"], "description": "Max real velocity (in c) at which a ship may translate INTO this band (Alpha = 0.3c; exceeding is fatal)."},
-        "apparent_velocity_c": {
-          "type": "object",
-          "description": "Apparent velocity (multiple of c relative to n-space). 'nominal_c' is the model value the flight planner uses; 'canon_datapoints' are verbatim canon examples (note their real-velocity context).",
-          "properties": {
-            "nominal_c": {"type": ["number", "null"]},
-            "nominal_canon": {"$ref": "#/$defs/canonFlag"},
-            "method": {"type": "string"},
-            "canon_datapoints": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "real_velocity_c": {"type": ["number", "null"]},
-                  "apparent_velocity_c": {"type": ["number", "null"]},
-                  "source": {"type": "string"},
-                  "note": {"type": "string"}
-                }
-              }
-            }
-          }
-        },
-        "typical_users": {"type": "string"},
-        "danger": {"type": "string"},
-        "source": {"type": "string"},
-        "notes": {"type": "string"}
+    "schema_version": {
+      "type": "string"
+    },
+    "kind": {
+      "const": "hyperspace_model"
+    },
+    "retrieved": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string"
       }
     },
-    "hyperLimit": {
+    "wiki_pages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^https?://"
+      }
+    },
+    "_scope_note": {
+      "type": "string"
+    },
+    "apparent_velocity_model": {
       "type": "object",
-      "description": "The radius (light-minutes) around a star inside which hyper translation is fatal. A function of mass / spectral class. Ships must be BEYOND this to translate in or out.",
-      "required": ["canon", "unit", "by_spectral_class"],
+      "required": [
+        "reference_real_velocity_c"
+      ],
       "properties": {
-        "canon": {"$ref": "#/$defs/canonFlag"},
-        "unit": {"const": "light-minutes"},
-        "varies_with": {"type": "string"},
-        "source": {"type": "string"},
+        "canon": {
+          "type": "boolean"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "reference_real_velocity_c": {
+          "type": "object",
+          "required": [
+            "warship",
+            "merchant"
+          ],
+          "properties": {
+            "warship": {
+              "type": "number"
+            },
+            "merchant": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": false
+        },
+        "non_crash_translation_velocity_c": {
+          "type": "number"
+        },
+        "alpha_entry_max_velocity_c": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string"
+        },
+        "copyright": {
+          "type": "string"
+        },
+        "validation": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "bands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "order",
+          "name",
+          "canon"
+        ],
+        "properties": {
+          "order": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "greek": {
+            "type": "string"
+          },
+          "entry_velocity_limit_c": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "velocity_multiplier": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "multiplier_canon": {
+            "type": "boolean"
+          },
+          "translation_bleed_off_pct": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "bleed_off_canon": {
+            "type": "boolean"
+          },
+          "unattainable": {
+            "type": "boolean"
+          },
+          "canon": {
+            "type": "boolean"
+          },
+          "danger": {
+            "type": "string"
+          },
+          "typical_users": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "canon_datapoints": {
+            "type": "array"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "translation": {
+      "type": "object"
+    },
+    "normal_space": {
+      "type": "object"
+    },
+    "hyper_limit": {
+      "type": "object",
+      "required": [
+        "by_spectral_class"
+      ],
+      "properties": {
+        "canon": {
+          "type": "boolean"
+        },
+        "unit": {
+          "const": "light-minutes"
+        },
+        "varies_with": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
         "by_spectral_class": {
           "type": "object",
-          "description": "Spectral class -> hyper limit in light-minutes (canon table).",
-          "additionalProperties": {"type": "number"}
+          "additionalProperties": {
+            "type": "number"
+          }
         },
-        "anomalies": {"type": "array", "items": {"type": "string"}},
-        "interpolation_note": {"type": "string"},
-        "applied_examples": {"type": "object", "description": "Built-system stars mapped to their looked-up hyper limit (convenience; the lookup itself is canon-exact)."}
-      }
+        "notes": {
+          "type": "string"
+        },
+        "interpolation_note": {
+          "type": "string"
+        },
+        "applied_examples": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "class_defaults": {
+      "type": "object",
+      "required": [
+        "max_band"
+      ],
+      "properties": {
+        "canon": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "max_band": {
+          "type": "object",
+          "required": [
+            "warship",
+            "merchant",
+            "liner"
+          ],
+          "properties": {
+            "warship": {
+              "type": "integer"
+            },
+            "merchant": {
+              "type": "integer"
+            },
+            "liner": {
+              "type": "integer"
+            },
+            "warship_by_hull_prefix": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer"
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "canon": {
+      "type": "boolean",
+      "description": "true = established in canon; false = derived or fabricated by us."
     }
   }
 }

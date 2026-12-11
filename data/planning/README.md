@@ -1,5 +1,10 @@
 # Planning — Honorverse-Data
 
+> **Historical (June 2026).** These notes planned the dataset before it was wired
+> into the simulator. They are kept for their reasoning, not as current state:
+> what exists now is in `docs/galaxy-changelog.md`, how to grow it is the
+> `expand-galaxy` skill, and the file layout is in `data/README.md`.
+
 Decision and roadmap notes for the **data** project (distinct from the
 `hv-simulator` repo's own `sprints/planning/` folder, which plans the *engine*). This
 folder answers "what do we still need, and in what order" so the dataset stays

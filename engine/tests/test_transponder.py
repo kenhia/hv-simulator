@@ -7,7 +7,7 @@ import sqlite3
 
 import pytest
 
-from hvsim.universe import Universe, format_transponder, parse_transponder
+from hvsim.universe import CONTRACT_VERSION, Universe, format_transponder, parse_transponder
 
 DDL = pathlib.Path(__file__).resolve().parents[2] / "contracts" / "universe-artifact" / "schema.sql"
 
@@ -17,7 +17,7 @@ def u(tmp_path) -> Universe:
     db = tmp_path / "u.db"
     con = sqlite3.connect(db)
     con.executescript(DDL.read_text())
-    con.execute("INSERT INTO schema_meta (version) VALUES ('test')")
+    con.execute("INSERT INTO schema_meta (version) VALUES (?)", (CONTRACT_VERSION,))
     con.execute("INSERT INTO nations (id,name,code,canon) VALUES ('manticore','Manticore',347,1)")
     con.execute(
         "INSERT INTO ship_classes (id,name,affiliation_nation_id,max_g,max_hyper_band,"

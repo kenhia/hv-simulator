@@ -128,7 +128,7 @@
       "name": "Alpha Station",
       "type": "naval_station",
       "parent_star": "new-berlin-a",
-      "rides_on_body": "potsdam",
+      "rides_on": "potsdam",
       "canon": true,
       "source": "HH5",
       "lore": "The Imperial Andermani Navy's primary naval base, in orbit of Potsdam.",

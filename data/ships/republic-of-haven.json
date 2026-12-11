@@ -1,0 +1,287 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "ship_registry",
+  "nation_id": "republic-of-haven",
+  "retrieved": "2026-06-13",
+  "classes": [
+    {
+      "id": "sultan",
+      "name": "Sultan class",
+      "code": 1,
+      "ship_type": "battlecruiser",
+      "hull_classification": "BC",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "date_introduced_pd": "mid-19th Century PD",
+      "preceded_by": "tiger",
+      "succeeded_by": "warlord",
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH2",
+        "HH6",
+        "HH7",
+        "Companion"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Sultan_class",
+      "retrieved": "2026-06-13",
+      "dimensions": {
+        "canon": true,
+        "source": "Companion",
+        "mass_tons": 859250,
+        "length_m": 707,
+        "beam_m": 90,
+        "draught_m": 80,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Companion",
+        "normal_g": 391.4,
+        "max_g": 489.2,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon lists a single unlabeled figure, 489.2 G, read as the MAXIMUM (consistent with its successor Warlord's max of 487.4 G; reading it as normal would imply an implausibly high ~611 G max for an older ship). normal_g = 391.4 derived as 0.8 × max (fabricated, hence in 'derived'). Use max_g (489.2) for the sim."
+      },
+      "crew": {
+        "canon": true,
+        "source": "Companion",
+        "total": 2195,
+        "officers": 190,
+        "enlisted": 1705,
+        "marines": 300,
+        "derived": []
+      },
+      "armament": {
+        "canon": true,
+        "source": "Companion, HH6",
+        "summary": "46 LMF-5(d) missile tubes, 4 L/130 capital lasers, 12 L/118 anti-ship lasers, 12 G/125 grasers, 40 LMC-8(g) CM tubes, 36 P/18x6 anti-missile lasers, tractor beam",
+        "by_arc": {
+          "broadside": {
+            "M": 20
+          },
+          "chase": {
+            "M": 3
+          }
+        },
+        "inventory": [
+          "46 LMF-5(d) missile tubes",
+          "4 L/130 capital-ship lasers",
+          "12 L/118 anti-ship lasers",
+          "12 G/125 grasers",
+          "40 LMC-8(g) CM tubes",
+          "36 P/18x6 anti-missile lasers"
+        ],
+        "derived": [],
+        "notes": "Canon: 20 missile launchers per broadside, 3 in chase (HH6). Twice the armament and five times the ammunition of a Manticoran Star Knight-class heavy cruiser (HH2)."
+      },
+      "magazines": {
+        "canon": true,
+        "source": "Companion",
+        "items": [
+          "1,528 F17 impeller-drive missiles",
+          "3,640 C2 countermissiles",
+          "10 LAD-15 tethered ECM decoys"
+        ],
+        "derived": []
+      },
+      "power": {
+        "canon": true,
+        "source": "Companion",
+        "summary": "3 × RF/8 Tricastin 2 fusion reactors",
+        "derived": []
+      },
+      "electronics": {
+        "canon": true,
+        "source": "Companion",
+        "summary": "AG-15 gravitic array; AR-18(a) radar; AL-13 lidar; SLC-19(a) 22×12-channel DCS; ARBB-23 ECM",
+        "derived": []
+      },
+      "auxiliary_craft": {
+        "canon": true,
+        "source": "Companion",
+        "summary": "Ouragan-class (D.435) pinnaces; Mercure-class (DB.100) cutters",
+        "derived": []
+      },
+      "lore": "The People's Navy's frontline battlecruiser from the mid-19th to early 20th Century PD, ~10% larger than the preceding Tiger class. Markedly heavier than a contemporary Manticoran heavy cruiser. Superseded by the Warlord class during the First Havenite-Manticoran War."
+    },
+    {
+      "id": "warlord",
+      "name": "Warlord class",
+      "code": 2,
+      "ship_type": "battlecruiser",
+      "hull_classification": "BC",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "date_introduced_pd": "early 20th Century PD",
+      "preceded_by": "sultan",
+      "succeeded_by": "warrior-haven",
+      "also_known_as": [
+        "Convert class (5 hulls captured into the GSN Protector's Own)"
+      ],
+      "canon": true,
+      "sources": [
+        "HH7",
+        "CS2",
+        "Companion"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Warlord_class",
+      "retrieved": "2026-06-13",
+      "dimensions": {
+        "canon": true,
+        "source": "Companion",
+        "mass_tons": 918750,
+        "length_m": 723,
+        "beam_m": 92,
+        "draught_m": 82,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Companion",
+        "normal_g": 389.9,
+        "max_g": 487.4,
+        "derived": [],
+        "notes": "Infobox '389.9 G (487.4 G max.)' — primary normal, paren max. Ratio 80%. Use max_g (487.4) for the sim."
+      },
+      "crew": {
+        "canon": true,
+        "source": "HH7",
+        "total": 2200,
+        "marines": 300,
+        "derived": []
+      },
+      "armament": {
+        "canon": true,
+        "source": "Companion",
+        "summary": "64 missile tubes, 12 lasers, 16 grasers, 44 CM tubes, 36 PD clusters",
+        "by_arc": {
+          "broadside": {
+            "M": 26,
+            "L": 6,
+            "G": 6,
+            "CM": 16,
+            "PD": 12
+          },
+          "chase": {
+            "M": 6,
+            "G": 2,
+            "CM": 6,
+            "PD": 6
+          }
+        },
+        "derived": [],
+        "notes": "Variant PNS Tepes traded 3 grasers and 1 missile tube per broadside for extra boat bays and a double Marine complement (600)."
+      },
+      "lore": "A People's Navy battlecruiser introduced during the First Havenite-Manticoran War — a big ship for its type (larger than a Reliant), following the Mars-class trend, and among the first Havenite designs to benefit from Solarian League technology transfers. Counterpart to the Mars-class CA. Five hulls captured by Honor Harrington at Cerberus (1913 PD) became the GSN's Convert class in the Protector's Own. Later Warlord B and Warlord C variants served State Security forces and the People's Navy in Exile."
+    }
+  ],
+  "ships": [
+    {
+      "id": "pns-sultan",
+      "name": "PNS Sultan",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "sultan",
+      "hull_code": 3,
+      "navy": "People's Navy",
+      "role": "lead ship",
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Companion"
+    },
+    {
+      "id": "pns-rash-al-din",
+      "name": "PNS Rash al-Din",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "sultan",
+      "hull_code": 1,
+      "navy": "People's Navy",
+      "role": "flagship",
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Companion",
+      "lore": "Rear Admiral Tourville's flagship."
+    },
+    {
+      "id": "pns-saladin",
+      "name": "PNS Saladin",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "sultan",
+      "hull_code": 2,
+      "navy": "People's Navy",
+      "role": null,
+      "status": "destroyed",
+      "fate_pd": 1903,
+      "renamed_to": "MNS Thunder of God",
+      "canon": true,
+      "source": "HH2, Companion",
+      "lore": "Covertly transferred to Masada as the flagship MNS Thunder of God for the 1903 PD invasion of Yeltsin's Star; destroyed at the Second Battle of Yeltsin's Star. Ties to systems/endicott-system.json (Masada).",
+      "notes": "A Havenite hull operated under Masadan colors — affiliation reflects its build navy; see renamed_to and lore for the Masadan service."
+    },
+    {
+      "id": "pns-tepes",
+      "name": "PNS Tepes",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "warlord",
+      "hull_code": 1,
+      "navy": "State Security Naval Forces",
+      "role": null,
+      "status": "destroyed",
+      "fate_pd": 1913,
+      "canon": true,
+      "source": "HH7, HH8",
+      "lore": "A modified Warlord (extra boat bays, 600-Marine capacity) operated by State Security. Transported the captured Honor Harrington to the Cerberus System (Hades); destroyed in 1913 PD during her escape.",
+      "notes": "Ties to systems — Cerberus/Hades not yet built as a system file."
+    },
+    {
+      "id": "pns-barbarossa",
+      "name": "PNS Barbarossa",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "sultan",
+      "hull_code": 4,
+      "navy": "People's Navy",
+      "role": "battlecruiser",
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Companion",
+      "lore": "A Sultan-class battlecruiser of the People's Navy (the class's conqueror-themed naming: Barbarossa, Mehmed, Murad)."
+    },
+    {
+      "id": "pns-mehmed",
+      "name": "PNS Mehmed",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "sultan",
+      "hull_code": 5,
+      "navy": "People's Navy",
+      "role": "battlecruiser",
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Companion",
+      "lore": "A Sultan-class battlecruiser of the People's Navy."
+    },
+    {
+      "id": "pns-murad",
+      "name": "PNS Murad",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "sultan",
+      "hull_code": 6,
+      "navy": "People's Navy",
+      "role": "battlecruiser",
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Companion",
+      "lore": "A Sultan-class battlecruiser of the People's Navy."
+    }
+  ]
+}

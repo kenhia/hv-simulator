@@ -11,16 +11,24 @@ Primary source: the David Weber novels. Secondary source: the
 ## Layout
 
 ```
-Honorverse-Data/
+data/
   README.md
-  ATTRIBUTION.md                       license + source citations
-  schema/
-    star-system.schema.json            JSON Schema (draft 2020-12) for system files
-  systems/
-    manticore-system.json              the physical star system (stars, planets, stations)
-  nations/
-    star-kingdom-of-manticore.json     the political entity (references systems by id)
+  ATTRIBUTION.md                      license + source citations (validated: every cited page listed)
+  schema/                             strict JSON Schemas (draft 2020-12); unknown keys are errors
+    star-system.schema.json  nation.schema.json  ship-registry.schema.json
+    wormhole.schema.json     hyperspace.schema.json
+  systems/<id>-system.json            one physical star system (stars, planets, stations)
+  nations/<id>.json                   one political entity: name, transponder code,
+                                      short_name + map color, territory (systems by id)
+  ships/<nation-id>.json              that nation's ship classes and ships
+  wormholes/wormhole-network.json     junctions + termini (links are derived from termini)
+  hyperspace/hyperspace.json          bands, hyper limits, class defaults
 ```
+
+Adding a system touches its system file, its nation file (new nation only),
+`ATTRIBUTION.md`, and `docs/galaxy-changelog.md`; then `just compile-data`
+fills orbits and coordinates, validates and compiles in one step. The tooling
+is `tools/hvsim-data` (`hvsim-data validate | orbits | frame | compile | summary`).
 
 ## Two layers: systems vs. nations
 
@@ -98,22 +106,24 @@ specific numbers would be replaced with our own interpolated model.
 
 ## Transponder codes
 
-[`transponder-codes.json`](transponder-codes.json) holds the **stable** integer
-codes behind each ship's transponder (`nation.class.hull`, + an engine-only
-`modified` bit). **Never renumber an assigned code** — transponders are
+A ship's transponder is `nation.class.hull` (+ an engine-only `modified` bit), and
+each of the three codes lives on the record it identifies: the nation's `code` in
+`nations/<id>.json`, the class's `code` and each ship's `hull_code` in
+`ships/<nation-id>.json`. **Never renumber an assigned code**: transponders are
 identities; new entities take a new, unused code. Nation codes are deliberately
 **non-sequential**: `0` unaffiliated, `1` Sol (Solarian League), `2` Beowulf
 (reserved for the Republic of Beowulf), all others a hand-picked random-ish value
-in `[42, 999]`. Class codes are unique within a nation; **hull codes are authored
-per ship** in `ships/ships.json` (unique within class, so the `nation.class.hull`
-triple is unique). `just validate-data` (in `just check`) enforces that. (False-flag
-/ spoofing is a wartime feature — deferred.)
+in `[42, 999]`. Class codes are unique within a nation; hull codes are unique
+within a class, so the triple is unique. `just validate-data` (in `just check`)
+enforces all three. (False-flag / spoofing is a wartime feature — deferred.)
 
 ## Units & conventions
 
 - Stellar masses in **solar masses** (`mass_solar`).
 - Binary separations in **light-minutes** (`_lmin`); 1 lm = 1.798754748e10 m.
-- System distance from Sol in **light-years** (`distance_ly`).
+- Interstellar distances in **light-years**. `location.distance_ly` is from the
+  system's `reference` system; the artifact's `distance_ly` is from Sol, derived
+  from the frame coordinates.
 - Orbital elements named to match the hvsim ephemeris (`a_au`, `e`, `i_deg`,
   `L_deg`, `long_peri_deg`, `long_node_deg`, `period_days`).
 - Dates in **PD** (Post Diaspora) years, as in canon. "T-year" = standard
@@ -132,12 +142,7 @@ system file captures the data that extension will need.
 
 ## Status
 
-First cut — generated 2026-06-13 from the two wiki pages above. Open to schema
-revision. Known follow-ups:
-
-- Decide loader format (JSON as-is, or convert to YAML for hand-editing comfort).
-- Confirm parent bodies for HMSS Vulcan / Weyland against the primary novels.
-- Derive first-pass orbital elements (non-canon) so the sim can actually place
-  Manticore's bodies.
-- Build out referenced systems (Hancock, Basilisk, Trevor's Star, Junction
-  termini destinations).
+Integrated into the simulator: `just compile-data` turns this directory into the
+read-only SQLite universe artifact (`contracts/universe-artifact/schema.sql`).
+What was added when is in [`docs/galaxy-changelog.md`](../docs/galaxy-changelog.md);
+the early planning notes in [`planning/`](planning/) are historical.

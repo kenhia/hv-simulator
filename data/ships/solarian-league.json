@@ -1,0 +1,180 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "ship_registry",
+  "nation_id": "solarian-league",
+  "retrieved": "2026-06-13",
+  "classes": [
+    {
+      "id": "dromedary",
+      "name": "Dromedary class",
+      "code": 1,
+      "ship_type": "freighter",
+      "hull_classification": null,
+      "navy": null,
+      "operator": "Solarian League merchant marine",
+      "date_introduced_pd": "~1770",
+      "preceded_by": null,
+      "succeeded_by": null,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Companion"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Dromedary_class",
+      "retrieved": "2026-06-14",
+      "dimensions": {
+        "canon": true,
+        "source": "Companion",
+        "mass_tons": 4000000,
+        "length_m": null,
+        "beam_m": null,
+        "draught_m": null,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Companion",
+        "normal_g": 168,
+        "max_g": 210,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Single unlabeled canon figure 210 G, read as the MAXIMUM; normal_g = 168 derived as 0.8 x max."
+      },
+      "crew": {
+        "canon": true,
+        "source": "Companion",
+        "total": 42,
+        "derived": []
+      },
+      "lore": "A large Solarian League freighter design in service since ~1770 PD — a representative big-hull bulk carrier (4 Mt)."
+    },
+    {
+      "id": "nevada",
+      "name": "Nevada class",
+      "code": 2,
+      "ship_type": "battlecruiser",
+      "hull_classification": "BC",
+      "navy": "Solarian League Navy",
+      "date_introduced_pd": 1920,
+      "preceded_by": "indefatigable",
+      "succeeded_by": null,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "SI1",
+        "SI2"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Nevada_class",
+      "retrieved": "2026-06-15",
+      "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+      "dimensions": {
+        "canon": true,
+        "source": "SI infobox",
+        "mass_tons": 911250,
+        "length_m": 721,
+        "beam_m": 92,
+        "draught_m": 81,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "SI infobox",
+        "normal_g": 390.2,
+        "max_g": 487.7,
+        "derived": [],
+        "notes": "Infobox '487.7 G (4.783 kps²) / 80% 390.2 G (3.826 kps²)' (decimal commas in source normalized to points) — primary is the MAX, the 80% figure is the sustained/normal. Use max_g (487.7) for the sim's max_accel_g."
+      },
+      "crew": {
+        "canon": true,
+        "source": "SI infobox",
+        "total": 3000,
+        "derived": [],
+        "notes": "~3,000 including flag bridge personnel."
+      },
+      "armament": {
+        "canon": true,
+        "source": "SI infobox",
+        "summary": "Broadside: 12 graser, 28 missile tubes, 12 CM tubes, 16 PD clusters | Chase: 6 graser, 4 missile tubes, 6 CM tubes, 8 PD clusters",
+        "by_arc": {
+          "broadside": {
+            "G": 12,
+            "M": 28,
+            "CM": 12,
+            "PD": 16
+          },
+          "chase": {
+            "G": 6,
+            "M": 4,
+            "CM": 6,
+            "PD": 8
+          }
+        },
+        "derived": [],
+        "notes": "Modular design for easy refit of newer components; acceleration drops when towing missile pods. Could translate into hyperspace from a Readiness state in 55.7 seconds."
+      },
+      "lore": "A Solarian League Navy battlecruiser introduced circa 1920 PD, successor to the Indefatigable class. Its modular design let the SLN plug in newer components as they matured. Representative of the League's pre-war 'wall of battle adjacent' heavy units before the Manticoran wars exposed the SLN's technological lag."
+    }
+  ],
+  "ships": [
+    {
+      "id": "emerald-dawn",
+      "name": "Emerald Dawn",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "dromedary",
+      "hull_code": 1,
+      "navy": null,
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Companion"
+    },
+    {
+      "id": "slns-nevada-bc",
+      "name": "SLNS Nevada",
+      "prefix": "SLNS",
+      "hull_number": null,
+      "class_id": "nevada",
+      "hull_code": 3,
+      "navy": "Solarian League Navy",
+      "role": "lead ship",
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "SI1, SI2",
+      "lore": "Lead ship of the Solarian League Navy's Nevada-class battlecruisers."
+    },
+    {
+      "id": "slns-camperdown-bc",
+      "name": "SLNS Camperdown",
+      "prefix": "SLNS",
+      "hull_number": null,
+      "class_id": "nevada",
+      "hull_code": 1,
+      "navy": "Solarian League Navy",
+      "role": "flagship, Task Force 1030",
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "SI",
+      "lore": "Nevada-class battlecruiser serving as flagship of Task Force 1030."
+    },
+    {
+      "id": "slns-jean-bart-bc",
+      "name": "SLNS Jean Bart",
+      "prefix": "SLNS",
+      "hull_number": null,
+      "class_id": "nevada",
+      "hull_code": 2,
+      "navy": "Solarian League Navy",
+      "role": "flagship, Task Group 3021",
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "SI",
+      "lore": "Nevada-class battlecruiser serving as flagship of Task Group 3021."
+    }
+  ]
+}

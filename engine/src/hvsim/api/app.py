@@ -74,6 +74,7 @@ from .schemas import (
     FlightPlanOut,
     JunctionQueue,
     JunctionQueueEntry,
+    NationOut,
     PlaceOut,
     PlanOut,
     PlanRequest,
@@ -158,6 +159,7 @@ def create_app(
         Universe.open(universe_db) if universe_db and Path(universe_db).exists() else None
     )
     if app.state.universe is not None:
+        app.state.universe.check_contract()  # refuse an artifact built for another contract
         route_graph(app.state.universe)  # precompute the static route topology (#64)
     # Memoized fleet resolve (#476). The lock collapses a thundering herd of
     # concurrent pollers onto one compute; it guards nothing mutable, since a
@@ -525,6 +527,23 @@ def create_app(
             traffic_intensity=junction.get("traffic_intensity"),
             entries=entries,
         )
+
+    @app.get("/nations", response_model=list[NationOut])
+    def get_nations() -> list[NationOut]:
+        """Every nation's transponder code, names and map colour (contract v0.6.0)."""
+        u = app.state.universe
+        if u is None:
+            return []
+        return [
+            NationOut(
+                id=n["id"],
+                code=n["code"],
+                name=n["name"],
+                short_name=n.get("short_name") or n["name"],
+                color=n.get("color"),
+            )
+            for n in u.nations()
+        ]
 
     @app.get("/wormholes")
     def list_wormholes() -> list[dict]:
@@ -912,7 +931,7 @@ def create_app(
                     name=s["name"],
                     nation_code=tp.split(".")[0],
                     ship_class=cls.get("name"),
-                    military=bool(s.get("navy") or cls.get("navy")),
+                    military=bool(cls.get("warship")),  # the compiler's one warship rule
                     under_way=under_way,
                     location_system=loc[0] if loc else None,
                     location_body=loc[1] if loc else None,

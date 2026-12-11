@@ -1,0 +1,622 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hvsim.local/schema/ship-registry.schema.json",
+  "title": "Honorverse Ship Registry (one nation)",
+  "description": "One nation's ship classes and ships (data/ships/<nation-id>.json). The file's nation is every record's affiliation. A ship's transponder is <nation code>.<class code>.<hull_code>, all read off the records. Strict: an unknown key is an error.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "kind",
+    "nation_id",
+    "classes",
+    "ships"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "kind": {
+      "const": "ship_registry"
+    },
+    "nation_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "retrieved": {
+      "type": "string"
+    },
+    "classes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/shipClass"
+      }
+    },
+    "ships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ship"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "canon": {
+      "type": "boolean",
+      "description": "true = established in canon; false = derived or fabricated by us."
+    },
+    "shipClass": {
+      "type": "object",
+      "description": "A ship class. Armament codes: M missile tube, MP missile-pod mount, L laser, G graser, CM countermissile, PD point-defence cluster.",
+      "required": [
+        "id",
+        "name",
+        "code",
+        "ship_type",
+        "canon"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "code": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Transponder class code, unique within the nation. NEVER renumber."
+        },
+        "ship_type": {
+          "type": "string"
+        },
+        "hull_classification": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "navy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operator": {
+          "type": "string"
+        },
+        "date_introduced_pd": {
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "description": "Post-Diaspora year (or a canon phrase when only approximate)."
+        },
+        "preceded_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "succeeded_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "also_known_as": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "canon": {
+          "type": "boolean"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "wiki_page": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^https?://"
+        },
+        "retrieved": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "cargo_tons": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "passenger_capacity": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "dimensions": {
+          "type": "object",
+          "required": [
+            "canon"
+          ],
+          "properties": {
+            "canon": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "derived": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "notes": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "mass_tons": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "length_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "beam_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "draught_m": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "acceleration": {
+          "type": "object",
+          "required": [
+            "canon"
+          ],
+          "properties": {
+            "canon": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "derived": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "notes": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "normal_g": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "max_g": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "crew": {
+          "type": "object",
+          "required": [
+            "canon"
+          ],
+          "properties": {
+            "canon": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "derived": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "notes": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "total": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "officers": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "enlisted": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "marines": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "range": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "armament": {
+          "type": "object",
+          "required": [
+            "canon"
+          ],
+          "properties": {
+            "canon": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "derived": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "notes": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "by_arc": {
+              "type": "object"
+            },
+            "inventory": {
+              "type": "array"
+            }
+          },
+          "additionalProperties": false
+        },
+        "magazines": {
+          "type": "object",
+          "required": [
+            "canon"
+          ],
+          "properties": {
+            "canon": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "derived": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "notes": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            },
+            "missile_pods": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "missile_pods_max": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "items": {
+              "type": "array"
+            }
+          },
+          "additionalProperties": false
+        },
+        "power": {
+          "type": "object",
+          "required": [
+            "canon"
+          ],
+          "properties": {
+            "canon": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "derived": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "notes": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "electronics": {
+          "type": "object",
+          "required": [
+            "canon"
+          ],
+          "properties": {
+            "canon": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "derived": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "notes": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "auxiliary_craft": {
+          "type": "object",
+          "required": [
+            "canon"
+          ],
+          "properties": {
+            "canon": {
+              "type": "boolean"
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "derived": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "notes": {
+              "type": "string"
+            },
+            "summary": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "hyper": {
+          "type": "object",
+          "required": [
+            "canon"
+          ],
+          "properties": {
+            "canon": {
+              "type": "boolean"
+            },
+            "max_band": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8
+            },
+            "real_cruise_velocity_c": {
+              "type": "number"
+            },
+            "notes": {
+              "type": "string"
+            },
+            "source": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "lore": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ship": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "canon"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string"
+        },
+        "prefix": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hull_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "class_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A ship_class id (any nation's file). Absent/null: the compiler makes a singleton class."
+        },
+        "hull_code": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Transponder hull code, unique within the class. NEVER renumber."
+        },
+        "navy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operator": {
+          "type": "string"
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fate_pd": {
+          "type": [
+            "integer",
+            "string",
+            "null"
+          ],
+          "description": "Post-Diaspora year (or a canon phrase when only approximate)."
+        },
+        "renamed_to": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "overrides": {
+          "type": "object",
+          "description": "Per-hull overrides of class stats (effective = override, else class).",
+          "properties": {
+            "max_g": {
+              "type": "number"
+            },
+            "normal_g": {
+              "type": "number"
+            },
+            "max_band": {
+              "type": "integer"
+            },
+            "real_cruise_velocity_c": {
+              "type": "number"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "canon": {
+          "type": "boolean"
+        },
+        "source": {
+          "type": "string"
+        },
+        "lore": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

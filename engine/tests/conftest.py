@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 import pytest
 
 from hvsim.flightplan import Ship
-from hvsim.universe import Universe
+from hvsim.universe import CONTRACT_VERSION, Universe
 
 DDL = pathlib.Path(__file__).resolve().parents[2] / "contracts" / "universe-artifact" / "schema.sql"
 DEPART = datetime(1890, 1, 1, tzinfo=UTC)
@@ -28,7 +28,7 @@ def artifact_path(tmp_path) -> str:
     db = tmp_path / "u.db"
     con = sqlite3.connect(db)
     con.executescript(DDL.read_text())
-    con.execute("INSERT INTO schema_meta (version) VALUES ('test')")
+    con.execute("INSERT INTO schema_meta (version) VALUES (?)", (CONTRACT_VERSION,))
 
     def system(sid: str, z_ly: float) -> None:
         con.execute(

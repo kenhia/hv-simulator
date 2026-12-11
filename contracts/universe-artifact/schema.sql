@@ -1,4 +1,12 @@
--- Universe artifact — compiled SQLite schema (CONTRACT v0.5.0)
+-- Universe artifact — compiled SQLite schema (CONTRACT v0.6.0)
+-- This first line is the ONE place the contract version is written: the compiler
+-- reads it into schema_meta.version, and the engine refuses an artifact whose
+-- version differs from the one it was built against (tests pin the two together).
+-- v0.6.0 (Sprint 042): nations gains short_name + color (the UI's nation names and
+--   map colours, served from data instead of hard-coded twice in the UI);
+--   ship_classes gains warship (the one warship rule, computed by the compiler:
+--   a navy AND a hull classification). Stub systems are now canon = 0, and
+--   star_systems.distance_ly is derived from the frame coordinates. Additive.
 -- v0.5.0 (Sprint 037): wormhole_junctions gains the in-system nexus location —
 --   nexus_dist_lmin (radial distance from the host primary; canon for Manticore =
 --   420 lmin / 7 light-hours, fabricated default otherwise) + nexus_bearing_deg
@@ -17,7 +25,7 @@
 --   ships gain sparse override columns (effective stat = COALESCE(ship.ovr_*, class.*)).
 -- v0.1.1: wormhole_links.to_system_id is nullable (canon termini to unidentified systems).
 --
--- The read-only artifact the engine loads. Produced by the universe-compiler
+-- The read-only artifact the engine loads. Produced by `hvsim-data compile`
 -- (Phase 2a) from the authored JSON in data/: validate -> resolve FKs ->
 -- namespace ids -> write this. The engine never reads loose JSON.
 --
@@ -46,6 +54,8 @@ CREATE TABLE nations (
     capital_city      TEXT,
     founded_pd        INTEGER,
     succeeded_by      TEXT,
+    short_name        TEXT,        -- display name for boards/filters (v0.6.0)
+    color             TEXT,        -- map colour, "#rrggbb" (v0.6.0)
     code              INTEGER,      -- transponder nation code (0=unaffiliated; stable, non-sequential)
     canon             INTEGER NOT NULL DEFAULT 1
 );
@@ -55,7 +65,7 @@ CREATE TABLE star_systems (
     name            TEXT NOT NULL,
     star_nation_id  TEXT REFERENCES nations(id),
     canon           INTEGER NOT NULL DEFAULT 1,
-    distance_ly     REAL,          -- from Sol (canon where known)
+    distance_ly     REAL,          -- from Sol, derived from the frame coords (canon = 0)
     -- Fabricated galactic frame (Sol origin, +Z galactic north); canon = 0.
     coord_x_ly      REAL,
     coord_y_ly      REAL,
@@ -234,6 +244,7 @@ CREATE TABLE ship_classes (
     real_cruise_velocity_c REAL,        -- hyper cruise real velocity (warship 0.6 / merchant 0.5)
     singleton       INTEGER NOT NULL DEFAULT 0,  -- auto-created class for a one-off hull
     code            INTEGER,            -- transponder class code (unique within its nation)
+    warship         INTEGER NOT NULL DEFAULT 0,  -- navy AND hull classification (v0.6.0)
     canon           INTEGER NOT NULL DEFAULT 1
 );
 

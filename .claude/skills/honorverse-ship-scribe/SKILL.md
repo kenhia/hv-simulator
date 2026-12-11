@@ -7,13 +7,14 @@ description: >-
   classes", "add some Solarian wall classes", "register HMS Unconquered". Covers
   category-based discovery via the MediaWiki API, parsing the {{Ship}} infobox
   (mass, dimensions, acceleration, armament), the canon acceleration-label rules
-  (normal vs max vs single-value), the canon-vs-derived flagging convention, and
-  appending to ships/ship-classes.json and ships/ships.json with attribution.
+  (normal vs max vs single-value), the canon-vs-derived flagging convention,
+  transponder codes (class code + hull_code), and appending to the nation's
+  ships/<nation-id>.json with attribution.
 ---
 
 # Honorverse Ship Scribe
 
-Build and extend the two ship registries for the `hv-simulator` dataset from the
+Build and extend the per-nation ship registries for the `hv-simulator` dataset from the
 Honorverse Wiki's `{{Ship}}` infoboxes (primary source still the David Weber
 novels; wiki is CC BY-SA 3.0 — see `ATTRIBUTION.md`).
 
@@ -26,9 +27,14 @@ All paths are relative to the **dataset root** (the directory holding `ships/`,
 
 ## Ground truth to read first
 
-1. `schema/ship-class.schema.json` and `schema/ship.schema.json` — the contracts.
-2. `ships/ship-classes.json` — the **gold reference**; mirror its shape exactly.
-3. `ships/ships.json` — the ship registry (each ship FKs a class by `class_id`).
+1. `schema/ship-registry.schema.json` — the contract. It is **strict**: an
+   unknown key fails `just validate-data`, so a typo cannot silently compile to
+   NULL.
+2. `ships/<nation-id>.json` — one file per nation, holding that nation's
+   `classes[]` and `ships[]`. `ships/star-kingdom-of-manticore.json` is the
+   **gold reference**; mirror its shape exactly. The file's `nation_id` is every
+   record's affiliation, so classes and ships carry no `affiliation_nation_id`.
+3. `nations/<nation-id>.json` — the nation's transponder `code` lives here.
 4. `ATTRIBUTION.md` — source-tag legend (`HH<n>`, `Companion`, etc.).
 
 ## Workflow
@@ -38,7 +44,7 @@ All paths are relative to the **dataset root** (the directory holding `ships/`,
 The wiki browses poorly; its **categories** are the reliable index.
 
 ```sh
-python .claude/skills/honorverse-ship-scribe/scripts/list_category.py "Manticoran Ship Classes"
+python tools/scribe/list_category.py "Manticoran Ship Classes"
 ```
 
 Known class categories: `Manticoran Ship Classes`, `Grayson Ship Classes`,
@@ -50,7 +56,7 @@ vessels"/"Known ships" section is the index.
 ### 2. Fetch the infobox
 
 ```sh
-python .claude/skills/honorverse-ship-scribe/scripts/fetch_wikitext.py "Reliant class"
+python tools/scribe/fetch_wikitext.py "Reliant class"
 ```
 
 The data lives in the `{{Ship}}` template at the top: `type`, `affiliation`,
@@ -89,7 +95,7 @@ figure, but infoboxes order and label them inconsistently. Rules:
 Capture a verbatim `summary`, plus a structured `by_arc` breakdown
 (`broadside` / `fore` / `chase` / `aft`) keyed by weapon code when the infobox
 uses the compact form. Add an `inventory` array for itemized mount lists.
-Weapon-code legend (also stored at the top of `ship-classes.json`):
+Weapon-code legend (also in the class description of `schema/ship-registry.schema.json`):
 
 | Code | Meaning |
 |---|---|
@@ -113,35 +119,42 @@ fabrication slot.
 
 - Class `id`: lowercase-hyphen, no "class" suffix (`edward-saganami`, `sultan`).
 - Ship `id`: prefix + name + hull (`hms-fearless-ca-286`, `pns-saladin`).
-- `affiliation_nation_id` FKs a nation: `star-kingdom-of-manticore`,
-  `protectorate-of-grayson`, `republic-of-haven` (the People's Republic during
-  the wars — note the era in `notes` if relevant), etc.
-- Every ship's `class_id` MUST resolve to a class in `ship-classes.json`.
+- The nation is the **file**: a Manticoran class and its hulls go in
+  `ships/star-kingdom-of-manticore.json`; Havenite in `ships/republic-of-haven.json`
+  (the People's Republic during the wars — note the era in `notes` if relevant).
+  A new nation needs its `nations/<id>.json` first (system scribe step 5).
+- Every ship's `class_id` MUST resolve to a class **in the same nation file**.
+- **Transponder codes live on the records — never renumber one** (transponders
+  are identities). A ship's transponder is `<nation code>.<class code>.<hull_code>`:
+  - each new class takes the next free `code` in its nation file (unique within
+    the nation);
+  - each new ship takes the next free `hull_code` in its class (unique within
+    the class);
+  - the nation code is already on `nations/<id>.json`.
+  `just validate-data` fails on any reused code, naming the file and id.
 - Watch for cross-links worth recording in `lore`/`notes`: ships tie to systems
   (HMS Fearless ↔ Yeltsin's Star; PNS Saladin/MNS Thunder of God ↔ Masada;
   Invictus hulls ↔ Grendelsbane Station). Use `renamed_to` for re-flagged hulls.
 
 ### 7. Append, attribute, validate
 
-- **Append** to `ships/ship-classes.json` (`classes[]`) and `ships/ships.json`
-  (`ships[]`) — don't overwrite existing entries.
+- **Append** to the nation file's `classes[]` and `ships[]` — don't overwrite
+  existing entries. Create `ships/<nation-id>.json` if the nation has none yet
+  (`schema_version`, `kind: "ship_registry"`, `nation_id`, `retrieved`,
+  `classes`, `ships`).
 - Add each class page to the `ATTRIBUTION.md` source table with the date.
-- Validate: every file parses, and every `class_id` resolves. Quick check:
+- Validate — this is the gate, and it names the file and id of every problem
+  (schema, orphan `class_id`, duplicate codes, unattributed wiki page):
 
 ```sh
-python - <<'PY'
-import json
-cl={c['id'] for c in json.load(open("ships/ship-classes.json"))['classes']}
-sh=json.load(open("ships/ships.json"))['ships']
-orphans=[s['id'] for s in sh if s['class_id'] not in cl]
-print("classes:",len(cl),"ships:",len(sh),"orphans:",orphans or "none")
-PY
+just validate-data
 ```
 
 ## Output checklist
 
 - [ ] Each class has dimensions + acceleration with correct normal_g/max_g.
 - [ ] Single-value or absent fields flagged via `derived` (and canon:false).
-- [ ] 1–3 ships per class, each with a resolving `class_id` and a `source`.
+- [ ] 1–3 ships per class, each with a resolving `class_id`, a `hull_code` and a `source`.
+- [ ] Each new class has a `code` unique within its nation.
 - [ ] Cross-links to systems/nations captured where they exist.
-- [ ] `ATTRIBUTION.md` updated; both registries parse; no orphan ships.
+- [ ] `ATTRIBUTION.md` updated; `just validate-data` prints `data OK`.

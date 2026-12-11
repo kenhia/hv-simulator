@@ -50,7 +50,7 @@ Fandom returns HTTP 403 to generic fetchers, so go through the MediaWiki API.
 Use the bundled helper (stdlib-only, works on Windows and Linux):
 
 ```sh
-python .claude/skills/honorverse-system-scribe/scripts/fetch_wikitext.py "Basilisk System"
+python tools/scribe/fetch_wikitext.py "Basilisk System"
 ```
 
 Add `--save _raw/basilisk-system.wiki` to keep the raw source for provenance
@@ -117,7 +117,7 @@ novel.
 - **`location` block** — `reference` (chains back to `sol`) + `distance_ly` +
   `direction` (compass tokens: `north/south/east/west`, e.g. `galactic north-east`;
   prefer a *specific* canon bearing over a bare cardinal). The
-  `coordinate-frame` tool fabricates absolute XYZ from this (`canon: false`); **do
+  frame (`hvsim-data frame`, run by `just compile-data`) fabricates absolute XYZ from this (`canon: false`); **do
   not** hand-write a `coordinates` block. Add a **`bearing_offset_deg`**: the
   system's deflection from the cardinal, **+CCW**, picked **varied within ±[3°,
   22.5°]** (never ~0° = on-axis, never a repeated constant — both look unnatural).
@@ -129,7 +129,9 @@ novel.
     "Silesian Confederacy"`); the system page's prose usually links it.
   - Mirror `nations/andermani-empire.json` / `nations/masada.json` exactly:
     `schema_version`, `kind: "star_nation"`, `id`, `name` (the canon name — the
-    id may be shorter, e.g. `silesia`), `government`, `capital_system_id`,
+    id may be shorter, e.g. `silesia`), `short_name` (the board label, e.g.
+    `Silesia`), `code` (below), `color` (a `#rrggbb` map colour distinct from
+    the other nations'), `government`, `capital_system_id`,
     `capital_planet`, `capital_city`, `founded_pd` (an integer year, else
     `null`), `succeeded_by`, `canon`, `source`, `wiki_pages`, `retrieved`, a
     `lore` block (summary, head of state/government, military — only what the
@@ -139,8 +141,10 @@ novel.
     left out — do not carry a fact over from a sibling nation. A fact the
     record's flat fields can't hold (a partition between two nations, a
     century rather than a year) goes in `lore` as prose with its source.
-  - Give it a transponder code in `transponder-codes.json` if it lacks one
-    (random-ish in `[42, 999]`, unused; never renumber an existing code).
+  - Give it a transponder `code` on the record itself (random-ish in
+    `[42, 999]`, unused by any other nation; never renumber an existing code).
+    The schema is strict: `just validate-data` rejects a missing `code`,
+    `short_name` or `color`, and a code another nation already holds.
   - `just validate-data` fails on a built system whose nation has no record —
     that is the check this step satisfies.
 - If the nation already exists, add/confirm the system's reference in the
@@ -155,13 +159,19 @@ novel.
 ### 6. Validate before finishing
 
 ```sh
-python -c "import json,sys; json.load(open(sys.argv[1],encoding='utf-8'))" systems/<id>-system.json
+just validate-data
 ```
+
+It is the gate `just check` and `just compile-data` both run: the strict
+`schema/star-system.schema.json` (an unknown or misspelled key is an error —
+`rides_on_body` for `rides_on` once compiled a station riding nothing), plus
+references (`parent_star`, `rides_on`, `after_body`, the nation), duplicate ids,
+the filename matching the id, a spectral type the hyper-limit table resolves,
+and attribution. Every message names the file and id.
 
 Then sanity-check: body count matches the chart, planets are in order per
 parent star, habitable worlds flagged, every object has a `canon` flag and a
-`source`. If `jsonschema` is installed, validate against
-`schema/star-system.schema.json`.
+`source`.
 
 ## Output checklist
 
@@ -169,7 +179,7 @@ parent star, habitable worlds flagged, every object has a `canon` flag and a
 - [ ] Every star/body/belt/place has `canon` + `source`.
 - [ ] Orbits/positions are `canon: false` unless a source gives hard numbers.
 - [ ] Linked nation exists as `nations/<id>.json` (authored now if it was a stub)
-      with a transponder code; `just validate-data` passes.
+      with `code`, `short_name` and `color`; `just validate-data` passes.
 - [ ] Nation cross-references updated by `system_id`.
 - [ ] `ATTRIBUTION.md` source table updated with page + date.
 - [ ] Lore/flavor captured and attributed.

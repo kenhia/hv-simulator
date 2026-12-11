@@ -8,7 +8,7 @@
     SORT_ROWS,
     type SortMode
   } from './board';
-  import { nationName } from './nation';
+  import { nationName } from './nations.svelte';
   import { cycleLabel } from './planner';
   import { phaseStyle } from './phase';
   import ShipTimeline from './ShipTimeline.svelte';

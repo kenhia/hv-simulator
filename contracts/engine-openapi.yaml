@@ -140,6 +140,13 @@ paths:
       responses:
         "200": { description: state, content: { application/json: { schema: { $ref: "#/components/schemas/ShipState" } } } }
 
+  /nations:
+    get:
+      summary: Nations with their transponder code, names and map colour (artifact v0.6.0)
+      operationId: listNations
+      responses:
+        "200": { description: nations, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Nation" } } } } }
+
   /junctions:
     get:
       summary: List wormhole junctions
@@ -205,6 +212,15 @@ components:
       schema: { type: string, format: date-time }
 
   schemas:
+    Nation:
+      type: object
+      required: [id, code, name, short_name, color]
+      properties:
+        id: { type: string }
+        code: { type: integer, description: transponder nation code (first component) }
+        name: { type: string }
+        short_name: { type: string }
+        color: { type: [string, "null"], description: "#rrggbb map colour" }
     Clock:
       type: object
       properties:

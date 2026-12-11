@@ -72,7 +72,7 @@ Monorepo (since Phase 2.0):
 engine/      hvsim engine — package + FastAPI service (MIT)
   src/hvsim/   ephemeris · kinematics · flightplan · clock · api
   tests/
-tools/       standalone tools (universe-compiler, etc.) — each its own pyproject
+tools/       hvsim-data (validate/orbits/frame/compile), nav-planner, scribe helpers
 data/        Honorverse dataset, JSON source of truth — CC BY-SA 3.0 (own LICENSE)
 contracts/   universe-artifact SQL DDL + engine OpenAPI (the language-agnostic seam)
 ui/          Phase 2.5 front-end (placeholder)

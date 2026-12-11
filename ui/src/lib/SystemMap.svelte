@@ -20,7 +20,7 @@
     type Vec2
   } from './camera';
   import { bodyRows, placeRows, systemDetailRows, type Detail } from './detail';
-  import { factionColor } from './factions';
+  import { factionColor } from './nations.svelte';
   import { DEFAULT_LAYERS, type Layers } from './layers';
   import { kmToAu, type LiveShip } from './live';
   import { AT_BODY_PHASES, atBodyGroups } from './atbody';

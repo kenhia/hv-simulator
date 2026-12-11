@@ -59,6 +59,11 @@
       "axial_tilt_deg": 40,
       "lore": "The sole habitable world of Basilisk and homeworld of the Medusans (trilaterally symmetrical 'Stilties'), a Bronze-Age-level native sentient species held as an internal protectorate. Gray-green from orbit with large polar ice caps; climate considered brutal. Set up as a planet-wide reservation; only muscle-powered technology permitted to the natives. Capital is the Resident Commissioner's compound in the Delta region.",
       "moons": [],
+      "orbit_anchor": {
+        "canon": true,
+        "a_lmin": 7.0,
+        "notes": "Canon: Medusa orbits ~7 light-minutes from Basilisk."
+      },
       "orbit": {
         "canon": false,
         "determined": true,

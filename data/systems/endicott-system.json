@@ -57,6 +57,11 @@
       "axial_tilt_deg": 40,
       "lore": "The system's sole habitable world and seat of the Masadan theocracy. Settled by the Faithful of the Church of Humanity Unchained after their exile from Grayson at the end of the Grayson Civil War. Despite a 40\u00b0 axial tilt and severe weather, Masada is markedly more hospitable than Grayson \u2014 far lower toxic-heavy-metal burden \u2014 an irony given the Faithful's obsession with reconquering Grayson. Home of a rigid Old-Testament theocracy (Council of Elders, Chief Elder, 'Sword of the Faithful').",
       "moons": [],
+      "orbit_anchor": {
+        "canon": true,
+        "a_lmin": 3.4,
+        "notes": "Canon: Masada orbits ~1/4 of Grayson's distance (~3.4 light-minutes)."
+      },
       "orbit": {
         "canon": false,
         "determined": true,

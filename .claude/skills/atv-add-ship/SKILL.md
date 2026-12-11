@@ -3,7 +3,7 @@ name: atv-add-ship
 description: >-
   Intake a community "add a ship" request for the All-The-Vibes (ATV) tribute
   system: read the GitHub issue, add the requested hull to the StarterKit class in
-  data/ships/ships.json (next hull code, canon:false, crediting the submitter),
+  data/ships/all-the-vibes.json (next hull code, canon:false, crediting the submitter),
   recompile + verify the transponder, run the gate, ship it, and close the issue
   with the assigned transponder. Use when an "add a ship" / ship-name issue comes
   in for the ATV fleet.
@@ -40,7 +40,7 @@ Pick a **slug id**: `atv-<name-lower-hyphenated>` (e.g. `ATV Singularity` →
 Hull codes are unique within a class. Find the next free StarterKit hull:
 
 ```sh
-python3 -c "import json; d=json.load(open('data/ships/ships.json')); \
+python3 -c "import json; d=json.load(open('data/ships/all-the-vibes.json')); \
 print(max([x['hull_code'] for x in d['ships'] if x['class_id']=='starterkit'])+1)"
 ```
 
@@ -48,7 +48,7 @@ The ship's transponder will be `42.1.<hull>` (nation 42 · StarterKit class 1 ·
 
 ## 3. Append the ship
 
-Append one object to the `ships[]` array in `data/ships/ships.json` (targeted edit
+Append one object to the `ships[]` array in `data/ships/all-the-vibes.json` (targeted edit
 at the array close — preserve the 2-space indent; don't rewrite the file):
 
 ```jsonc
@@ -60,7 +60,6 @@ at the array close — preserve the 2-space indent; don't rewrite the file):
   "class_id": "starterkit",
   "hull_code": <next>,
   "navy": null,
-  "affiliation_nation_id": "all-the-vibes",
   "role": "personal transport",
   "status": "active",
   "fate_pd": null,
@@ -70,14 +69,14 @@ at the array close — preserve the 2-space indent; don't rewrite the file):
 }
 ```
 
-Keep the lore short, friendly, and in the ATV spirit. No engine, class, or
-transponder-codes changes are needed — the StarterKit class + nation 42 already
-exist; the compiler assigns the hull/transponder.
+Keep the lore short, friendly, and in the ATV spirit. No engine or class changes
+are needed: the file's `nation_id` makes the ship All-The-Vibes, and the StarterKit
+class (code 1) and nation 42 already exist, so the transponder is `42.1.<hull_code>`.
 
 ## 4. Recompile + verify
 
 ```sh
-python3 tools/validate-data.py data           # schema check (hull_code must be set)
+just validate-data                            # strict schema + unique hull_code (names file + id)
 just compile-data                             # data/ -> build/universe.db
 ```
 
