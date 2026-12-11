@@ -1,0 +1,82 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "asgard",
+  "name": "Asgard System",
+  "aliases": [],
+  "star_nation_id": "asgard-association",
+  "canon": true,
+  "sources": [
+    "HH1",
+    "HH3",
+    "HH4"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Asgard_System",
+    "https://honorverse.fandom.com/wiki/Asgard_Wormhole_Junction",
+    "https://honorverse.fandom.com/wiki/Asgard_Association"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "durandel",
+    "distance_ly": 332,
+    "direction": "galactic south-west",
+    "galactic_coordinates": null,
+    "source": "HH3",
+    "notes": "Distance canon: 332 ly from Durandel (HH3), which holds the junction's Durandel Terminus. Direction not given: compass word from the fan map's bearing (canon:false). Canon borders (Asgard page): Manticore to the east, the Andermani to the north-east, Midgard to the north, Matapan to the north-west.",
+    "bearing_offset_deg": 9.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -5.22
+  },
+  "stars": [
+    {
+      "id": "asgard-a",
+      "name": "Asgard",
+      "role": "primary",
+      "spectral_type": "G4",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH3",
+      "notes": "System existence is canon; spectral type not stated. G4 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [
+    {
+      "id": "asgard-terminus",
+      "name": "Asgard Terminus",
+      "type": "wormhole_terminus",
+      "parent_star": "asgard-a",
+      "links_to": "asgard-wormhole-junction",
+      "canon": true,
+      "source": "HH1, HH4",
+      "lore": "The central terminus (nexus) of the Asgard Wormhole Junction.",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "In-system position not given in canon; the junction's nexus distance uses the dataset default."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A star system in the far galactic north-west of the Solarian League, seat of the Asgard Association and host of the Asgard Wormhole Junction (termini at Durandel, 332 ly, and Midgard). Canon names no planets."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -381.927,
+    "y_ly": -5.22,
+    "z_ly": 280.657,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to durandel; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

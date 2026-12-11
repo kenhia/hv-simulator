@@ -1,0 +1,109 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "barnett",
+  "name": "Barnett System",
+  "aliases": [],
+  "star_nation_id": "republic-of-haven",
+  "canon": true,
+  "sources": [
+    "HH3",
+    "HH7",
+    "HH9",
+    "HH10",
+    "HH11"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Barnett_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "haven",
+    "distance_ly": 127,
+    "direction": "galactic south-west",
+    "galactic_coordinates": null,
+    "source": "HH3, HH9",
+    "notes": "Distance canon: 127 ly from Haven (HH3, HH9). Canon puts it in the galactic west of the Republic; the compass word is the fan map's bearing (canon:false).",
+    "bearing_offset_deg": -3.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 91.6
+  },
+  "stars": [
+    {
+      "id": "barnett-a",
+      "name": "Barnett",
+      "role": "primary",
+      "spectral_type": "G9",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH3, HH9",
+      "notes": "Spectral type G9 is canon (HH3, HH9)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "enki",
+      "name": "Enki",
+      "designation": null,
+      "parent_star": "barnett-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "HH3, HH9",
+      "lore": "The only inhabited planet; site of DuQuesne Base.",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.024,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 201.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 378.478,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [
+    {
+      "id": "duquesne-base",
+      "name": "DuQuesne Base",
+      "type": "naval_base",
+      "rides_on": "enki",
+      "canon": true,
+      "source": "HH3, HH9",
+      "lore": "The People's Navy's third-largest fleet base, planned as the jumping-off point against Manticore until Trevor's Star fell. Surrendered to Eighth Fleet after the Battle of Barnett (1914 PD); retaken by the Republican Navy in Operation Thunderbolt (1919 PD).",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "On or about Enki; offset not given."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Havenite system in the galactic west of the Republic, 127 ly from Haven: a G9 primary whose planet Enki hosts DuQuesne Base, the People's Navy's third-largest fleet base. Lost to Eighth Fleet in 1914 PD, retaken in Operation Thunderbolt (1919 PD)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 218.357,
+    "y_ly": 73.09,
+    "z_ly": 589.344,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to haven; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

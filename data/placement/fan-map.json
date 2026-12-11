@@ -170,7 +170,8 @@
       ],
       "x_ly": -449.2,
       "z_ly": 657.8,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "midgard"
     },
     {
       "name": "Matapan",
@@ -181,7 +182,8 @@
       "x_ly": -451.2,
       "z_ly": 442.8,
       "confidence": "medium",
-      "notes": "two dots in the Matapan bubble; this is the junction-line end"
+      "notes": "two dots in the Matapan bubble; this is the junction-line end",
+      "system_id": "matapan"
     },
     {
       "name": "Asgard",
@@ -192,7 +194,8 @@
       "x_ly": -294.0,
       "z_ly": 399.9,
       "confidence": "high",
-      "notes": "Asgard Junction hub"
+      "notes": "Asgard Junction hub",
+      "system_id": "asgard"
     },
     {
       "name": "Tamiu",
@@ -724,7 +727,8 @@
       ],
       "x_ly": 206.2,
       "z_ly": 600.7,
-      "confidence": "low"
+      "confidence": "low",
+      "system_id": "barnett"
     },
     {
       "name": "Seljuk",
@@ -924,7 +928,8 @@
       "x_ly": 92.8,
       "z_ly": 547.2,
       "confidence": "low",
-      "notes": "duplicate of the named Casca in Haven space"
+      "notes": "duplicate of the named Casca in Haven space",
+      "system_id": "casca"
     },
     {
       "name": "Candor",
@@ -935,7 +940,8 @@
       ],
       "x_ly": 92.3,
       "z_ly": 537.4,
-      "confidence": "medium"
+      "confidence": "medium",
+      "system_id": "candor"
     },
     {
       "name": "Clearaway",
@@ -1009,7 +1015,8 @@
       ],
       "x_ly": 477.5,
       "z_ly": 398.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "isaac"
     },
     {
       "name": "Tiberian",
@@ -1019,7 +1026,8 @@
       ],
       "x_ly": 283.2,
       "z_ly": 381.4,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "tiberian"
     },
     {
       "name": "Sprague",
@@ -1029,7 +1037,8 @@
       ],
       "x_ly": 383.7,
       "z_ly": 381.9,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "sprague"
     },
     {
       "name": "Maya",
@@ -1039,7 +1048,8 @@
       ],
       "x_ly": 417.5,
       "z_ly": 360.0,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "maya"
     },
     {
       "name": "Degenhart",
@@ -1059,7 +1069,8 @@
       ],
       "x_ly": 370.3,
       "z_ly": 335.0,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "poul"
     },
     {
       "name": "Murray",
@@ -1069,7 +1080,8 @@
       ],
       "x_ly": 491.8,
       "z_ly": 321.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "murray"
     },
     {
       "name": "Robert",
@@ -1079,7 +1091,8 @@
       ],
       "x_ly": 461.3,
       "z_ly": 302.6,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "robert"
     },
     {
       "name": "Okada",
@@ -1190,7 +1203,8 @@
       ],
       "x_ly": 665.2,
       "z_ly": 136.4,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "hennesy"
     },
     {
       "name": "Terra Haute",
@@ -1200,7 +1214,8 @@
       ],
       "x_ly": 683.7,
       "z_ly": 127.6,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "terra-haute"
     },
     {
       "name": "Joshua",
@@ -1210,7 +1225,8 @@
       ],
       "x_ly": 127.9,
       "z_ly": -100.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "joshua"
     },
     {
       "name": "Celebrant",
@@ -1270,7 +1286,8 @@
       ],
       "x_ly": -499.4,
       "z_ly": 179.3,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "new-tuscany"
     },
     {
       "name": "Rembrandt",
@@ -1320,7 +1337,8 @@
       ],
       "x_ly": -535.7,
       "z_ly": 133.0,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "scarlet"
     },
     {
       "name": "Marian",
@@ -1350,7 +1368,8 @@
       ],
       "x_ly": -400.9,
       "z_ly": 116.8,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "spindle"
     },
     {
       "name": "Split",
@@ -1360,7 +1379,8 @@
       ],
       "x_ly": -313.8,
       "z_ly": 116.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "split"
     },
     {
       "name": "Talbott",
@@ -1390,7 +1410,8 @@
       ],
       "x_ly": -434.5,
       "z_ly": 33.7,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "montana"
     },
     {
       "name": "Lynx",
@@ -1401,7 +1422,8 @@
       "x_ly": -315.8,
       "z_ly": 8.5,
       "confidence": "high",
-      "notes": "Lynx Terminus; 'LYNX B' marks a second dot just north"
+      "notes": "Lynx Terminus; 'LYNX B' marks a second dot just north",
+      "system_id": "lynx"
     },
     {
       "name": "Zale",
@@ -1421,7 +1443,8 @@
       ],
       "x_ly": -545.1,
       "z_ly": -34.8,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "monica"
     },
     {
       "name": "Taylor",
@@ -1451,7 +1474,8 @@
       ],
       "x_ly": -584.1,
       "z_ly": -106.1,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "meyers"
     },
     {
       "name": "Saltash",
@@ -1471,7 +1495,8 @@
       ],
       "x_ly": -211.2,
       "z_ly": -158.8,
-      "confidence": "high"
+      "confidence": "high",
+      "system_id": "mesa"
     },
     {
       "name": "Willis",

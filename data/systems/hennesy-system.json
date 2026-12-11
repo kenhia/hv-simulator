@@ -1,0 +1,82 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "hennesy",
+  "name": "Hennesy System",
+  "aliases": [],
+  "star_nation_id": "phoenix-republic",
+  "canon": true,
+  "sources": [
+    "HH1",
+    "Companion",
+    "CS1"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Hennesy_System",
+    "https://honorverse.fandom.com/wiki/Hennesy_Terminus",
+    "https://honorverse.fandom.com/wiki/Manticore_Wormhole_Junction"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": true,
+    "reference": "manticore",
+    "distance_ly": 712,
+    "direction": "galactic south-east",
+    "galactic_coordinates": null,
+    "source": "Companion",
+    "notes": "Canon: the Hennesy Terminus lies 712 ly to the galactic south-east of Manticore (Companion, via the Manticore Wormhole Junction page); the system holds the terminus.",
+    "bearing_offset_deg": 11.7,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 12.58
+  },
+  "stars": [
+    {
+      "id": "hennesy-a",
+      "name": "Hennesy",
+      "role": "primary",
+      "spectral_type": "G6",
+      "mass_solar": null,
+      "canon": true,
+      "source": "HH1",
+      "notes": "System existence is canon; spectral type not stated. G6 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [
+    {
+      "id": "hennesy-terminus",
+      "name": "Hennesy Terminus",
+      "type": "wormhole_terminus",
+      "parent_star": "hennesy-a",
+      "links_to": "manticore-wormhole-junction",
+      "canon": true,
+      "source": "Companion, CS1",
+      "lore": "The third terminus of the Manticore Wormhole Junction to be discovered. Informally part of the Phoenix Junction with the Erewhon Junction's Terra Haute Terminus, twenty-five light-years away.",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "In-system position of the terminus not specified in canon."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A star system of the Phoenix Cluster holding the Hennesy Terminus of the Manticore Wormhole Junction, 712 ly galactic south-east of Manticore. Canon names no planets; Phoenix stayed neutral in the First Havenite-Manticoran War and barred military transit."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 636.981,
+    "y_ly": 12.58,
+    "z_ly": 119.413,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to manticore; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

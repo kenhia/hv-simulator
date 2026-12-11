@@ -1,0 +1,83 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "mq-l-1792-46a",
+  "name": "MQ-L-1792-46A System",
+  "aliases": [
+    "Lynx Terminus System"
+  ],
+  "star_nation_id": "star-kingdom-of-manticore",
+  "canon": true,
+  "sources": [
+    "HH10",
+    "Companion",
+    "SI1"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/MQ-L-1792-46A_System",
+    "https://honorverse.fandom.com/wiki/Lynx_Terminus"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": true,
+    "reference": "manticore",
+    "distance_ly": 612,
+    "direction": "galactic south-west",
+    "bearing_offset_deg": 11.1,
+    "bearing_source": "hand",
+    "galactic_coordinates": null,
+    "source": "Companion",
+    "notes": "Canon: the Lynx Terminus lies 612 ly to the galactic south-west of Manticore (Manticore Wormhole Junction page); the terminus is light-hours from this star, so the star takes the terminus's distance. Hand offset = the fan map's bearing Manticore->Lynx, held in the arc.",
+    "y_offset_ly": -29.21
+  },
+  "stars": [
+    {
+      "id": "mq-l-1792-46a-a",
+      "name": "MQ-L-1792-46A",
+      "role": "primary",
+      "spectral_type": "M8",
+      "mass_solar": null,
+      "canon": true,
+      "source": "Companion",
+      "notes": "Canon: a planetless M8 red dwarf near the Talbott Cluster, about four light-years from the Lynx System."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [
+    {
+      "id": "lynx-terminus",
+      "name": "Lynx Terminus",
+      "type": "wormhole_terminus",
+      "parent_star": "mq-l-1792-46a-a",
+      "links_to": "manticore-wormhole-junction",
+      "canon": true,
+      "source": "HH10, Companion, SI1",
+      "lore": "The seventh terminus of the Manticore Wormhole Junction, discovered and surveyed by RMAIA in early 1919 PD; it opened the Talbott Cluster to Manticore. With no planet to base on, the forts and Astro-Control platforms were all built near the terminus (SI1).",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "Canon disagrees on the radius: 5.5 light-hours from the star (Lynx Terminus page, HH10/Companion) vs 4.5 (MQ-L-1792-46A page). Recorded, not modelled; bearing not given."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A planetless M8 red dwarf near the Talbott Cluster, about four light-years from Lynx, holding the Lynx Terminus of the Manticore Wormhole Junction (discovered 1919 PD). Non-planetary; the terminus forts and platforms are its only infrastructure."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -298.943,
+    "y_ly": -29.21,
+    "z_ly": 2.968,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to manticore; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

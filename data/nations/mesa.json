@@ -1,0 +1,40 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "mesa",
+  "name": "Mesa",
+  "short_name": "Mesa",
+  "code": 613,
+  "color": "#b0b0b0",
+  "government": "Corporate-controlled meritocracy",
+  "capital_system_id": "mesa",
+  "capital_planet": "Mesa",
+  "capital_city": "Mendel",
+  "founded_pd": 1460,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "CS1, CS2",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Mesa_(star_nation)"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "A single-system corporate star nation founded in 1460 PD by Leonard Detweiler's renegade Beowulfans; home of Manpower Incorporated, the Jessyk Combine and Mesa Pharmaceuticals, and secretly of the Mesan Alignment. Society is split into citizens (30%), seccies (10%) and slaves (60%).",
+    "head_of_government": "Chief Executive Officer, elected by the General Board",
+    "legislature": "General Board (Strategy Council)",
+    "military": [
+      "Mesan Space Navy"
+    ]
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "mesa",
+        "name": "Mesa System",
+        "role": "capital",
+        "canon": true,
+        "source": "SI2"
+      }
+    ]
+  }
+}

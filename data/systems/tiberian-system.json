@@ -1,0 +1,126 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "tiberian",
+  "name": "Tiberian System",
+  "aliases": [],
+  "star_nation_id": null,
+  "star_nation_note": "Independent isolationist religious colony (Fellowship of the Elect); no star-nation record.",
+  "canon": true,
+  "sources": [
+    "Story:TSotS"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Tiberian_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "manticore",
+    "distance_ly": 300,
+    "direction": "galactic south-east",
+    "galactic_coordinates": null,
+    "source": "Story:TSotS",
+    "notes": "Distance canon: about 300 ly from Manticore, between Haven and Erewhon. Compass word from the fan map's bearing (canon:false).",
+    "bearing_offset_deg": 10.6,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -27.61
+  },
+  "stars": [
+    {
+      "id": "tiberian-a",
+      "name": "Tiberian",
+      "role": "primary",
+      "spectral_type": "K0",
+      "mass_solar": null,
+      "canon": true,
+      "source": "Story:TSotS",
+      "notes": "System existence is canon; spectral type not stated. K0 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "refuge",
+      "name": "Refuge",
+      "designation": null,
+      "parent_star": "tiberian-a",
+      "orbit_index": 2,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "Story:TSotS",
+      "lore": "The single inhabited planet, an isolationist colony founded by the Fellowship of the Elect.",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.64,
+        "e": 0.02,
+        "i_deg": 0.8,
+        "L_deg": 231.0,
+        "long_peri_deg": 194.0,
+        "long_node_deg": 106.0,
+        "period_days": 215.938,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 0.75 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [
+    {
+      "id": "tiberian-belt-1",
+      "name": "Tiberian inner belt",
+      "parent_star": "tiberian-a",
+      "after_body": "refuge",
+      "type": "asteroid_belt",
+      "canon": true,
+      "source": "Story:TSotS",
+      "lore": "One of at least two asteroid belts inside the outermost planetary orbit; unnamed in canon.",
+      "orbit": {
+        "canon": false,
+        "determined": false,
+        "inner_au": null,
+        "outer_au": null,
+        "notes": "Belt extent not given in canon."
+      }
+    },
+    {
+      "id": "tiberian-belt-2",
+      "name": "Tiberian outer belt",
+      "parent_star": "tiberian-a",
+      "after_body": "refuge",
+      "type": "asteroid_belt",
+      "canon": true,
+      "source": "Story:TSotS",
+      "lore": "The second asteroid belt; unnamed in canon.",
+      "orbit": {
+        "canon": false,
+        "determined": false,
+        "inner_au": null,
+        "outer_au": null,
+        "notes": "Belt extent not given in canon."
+      }
+    }
+  ],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "An independent system between Haven and Erewhon, about 300 ly from Manticore. Its world Refuge is an isolationist colony of the Fellowship of the Elect; Manpower used the system as a base in the early 1900s PD, and the Battle of Tiberian was fought there in 1918 PD. Canon also gives at least one more (unnamed) planet."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 288.277,
+    "y_ly": -27.61,
+    "z_ly": 341.612,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to manticore; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "monica",
+  "name": "Monica System",
+  "aliases": [],
+  "star_nation_id": "republic-of-monica",
+  "canon": true,
+  "sources": [
+    "SI1"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Monica_System",
+    "https://honorverse.fandom.com/wiki/Republic_of_Monica"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "lynx",
+    "distance_ly": 270,
+    "direction": "galactic west",
+    "galactic_coordinates": null,
+    "source": "SI1",
+    "notes": "Distance canon: 270 ly from Lynx (SI1); also 60 from Meyers and 221 from Mesa. Compass word from the fan map's bearing (canon:false).",
+    "bearing_offset_deg": 10.7,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 4.26
+  },
+  "stars": [
+    {
+      "id": "monica-a",
+      "name": "Monica",
+      "role": "primary",
+      "spectral_type": "G3",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI1",
+      "notes": "Spectral type G3 is canon (SI1)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "monica",
+      "name": "Monica",
+      "designation": null,
+      "parent_star": "monica-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "SI1",
+      "lore": "The inhabited planet; capital city Estelle.",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.024,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 10.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 378.478,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [
+    {
+      "id": "eroica-belt",
+      "name": "Eroica Belt",
+      "parent_star": "monica-a",
+      "after_body": "monica",
+      "type": "asteroid_belt",
+      "canon": true,
+      "source": "SI1",
+      "lore": "Asteroid belt home to Eroica Station, where Monica refitted fourteen Indefatigable-class battlecruisers in 1920 PD.",
+      "orbit": {
+        "canon": false,
+        "determined": false,
+        "inner_au": null,
+        "outer_au": null,
+        "notes": "Canon: average orbital radius roughly 19.5 light-minutes (~2.34 AU) (SI1). Extent not given."
+      }
+    }
+  ],
+  "places": [
+    {
+      "id": "eroica-station",
+      "name": "Eroica Station",
+      "type": "shipyard_station",
+      "parent_star": "monica-a",
+      "canon": true,
+      "source": "SI1",
+      "lore": "Shipyard in the Eroica Belt where the OFS/Jessyk-supplied battlecruisers were refitted for the planned seizure of the Lynx Terminus; most were destroyed in the Battle of Monica (1921 PD).",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "In the Eroica Belt (~19.5 light-minutes); exact position not given."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "Capital of the Republic of Monica, galactic south of the Talbott Cluster: a G3 primary, the planet Monica and the Eroica Belt. 270 ly from Lynx. The 1920 PD plot to seize the Lynx Terminus with refitted battlecruisers ended at the Battle of Monica."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -559.652,
+    "y_ly": 4.26,
+    "z_ly": -48.876,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to lynx; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

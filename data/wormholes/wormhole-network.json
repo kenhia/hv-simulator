@@ -2,7 +2,7 @@
   "schema_version": "0.1.0",
   "kind": "wormhole_network",
   "retrieved": "2026-06-13",
-  "_notes": "First cut: the two junctions needed to connect the implemented Sol System to Manticore. The wider network (Asgard, Felix, Visigoth, Yildun junctions + ~14 bridges) is not yet captured. RULE: transit is nexus<->terminus only; terminus<->terminus needs two transits through the nexus. The 'links' array encodes this correctly (every wormhole edge has the host system as one endpoint). In-system positions of nexus/termini are essentially uncharted in canon — treated as non-canon.",
+  "_notes": "First cut: the two junctions needed to connect the implemented Sol System to Manticore. The Asgard junction was added in Sprint 047; the wider network (Felix, Visigoth, Yildun junctions + ~14 bridges) is not yet captured. RULE: transit is nexus<->terminus only; terminus<->terminus needs two transits through the nexus. The 'links' array encodes this correctly (every wormhole edge has the host system as one endpoint). In-system positions of nexus/termini are essentially uncharted in canon — treated as non-canon.",
   "defaults": {
     "canon": false,
     "nexus_distance_lighthours": 7,
@@ -134,8 +134,9 @@
           "position": {
             "canon": false,
             "determined": false,
-            "notes": "Located in the Phoenix Cluster. Note: the Erewhon Junction's Terra Haute terminus also reaches the Phoenix region — a possible (fabricated) transfer point between the two junctions; see links."
-          }
+            "notes": "Located in the Hennesy System, Phoenix Cluster. The Erewhon Junction's Terra Haute Terminus lies 25 ly away; together they are the informal 'Phoenix Junction' (CS1) - see links."
+          },
+          "controlled_by": "star-kingdom-of-manticore (shared with the Phoenix Republic host)"
         },
         {
           "id": "lynx-terminus",
@@ -170,7 +171,8 @@
           "position": {
             "canon": false,
             "determined": false
-          }
+          },
+          "controlled_by": "star-kingdom-of-manticore"
         },
         {
           "id": "trevors-star-terminus",
@@ -242,8 +244,8 @@
           "id": "terra-haute-terminus",
           "name": "Terra Haute Terminus",
           "is_nexus": false,
-          "leads_to_system_id": "phoenix",
-          "leads_to_label": "Phoenix",
+          "leads_to_system_id": "terra-haute",
+          "leads_to_label": "Terra Haute System (Phoenix Cluster)",
           "region": "Phoenix Cluster",
           "distance_ly": 390,
           "canon": true,
@@ -251,42 +253,123 @@
           "position": {
             "canon": false,
             "determined": false,
-            "notes": "Reaches the Phoenix region — candidate transfer point to the Manticore Junction's Hennesy terminus (see links)."
-          }
+            "notes": "Located in the Terra Haute System (CS1), 25 ly from the Manticore Junction's Hennesy Terminus; the two form the informal Phoenix Junction (see links). Phoenix barred military transit of its termini in the First Havenite-Manticoran War (CS1)."
+          },
+          "controlled_by": "phoenix-republic"
         },
         {
           "id": "joshua-terminus",
           "name": "Joshua Terminus",
           "is_nexus": false,
-          "leads_to_system_id": null,
-          "leads_to_label": "Solarian League (system unspecified)",
+          "leads_to_system_id": "joshua",
+          "leads_to_label": "Joshua System (Solarian League)",
           "region": "Solarian League",
           "distance_ly": 359,
           "canon": true,
-          "source": "Companion",
+          "source": "CS1",
           "position": {
             "canon": false,
             "determined": false,
-            "notes": "Canon says only 'Solarian League'; the specific far-end system is not named. Its proximity to the League deterred a Havenite attempt to seize the Junction in 1900 PD."
-          }
+            "notes": "In the Joshua System, a Solarian League system in the galactic south-east of the League (CS1; Sprint 047 resolved the earlier 'system unspecified'). Its proximity to the League deterred a Havenite attempt to seize the Junction in 1900 PD."
+          },
+          "controlled_by": "solarian-league"
         },
         {
           "id": "sasebo-terminus",
           "name": "Sasebo Terminus",
           "is_nexus": false,
-          "leads_to_system_id": null,
-          "leads_to_label": "Sasebo",
+          "leads_to_system_id": "sasebo",
+          "leads_to_label": "Sasebo System",
           "distance_ly": 859,
           "canon": true,
           "source": "HHA6",
           "position": {
             "canon": false,
             "determined": false,
-            "notes": "Mentioned only once (HHA6), as a terminus rather than a system; some maps show the Erewhon Junction as a two-legged wormhole, so treat this third terminus as low-confidence."
+            "notes": "In the Sasebo System, in the Solarian League's sphere of influence (Story:BATB). Mentioned only once (HHA6); some maps show the Erewhon Junction as two-legged, so treat this third terminus as low-confidence."
           }
         }
       ],
       "lore": "A wormhole junction in the Erewhon System, valuable for its proximity to the Solarian League (which deterred Havenite conquest in 1900 PD). Erewhon later became a member of the Manticoran Alliance. The planet Silvestria lies close to one of its termini."
+    },
+    {
+      "id": "asgard-junction",
+      "name": "Asgard Wormhole Junction",
+      "class": "junction",
+      "host_system_id": "asgard",
+      "traffic": {
+        "mean_queue_depth": 1.0,
+        "canon": false,
+        "notes": "Fabricated traffic knob (Sprint 047): a remote junction on the far north-western edge, assumed quiet. Tunable."
+      },
+      "controlled_by": "asgard-association",
+      "canon": true,
+      "sources": [
+        "HH1",
+        "HH3",
+        "HH4"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Asgard_Wormhole_Junction",
+      "retrieved": "2026-12-11",
+      "nexus": {
+        "terminus_id": "asgard-terminus",
+        "node_diameter": null,
+        "canon": true,
+        "source": "HH4",
+        "position": {
+          "canon": false,
+          "determined": false,
+          "notes": "In-system position not given in canon; the dataset default nexus distance applies."
+        }
+      },
+      "termini": [
+        {
+          "id": "asgard-terminus",
+          "name": "Asgard Terminus",
+          "is_nexus": true,
+          "leads_to_system_id": "asgard",
+          "leads_to_label": "Asgard System (central node)",
+          "distance_ly": 0,
+          "canon": true,
+          "source": "HH4",
+          "position": {
+            "canon": false,
+            "determined": false
+          }
+        },
+        {
+          "id": "durandel-terminus",
+          "name": "Durandel Terminus",
+          "is_nexus": false,
+          "leads_to_system_id": "durandel",
+          "leads_to_label": "Durandel System (Andermani Empire)",
+          "distance_ly": 332,
+          "controlled_by": "andermani-empire",
+          "canon": true,
+          "source": "HH3, HH4",
+          "position": {
+            "canon": false,
+            "determined": false,
+            "notes": "In the Durandel System of the Andermani Empire (HH4); 332 ly from Asgard (HH3)."
+          }
+        },
+        {
+          "id": "midgard-terminus",
+          "name": "Midgard Terminus",
+          "is_nexus": false,
+          "leads_to_system_id": "midgard",
+          "leads_to_label": "Midgard System (Midgard Federation)",
+          "controlled_by": "midgard-federation",
+          "canon": true,
+          "source": "HH1, HH4",
+          "position": {
+            "canon": false,
+            "determined": false,
+            "notes": "Canon gives no span; the route graph uses the frame distance."
+          }
+        }
+      ],
+      "lore": "A junction in the Asgard System with at least three termini: Asgard itself (the nexus), Durandel in the Andermani Empire (332 ly) and Midgard. Controller recorded as the host's Asgard Association (canon:false inference: canon names no controller)."
     }
   ],
   "links": [
@@ -311,24 +394,24 @@
       "notes": "FABRICATED integration edge. Sol has no wormhole terminus, so it attaches to the network via Beowulf over a hyperspace leg. This is the ONLY non-wormhole hop in the Sol->Manticore route and is out of scope for wormhole-only Phase 2 — implement with hyperspace in Phase 2b. Real-world Sol<->Sigma Draconis is ~18.8 ly; canonical Honorverse distance not captured here. Until hyperspace exists, the router can treat this as a stub edge to enable end-to-end Sol->Manticore testing."
     },
     {
-      "id": "tr-phoenix-hennesy",
+      "id": "tr-terra-haute-hennesy",
       "type": "transfer",
       "via_junction": null,
       "endpoints": [
         {
-          "system_id": "phoenix",
-          "label": "Phoenix (Terra Haute)"
+          "system_id": "terra-haute",
+          "label": "Terra Haute (Phoenix Cluster)"
         },
         {
           "system_id": "hennesy",
           "label": "Hennesy (Phoenix Cluster)"
         }
       ],
-      "distance_ly": null,
+      "distance_ly": 25,
       "transit": null,
-      "canon": false,
-      "source": null,
-      "notes": "FABRICATED transfer. Both the Erewhon Junction (Terra Haute) and the Manticore Junction (Hennesy) reach the Phoenix Cluster; a short intra-cluster leg could bridge the two junction networks. Co-location is not confirmed in canon. Only needed if routing Erewhon<->Manticore; the Sol->Manticore route uses Beowulf instead and does NOT require this."
+      "canon": true,
+      "source": "CS1",
+      "notes": "Transfer within the Phoenix Cluster: the Erewhon Junction's Terra Haute Terminus and the Manticore Junction's Hennesy Terminus are about 25 ly apart and informally called the Phoenix Junction (CS1). Only needed if routing Erewhon<->Manticore; the Sol->Manticore route uses Beowulf instead."
     }
   ],
   "transit_model": {

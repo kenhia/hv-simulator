@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "midgard-federation",
+  "name": "Midgard Federation",
+  "short_name": "Midgard",
+  "code": 388,
+  "color": "#a3c27a",
+  "government": "Federation",
+  "capital_system_id": "midgard",
+  "capital_planet": null,
+  "capital_city": null,
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "HH1",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Midgard_Federation"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "A star nation in the galactic north-west of the Solarian League, bordered by the Andermani Empire to the east and Asgard to the south, reached through the Midgard Terminus of the Asgard Wormhole Junction. By 1900 PD Emperor Gustav XI was said to be more concerned about the Federation than about the People's Republic of Haven (HH1)."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "midgard",
+        "name": "Midgard System",
+        "role": "capital",
+        "canon": true,
+        "source": "HH4"
+      }
+    ]
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "spindle",
+  "name": "Spindle System",
+  "aliases": [],
+  "star_nation_id": "star-empire-of-manticore",
+  "canon": true,
+  "sources": [
+    "SI1",
+    "SI2",
+    "SI3",
+    "HH12"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Spindle_System",
+    "https://honorverse.fandom.com/wiki/Talbott_Quadrant"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "montana",
+    "distance_ly": 82.5,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "SI1",
+    "notes": "Distance canon: 82.5 ly from Montana (Montana page; Spindle's says 'over 83'); also 60.6 from Split. Compass word from the fan map's bearing (canon:false).",
+    "bearing_offset_deg": -22.0,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 10.89
+  },
+  "stars": [
+    {
+      "id": "spindle-a",
+      "name": "Spindle-A",
+      "role": "primary",
+      "spectral_type": "G0",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI2",
+      "notes": "Canon: G0 Spindle-A with a 22 light-minute hyper limit (SI2). Spindle is a binary; the companion's type is not given, so it is not modelled."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "flax",
+      "name": "Flax",
+      "designation": null,
+      "parent_star": "spindle-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "SI1",
+      "lore": "The one inhabited world; capital Thimble, seat of the Talbott Quadrant.",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.024,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 93.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 378.478,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    },
+    {
+      "id": "everest",
+      "name": "Everest",
+      "designation": null,
+      "parent_star": "spindle-a",
+      "orbit_index": 5,
+      "type": "planet",
+      "subtype": "gas_giant",
+      "habitable": false,
+      "canon": true,
+      "source": "SI1",
+      "lore": "Gas giant; some system infrastructure lies between Flax and Everest (HH12).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 2.62144,
+        "e": 0.015,
+        "i_deg": 0.0,
+        "L_deg": 164.0,
+        "long_peri_deg": 125.0,
+        "long_node_deg": 265.0,
+        "period_days": 1550.244,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [
+    {
+      "id": "talbott-station",
+      "name": "Talbott Station",
+      "type": "naval_station",
+      "parent_star": "spindle-a",
+      "canon": true,
+      "source": "SI1",
+      "lore": "Headquarters of the RMN's Talbott Station (later Tenth Fleet). Crandall's Task Force 496 was defeated here in the Battle of Spindle, February 1922 PD.",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "Location within the system not given."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "Near the centre of the Talbott Cluster, Spindle hosted the Talbott Constitutional Convention and became the capital system of the Star Empire's Talbott Quadrant in 1921 PD. A binary; Flax orbits the G0 Spindle-A. Site of the Battle of Spindle (1922 PD)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -478.394,
+    "y_ly": 10.89,
+    "z_ly": 77.042,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to montana; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

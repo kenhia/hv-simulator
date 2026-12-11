@@ -130,11 +130,11 @@
       "links_to": "asgard-wormhole-junction",
       "canon": true,
       "source": "HH3, HH4",
-      "lore": "A terminus of the Asgard Wormhole Junction (the Asgard System is not yet built, so this is lore only \u2014 no route-graph edge). 332 ly from Asgard.",
+      "lore": "A terminus of the Asgard Wormhole Junction, 332 ly from Asgard (HH3). Wired into the route graph since Sprint 047, when Asgard was built.",
       "position": {
         "canon": false,
         "determined": false,
-        "notes": "In-system position not specified; Asgard Junction not modelled yet."
+        "notes": "In-system position not specified in canon."
       }
     }
   ],

@@ -1,0 +1,91 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "new-tuscany",
+  "name": "New Tuscany System",
+  "aliases": [],
+  "star_nation_id": "new-tuscany",
+  "canon": true,
+  "sources": [
+    "SI1",
+    "SI2"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/New_Tuscany_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "meyers",
+    "distance_ly": 360,
+    "direction": "galactic north",
+    "galactic_coordinates": null,
+    "source": "SI2",
+    "notes": "Distance canon: about 360 ly from Meyers (SI2); also over 500 ly from Sol. Compass word from the fan map's bearing (canon:false).",
+    "bearing_offset_deg": -16.5,
+    "bearing_source": "fan-map",
+    "y_offset_ly": 84.86
+  },
+  "stars": [
+    {
+      "id": "new-tuscany-a",
+      "name": "New Tuscany",
+      "role": "primary",
+      "spectral_type": "G3",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI2",
+      "notes": "Spectral type G3 is canon (SI2)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "new-tuscany",
+      "name": "New Tuscany",
+      "designation": null,
+      "parent_star": "new-tuscany-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "SI2",
+      "lore": "The one habitable planet; capital Livorno.",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.024,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 203.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 378.478,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A G3 Talbott Cluster system ruled by oligarchs, the only Cluster system that refused to join the Star Empire's Talbott Quadrant. A minor but technically decent Verge navy; site of the Emerald Dawn piracy of 1920 PD."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -489.03,
+    "y_ly": 84.86,
+    "z_ly": 233.01,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to meyers; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

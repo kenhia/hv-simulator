@@ -1,0 +1,40 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "new-tuscany",
+  "name": "New Tuscany",
+  "short_name": "New Tuscany",
+  "code": 928,
+  "color": "#6bb58f",
+  "government": "Republic (oligarchic)",
+  "capital_system_id": "new-tuscany",
+  "capital_planet": "New Tuscany",
+  "capital_city": "Livorno",
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "SI1, SI2",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/New_Tuscany_System"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "A Talbott Cluster republic ruled in practice by an oligarchy; the only Cluster system that did not join the Star Empire's Talbott Quadrant, and later complained that Quadrant free trade hurt its merchants.",
+    "head_of_state": "System President",
+    "head_of_government": "Prime Minister",
+    "military": [
+      "New Tuscany Navy"
+    ]
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "new-tuscany",
+        "name": "New Tuscany System",
+        "role": "capital",
+        "canon": true,
+        "source": "SI2"
+      }
+    ]
+  }
+}

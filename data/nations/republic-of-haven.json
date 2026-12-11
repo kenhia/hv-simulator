@@ -28,9 +28,10 @@
   },
 
   "territory": {
-    "note": "The Haven Sector and its many conquered/associated systems. Only the capital system (Haven) is built so far; member ids are placeholders to be filled as system files are created.",
+    "note": "The Haven Sector and its many conquered/associated systems. Member systems are listed as their system files are built (Haven; Barnett since Sprint 047).",
     "member_systems": [
-      {"system_id": "haven", "name": "Haven System", "role": "capital", "member_worlds": ["Haven"], "canon": true, "source": "HH1"}
+      {"system_id": "haven", "name": "Haven System", "role": "capital", "member_worlds": ["Haven"], "canon": true, "source": "HH1"},
+      {"system_id": "barnett", "name": "Barnett System", "member_worlds": ["Enki"], "notes": "DuQuesne Base, the People's Navy's third-largest fleet base. Lost to Manticore in 1914 PD, retaken in 1919 PD (Operation Thunderbolt).", "canon": true, "source": "HH3, HH9, HH10"}
     ]
   }
 }

@@ -78,14 +78,33 @@ def test_suggest_from_the_real_map() -> None:
     assert "galactic west" in text or "galactic south-west" in text
 
 
+PRE_046 = {
+    "all-the-vibes",
+    "basilisk",
+    "durandel",
+    "endicott",
+    "erewhon",
+    "gregor",
+    "haven",
+    "manticore",
+    "new-berlin",
+    "sigma-draconis",
+    "sol",
+    "trevors-star",
+    "yeltsins-star",
+}
+
+
 def test_committed_data_is_placed_and_stable() -> None:
     """The checked-in systems all carry frozen knobs: `place --check` is clean,
-    the twelve pre-046 systems sit within +/-10 ly of the plane, and Manticore is
+    the twelve pre-046 systems (and Sol) sit within +/-10 ly of the plane, every
+    later one within the +/-100 ly truncation, and Manticore is
     still 512 ly from Sol."""
     assert place.main(["--data", str(DATA), "--check"]) == 0
     for p in (DATA / "systems").glob("*.json"):
         doc = json.loads(p.read_text())
-        assert abs(doc["coordinates"]["y_ly"]) <= 10.0, doc["id"]
+        limit = 10.0 if doc["id"] in PRE_046 else 100.0  # later systems: sd 35, truncated
+        assert abs(doc["coordinates"]["y_ly"]) <= limit, doc["id"]
     m = json.loads((DATA / "systems" / "manticore-system.json").read_text())["coordinates"]
     assert math.dist((m["x_ly"], m["y_ly"], m["z_ly"]), (0, 0, 0)) == pytest.approx(512, abs=0.01)
 

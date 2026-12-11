@@ -28,10 +28,18 @@
   },
 
   "territory": {
-    "note": "Sol is the galactic-frame origin (kept on the real JPL ephemeris, no system file). Beowulf (Sigma Draconis) is a member system with its own record.",
+    "note": "Sol is the galactic-frame origin (kept on the real JPL ephemeris, no system file). Beowulf (Sigma Draconis) is a member system with its own record; Maya and Madras Sector systems and Joshua were added in Sprint 047.",
     "member_systems": [
       {"system_id": "sol", "name": "Sol System", "role": "administrative-heart", "member_worlds": ["Earth"], "canon": true, "source": "HH"},
-      {"system_id": "sigma-draconis", "name": "Sigma Draconis System", "member_worlds": ["Beowulf"], "canon": true, "source": "Companion"}
+      {"system_id": "sigma-draconis", "name": "Sigma Draconis System", "member_worlds": ["Beowulf"], "canon": true, "source": "Companion"},
+      {"system_id": "maya", "name": "Maya System", "role": "sector-capital", "sector": "Maya Sector", "member_worlds": ["Smoking Frog"], "ofs_administered": true, "canon": true, "source": "CS2"},
+      {"system_id": "isaac", "name": "Isaac System", "sector": "Maya Sector", "ofs_administered": true, "canon": true, "source": "Infodump"},
+      {"system_id": "murray", "name": "Murray System", "sector": "Maya Sector", "ofs_administered": true, "canon": true, "source": "Infodump"},
+      {"system_id": "poul", "name": "Poul System", "sector": "Maya Sector", "ofs_administered": true, "canon": true, "source": "Infodump"},
+      {"system_id": "robert", "name": "Robert System", "sector": "Maya Sector", "ofs_administered": true, "canon": true, "source": "Infodump"},
+      {"system_id": "sprague", "name": "Sprague System", "sector": "Maya Sector", "ofs_administered": true, "canon": true, "source": "Infodump"},
+      {"system_id": "meyers", "name": "Meyers System", "role": "sector-capital", "sector": "Madras Sector", "member_worlds": ["Meyers", "Socrates"], "ofs_administered": true, "notes": "OFS protectorate over the Kingdom of Meyers until Manticore seized the system in 1922 PD and the restored Kingdom allied with Manticore (SI4).", "canon": true, "source": "SI4"},
+      {"system_id": "joshua", "name": "Joshua System", "notes": "Holds the Joshua Terminus of the Erewhon Wormhole Junction.", "canon": true, "source": "CS1"}
     ]
   }
 }
