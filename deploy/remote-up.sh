@@ -24,7 +24,7 @@ docker compose pull
 # Before swapping containers: every active route must still compile against the
 # artifact inside the NEW image, read from the LIVE database volume (#5289). A
 # route that broke stops the deploy here, with the old container still serving.
-if ! docker compose run --rm --no-deps -T hvsim hvsim-route-check; then
+if ! docker compose run --rm --no-deps -T hvsim uv run -q --no-dev hvsim-route-check; then
     echo "ROUTE CHECK FAILED: not swapping; the running container is untouched." >&2
     exit 1
 fi

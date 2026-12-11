@@ -68,3 +68,15 @@ def test_route_check_cli_exit_codes(tmp_path) -> None:
         main(["--db", f"sqlite:///{tmp_path / 'none.db'}", "--universe", default_artifact()]) == 0
     )
     assert main(["--db", f"sqlite:///{good}", "--universe", str(tmp_path / "x.db")]) == 2
+
+
+def test_remote_up_runs_the_gate_the_way_the_image_runs_the_app() -> None:
+    """The venv's console scripts are not on the image's PATH; CMD reaches them
+    through ``uv run``. A bare ``hvsim-route-check`` failed the first v0.7.0 deploy."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    remote_up = (root / "deploy" / "remote-up.sh").read_text()
+    dockerfile = (root / "engine" / "Dockerfile").read_text()
+    assert 'CMD ["uv", "run", "--no-dev"' in dockerfile
+    assert "uv run -q --no-dev hvsim-route-check" in remote_up
