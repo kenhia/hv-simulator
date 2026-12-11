@@ -165,3 +165,17 @@ Nothing outside the covered item needed repair.
 
 None filed. The open question is the layover source (comment 5539), recorded
 above.
+
+## Deployed
+
+2026-12-11 ~15:56 PST, by `just deploy` (no `.sprint-deploy`; run under the overseer's clearance on korg:5315, comment 5542). The recipe re-ran `just check`, built and pushed `kubsdb.encke-wahoo.ts.net:5000/hvsim:cedc6e971d7e`, then pulled it on kubsdb. The `hvsim-route-check` gate passed ("active routes OK") and the container was recreated, came up healthy, and reports revision `cedc6e971d7e82b0d5c883e23f5825699b62f9b9`.
+
+What shipped to production is only the contract bump: the Python engine with the rebuilt v0.10.0 artifact. The Rust crates are not deployed.
+
+Verified live on kubsdb:4667:
+- inside the container, `hvsim.universe.CONTRACT_VERSION` is `0.10.0`, and `/app/universe.db` has `transit_model.comm_range_ls = 2.0`;
+- `/health` returns ok and the clock runs at rate 1.0 with dev controls off;
+- `/fleet` has 18 entries, the same as before the deploy;
+- `/ui/` returns 200 and `/systems` returns 177.
+
+PR #59 CI took 2m15s.
