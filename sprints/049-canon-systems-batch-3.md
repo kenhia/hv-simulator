@@ -209,3 +209,24 @@ report it and leave it unfixed.
 3. **Silesia beyond the map legend.** Canon has around sixty inhabited systems;
    about 28 are built.
 4. **The ship registry**, including the treecat ships.
+
+## Deployed
+
+On 2026-12-11 at about 14:44 PST (22:44 UTC), `just deploy` ran from merged `main` (8fff517, PR #56) to kubsdb:4667.
+
+- **Image:** `kubsdb.encke-wahoo.ts.net:5000/hvsim:8fff517fe370`. The remote check confirmed that the running container's revision label is 8fff517fe370….
+- **Service:** health is ok, the clock runs at rate 1.0, and dev controls are off.
+- **CI:** passed on the PR and on the merge commit (run 48891502884).
+- **Host:** the deploy and the live checks ran from kai.
+
+Live checks:
+
+- **Route-check:** `active routes OK`. Every live route compiled against the 171-system artifact.
+- **Fleet:** 18 ships before and after.
+- **`/systems`:** 177 listed, 171 placed. The six stubs are `dickerson`, `epsilon-virgo`, `mascot`, `sgc-902-36-g`, `warner` and `zunker`. `silesia` is no longer a stub.
+- **`/junctions`:** 10, including `congo-bridge` and `roulette-limbo-bridge`.
+- **`/wormholes`:** 25.
+- **Distances:**
+  - `/systems/zoraster/distance/marsh` returns 24.0 ly.
+  - `/systems/roulette/distance/sigma-draconis` returns 63.0 ly.
+- **UI:** `/ui/` serves 200.
