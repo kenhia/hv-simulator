@@ -1,9 +1,10 @@
-"""`where-is` — print the current heliocentric position of a Sol-system body.
+"""`where-is` — print the current position of a body in any system of the artifact.
 
 Examples::
 
-    where-is saturn
+    where-is saturn                       # Sol is the default system
     where-is mars --at 2030-01-01T00:00:00Z
+    where-is --system manticore sphinx
 
 Units are converted to AU and km at this boundary; the core works in SI metres.
 """
@@ -11,12 +12,11 @@ Units are converted to AU and km at this boundary; the core works in SI metres.
 from __future__ import annotations
 
 import argparse
-import math
 import os
 from datetime import UTC, datetime
 
 from hvsim.clock import SimClock
-from hvsim.ephemeris import AU_M, BODIES, heliocentric_position, list_bodies
+from hvsim.ephemeris import AU_M
 
 _DEFAULT_DB = os.environ.get("HVSIM_UNIVERSE_DB", "build/universe.db")
 
@@ -28,15 +28,8 @@ def _parse_when(text: str) -> datetime:
     return dt
 
 
-def _print_pos(label: str, when: datetime, x: float, y: float, z: float) -> None:
-    r = math.sqrt(x * x + y * y + z * z)
-    print(f"{label} @ {when.isoformat()}")
-    print(f"  position (AU): x={x / AU_M:+.6f}  y={y / AU_M:+.6f}  z={z / AU_M:+.6f}")
-    print(f"  distance from primary: {r / AU_M:.6f} AU  ({r / 1e3:,.0f} km)")
-
-
 def _where_in_system(system: str, body: str | None, when: datetime, db: str) -> int:
-    from hvsim.universe import Universe, body_positions, star_positions  # optional dep path
+    from hvsim.universe import Universe, body_positions, star_positions
 
     universe = Universe.open(db)
     if universe.system(system) is None:
@@ -71,39 +64,21 @@ def _where_in_system(system: str, body: str | None, when: datetime, db: str) -> 
 
 
 def main(argv: list[str] | None = None) -> int:
-    bodies = ", ".join(sorted(BODIES))
     parser = argparse.ArgumentParser(
         prog="where-is",
-        description="Position of a body — Sol (JPL) by default, or any system via --system.",
+        description="Position of a body in a universe system (default: Sol).",
     )
-    parser.add_argument("body", nargs="?", help=f"Sol body ({bodies}), or a body in --system")
+    parser.add_argument("body", nargs="?", help="body id, bare or system-qualified")
     parser.add_argument("--at", metavar="ISO8601", help="UTC instant (default: now)")
-    parser.add_argument("--list", action="store_true", help="list known Sol bodies and exit")
-    parser.add_argument("--system", help="resolve in this universe system instead of Sol")
+    parser.add_argument("--list", action="store_true", help="list the system's bodies and exit")
+    parser.add_argument("--system", default="sol", help="system id (default: sol)")
     parser.add_argument(
         "--universe", default=_DEFAULT_DB, help=f"artifact path (default {_DEFAULT_DB})"
     )
     args = parser.parse_args(argv)
-
-    if args.list:
-        for info in list_bodies():
-            parent = f"  (orbits {info['parent']})" if info["parent"] else ""
-            print(f"  {info['name']:<14} {info['kind']}{parent}")
-        return 0
-
     when = _parse_when(args.at) if args.at else SimClock().now()
-
-    if args.system:
-        return _where_in_system(args.system, args.body, when, args.universe)
-
-    if not args.body:
-        parser.error("a body is required (or pass --list, or --system)")
-    body = args.body.lower()
-    if body not in BODIES:
-        parser.error(f"unknown body {args.body!r}; choose from: {bodies}")
-    x, y, z = heliocentric_position(body, when)
-    _print_pos(body.capitalize(), when, x, y, z)
-    return 0
+    body = None if args.list else args.body
+    return _where_in_system(args.system, body, when, args.universe)
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 import pytest
 
 from hvsim.flightplan import Ship
+from hvsim.golden import default_artifact
 from hvsim.universe import CONTRACT_VERSION, Universe
 
 DDL = pathlib.Path(__file__).resolve().parents[2] / "contracts" / "universe-artifact" / "schema.sql"
@@ -125,3 +126,16 @@ def artifact_path(tmp_path) -> str:
 @pytest.fixture
 def u(artifact_path: str) -> Universe:
     return Universe.open(artifact_path)
+
+
+@pytest.fixture(scope="session")
+def real_universe() -> Universe:
+    """The real compiled artifact (``build/universe.db``; ``just artifact`` builds it).
+
+    Sol lives here since Sprint 044, so anything that needs real planet positions
+    reads them from the artifact rather than a table in the engine.
+    """
+    path = pathlib.Path(default_artifact())
+    if not path.exists():
+        pytest.fail(f"no compiled artifact at {path}: run `just artifact` (part of `just check`)")
+    return Universe.open(str(path))

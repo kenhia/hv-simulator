@@ -21,24 +21,6 @@ class Vector3(BaseModel):
 # --- requests -------------------------------------------------------------------
 
 
-class ShipCreate(BaseModel):
-    name: str
-    max_accel_g: float = Field(gt=0)
-    max_velocity_c: float = Field(gt=0, le=1.0)
-    home_body: str = "earth"
-
-
-class WaypointIn(BaseModel):
-    body: str
-    layover_seconds: float = Field(default=0.0, ge=0)
-
-
-class FlightPlanCreate(BaseModel):
-    waypoints: list[WaypointIn] = Field(min_length=1)
-    origin: str | None = None  # defaults to the ship's home_body
-    depart_at: datetime | None = None  # defaults to clock.now()
-
-
 class ClockUpdate(BaseModel):
     rate: float | None = Field(default=None, ge=0)  # 0 = frozen (dev pause)
     jump_to: datetime | None = None
@@ -194,19 +176,6 @@ class StateOut(BaseModel):
     band: BandOut | None = None
 
 
-class ShipOut(BaseModel):
-    id: str
-    name: str
-    max_accel_g: float
-    max_velocity_c: float
-    home_body: str
-    status: str
-
-
-class ShipDetail(ShipOut):
-    state: StateOut
-
-
 class SegmentOut(BaseModel):
     seq: int
     kind: str
@@ -215,18 +184,6 @@ class SegmentOut(BaseModel):
     duration_seconds: float
     duration_human: str
     body: str | None = None
-
-
-class FlightPlanOut(BaseModel):
-    id: str
-    ship_id: str
-    status: str
-    origin: str
-    depart_at: datetime
-    arrival: datetime
-    total_duration_seconds: float
-    total_duration_human: str
-    segments: list[SegmentOut]
 
 
 class RouteOut(BaseModel):
@@ -314,13 +271,6 @@ class PlaceOut(BaseModel):
     rides_on_body_id: str | None
     # Position (km+AU) when the place rides a body; null for free-floating / nexus.
     position: PositionOut | None = None
-
-
-class BodyOut(BaseModel):
-    name: str
-    kind: str
-    parent: str | None
-    position: PositionOut
 
 
 class ClockOut(BaseModel):

@@ -94,10 +94,6 @@ logs:
 down:
     ssh {{host}} 'cd {{remote_dir}} && docker compose down'
 
-# File a few experimental (XSS) demo ships on the deployed instance (used by M7).
-seed:
-    ./deploy/seed.sh {{base_url}}
-
 # List the fleet as a text roster (ships + current plan state). Stopgap for the
 # map's label crowding (kwi #57); "routes" will join this once kwi #59 lands.
 fleet:

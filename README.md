@@ -8,13 +8,15 @@ no drift. It is deliberately not fast or flashy.
 
 ![Live Sol map — ships in flight with phase, speed, and progress](docs/assets/hv-simulator-mvp-detail.png)
 
-*The live Sol map (`GET /`): ships labelled with phase, speed (fraction of c),
-and percent-complete, dead-reckoned smoothly between polls.*
+*The original Phase 1 Sol map (retired in Sprint 044; the galaxy app at `/ui/`
+replaced it): ships labelled with phase, speed (fraction of c), and
+percent-complete, dead-reckoned smoothly between polls.*
 
 ## Status
 
-Early development. Phase 1 (the in-system Sol ship simulator) is complete;
-**Phase 2** is expanding it to the galaxy (multi-system, hyperspace, wormholes).
+Early development. Phase 1 (the in-system Sol ship simulator) is complete and
+has been folded into the galaxy engine: since Sprint 044 Sol is an ordinary
+system in the universe artifact, and every route goes through one compiler.
 
 - Design: [`sprints/planning/004-project-plan.md`](sprints/planning/004-project-plan.md) is the
   authoritative plan. (`001`–`003` are earlier exploratory transcripts.)
@@ -83,9 +85,9 @@ justfile     workspace orchestration
 
 ## Running the service
 
-The service listens on port **4667** ("HONR"). Opening the root URL
-(`http://localhost:4667/`) shows a live 2D top-down **Sol map** — bodies and
-ships in real time, polling the API. API docs are at `/docs`.
+The service listens on port **4667** ("HONR"). The root URL redirects to the
+galaxy app at `/ui/` (when the UI is built); API docs are at `/docs`. The service
+needs the universe artifact (`HVSIM_UNIVERSE_DB`, built by `just artifact`).
 
 ```sh
 # Local (dev): enable the clock controls so you can fast-forward a multi-hour trip.
@@ -95,24 +97,21 @@ HVSIM_DEV_CLOCK=1 uv run uvicorn --factory hvsim.api.app:create_app --reload --p
 docker compose up --build      # serves on http://localhost:4667
 ```
 
-The canonical merchant run over HTTP — Earth → Titan Station (6 h) → Earth:
+The canonical merchant run over HTTP — Earth → Titan Station (6 h) → Earth,
+flown by the freighter *Starhauler* (transponder `555.1.1`):
 
 ```sh
-# 1. Create the ship.
-SHIP=$(curl -s -X POST localhost:4667/ships \
-  -H 'content-type: application/json' \
-  -d '{"name":"SS Harrington","max_accel_g":250,"max_velocity_c":0.6}' | jq -r .id)
+# 1. File the route (6h layover = 21600s).
+curl -s -X POST localhost:4667/fleet/routes -H 'content-type: application/json' -d '{
+  "ship": "555.1.1", "origin": {"system": "sol", "body": "earth"},
+  "legs": [{"mode": "nspace", "to_system": "sol", "to_body": "titan-station", "layover_s": 21600},
+           {"mode": "nspace", "to_system": "sol", "to_body": "earth"}]}' | jq
 
-# 2. File the flight plan (6h layover = 21600s).
-curl -s -X POST localhost:4667/ships/$SHIP/flightplan \
-  -H 'content-type: application/json' \
-  -d '{"waypoints":[{"body":"titan-station","layover_seconds":21600},{"body":"earth"}]}' | jq
+# 2. Ask where it is right now.
+curl -s localhost:4667/fleet/555.1.1/state | jq
 
-# 3. Ask where it is right now.
-curl -s localhost:4667/ships/$SHIP/state | jq
-
-# 4. Where is everything? (dashboard map)
-curl -s localhost:4667/bodies | jq
+# 3. Where is everything in Sol?
+curl -s localhost:4667/systems/sol/bodies | jq
 ```
 
 With `HVSIM_DEV_CLOCK=1` you can fast-forward: `PUT /clock` with
@@ -131,7 +130,6 @@ just deploy      # build -> push to the registry -> host pulls -> compose up -> 
 just health      # curl the deployed /health and /clock
 just image-tags  # the builds in the registry — the rollback candidates
 just rollback X  # re-pin the host to build X, without rebuilding anything
-just seed        # file a few experimental "XSS" demo ships (100 g transport .. 700 g courier)
 just fleet       # text roster of ships + current state (stopgap for the map's labels)
 just logs        # tail the deployed logs
 just down        # stop/remove the stack (the SQLite volume is preserved)

@@ -20,7 +20,7 @@ from datetime import datetime
 from hvsim.kinematics import ZERO, Vec3
 
 from .event import Event, EventQueue
-from .model import BodyResolver, body_position, evaluate, queue_position, segment_end
+from .model import BodyResolver, NoBodyResolver, evaluate, queue_position, segment_end
 from .segment import Segment
 
 
@@ -70,9 +70,9 @@ class Simulation:
     resolve_body: BodyResolver | None = field(default=None, compare=False)
 
     def _at(self, system: str | None, body: str, when: datetime) -> Vec3:
-        if self.resolve_body is not None and system is not None:
-            return self.resolve_body(system, body, when)
-        return body_position(body, when)
+        if self.resolve_body is None or system is None:
+            raise NoBodyResolver(f"no resolver for {system}/{body}")
+        return self.resolve_body(system, body, when)
 
     def _queue(self) -> EventQueue:
         """An 'enter' event at each segment's start, time-ordered (tie: seq)."""

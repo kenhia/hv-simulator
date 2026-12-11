@@ -11,9 +11,7 @@ const apiPaths = [
   '/nations',
   '/fleet',
   '/plan',
-  '/bodies',
-  '/clock',
-  '/ships'
+  '/clock'
 ];
 
 export default defineConfig({

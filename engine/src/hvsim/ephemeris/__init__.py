@@ -1,20 +1,11 @@
-"""ephemeris — analytic body positions from Keplerian elements.
+"""ephemeris — Keplerian orbit math (pure functions, SI out).
 
-Pure functions: given a body name and a time, return a heliocentric ecliptic
-(J2000) position in SI metres. Planets, moons (Titan), and stations (Titan
-Station) all resolve through ``heliocentric_position``. No service, no network —
-deterministic and offline.
+Time scales (Julian date, days/centuries since J2000) and the elements-to-xyz
+transform the universe artifact's bodies are placed with. The body *data* —
+Sol's JPL elements included — lives in the artifact (contract v0.7.0); see
+:func:`hvsim.universe.body_positions`.
 """
 
-from .bodies import BODIES, heliocentric_position, list_bodies
-from .elements import PLANET_NAMES
-from .kepler import AU_M, julian_date
+from .kepler import AU_M, days_since_j2000, julian_date
 
-__all__ = [
-    "AU_M",
-    "BODIES",
-    "PLANET_NAMES",
-    "heliocentric_position",
-    "julian_date",
-    "list_bodies",
-]
+__all__ = ["AU_M", "days_since_j2000", "julian_date"]

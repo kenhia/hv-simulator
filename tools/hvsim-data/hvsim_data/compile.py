@@ -207,11 +207,13 @@ def _insert_body(
     con: sqlite3.Connection, sid: str, body: dict, parent_body: str | None = None
 ) -> None:
     orb = body.get("orbit") or {}
+    rates = orb.get("rates_per_century") or {}
     con.execute(
         "INSERT INTO bodies (id,system_id,parent_star_id,parent_body_id,name,designation,"
         "type,subtype,habitable,capital,orbit_index,canon,orbit_canon,orbit_determined,"
-        "a_au,e,i_deg,l_deg,long_peri_deg,long_node_deg,period_days) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        "a_au,e,i_deg,l_deg,long_peri_deg,long_node_deg,period_days,"
+        "a_au_cy,e_cy,i_deg_cy,l_deg_cy,long_peri_deg_cy,long_node_deg_cy) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             _ns(sid, body["id"]),
             sid,
@@ -234,6 +236,12 @@ def _insert_body(
             orb.get("long_peri_deg"),
             orb.get("long_node_deg"),
             orb.get("period_days"),
+            rates.get("a_au"),
+            rates.get("e"),
+            rates.get("i_deg"),
+            rates.get("L_deg"),
+            rates.get("long_peri_deg"),
+            rates.get("long_node_deg"),
         ),
     )
     for moon in body.get("moons", []):
@@ -525,19 +533,9 @@ def _stub_missing_systems(con: sqlite3.Connection) -> int:
         refs |= {r[0] for r in con.execute(q) if r[0]}
     stubs = sorted(refs - have)
     for sid in stubs:
-        if sid == "sol":
-            # Sol is the galactic frame's origin by definition (it has no system
-            # file -- it keeps the JPL ephemeris). Place the stub at (0,0,0) so it
-            # appears on the galaxy map; coord_canon=0 (the frame is fabricated).
-            con.execute(
-                "INSERT INTO star_systems "
-                "(id,name,canon,is_binary,coord_x_ly,coord_y_ly,coord_z_ly,coord_canon) "
-                "VALUES ('sol','Sol',1,0,0.0,0.0,0.0,0)"
-            )
-        else:
-            con.execute(
-                "INSERT INTO star_systems (id,name,canon,is_binary) VALUES (?,?,0,0)", (sid, sid)
-            )
+        con.execute(
+            "INSERT INTO star_systems (id,name,canon,is_binary) VALUES (?,?,0,0)", (sid, sid)
+        )
     return len(stubs)
 
 

@@ -7,7 +7,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from hvsim.ephemeris import AU_M, heliocentric_position
+from _sol import sol_position
+from hvsim.ephemeris import AU_M
 from hvsim.kinematics import (
     SPEED_OF_LIGHT,
     STANDARD_GRAVITY,
@@ -24,7 +25,7 @@ COAST_THRESHOLD_M = V_CAP * V_CAP / A_250G
 
 
 def _body_at(name: str):
-    return lambda when: Vec3(*heliocentric_position(name, when))
+    return lambda when: sol_position(name, when)
 
 
 # --- Worked example: Earth→Saturn brachistochrone -------------------------------
@@ -116,7 +117,7 @@ def test_trajectory_state_lies_on_chord() -> None:
 
 def test_intercept_converges_and_arrives_at_moving_target() -> None:
     depart = datetime(2026, 1, 1, tzinfo=UTC)
-    start = Vec3(*heliocentric_position("earth", depart))
+    start = sol_position("earth", depart)
     saturn_at = _body_at("saturn")
 
     result = solve_intercept(start, saturn_at, depart, A_250G, V_CAP)
@@ -133,7 +134,7 @@ def test_intercept_accounts_for_target_motion() -> None:
     # The aim point should differ from the target's departure position, because
     # Saturn moves during the ~13-hour crossing.
     depart = datetime(2026, 1, 1, tzinfo=UTC)
-    start = Vec3(*heliocentric_position("earth", depart))
+    start = sol_position("earth", depart)
     saturn_at = _body_at("saturn")
     result = solve_intercept(start, saturn_at, depart, A_250G, V_CAP)
     drift = (saturn_at(result.arrival) - saturn_at(depart)).norm()
