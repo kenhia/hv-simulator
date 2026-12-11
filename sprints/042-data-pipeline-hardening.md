@@ -141,5 +141,10 @@ prettier, vitest 67. `just contracts` OK. `just compile-data` clean.
 
 ## Follow-ups
 
-None filed. The review's "CI" bullet (no `.github/workflows`) was not in this
-proposal's items.
+None filed. Two adjacent items already exist and are in slice 3 (korg:5297):
+**#5284** (type checker, lint the tools, CI) — this sprint already added ruff
+for `tools/hvsim-data` to `just check`, so its "lint the tools" part is
+narrower now; and **#5289** (deploy path, incl. failing on a missing
+artifact — this sprint made a *mismatched* artifact fail, not a missing one).
+Placement was deliberately untouched (slice 5, korg:5313): every stored
+coordinate is reproduced exactly.
