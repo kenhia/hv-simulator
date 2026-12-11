@@ -18,6 +18,11 @@ jobs:
           cache: npm
           cache-dependency-path: ui/package-lock.json
       - uses: extractions/setup-just@v3
+      # rustup (preinstalled) reads rust-toolchain.toml; this installs that pin
+      # up front so the cache key below sees it.
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
       - name: Install UI dependencies
         run: npm ci
         working-directory: ui
