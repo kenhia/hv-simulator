@@ -90,6 +90,47 @@ secondarily from the Honorverse Wiki.
 | 2026-11-09 | Silesian Confederacy | https://honorverse.fandom.com/wiki/Silesian_Confederacy |
 | 2026-11-09 | Star Empire of Manticore | https://honorverse.fandom.com/wiki/Star_Empire_of_Manticore |
 | 2026-12-11 | File: Honorverse map recreation by starfleet (fan map; positions digitised into `placement/fan-map.json`, image not redistributed) | https://honorverse.fandom.com/wiki/File:Honorverse_map_recreation_by_starfleet-d36b6y3.png |
+| 2026-12-11 | Barnett System | https://honorverse.fandom.com/wiki/Barnett_System |
+| 2026-12-11 | Candor System | https://honorverse.fandom.com/wiki/Candor_System |
+| 2026-12-11 | Casca System | https://honorverse.fandom.com/wiki/Casca_System |
+| 2026-12-11 | Hennesy System | https://honorverse.fandom.com/wiki/Hennesy_System |
+| 2026-12-11 | Hennesy Terminus | https://honorverse.fandom.com/wiki/Hennesy_Terminus |
+| 2026-12-11 | Isaac System | https://honorverse.fandom.com/wiki/Isaac_System |
+| 2026-12-11 | Joshua System | https://honorverse.fandom.com/wiki/Joshua_System |
+| 2026-12-11 | Joshua Terminus | https://honorverse.fandom.com/wiki/Joshua_Terminus |
+| 2026-12-11 | Lynx System | https://honorverse.fandom.com/wiki/Lynx_System |
+| 2026-12-11 | Lynx Terminus | https://honorverse.fandom.com/wiki/Lynx_Terminus |
+| 2026-12-11 | MQ-L-1792-46A System | https://honorverse.fandom.com/wiki/MQ-L-1792-46A_System |
+| 2026-12-11 | Matapan System | https://honorverse.fandom.com/wiki/Matapan_System |
+| 2026-12-11 | Matapan Terminus | https://honorverse.fandom.com/wiki/Matapan_Terminus |
+| 2026-12-11 | Maya System | https://honorverse.fandom.com/wiki/Maya_System |
+| 2026-12-11 | Mesa (planet) | https://honorverse.fandom.com/wiki/Mesa_(planet) |
+| 2026-12-11 | Mesa (star nation) | https://honorverse.fandom.com/wiki/Mesa_(star_nation) |
+| 2026-12-11 | Mesa System | https://honorverse.fandom.com/wiki/Mesa_System |
+| 2026-12-11 | Meyers System | https://honorverse.fandom.com/wiki/Meyers_System |
+| 2026-12-11 | Monica System | https://honorverse.fandom.com/wiki/Monica_System |
+| 2026-12-11 | Montana System | https://honorverse.fandom.com/wiki/Montana_System |
+| 2026-12-11 | Murray System | https://honorverse.fandom.com/wiki/Murray_System |
+| 2026-12-11 | New Tuscany System | https://honorverse.fandom.com/wiki/New_Tuscany_System |
+| 2026-12-11 | Phoenix Cluster | https://honorverse.fandom.com/wiki/Phoenix_Cluster |
+| 2026-12-11 | Poul System | https://honorverse.fandom.com/wiki/Poul_System |
+| 2026-12-11 | Republic of Candor | https://honorverse.fandom.com/wiki/Republic_of_Candor |
+| 2026-12-11 | Republic of Monica | https://honorverse.fandom.com/wiki/Republic_of_Monica |
+| 2026-12-11 | Robert System | https://honorverse.fandom.com/wiki/Robert_System |
+| 2026-12-11 | Sasebo System | https://honorverse.fandom.com/wiki/Sasebo_System |
+| 2026-12-11 | Scarlet System | https://honorverse.fandom.com/wiki/Scarlet_System |
+| 2026-12-11 | Spindle System | https://honorverse.fandom.com/wiki/Spindle_System |
+| 2026-12-11 | Split System | https://honorverse.fandom.com/wiki/Split_System |
+| 2026-12-11 | Sprague System | https://honorverse.fandom.com/wiki/Sprague_System |
+| 2026-12-11 | Talbott Quadrant | https://honorverse.fandom.com/wiki/Talbott_Quadrant |
+| 2026-12-11 | Terra Haute System | https://honorverse.fandom.com/wiki/Terra_Haute_System |
+| 2026-12-11 | Terra Haute Terminus | https://honorverse.fandom.com/wiki/Terra_Haute_Terminus |
+| 2026-12-11 | Tiberian System | https://honorverse.fandom.com/wiki/Tiberian_System |
+| 2026-12-11 | Asgard Association | https://honorverse.fandom.com/wiki/Asgard_Association |
+| 2026-12-11 | Asgard System | https://honorverse.fandom.com/wiki/Asgard_System |
+| 2026-12-11 | Asgard Wormhole Junction | https://honorverse.fandom.com/wiki/Asgard_Wormhole_Junction |
+| 2026-12-11 | Midgard Federation | https://honorverse.fandom.com/wiki/Midgard_Federation |
+| 2026-12-11 | Midgard System | https://honorverse.fandom.com/wiki/Midgard_System |
 
 ## In-text source tag legend
 
@@ -107,6 +148,9 @@ citations as follows:
 | `Companion` | *The Honorverse Companion* / reference compendium |
 | `UHH` | "The Universe of Honor Harrington" (David Weber essay) |
 | `Jayne's Intelligence Review v1` | In-universe reference work used by the wiki for the system body chart |
+| `MA<n>` | Manticore Ascendant series (prequel), book *n* |
+| `Infodump` | David Weber's answers collected at the Infodump (infodump.thefifthimperium.com) |
+| `Story:<abbr>` | A named short story or novella, abbreviated as the wiki's `{{Story}}` template does (e.g. `Story:DLS`, `Story:BATB`, `Story:TSotS`); verify the expansion against the wiki before relying on it |
 
 These tags are transcribed from the wiki's citation templates and should be
 verified against the primary novels before being treated as authoritative.

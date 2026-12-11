@@ -772,13 +772,37 @@
    ]
   },
   {
-   "arrival_us": 1800943054299846,
+   "arrival_us": 1797044928448006,
    "filed": {
     "depart_at": "2026-12-01T00:00:00+00:00",
     "legs": [
      {
       "layover_s": 0.0,
+      "mode": "wormhole",
+      "to_body": null,
+      "to_system": "terra-haute"
+     },
+     {
+      "layover_s": 0.0,
       "mode": "hyper",
+      "to_body": null,
+      "to_system": "hennesy"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "wormhole",
+      "to_body": null,
+      "to_system": "manticore"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "wormhole",
+      "to_body": null,
+      "to_system": "trevors-star"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "nspace",
       "to_body": "trevors-star:san-martin",
       "to_system": "trevors-star"
      }
@@ -794,7 +818,8 @@
     "erewhon",
     "erewhon:erewhon"
    ],
-   "parity": "exact",
+   "intended_break": "arrival_us only: junction queue depth (spec \u00a76.6) and filing-order fairness (spec \u00a76.2)",
+   "parity": "intended-break",
    "ship": "555.1.1",
    "to": [
     "trevors-star",

@@ -114,6 +114,6 @@ def test_filename_must_match_id(broken) -> None:
 
 def test_junction_host_must_be_built(broken) -> None:
     def edit(d: dict) -> None:
-        d["junctions"][0]["host_system_id"] = "hennesy"
+        d["junctions"][0]["host_system_id"] = "nowhere"
 
     _one(broken("wormholes/wormhole-network.json", edit), "not a built system")

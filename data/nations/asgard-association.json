@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "asgard-association",
+  "name": "Asgard Association",
+  "short_name": "Asgard",
+  "code": 752,
+  "color": "#7aa6c2",
+  "government": "Confederation",
+  "capital_system_id": "asgard",
+  "capital_planet": null,
+  "capital_city": null,
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "HH3",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Asgard_Association"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "A star nation in the far galactic north-west of the Solarian League, holding the Asgard System and the Asgard Wormhole Junction. It has a mutual arrangement with the Midgard Federation (protection for trade advantages), but the wiki's two pages state the direction of that arrangement oppositely and neither is cited, so it is not recorded as fact."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "asgard",
+        "name": "Asgard System",
+        "role": "capital",
+        "canon": true,
+        "source": "HH3"
+      }
+    ]
+  }
+}

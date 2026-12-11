@@ -1,0 +1,115 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "mesa",
+  "name": "Mesa System",
+  "aliases": [],
+  "star_nation_id": "mesa",
+  "canon": true,
+  "sources": [
+    "SI2",
+    "CS1",
+    "CS2"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Mesa_System",
+    "https://honorverse.fandom.com/wiki/Mesa_(planet)"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "monica",
+    "distance_ly": 221,
+    "direction": "galactic east",
+    "galactic_coordinates": null,
+    "source": "SI1",
+    "notes": "Distance canon: 221 ly from Monica (SI1); also ~210 from Montana. Canon puts Mesa south of the Talbott Cluster; the compass word is the fan map's bearing (canon:false).",
+    "bearing_offset_deg": -20.4,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -9.05
+  },
+  "stars": [
+    {
+      "id": "mesa-a",
+      "name": "Mesa",
+      "role": "primary",
+      "spectral_type": "G2",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI2",
+      "notes": "Spectral type G2 is canon (SI2)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "mesa",
+      "name": "Mesa",
+      "designation": null,
+      "parent_star": "mesa-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "SI2, CS2",
+      "lore": "Earth-like world, settled 1460 PD by Leonard Detweiler's followers; capital Mendel. Axial tilt only nine degrees. Nearly 12 billion people: 30% citizens, 10% seccies, 60% slaves.",
+      "moons": [],
+      "orbit_anchor": {
+        "canon": true,
+        "a_lmin": 8.3,
+        "source": "SI2, CS2",
+        "notes": "Canon: orbits at about 149.3 million km (8.30 light-minutes)."
+      },
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 0.997986,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 95.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 364.147,
+        "notes": "Fabricated by orbit-derive (canon:false): anchored on canon distance/period; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [],
+  "places": [
+    {
+      "id": "mesa-terminus",
+      "name": "Mesa Terminus",
+      "type": "wormhole_terminus",
+      "parent_star": "mesa-a",
+      "links_to": "visigoth-wormhole-junction",
+      "canon": true,
+      "source": "SI2",
+      "lore": "The Mesa terminus of the Visigoth Wormhole Junction (568 ly), whose 1454 PD discovery made Mesa worth developing. The Visigoth Junction is not modelled yet, so this is lore only (no route-graph edge).",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "In-system position not given in canon."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": true,
+    "total_population": 12000000000,
+    "as_of_pd": 1921,
+    "source": "CS2",
+    "notes": "'Nearly 12 billion' on Mesa."
+  },
+  "lore": {
+    "summary": "A G2 system in the galactic west of the Solarian League, south of the Talbott Cluster: the corporate star nation of Mesa, home of Manpower and the Jessyk Combine and secretly of the Mesan Alignment. Holds the Mesa Terminus of the Visigoth Junction."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -352.889,
+    "y_ly": -9.05,
+    "z_ly": -125.77,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to monica; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

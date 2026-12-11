@@ -9,6 +9,62 @@ Maintained by the `expand-galaxy` skill: every expansion appends an entry.
 
 ---
 
+## 2026-12-11 — Canon systems batch 1: the termini and the canon-located systems (Sprint 047)
+
+The first leg of loading every canon system (#5306). **27 systems, 7 nations and
+the Asgard Wormhole Junction** were added. Every wormhole terminus of the
+modelled junctions now leads to a built system. Contract unchanged (v0.8.0).
+
+- **Termini resolved (stub → built):** `hennesy` (712 ly SE of Manticore),
+  `matapan` (472 W), `mq-l-1792-46a` (the Lynx Terminus star, 612 SW),
+  `terra-haute` (**renamed from the stub `phoenix`**: canon puts the Erewhon
+  terminus in the Terra Haute System, 25 ly from Hennesy), plus `joshua` (359 ly)
+  and `sasebo` (859 ly), the two Erewhon termini that had no system id.
+  The Terra Haute–Hennesy transfer (the "Phoenix Junction") is now canon at 25 ly.
+- **Canon distance and/or direction to a built system:** `casca` (22 ly E of
+  Yeltsin's Star), `candor` (E of Manticore, distance from the map),
+  `barnett` (127 ly from Haven), `tiberian` (~300 ly from Manticore),
+  `asgard` (332 ly from Durandel).
+- **Maya Sector:** `maya` (map-placed off Erewhon: no canon anchor) and the
+  five systems canon places from it by distance and direction: `isaac`, `murray`,
+  `poul`, `robert`, `sprague`.
+- **Talbott / Lynx chain**, each from the previous by a canon distance:
+  `lynx` (4 ly from MQ-L-1792-46A) → `monica` (270) → `meyers` (60) →
+  `new-tuscany` (360); `monica` → `mesa` (221) → `montana` (210) → `spindle`
+  (82.5) → `split` (60.6); `scarlet` (230 from the Lynx Terminus).
+- **Asgard Wormhole Junction** (new): host `asgard`, termini `durandel` (332 ly,
+  built since 030; its terminus was lore-only until now) and `midgard`
+  (map-placed, north of Asgard per canon).
+- **Nations** (new): Republic of Candor, Phoenix Republic, Republic of Monica,
+  New Tuscany, Mesa, Asgard Association, Midgard Federation. Barnett joins
+  Haven; the Maya Sector, Meyers and Joshua join the Solarian League; Spindle,
+  Montana, Split and Scarlet join the Star Empire (Talbott Quadrant).
+  Casca, Tiberian, Matapan and Sasebo are unaffiliated: canon names no polity.
+
+Where canon gives a distance but no direction, the compass word and offset come
+from the fan map, and `location.notes` says so. Where it gives neither (Maya,
+Midgard's distance, Candor's distance), the value is the map's, also marked.
+Canon cross-distances that are not the reference link were checked after
+framing: Split–Montana 121 ly (canon >120; Split's offset was hand-set to clear
+it), New Tuscany–Sol 548 (>500), Candor–Manticore 48 (<100). Routing: a ship
+now reaches Spindle and Mesa through the Lynx Terminus, and Maya through the
+Phoenix Junction. In the golden dump, Erewhon → San Martin now goes that way
+(Terra Haute, Hennesy, Manticore, Trevor's Star) and arrives ~45 days earlier.
+
+```
+- **Contract** v0.8.0
+- **Systems** 41 — built (40): all-the-vibes, asgard, barnett, basilisk, candor, casca, durandel, endicott, erewhon, gregor, haven, hennesy, isaac, joshua, lynx, manticore, matapan, maya, mesa, meyers, midgard, monica, montana, mq-l-1792-46a, murray, new-berlin, new-tuscany, poul, robert, sasebo, scarlet, sigma-draconis, sol, spindle, split, sprague, terra-haute, tiberian, trevors-star, yeltsins-star
+  - stubbed (1): silesia
+- **Stars** 42 · **Bodies** 79 · **Belts** 12 · **Places** 37
+- **Nations** 18
+- **Ship classes** 15: atlas-manticore, courageous, dromedary, edward-saganami, honor-harrington, invictus, nevada, nike, raoul-courvosier-ii, reliant, star-knight, starhauler, starterkit, sultan, warlord
+- **Ships** 40
+- **Wormhole** junctions 3, links 14
+- **Hyperspace** bands 10, hyper-limits 44
+```
+
+---
+
 ## 2026-12-11 — Re-placed from the fan map, systems off the plane (Sprint 046, contract v0.8.0)
 
 No new systems or ships. The fan map "Honorverse map recreation" (by starfleet)

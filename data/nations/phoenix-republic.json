@@ -1,0 +1,41 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "phoenix-republic",
+  "name": "Phoenix Republic",
+  "short_name": "Phoenix",
+  "code": 574,
+  "color": "#ff8a3d",
+  "government": "Republic",
+  "capital_system_id": null,
+  "capital_planet": null,
+  "capital_city": null,
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "CS1, HH3",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Phoenix_Cluster"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "A three-system republic in the Phoenix Cluster, bordered by Erewhon to the north-west. Two of its systems hold the cluster's wormhole termini: Hennesy (Manticore Junction) and Terra Haute (Erewhon Junction), 25 ly apart, together called the Phoenix Junction. Neutral in the First Havenite-Manticoran War, it barred all military transit of its termini.",
+    "capital_note": "Canon does not name the capital system; capital_system_id stays null."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "hennesy",
+        "name": "Hennesy System",
+        "canon": true,
+        "source": "CS1"
+      },
+      {
+        "system_id": "terra-haute",
+        "name": "Terra Haute System",
+        "canon": true,
+        "source": "CS1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "joshua",
+  "name": "Joshua System",
+  "aliases": [],
+  "star_nation_id": "solarian-league",
+  "canon": true,
+  "sources": [
+    "CS1"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Joshua_System",
+    "https://honorverse.fandom.com/wiki/Joshua_Terminus"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "erewhon",
+    "distance_ly": 359,
+    "direction": "galactic south-west",
+    "galactic_coordinates": null,
+    "source": "CS1",
+    "notes": "Distance canon: the Joshua Terminus is 359 ly from Erewhon (CS1). Direction not in canon (the system is in the galactic south-east of the League): compass word from the fan map's bearing (canon:false). The map measures ~598 ly, so its distance is ignored.",
+    "bearing_offset_deg": 16.3,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -31.43
+  },
+  "stars": [
+    {
+      "id": "joshua-a",
+      "name": "Joshua",
+      "role": "primary",
+      "spectral_type": "G4",
+      "mass_solar": null,
+      "canon": true,
+      "source": "CS1",
+      "notes": "System existence is canon; spectral type not stated. G4 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [
+    {
+      "id": "joshua-terminus",
+      "name": "Joshua Terminus",
+      "type": "wormhole_terminus",
+      "parent_star": "joshua-a",
+      "links_to": "erewhon-wormhole-junction",
+      "canon": true,
+      "source": "CS1",
+      "lore": "A terminus of the Erewhon Wormhole Junction, 359 ly from Erewhon, leading into the Solarian League; that proximity deterred a Havenite attempt on the junction in 1900 PD.",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "In-system position not given in canon."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Solarian League system in the galactic south-east of the League, holding the Joshua Terminus of the Erewhon Wormhole Junction (359 ly from Erewhon)."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 107.75,
+    "y_ly": -31.43,
+    "z_ly": 119.361,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to erewhon; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "poul",
+  "name": "Poul System",
+  "aliases": [],
+  "star_nation_id": "solarian-league",
+  "canon": true,
+  "sources": [
+    "Infodump"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Poul_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": true,
+    "reference": "maya",
+    "distance_ly": 40,
+    "direction": "galactic north-west",
+    "galactic_coordinates": null,
+    "source": "Infodump",
+    "notes": "Canon: about 40 ly to the galactic north-west of Maya (Infodump).",
+    "bearing_offset_deg": 22.5,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -28.77
+  },
+  "stars": [
+    {
+      "id": "poul-a",
+      "name": "Poul",
+      "role": "primary",
+      "spectral_type": "G6",
+      "mass_solar": null,
+      "canon": true,
+      "source": "Infodump",
+      "notes": "System existence is canon; spectral type not stated. G6 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Maya Sector system of the Solarian League (OFS-administered), about 40 ly galactic north-west of Maya."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 246.628,
+    "y_ly": -28.77,
+    "z_ly": 392.159,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to maya; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "republic-of-candor",
+  "name": "Republic of Candor",
+  "short_name": "Candor",
+  "code": 871,
+  "color": "#e0c080",
+  "government": "Republic",
+  "capital_system_id": "candor",
+  "capital_planet": null,
+  "capital_city": null,
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "HH3, HH5",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Republic_of_Candor"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "A small star nation in the Candor System, close to the galactic east of Manticore and Yeltsin, and a member of the Manticoran Alliance. Conquered by Havenite Task Force 20 in 1906 PD and retaken about a year later.",
+    "head_of_state": "President (Janakowski in 1907 PD)",
+    "military": []
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "candor",
+        "name": "Candor System",
+        "role": "capital",
+        "canon": true,
+        "source": "HH3"
+      }
+    ]
+  }
+}

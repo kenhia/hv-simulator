@@ -1,0 +1,177 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "meyers",
+  "name": "Meyers System",
+  "aliases": [],
+  "star_nation_id": "solarian-league",
+  "star_nation_note": "Administrative centre of the Solarian League's Madras Sector (an OFS protectorate over the Kingdom of Meyers) until Manticore's preemptive strike of mid-1922 PD restored the Kingdom, which allied with Manticore (SI4).",
+  "canon": true,
+  "sources": [
+    "SI1",
+    "SI2",
+    "SI4",
+    "HH13"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Meyers_System"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "monica",
+    "distance_ly": 60,
+    "direction": "galactic south-west",
+    "galactic_coordinates": null,
+    "source": "SI1",
+    "notes": "Distance canon: about 60 ly from Monica (SI1); also ~360 from New Tuscany and ~50 from McIntosh. Compass word from the fan map's bearing (canon:false).",
+    "bearing_offset_deg": 16.3,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -9.41
+  },
+  "stars": [
+    {
+      "id": "meyers-a",
+      "name": "Meyers",
+      "role": "primary",
+      "spectral_type": "G0",
+      "mass_solar": null,
+      "canon": true,
+      "source": "SI4",
+      "notes": "Spectral type G0 is canon (SI4)."
+    }
+  ],
+  "bodies": [
+    {
+      "id": "meyers",
+      "name": "Meyers",
+      "designation": null,
+      "parent_star": "meyers-a",
+      "orbit_index": 3,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "capital": true,
+      "canon": true,
+      "source": "SI4",
+      "lore": "The main inhabited planet: 3.6 billion people as of 1922 PD (HH13).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.024,
+        "e": 0.025,
+        "i_deg": 1.2,
+        "L_deg": 19.0,
+        "long_peri_deg": 291.0,
+        "long_node_deg": 159.0,
+        "period_days": 378.478,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    },
+    {
+      "id": "socrates",
+      "name": "Socrates",
+      "designation": null,
+      "parent_star": "meyers-a",
+      "orbit_index": 4,
+      "type": "planet",
+      "subtype": "terrestrial",
+      "habitable": true,
+      "canon": true,
+      "source": "SI4",
+      "lore": "A second inhabited planet, 32,000 people as of 1922 PD (HH13).",
+      "moons": [],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 1.6384,
+        "e": 0.01,
+        "i_deg": 1.6,
+        "L_deg": 192.0,
+        "long_peri_deg": 28.0,
+        "long_node_deg": 212.0,
+        "period_days": 765.985,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    },
+    {
+      "id": "damien",
+      "name": "Damien",
+      "designation": null,
+      "parent_star": "meyers-a",
+      "orbit_index": 6,
+      "type": "planet",
+      "subtype": "gas_giant",
+      "habitable": false,
+      "canon": true,
+      "source": "SI4",
+      "lore": "Gas giant; about 2,000 people lived on its moons as of 1922 PD (HH13).",
+      "moons": [
+        {
+          "id": "damien-moons",
+          "name": "Moons of Damien",
+          "canon": true,
+          "named": false,
+          "source": "SI4",
+          "notes": "Canon: plural, unnamed, inhabited (~2,000).",
+          "orbit": {
+            "canon": false,
+            "determined": false
+          }
+        }
+      ],
+      "orbit": {
+        "canon": false,
+        "determined": true,
+        "a_au": 4.194304,
+        "e": 0.02,
+        "i_deg": 0.4,
+        "L_deg": 83.0,
+        "long_peri_deg": 222.0,
+        "long_node_deg": 318.0,
+        "period_days": 3137.474,
+        "notes": "Fabricated by orbit-derive (canon:false): geometric spacing; star mass 1.0 M_sun (mass fabricated from spectral class)."
+      }
+    }
+  ],
+  "belts": [
+    {
+      "id": "truman-belt",
+      "name": "Truman Belt",
+      "parent_star": "meyers-a",
+      "after_body": "socrates",
+      "type": "asteroid_belt",
+      "canon": true,
+      "source": "SI4",
+      "lore": "Asteroid belt, 843,000 inhabitants as of 1922 PD (HH13). Placement relative to the planets is fabricated.",
+      "orbit": {
+        "canon": false,
+        "determined": false,
+        "inner_au": null,
+        "outer_au": null,
+        "notes": "Belt extent not given in canon."
+      }
+    }
+  ],
+  "places": [],
+  "demographics": {
+    "canon": true,
+    "total_population": 3600877000,
+    "as_of_pd": 1922,
+    "source": "HH13",
+    "notes": "Meyers 3.6 billion + Socrates 32,000 + Truman Belt 843,000 + Damien's moons 2,000."
+  },
+  "lore": {
+    "summary": "A G0 system, administrative centre of the Solarian League's Madras Sector; the Kingdom of Meyers was an OFS protectorate plundered by Newman & Sons and Brindle Star until Manticore seized the system in 1922 PD and restored King Lawrence IX, who allied with Manticore."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": -587.708,
+    "y_ly": -9.41,
+    "z_ly": -100.12,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to monica; Sol origin, +Z galactic north, +X galactic east."
+  }
+}

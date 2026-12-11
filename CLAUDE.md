@@ -252,7 +252,14 @@ the image is gitignored, never committed), and `hvsim-data place` (`just place`,
 freezing `location.bearing_offset_deg` + `bearing_source` (`fan-map`/`hand`) and an
 out-of-plane `location.y_offset_ly` (normal sd 35 ly within ±100 for new systems;
 the 12 pre-046 ones ±10). The frame keeps canon distances exactly (Y gap capped at
-d/2). `coord_y_ly` is now populated: contract **v0.8.0**.
+d/2). `coord_y_ly` is now populated: contract **v0.8.0**. Sprint 047 (korg #5314, slice 6) loaded the
+first batch of **canon systems** (#5306): every terminus of the modelled junctions
+now leads to a built system (the stub `phoenix` became `terra-haute`), plus the
+fan-map systems with a canon distance or direction (the Maya Sector, the
+Talbott/Lynx chain, Casca, Candor, Barnett, Tiberian) and the **Asgard junction**
+— 40 built systems, 18 nations, 3 junctions. The rest of #5306 (bound-only and
+map-only systems, Silesia, the other junctions, the ship registry) is listed in
+`sprints/047-canon-systems-batch-1.md`.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `place` (fan-map bearing guide + out-of-plane Y, fill-only) + `frame` (fabricated orbits

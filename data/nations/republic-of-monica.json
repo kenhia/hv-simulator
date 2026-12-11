@@ -1,0 +1,40 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_nation",
+  "id": "republic-of-monica",
+  "name": "Republic of Monica",
+  "short_name": "Monica",
+  "code": 306,
+  "color": "#8f6bb0",
+  "government": "Republic (de facto hereditary presidency)",
+  "capital_system_id": "monica",
+  "capital_planet": "Monica",
+  "capital_city": "Estelle",
+  "founded_pd": null,
+  "succeeded_by": null,
+  "canon": true,
+  "source": "SI1",
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Republic_of_Monica"
+  ],
+  "retrieved": "2026-12-11",
+  "lore": {
+    "summary": "Also the Union of Monica: two systems galactic south of the Talbott Cluster, the capital Monica System and the uninhabited Taylor System, so effectively a single-system polity. Its main export was mercenaries for the OFS; in 1920 PD it was armed with Indefatigable-class battlecruisers to seize the Lynx Terminus, a plot ended at the Battle of Monica (1921 PD).",
+    "head_of_state": "President (Roberto Tyler, c.1920 PD)",
+    "military": [
+      "Republic of Monica System Navy"
+    ],
+    "other_systems": "Taylor System (uninhabited land reserve), not yet built."
+  },
+  "territory": {
+    "member_systems": [
+      {
+        "system_id": "monica",
+        "name": "Monica System",
+        "role": "capital",
+        "canon": true,
+        "source": "SI1"
+      }
+    ]
+  }
+}

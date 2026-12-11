@@ -1,0 +1,81 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "star_system",
+  "id": "terra-haute",
+  "name": "Terra Haute System",
+  "aliases": [],
+  "star_nation_id": "phoenix-republic",
+  "canon": true,
+  "sources": [
+    "HH1",
+    "CS1"
+  ],
+  "wiki_pages": [
+    "https://honorverse.fandom.com/wiki/Terra_Haute_System",
+    "https://honorverse.fandom.com/wiki/Terra_Haute_Terminus",
+    "https://honorverse.fandom.com/wiki/Phoenix_Cluster"
+  ],
+  "retrieved": "2026-12-11",
+  "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
+  "location": {
+    "canon": false,
+    "reference": "hennesy",
+    "distance_ly": 25,
+    "direction": "galactic south-east",
+    "galactic_coordinates": null,
+    "source": "CS1",
+    "notes": "Distance canon: about 25 ly from Hennesy (CS1, Phoenix Cluster page). Direction not in canon: the compass word is the fan map's bearing (canon:false). Its 390 ly to Erewhon is the junction span, carried by the wormhole link.",
+    "bearing_offset_deg": 19.6,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -21.63
+  },
+  "stars": [
+    {
+      "id": "terra-haute-a",
+      "name": "Terra Haute",
+      "role": "primary",
+      "spectral_type": "K1",
+      "mass_solar": null,
+      "canon": true,
+      "source": "CS1",
+      "notes": "System existence is canon; spectral type not stated. K1 fabricated (canon:false) to drive the hyper-limit lookup."
+    }
+  ],
+  "bodies": [],
+  "belts": [],
+  "places": [
+    {
+      "id": "terra-haute-terminus",
+      "name": "Terra Haute Terminus",
+      "type": "wormhole_terminus",
+      "parent_star": "terra-haute-a",
+      "links_to": "erewhon-wormhole-junction",
+      "canon": true,
+      "source": "HH1, CS1",
+      "lore": "A terminus of the Erewhon Wormhole Junction, 390 ly from Erewhon, and one half of the 'Phoenix Junction' traffic hub with the Manticore Junction's Hennesy Terminus 25 ly away.",
+      "position": {
+        "canon": false,
+        "determined": false,
+        "notes": "In-system position not given in canon."
+      }
+    }
+  ],
+  "demographics": {
+    "canon": false,
+    "total_population": null,
+    "as_of_pd": null,
+    "source": null,
+    "notes": "Population not captured in this pass."
+  },
+  "lore": {
+    "summary": "A Phoenix Cluster system holding the Terra Haute Terminus of the Erewhon Wormhole Junction; with Hennesy (25 ly away) it forms the informal Phoenix Junction linking the Erewhon and Manticore networks."
+  },
+  "coordinates": {
+    "canon": false,
+    "frame": "sol-galactic-north",
+    "x_ly": 656.539,
+    "y_ly": 0.08,
+    "z_ly": 110.127,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to hennesy; Sol origin, +Z galactic north, +X galactic east."
+  }
+}
