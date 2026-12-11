@@ -148,3 +148,14 @@ narrower now; and **#5289** (deploy path, incl. failing on a missing
 artifact — this sprint made a *mismatched* artifact fail, not a missing one).
 Placement was deliberately untouched (slice 5, korg:5313): every stored
 coordinate is reproduced exactly.
+
+## Deployed
+
+2026-12-11 12:31 PST. `just deploy` from merged `main` (`9a7c08b`) pushed `hvsim:9a7c08bd5b1b` to the homelab registry, and kubsdb pulled and recreated the container. `deploy/remote-up.sh` asserted the running image and revision label `9a7c08bd…`; health ok, clock rate 1.0, dev controls off.
+
+Verified live on `kubsdb:4667`:
+
+- `GET /nations` returned 11 nations with code, short name and colour. Before the deploy it returned 404.
+- Erewhon `distance_ly` is 460.456. This is the T1 fix: it is now measured from Sol.
+- `GET /fleet` returned 17 ships both before and after the deploy, so the DB-held routes survived the new artifact.
+- `/ui` returned 200.
