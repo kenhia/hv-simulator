@@ -158,3 +158,28 @@ no duplicate active rows.
 - Not deployed in this sprint. The old Phase 1 tables stay, empty, in the
   deployed DB.
 - The CI workflow has not run yet; it first runs on the PR.
+
+## Deployed
+
+2026-12-11, about 13:08 PST, to kubsdb with `just deploy`, run from kai.
+
+- **First attempt (9ddf1ff, PR #50) refused at the new route-check gate.** The
+  gate ran a bare `hvsim-route-check`, but the image's venv console scripts are
+  not on PATH; CMD reaches them through `uv run`. The old container kept
+  serving, which is the gate failing in the safe direction. **PR #51
+  (70f8a29)** runs the gate through `uv run -q --no-dev`, with a test pinning
+  it. Before merging, I checked the fix against the pushed image and a copy of
+  the live DB.
+- **Second attempt (70f8a29) shipped.** The gate printed `active routes OK`.
+  `compose up --wait` reported the container healthy, and `remote-up.sh`
+  confirmed the running image is `hvsim:70f8a29c78d7`, revision `70f8a29c…`.
+- **Verified live:**
+  - The fleet still has 17 ships, the same as before the deploy.
+  - `/` returns a 307 redirect to `/ui/`, and `/ui/` returns 200.
+  - `/ships` and `/bodies` return 404.
+  - `/metrics` shows `hvsim_ships{phase=…}` across the galaxy phases (2
+    transit, 1 layover, 14 arrived) and `hvsim_bodies_total 63`.
+  - `/systems/sol` is served from the v0.7.0 artifact: G2 primary, 21.12 lmin
+    hyper limit, and nine bodies including `sol:titan`.
+- **CI:** `.github/workflows/check.yml` passed on its first run (PR #50, 55 s)
+  and again on PR #51.
