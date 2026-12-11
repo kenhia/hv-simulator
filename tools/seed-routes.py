@@ -15,6 +15,7 @@ each ship's existing route is cleared first.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 import urllib.error
@@ -85,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
                 for leg in filed["legs"]
             ],
             "cycles": None,  # forever — the whole point
-            "seed": abs(hash(tp)) % 100_000,
+            "seed": int(hashlib.sha256(tp.encode()).hexdigest()[:8], 16) % 100_000,
             "rules": [],
         }
 

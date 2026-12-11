@@ -23,6 +23,7 @@ def test_manticore_anchor_in_system_doc() -> None:
                 "type": "planet",
                 "parent_star": "manticore-a",
                 "orbit_index": 3,
+                "orbit_anchor": {"canon": True, "period_yr": 1.73},
                 "orbit": {"determined": False},
             },
             {
@@ -34,8 +35,7 @@ def test_manticore_anchor_in_system_doc() -> None:
             },
         ],
     }
-    filled = _derive_system(doc)
-    assert filled == 2
+    assert _derive_system(doc) == ["manticore", "sphinx"]
     manticore = next(b for b in doc["bodies"] if b["id"] == "manticore")
     o = manticore["orbit"]
     assert o["determined"] is True and o["canon"] is False
@@ -59,5 +59,50 @@ def test_fabricates_mass_when_missing() -> None:
             },
         ],
     }
-    assert _derive_system(doc) == 1
+    assert _derive_system(doc) == ["p"]
     assert doc["bodies"][0]["orbit"]["a_au"] > 0
+
+
+def _planet(pid: str, idx: int | None, orbit: dict | None = None) -> dict:
+    b = {"id": pid, "type": "planet", "parent_star": "s-a", "orbit_index": idx}
+    if orbit is not None:
+        b["orbit"] = orbit
+    return b
+
+
+def test_fill_only_leaves_determined_orbits_alone() -> None:
+    """T3: a canon or hand-tuned orbit survives a run; only missing ones fill."""
+    tuned = {"canon": True, "determined": True, "a_au": 9.99, "e": 0.0}
+    doc = {
+        "id": "s",
+        "stars": [{"id": "s-a", "spectral_type": "G2", "mass_solar": 1.0}],
+        "bodies": [_planet("a", 1, dict(tuned)), _planet("b", 2)],
+    }
+    assert _derive_system(doc) == ["b"]
+    assert doc["bodies"][0]["orbit"] == tuned
+    # A second run fills nothing (idempotent).
+    assert _derive_system(doc) == []
+
+
+def test_dry_run_reports_without_writing() -> None:
+    doc = {
+        "id": "s",
+        "stars": [{"id": "s-a", "spectral_type": "G2"}],
+        "bodies": [_planet("a", 1)],
+    }
+    assert _derive_system(doc, dry_run=True) == ["a"]
+    assert "orbit" not in doc["bodies"][0]
+
+
+def test_null_orbit_index_gets_distinct_orbits() -> None:
+    """T4: planets with no orbit_index no longer all share index 1."""
+    doc = {
+        "id": "s",
+        "stars": [{"id": "s-a", "spectral_type": "G2"}],
+        "bodies": [_planet("x", None), _planet("y", None), _planet("z", 1)],
+    }
+    _derive_system(doc)
+    a = {b["id"]: b["orbit"]["a_au"] for b in doc["bodies"]}
+    assert len(set(a.values())) == 3
+    # The authored index 1 stays innermost; unindexed planets follow in file order.
+    assert a["z"] < a["x"] < a["y"]

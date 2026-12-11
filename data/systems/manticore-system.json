@@ -156,6 +156,11 @@
           "notes": "Canon states Manticore has 37 further moons beyond Thorson; none are individually named."
         }
       ],
+      "orbit_anchor": {
+        "canon": true,
+        "period_yr": 1.73,
+        "notes": "Canon: Manticore's year is 1.73 T-years."
+      },
       "orbit": {
         "canon": false,
         "determined": true,

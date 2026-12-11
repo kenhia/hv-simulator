@@ -39,10 +39,8 @@ def summary(db_path: str) -> str:
         f"- **Nations** {count('nations')}",
         f"- **Ship classes** {count('ship_classes')}: {', '.join(classes)}",
         f"- **Ships** {count('ships')}",
-        f"- **Wormhole** junctions {count('wormhole_junctions')}, "
-        f"links {count('wormhole_links')}",
-        f"- **Hyperspace** bands {count('hyperspace_bands')}, "
-        f"hyper-limits {count('hyper_limits')}",
+        f"- **Wormhole** junctions {count('wormhole_junctions')}, links {count('wormhole_links')}",
+        f"- **Hyperspace** bands {count('hyperspace_bands')}, hyper-limits {count('hyper_limits')}",
     ]
     con.close()
     return "\n".join(lines)

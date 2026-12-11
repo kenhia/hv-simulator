@@ -17,7 +17,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import pathlib
+import re
 import sqlite3
 
 CONTRACT_VERSION = "0.5.0"
@@ -54,6 +56,50 @@ def _ns(system_id: str, local_id: str | None) -> str | None:
     return None if local_id is None else f"{system_id}:{local_id}"
 
 
+_SPECTRAL = re.compile(r"^([OBAFGKM])(\d(?:\.\d+)?)?")
+# Weber's table gives O, B and A as single representative values; its own note says
+# to interpolate a subclass linearly toward the next listed anchor (A -> F0).
+_NEXT_ANCHOR = {"O": "B", "B": "A", "A": "F0"}
+
+
+def hyper_limit_for(spectral_type: str, table: dict[str, float], where: str = "") -> float:
+    """Hyper limit (light-minutes) for a spectral type, from Weber's class table.
+
+    Exact keys win ("G2", "Red Giant"). Otherwise the leading class + subclass is
+    read off a full type ("M2V" -> M2, "G2.5V" -> G2): F/G/K/M are tabulated per
+    subclass, O/B/A are interpolated toward the next anchor per the table's
+    interpolation note. Anything else is an error naming the star -- a silent miss
+    used to become NULL and then a zero-length run-out in the engine (T2).
+    """
+    if spectral_type in table:
+        return table[spectral_type]
+    m = _SPECTRAL.match(spectral_type.strip())
+    if m:
+        cls, sub = m.group(1), m.group(2)
+        if cls in _NEXT_ANCHOR and cls in table:
+            if sub is None:
+                return table[cls]
+            nxt = table.get(_NEXT_ANCHOR[cls])
+            if nxt is not None:
+                return table[cls] + (nxt - table[cls]) * float(sub) / 10.0
+        elif sub is not None and f"{cls}{int(float(sub))}" in table:
+            return table[f"{cls}{int(float(sub))}"]
+    raise ValueError(
+        f"{where or 'star'}: no hyper limit for spectral type {spectral_type!r} "
+        "(use a tabulated class such as 'G2' or 'M4V', or 'Red Giant')"
+    )
+
+
+def _distance_from_sol(coords: dict) -> float | None:
+    """star_systems.distance_ly is distance from Sol (the contract says so), derived
+    from the frame coordinates. The authored `location.distance_ly` is from the
+    system's *reference* system and must not land here (T1)."""
+    xyz = [coords.get(k) for k in ("x_ly", "y_ly", "z_ly")]
+    if any(v is None for v in xyz):
+        return None
+    return round(math.sqrt(sum(v * v for v in xyz)), 3)
+
+
 def _validate(data_dir: pathlib.Path) -> list[str]:
     """Best-effort schema validation; returns a list of warning strings."""
     try:
@@ -88,7 +134,6 @@ def _load_system(con: sqlite3.Connection, doc: dict, hyper_limits: dict[str, flo
     sid = doc["id"]
     binary = doc.get("binary") or {}
     demo = doc.get("demographics") or {}
-    loc = doc.get("location") or {}
     coords = doc.get("coordinates") or {}
     con.execute(
         "INSERT INTO star_systems (id,name,star_nation_id,canon,distance_ly,is_binary,"
@@ -99,7 +144,7 @@ def _load_system(con: sqlite3.Connection, doc: dict, hyper_limits: dict[str, flo
             doc["name"],
             doc.get("star_nation_id"),
             _b(doc.get("canon")),
-            loc.get("distance_ly"),
+            _distance_from_sol(coords),
             _b(binary),
             demo.get("total_population"),
             demo.get("as_of_pd"),
@@ -127,9 +172,7 @@ def _load_system(con: sqlite3.Connection, doc: dict, hyper_limits: dict[str, flo
         )
     for star in doc.get("stars", []):
         st = star.get("spectral_type")
-        hlim = hyper_limits.get(st) if st else None
-        if hlim is None and st:  # fall back to the class's "0" subdivision (e.g. G5 -> G0)
-            hlim = hyper_limits.get(st[0] + "0")
+        hlim = hyper_limit_for(st, hyper_limits, where=f"{sid}:{star['id']}") if st else None
         con.execute(
             "INSERT INTO stars (id,system_id,name,role,spectral_type,mass_solar,"
             "hyper_limit_lmin,canon) VALUES (?,?,?,?,?,?,?,?)",
@@ -542,7 +585,9 @@ def _assign_transponders(con: sqlite3.Connection, codes: dict) -> None:
     for (nid,) in con.execute("SELECT id FROM nations").fetchall():
         code = nation_codes.get(nid)
         if code is None:
-            raise ValueError(f"nation {nid!r} has no transponder code (add it to transponder-codes.json)")
+            raise ValueError(
+                f"nation {nid!r} has no transponder code (add it to transponder-codes.json)"
+            )
         con.execute("UPDATE nations SET code=? WHERE id=?", (code, nid))
 
     auto_class: dict[str | None, int] = {}
@@ -567,7 +612,9 @@ def _assign_transponders(con: sqlite3.Connection, codes: dict) -> None:
             hull = hull_counter.get(cls, 0) + 1
         hull_counter[cls] = max(hull_counter.get(cls, 0), hull)
         modified = 1 if any(o is not None for o in ovr) else 0
-        nrow = con.execute("SELECT code FROM nations WHERE id=?", (nat,)).fetchone() if nat else None
+        nrow = (
+            con.execute("SELECT code FROM nations WHERE id=?", (nat,)).fetchone() if nat else None
+        )
         ncode = nrow[0] if nrow and nrow[0] is not None else 0
         transponder = f"{ncode}.{ccode}.{hull}"
         con.execute(

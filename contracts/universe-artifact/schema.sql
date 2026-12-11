@@ -55,7 +55,7 @@ CREATE TABLE star_systems (
     name            TEXT NOT NULL,
     star_nation_id  TEXT REFERENCES nations(id),
     canon           INTEGER NOT NULL DEFAULT 1,
-    distance_ly     REAL,          -- from Sol (canon where known)
+    distance_ly     REAL,          -- from Sol, derived from the frame coords (canon = 0)
     -- Fabricated galactic frame (Sol origin, +Z galactic north); canon = 0.
     coord_x_ly      REAL,
     coord_y_ly      REAL,

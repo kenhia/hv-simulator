@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import math
+
 import pytest
 
 from hvsim_data.frame import (
     _ARC_MAX_DEG,
     _ARC_MIN_DEG,
+    FrameError,
     _deflection_rad,
     _direction_unit,
     _jitter_rad,
@@ -49,7 +51,15 @@ def test_jitter_is_deterministic_and_floored() -> None:
     assert _jitter_rad("manticore") != _jitter_rad("basilisk")
     # Magnitude always in [3 deg, 22.5 deg]: varied, but never ~on the cardinal.
     lo, hi = math.radians(_ARC_MIN_DEG), math.radians(_ARC_MAX_DEG)
-    for sid in ("sol", "manticore", "basilisk", "sigma-draconis", "trevors-star", "haven", "gregor"):
+    for sid in (
+        "sol",
+        "manticore",
+        "basilisk",
+        "sigma-draconis",
+        "trevors-star",
+        "haven",
+        "gregor",
+    ):
         assert lo <= abs(_jitter_rad(sid)) <= hi
 
 
@@ -76,3 +86,34 @@ def test_pure_north_systems_are_spread_off_axis() -> None:
     assert pos["a"][0] != pos["b"][0]  # and distinct from each other
     # Re-running yields identical coordinates (determinism).
     assert solve_frame(systems) == pos
+
+
+def test_intercardinal_words() -> None:
+    """T5: 'northwest' and 'Galactic Northwest' parse; they used to mean north."""
+    nw = _direction_unit("Galactic Northwest")
+    assert nw == _direction_unit("galactic north-west")
+    assert nw[0] < 0 and nw[2] > 0
+    se = _direction_unit("southeast")
+    assert se[0] > 0 and se[2] < 0
+
+
+@pytest.mark.parametrize("bad", ["spinward", "", "north south"])
+def test_unrecognised_direction_is_an_error(bad: str) -> None:
+    with pytest.raises(ValueError):
+        _direction_unit(bad)
+
+
+def test_unplaceable_systems_fail_loudly() -> None:
+    """T6: no location, a bad direction, or an unresolved reference all fail --
+    nothing is parked at Sol and nothing keeps stale coordinates."""
+    systems = {
+        "ok": {"distance_ly": 10, "direction": "north", "reference": "Sol"},
+        "lost": {},
+        "orphan": {"distance_ly": 10, "direction": "north", "reference": "nowhere"},
+        "spun": {"distance_ly": 10, "direction": "spinward", "reference": "ok"},
+    }
+    with pytest.raises(FrameError) as exc:
+        solve_frame(systems)
+    text = " ".join(exc.value.problems)
+    assert "lost" in text and "orphan" in text and "spun" in text
+    assert "ok:" not in text

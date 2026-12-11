@@ -32,7 +32,10 @@ def validate(data_dir: pathlib.Path) -> list[str]:
     nation_codes: dict = codes.get("nations", {})
     class_codes: dict = codes.get("classes", {})
 
-    classes = {c["id"]: c for c in json.loads((data_dir / "ships/ship-classes.json").read_text())["classes"]}
+    classes = {
+        c["id"]: c
+        for c in json.loads((data_dir / "ships/ship-classes.json").read_text())["classes"]
+    }
     ships = json.loads((data_dir / "ships/ships.json").read_text())["ships"]
 
     # Nation codes must be unique (transponders are identities).
@@ -82,7 +85,8 @@ def validate(data_dir: pathlib.Path) -> list[str]:
 
     # Linked nations: a built system's nation must be authored, not stubbed.
     nations = {
-        json.loads(p.read_text())["id"]: p.name for p in sorted((data_dir / "nations").glob("*.json"))
+        json.loads(p.read_text())["id"]: p.name
+        for p in sorted((data_dir / "nations").glob("*.json"))
     }
     for path in sorted((data_dir / "systems").glob("*.json")):
         nid = json.loads(path.read_text()).get("star_nation_id")
