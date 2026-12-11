@@ -18,14 +18,14 @@
   "location": {
     "canon": false,
     "reference": "new-tuscany",
-    "distance_ly": 165.4,
+    "distance_ly": 112.1,
     "direction": "galactic north-east",
     "galactic_coordinates": null,
     "source": "SI1",
-    "notes": "Canon: 400 ly from Tillerman and 75 from Nuncio (SI1); no direction. The fan map puts Celebrant and Tillerman ~213 ly apart, so per the overseer's ruling on #5331 (canon separation wins) both kept their map bearings from their references (Celebrant from New Tuscany, Tillerman from Monica) and were then moved apart symmetrically, 62.4 ly each, along the line joining them until the frame separation is 400 ly. Distance, bearing and height here are that result (the distance trimmed to 165.4 so the framed separation is exactly 400 after the Y cap on Tillerman), hand-set (canon:false).",
-    "bearing_offset_deg": -3.5,
-    "bearing_source": "hand",
-    "y_offset_ly": 29.3
+    "notes": "Canon: 400 ly from Tillerman and 75 from Nuncio (SI1); no direction. Distance and compass word from the fan map, measured from New Tuscany (canon:false). Celebrant keeps its map position; the canon 400 ly separation is taken up by moving Tillerman (overseer ruling on handoff korg:5338).",
+    "bearing_offset_deg": -17.3,
+    "bearing_source": "fan-map",
+    "y_offset_ly": -1.92
   },
   "stars": [
     {
@@ -89,9 +89,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -372.351,
-    "y_ly": 29.3,
-    "z_ly": 336.239,
+    "x_ly": -403.075,
+    "y_ly": 28.81,
+    "z_ly": 278.138,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to new-tuscany; Sol origin, +Z galactic north, +X galactic east."
   }
 }

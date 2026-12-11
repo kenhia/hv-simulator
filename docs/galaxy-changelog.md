@@ -25,8 +25,9 @@ Contract unchanged (v0.8.0); the golden dump did not change.
   `talbott`, `taylor` (Monica), and south of the Cluster `zale`, `howard` (Madras
   Sector) and `saltash`. `nuncio` (the map's "Nunico") is 75 ly from `celebrant`
   (canon). **Celebrant and Tillerman are 400 ly apart** (canon) instead of the
-  map's ~213: per the overseer's ruling both kept their map bearings and were
-  moved apart symmetrically along the joining line, 62.4 ly each.
+  map's ~213: Celebrant keeps its map position, and Tillerman was moved alone
+  along the line joining them to 400 ly (overseer ruling). It still sits nearest
+  Monica, at 43.7 ly.
 - **Off-map systems with canon distances:** `kumang` (64 ly from Montana),
   `mobius` (~190 from Montana), `mcintosh` (~50 S of Meyers), `lytton` (within
   "a few" ly of Sasebo: placed at 4).

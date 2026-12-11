@@ -18,15 +18,15 @@
   "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
   "location": {
     "canon": false,
-    "reference": "monica",
-    "distance_ly": 33.8,
-    "direction": "galactic north",
+    "reference": "celebrant",
+    "distance_ly": 400,
+    "direction": "galactic south-west",
     "galactic_coordinates": null,
     "source": "SI1",
-    "notes": "Canon: on the Cluster's galactic 'south', physically closest to Monica, 400 ly from Celebrant (SI1). Placed from the fan map, then moved 62.4 ly away from Celebrant along the line joining them so the canon 400 ly holds (overseer ruling on #5331); it is now the Cluster system nearest Monica, as canon says. Hand-set (canon:false).",
-    "bearing_offset_deg": -11.8,
+    "notes": "The separation is canon: 400 ly from Celebrant (SI1), which outranks the fan map's ~213 ly. The position is derived, not canon: Tillerman was placed from the fan map off Monica (canon: on the Cluster's galactic 'south', physically closest to Monica), then moved alone along the Celebrant->Tillerman line until it sits exactly 400 ly from Celebrant, which keeps its map position (overseer ruling on handoff korg:5338). Hand-set (canon:false).",
+    "bearing_offset_deg": 18.37,
     "bearing_source": "hand",
-    "y_offset_ly": 26.17
+    "y_offset_ly": 25.68
   },
   "stars": [
     {
@@ -56,9 +56,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -553.666,
-    "y_ly": 21.16,
-    "z_ly": -20.223,
-    "notes": "Fabricated (canon:false) from canon distance+bearing relative to monica; Sol origin, +Z galactic north, +X galactic east."
+    "x_ly": -582.36,
+    "y_ly": 25.68,
+    "z_ly": -79.419,
+    "notes": "Fabricated (canon:false) from canon distance+bearing relative to celebrant; Sol origin, +Z galactic north, +X galactic east."
   }
 }

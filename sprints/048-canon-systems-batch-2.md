@@ -60,17 +60,25 @@ committed) and then run through `just compile-data` like any scribe output.
   canon has Nuncio 75 ly from Celebrant; no system called Nunico exists. #5331
   listed both, so they are one system here, with `Nunico` as an alias and the
   fan-map row tagged `nuncio`.
-- **Celebrant / Tillerman (overseer's ruling).** Each kept its map bearing from
-  its reference (Celebrant from New Tuscany, Tillerman from Monica). They were then
-  moved apart along the line joining them, **62.4 ly each, symmetrically**, until
-  the frame separation was 400 ly. The values are hand-set; Celebrant's distance
-  was trimmed to 165.4 so the result is exactly 400 after the frame's Y cap on
-  Tillerman. Tillerman is now the Cluster system nearest Monica, which canon
-  says it is. **The cost lands on Celebrant:** it ends up 281 ly from Spindle and
-  66 ly from Asgard, so Manticore → Nuncio now routes through Gregor and the
-  Asgard junction instead of the Lynx Terminus. The ruling does not say how to
-  split the move. Moving Tillerman alone, 125 ly further south, would have kept
-  Celebrant in the Cluster. That is flagged for the overseer.
+- **Celebrant / Tillerman (overseer's rulings).** #5331's ruling had canon's
+  400 ly win over the map's ~213. My first cut split the move symmetrically,
+  62.4 ly each. That left Celebrant 281 ly from Spindle and 66 ly from Asgard. On
+  handoff korg:5338 the overseer ruled to **move Tillerman alone**:
+  - **Celebrant keeps its fan-map position** (from New Tuscany, a `fan-map`
+    offset), and Nuncio follows it at 75 ly.
+  - **Tillerman** is referenced to Celebrant at exactly 400 ly, along the line
+    from Celebrant through its map-placed position (off Monica). Its location is
+    hand-set and canon:false; the separation is canon and the position is
+    derived.
+  - **Result:** Celebrant–Tillerman is 400.0. Tillerman moved ~125 ly south and
+    is still the Cluster system nearest Monica (43.7 ly). Its nearest neighbours
+    are now Taylor (37.8) and Meyers (41.1). Celebrant is 215.5 ly from Spindle.
+  - **Manticore → Nuncio still routes Gregor → Durandel → Asgard, not through the
+    Lynx Terminus.** The ruling expected the move to fix this. The cause is
+    batch 1's Asgard: it sits 332 ly south-west of Durandel, at the Cluster's
+    northern edge. Even on its map dot, Celebrant is 40 ly from Asgard, and
+    Nuncio is 65.6 ly from Asgard against 252 from Lynx. Flagged; no third
+    layout was tried.
 - **Kumang.** Canon makes Montana its *closest* Quadrant system. The seeded
   fallback bearing put it 16 ly from Talbott, so the bearing is the nearest one
   to the seed that keeps every other Quadrant system over 72 ly away (east of
@@ -118,6 +126,12 @@ Yildun–Templar (135) and Felix–Darius (130). New routes compile:
 - Haven → Cerberus: one hyper leg.
 - Manticore → Saltash: Beowulf, Visigoth, Mesa, then 35 ly of hyper. Saltash,
   map-placed off Lynx, frames next to Mesa.
+- Manticore → Tillerman also runs via Visigoth and Mesa, now that Tillerman sits
+  south, by Meyers.
+- Manticore → Nuncio and → Celebrant run Gregor → Durandel → Asgard (see the
+  Celebrant/Tillerman decision).
+- Manticore → Kumang runs through the Lynx Terminus. Spindle → Nuncio is one hyper
+  leg.
 
 Gate: `just check` green.
 
