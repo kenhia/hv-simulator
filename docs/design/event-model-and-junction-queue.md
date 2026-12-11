@@ -1,0 +1,771 @@
+# Event model and the arrival-resolved junction queue
+
+Status: **spec, for sign-off before slice 8** (program korg:5320, proposal
+korg:5308, work item korg:5299). Written in Sprint 043. No code ships with it.
+
+This document is what the Rust port builds from:
+
+- **slice 8** (korg:5315, `hv-sim`) builds the event queue, the log and the
+  route compiler's committed/forecast split (§2–§5, §8, §9);
+- **slice 9** (korg:5316) builds the live junction queue on top (§6, §7);
+- **slice 10** (korg:5317, `hv-engine`) builds the push feed, persistence and
+  the stress knobs (§10–§12);
+- **slice 11** (korg:5318) builds the UI client that reads §10's wire shapes.
+
+Every decision below traces to one of Ken's recorded rulings. They are not
+re-opened here; this document only makes them buildable:
+
+| Ruling | Where recorded | What it fixes |
+|---|---|---|
+| Port to Rust; queue redesigned and built only in Rust; Sprint 039 calendar not ported | korg:5278 comment | §6 replaces `engine/src/hvsim/queue/` |
+| Queue position resolved at comm-range arrival; route = committed prefix + forecast suffix | korg:5278 comment | §5, §6 |
+| Send trajectories not positions; push on change; downstream of a junction drawn as forecast; SSE; JSON; whole feed | korg:5279 comment | §10 |
+| Build the means to find the wall (ship-count and clock-rate knobs, engine and UI metrics) | korg:5279 comment | §12 |
+| One global event queue drained to now by a background task; forecasts are cheap estimates; clock only moves forward; log + snapshots in SQLite; seeded per-ship/per-junction streams; automation = policy as data | korg:5280 comment | §2–§4, §8, §9, §11 |
+| N = 2 light-seconds | korg:5299 comment 1 | §6.1 |
+| Military priority/pause/clear only by the junction controller's navy or its alliance; reserved, not built until combat | korg:5299 comment 1 | §7 |
+| No treecat runtime seam; reserve an `engaged` state released by an outcome event | korg:5299 comment 2 | §7.4 |
+
+Words used precisely below: **sim time** is the `SimClock`'s time (the only
+time source; `now()` is never read in domain code); **wall time** is the
+host's. A **command** is an input from outside the simulation (HTTP, a
+policy, later combat). An **event** is a fact the engine has applied.
+
+---
+
+## 1. What changes, in one paragraph
+
+Today a ship's whole future is fixed at filing: `compile_route` emits every
+segment, and the only open-ended one (`wormhole_queue`) is closed by a fold
+over the whole fleet, in filing order, re-run on every query
+(`queue/__init__.py`, `api/app.py` `resolved_fleet`). After this spec, a
+route is compiled **once**, up to and including its first unresolved
+junction; everything after that junction is a **forecast**. The engine runs
+**one** persistent, time-ordered event queue, drained up to sim-now by one
+background task. When a ship crosses 2 light-seconds from a junction nexus,
+an event fires and the ship takes its place in that junction's live queue;
+when it reaches the head and transits, the next stretch of its route becomes
+committed. Every applied event is appended to a SQLite log, clients are told
+about it over SSE, and nothing happens between events — motion is still
+closed-form, there is still no per-tick physics.
+
+What is **unchanged**: kinematics, ephemeris, segment math, the hyper band
+model, route finding, the transponder identity. The "no physics tick" rule
+holds. What the review called "not a DES" (`des/core.py` rebuilding a heap
+per query) is retired by §2.
+
+---
+
+## 2. The event queue
+
+### 2.1 Time and ordering
+
+- Sim time is an **`i64` count of microseconds since 1970-01-01T00:00:00Z**
+  (UTC, no leap seconds). Python's `datetime` already carries microseconds,
+  so the parity harness compares exactly. Floats never order events.
+- Every event carries a **sort key**, compared lexicographically:
+
+  ```
+  (t_us, kind_rank, tie_key, seq)
+  ```
+
+  - `t_us` — when the event is due.
+  - `kind_rank` — the fixed rank in §2.3, so at one instant the effects
+    always apply in the same order.
+  - `tie_key` — a deterministic per-kind key (§2.4) for two events of the
+    same kind at the same microsecond.
+  - `seq` — the **global sequence number**, `u64`, assigned when the event
+    is *scheduled*, strictly increasing, never reused. Last resort only: by
+    construction `tie_key` already separates every pair that matters, but
+    `seq` makes the order total.
+- The applied log carries a second number, `log_seq` (§9), assigned when the
+  event is *applied*. `log_seq` order equals sort-key order; `seq` is how a
+  pending event is named before it is applied.
+
+### 2.2 The drain
+
+One background task owns the queue. Loop:
+
+1. `now = clock.now()`.
+2. While the head's `t_us <= now`: pop it, **re-validate** it (§2.5), apply
+   it (a pure function of world state + event → new world state + the events
+   it schedules + the changes it emits), append it to the log, and buffer its
+   changes for the feed (§10).
+3. Flush buffered changes to subscribers (one SSE message per applied event,
+   coalesced only in catch-up, §9.3).
+4. Sleep until the head's `t_us` converted to wall time at the current rate,
+   or until woken by a command or a clock change. Cap the sleep (1 s wall) so
+   a missed wake costs at most a second of latency, never correctness.
+
+The task **never processes an event whose `t_us > now`** (ruling 5280.1: up
+to now, never beyond). Queries about sim time T:
+
+- `T <= now`: answered from committed state (the past and present are fact).
+- `T > now`: answered from committed segments plus forecast segments, and the
+  response says so (§5.3). The engine never simulates forward on a copy of
+  the world (ruling 5280.2).
+
+Commands are applied **through** the queue, not beside it: an HTTP command is
+stamped `t_us = now` at receipt and pushed; the drain applies it in order. So
+there is exactly one writer of world state, and a command and an event due at
+the same microsecond have a defined order (§2.3).
+
+### 2.3 Event kinds
+
+The closed set. Rank is the `kind_rank` tie-break at one instant: lower
+applies first. The principle: outside commands first (so an order at T
+affects everything at T), then things that free capacity, then things that
+consume it, then bookkeeping.
+
+| Rank | Kind | Source | Built in | Effect |
+|---|---|---|---|---|
+| 0 | `clock_set` | command | slice 8 | Change rate (forward-only; §11). Logged so replay reproduces the wall→sim mapping. |
+| 1 | `route_filed` | command / policy | slice 8 | Compile the committed prefix (§5), schedule its next decision event. |
+| 1 | `route_aborted` | command | slice 8 | Truncate the route at T; ship holds where it is (§5.4). Removes any queue entry. |
+| 2 | `junction_order` | command | **reserved** (§7) | `pause` / `resume` / `clear` at a junction. |
+| 2 | `priority_claim` | command | **reserved** (§7) | Move a qualifying military ship to the front. |
+| 2 | `engaged` / `engagement_outcome` | combat | **reserved** (§7.4) | Suspend / release a ship's route. |
+| 3 | `junction_free` | scheduled | slice 9 | The interval after the last transit has elapsed; serve the head (§6.4). |
+| 4 | `transit_start` | scheduled | slice 9 | Head ship transits; commits its next stretch (§5.2); schedules `junction_free`. |
+| 5 | `comm_arrival` | scheduled | slice 9 | Ship crosses N of a nexus; enters the queue (§6.1). |
+| 5 | `phantom_arrival` | scheduled | slice 9 | A background ship enters the queue (§6.6). |
+| 6 | `route_complete` | scheduled | slice 8 | Last segment ends; the ship's policy (if any) files its next route (§8). |
+
+Two deliberate omissions:
+
+- **No event per segment boundary.** A boundary that decides nothing (end of
+  a run-out, start of a cruise) is already in the segments the client holds;
+  firing it would cost events and push nothing. The DES "events" of Sprint 013
+  are an evaluation detail of `state(T)`, not entries in this queue.
+- **No separate `queue_commit` event.** The work item lists it; it is the
+  *effect* of `comm_arrival` (the ship's place is fixed when it arrives), and
+  it is emitted as the `queue_joined` change on the wire (§10.3). One event,
+  one log row.
+
+### 2.4 Tie keys
+
+| Kind | `tie_key` | Why |
+|---|---|---|
+| commands (`clock_set`, `route_filed`, `route_aborted`, orders) | receipt order (`seq`) | Commands arrive serially; first received, first applied. |
+| `comm_arrival` | `(route_filed_log_seq, transponder)` | Two real ships crossing N in the same microsecond: the earlier-**filed** route goes first. Deterministic, and it keeps the one fairness intuition Sprint 039 encoded, now only as a tie-break. Transponder breaks a tie only within a single filing (never happens today, defined anyway). |
+| `phantom_arrival` vs `comm_arrival` at one instant | rank equal, so `tie_key`: phantom sorts **after** every real ship (`(u64::MAX, junction_id, n)`) | A real ship never loses its place to a draw from a random stream. |
+| `junction_free`, `transit_start` | `junction_id` | One per junction at a time; the key only orders different junctions, whose effects commute anyway. |
+| `route_complete` | `transponder` | Policies of two ships finishing together see each other's prior results in a fixed order. |
+
+### 2.5 Stale events
+
+A scheduled event can be overtaken: a route aborted before its ship reached
+N, a junction cleared before `transit_start`. The queue does **not** support
+removal. Instead every scheduled event carries the **generation** of the
+thing it acts on (`route_gen` for ship events, `junction_gen` for junction
+events), and the drain drops an event whose generation no longer matches.
+Dropped events are not logged. Generations are part of world state and so of
+the snapshot.
+
+---
+
+## 3. World state
+
+What the drain reads and writes. Everything here is in the snapshot (§9.2);
+everything not here is derived from the artifact.
+
+- **clock**: `epoch_wall`, `epoch_sim_us`, `rate` (forward-only, `rate >= 0`).
+- **per ship** (keyed by transponder):
+  - `route_gen` (`u64`)
+  - the filed route document (planner JSON, as today) and its `route_filed`
+    `log_seq`
+  - `committed`: the ordered committed segments (§5)
+  - `cursor`: index of the first junction not yet cleared (where the forecast
+    starts)
+  - `state`: `idle | underway | queued | engaged` (`engaged` reserved)
+  - `rng_draws`: draw counter of the ship's stream (§4)
+  - `policy`: optional policy reference + its state blob (§8)
+- **per junction** (keyed by junction id):
+  - `junction_gen`
+  - `queue`: ordered entries `{entrant, mass_t, arrived_us, priority}` where
+    `entrant` is a transponder or `phantom:<n>`
+  - `busy_until_us`: end of the interval of the last transit (§6.3), or none
+  - `paused` (reserved; always false until §7 is built)
+  - `rng_draws`: draw counter of the junction's stream
+  - `next_phantom_us`: the pending phantom arrival
+- **event queue**: the pending heap, `next_seq`, `next_log_seq`.
+
+---
+
+## 4. Seeded randomness
+
+All randomness comes from **counter-based streams**, so a draw is a pure
+function of `(world_seed, stream, n)` and replay never depends on how many
+draws a different stream made. This is also the "portable generator" the
+review asked for (§7, *One known parity break*): it must be implemented
+**in Python first** (slice 3, korg:5297) so the golden values survive the
+port.
+
+```
+world_seed : u64                          -- one per world; default 0x484F4E52 ("HONR")
+stream     : "ship:<transponder>" | "junction:<junction_id>"
+draw n     : u64 = first 8 bytes, big-endian, of SHA-256("{world_seed}|{stream}|{n}")
+uniform    : f64 = (draw >> 11) * 2^-53                       -- [0, 1)
+normal     : Box–Muller on uniforms n, n+1 (consumes 2)       -- cos branch only
+exponential: -ln(1 - uniform)
+```
+
+SHA-256 is chosen over a faster mixer because both languages have it in the
+standard toolset, the layover hash already uses it (`route/repeat.py`), and
+the event rate (§12) makes speed irrelevant. Each stream's counter `n` is
+world state; a draw increments it.
+
+Which stream owns which draw:
+
+- **junction stream**: phantom inter-arrival gaps and phantom masses (§6.6).
+- **ship stream**: layover lengths (today's `hash(seed, cycle, stop)` for
+  repeating routes becomes this ship's stream), and every policy decision
+  (§8).
+
+---
+
+## 5. Routes: committed prefix, forecast suffix
+
+### 5.1 The split
+
+A filed route is a sequence of legs (`nspace` / `hyper` / `wormhole`), as
+today. Compile it as today, but stop committing at the **first wormhole leg
+whose junction the ship has not yet cleared**:
+
+- **Committed** = every segment up to and including the run-out to that
+  junction's nexus (`wormhole_queue`'s predecessor). These segments have
+  fixed absolute times and never change unless the route is aborted.
+- **The queue segment** = `wormhole_queue` at the nexus, `t_start` fixed,
+  `t_end` **open** (unknown until `transit_start`).
+- **Forecast** = everything after: the `wormhole_transit` and all later
+  legs, compiled as if the queue wait were the forecast wait (§5.3).
+
+A route with no wormhole leg is committed whole at filing. That is every
+route that exists today except Manticore/Erewhon traffic.
+
+### 5.2 Advancing the split
+
+On `transit_start` at junction J for ship S:
+
+1. Close S's `wormhole_queue` segment at `t_us`.
+2. Recompile S's remaining legs from `(t_us, J's far side)`. Commit through
+   the run-out to the **next** uncleared junction, exactly as §5.1; the rest
+   is forecast again.
+3. Schedule S's next decision event: the next `comm_arrival` (§6.1), or
+   `route_complete` if no junction remains.
+4. Emit `route_changed` (§10.3) with the new committed and forecast segments.
+
+Because a ship's arrival at junction 2 is scheduled only when it clears
+junction 1, the "upstream dependency" problem the review raised is solved by
+time order and nothing else (ruling 5280.1).
+
+### 5.3 The forecast rule
+
+The forecast wait at junction J, computed **at the moment a forecast is
+produced** (filing, or each §5.2 step), is the wait implied by J's queue as
+it stands then (ruling 5280.2):
+
+```
+forecast_wait(J, at) = max(0, busy_until_us - at)
+                     + Σ interval(mass_i) for every entry currently in J's queue
+                     (+ 0 if J.paused: a paused junction forecasts as if resumed)
+```
+
+with `interval(M) = max(tau(M), buffer_normal_s)` (§6.3). No phantom
+arrivals are projected; the queue "as it stands" is what it is. Junctions
+beyond the first uncleared one use the same rule against their current
+queues. The engine does **not** recompute forecasts when another ship's
+event changes a queue it will reach later; a forecast is refreshed only at
+the owning ship's own events (filing, `comm_arrival`, `transit_start`). This
+keeps pushes proportional to a ship's own events. Each forecast carries
+`as_of_us` so a client knows how old it is.
+
+A query or a client evaluating a time inside the queue segment
+(`t > queue.t_start`, `t_end` open) treats the ship as **holding at the
+nexus** until `queue.t_start + forecast_wait`.
+
+### 5.4 Abort and hold
+
+`route_aborted` at T: truncate committed segments at T. If the ship is in
+motion, it holds the **position it reaches** under a closed-form stop
+(today: the position at T, velocity zeroed — the same simplification the
+engine already makes for an at-origin guard; a realistic decel-to-stop is a
+later segment kind, not this spec). Remove it from any queue. State becomes
+`idle`. Re-routing a moving ship stays deferred, as it is today.
+
+---
+
+## 6. The junction queue
+
+Replaces `engine/src/hvsim/queue/` (Sprint 019/039). The reservation
+calendar, first-fit booking and filing-order fold are **not ported**
+(ruling 5278.4). There is one queue per junction — the constraint is the
+nexus destabilising, which every terminus shares — as today.
+
+### 6.1 Comm-range arrival
+
+N = **2 light-seconds** = 599 584 916 m (ruling, korg:5299). Stored as a new
+column `transit_model.comm_range_ls REAL NOT NULL` (contract minor bump in
+slice 8), so it is data, not a constant; per-junction override is not
+needed and not specified.
+
+The arrival time is **closed-form from the committed trajectory**. The nexus
+is a fixed point in the host system's heliocentric frame (Sprint 037), and
+the run-out to it is a straight-line accel/[coast]/decel profile ending at
+rest at the nexus, so distance to the nexus is monotone decreasing and:
+
+- if N ≤ decel distance `d_dec = v_peak² / (2a)`:
+  `t_cross = t_end - sqrt(2N / a)`
+- else if the profile has a coast phase and N ≤ `d_dec + d_coast`:
+  `t_cross = t_coast_end - (N - d_dec) / v_peak`
+- else (N inside the accel phase, or the run-out starts within N):
+  `t_cross` from the accel-phase quadratic, or `t_start` of the run-out if it
+  starts inside N.
+
+A ship that **starts** within N — it arrived at this nexus by a previous
+transit through the same junction and continues straight through (Sprint 037
+skips the run-out) — arrives at the `transit_start` time that put it there.
+
+Non-host termini: a ship transiting *from* a terminus enters the same queue;
+its arrival point is the terminus entry point, which is not yet modelled
+(korg #77, deferred). Until it is, its `comm_arrival` is the end of its
+approach segment, and it holds where it does today (system centre). This is
+a known approximation, carried over, not introduced here.
+
+### 6.2 Order
+
+Strict arrival order: `comm_arrival` appends to the tail. The sort key (§2.1,
+§2.4) fixes simultaneous arrivals. Priority (§7.2) is the only thing that
+reorders, and it is reserved.
+
+Consequence to state plainly: Sprint 039's guarantee — *a route filed later
+can never push an earlier filer's slot or ETA* — **does not survive**. A ship
+filed later that physically arrives first is served first. That is the
+redesign (ruling 5278.4); filing order survives only as the tie-break.
+
+### 6.3 Service interval
+
+Unchanged physics, from the artifact's `transit_model`:
+
+```
+tau(M)      = coeff_a * sqrt(M) + coeff_b * M^2      (M in tons)
+interval(M) = max(tau(M), buffer_normal_s)           (normal: 300 s)
+```
+
+`M` is the ship's effective mass (`Universe.effective_ship`), or
+`DEFAULT_SHIP_MASS_T = 3.0e6` where a hull has none, exactly as today.
+`buffer_emergency_s` is selected only by a reserved emergency posture (§7.3).
+
+### 6.4 Serving the head
+
+The junction serves when both hold: it is **free** (`busy_until_us` passed)
+and the head is **ready** (physically at the nexus: its run-out has ended).
+Strict FIFO: if the head is free-but-not-ready, the junction waits for it;
+nothing overtakes. The gap is short — a ship at 250 g covers the last 2
+light-seconds in about 12 minutes — and overtaking would make the order
+depend on deceleration profiles rather than arrival, which is the opposite of
+the ruling.
+
+Mechanically, after any queue change (arrival, transit, order) the junction
+computes `serve_at = max(busy_until_us, head_ready_us)` and, if it has no
+pending `transit_start` for that head and generation, schedules one at
+`serve_at`. `transit_start` pops the head, sets `busy_until_us = t +
+interval(M)`, schedules `junction_free` at that time, and (for a real ship)
+runs §5.2. `junction_free` just re-runs the serve check. Phantom heads
+transit the same way, with no route to advance.
+
+The ship's own `wormhole_transit` segment is, as today, instantaneous
+translation plus `buffer_normal_s` clearing the far terminus.
+
+### 6.5 Holding while queued
+
+Every queued real ship holds **at rest at the nexus point** in the host
+frame (as Sprint 037 does). Closed-form between events: position constant,
+velocity zero. Co-located ships are the UI's problem to fan out (it already
+does this for ships at rest at a planet, Sprint 032). No holding pattern is
+modelled; it would add segments and events and buy nothing the clock cares
+about.
+
+Position in the queue at time t is no longer computed from a list of future
+transit-open instants (`des/model.py` `queue_position`); it is the entry's
+index in the live queue, and it changes only at events. The `/fleet` and
+`/junctions/{id}/queue` answers read it directly.
+
+### 6.6 Phantom traffic
+
+Today each real ship draws its *own* Poisson(phantom) ahead of itself on
+arrival, so two ships at one junction see unrelated backgrounds and a junction
+with no real ship has no queue. Replace that with **junction-owned background
+ships that enter the same queue** (work item: *how seeded background ships
+enter the same queue*):
+
+- Each junction with `traffic_intensity = L > 0` runs a Poisson arrival
+  process on its own stream. `L` keeps its meaning — the mean queue depth a
+  ship expects to find — via the M/D/1 relation with service time
+  `s = buffer_normal_s`:
+
+  ```
+  L = rho^2 / (2 (1 - rho))   =>   rho = -L + sqrt(L^2 + 2L)
+  lambda = rho / s            (phantom arrivals per second)
+  ```
+
+  (L = 3 → rho ≈ 0.873 → one phantom per ~5.7 minutes at 300 s service;
+  rho < 1 always, so the queue is stable.)
+- `phantom_arrival` at t draws a mass (lognormal, median 3.0e6 t, sigma 0.6
+  — today's parameters, drawn from the junction stream), appends a
+  `phantom:<n>` entry, and schedules the next arrival at
+  `t + exponential / lambda`.
+- Phantom entries are served by §6.4 like anyone else and interleave with
+  real ships in arrival order (real first on an exact tie, §2.4).
+
+**Fidelity.** Phantom traffic is the one place two fidelity levels are safe
+(ruling 5278: the seeded generator yields the same ships either way). The
+spec builds only the full one — phantom arrivals are ordinary events. It
+reserves the cheap one as a later perf lever: a junction with no real ship
+queued or inbound may skip phantom events and, when a real ship next reaches
+N, fast-forward its stream (draws are counter-based, §4) to reconstruct the
+queue it would have had. Not built until §12 shows phantom events are the
+wall.
+
+Today's per-ship draw and this process give different depths; the parity
+harness (slice 3) must treat junction queue depth as an intended break, not a
+regression.
+
+---
+
+## 7. Reserved: military control, emergency posture, engagement
+
+Ruling (korg:5299): designed now, **not built until combat exists**. Nothing
+issues these events before then; the API returns `501` for them.
+
+### 7.1 Authority
+
+A ship S may issue a junction order or priority claim at junction J iff:
+
+- S is a **military** hull — the warship rule the compiler already applies
+  (`tools/hvsim-data/hvsim_data/compile.py` `is_warship`, unified in Sprint
+  042) — and
+- S's affiliation nation is J's **controller**, or is in the same
+  **alliance** as J's controller.
+
+Data this needs, added to the artifact when §7 is built (contract minor
+bump then, not now):
+
+- `wormhole_junctions.controller_nation_id` — defaults at compile time to
+  the host system's `star_nation_id`; overridable in data where canon says
+  otherwise.
+- `alliances(id, name, canon)` + `alliance_members(alliance_id, nation_id,
+  from_pd, to_pd)` — membership is era-bounded (the Manticoran Alliance
+  changes over the books).
+- Ship affiliation already exists (`ship_classes.affiliation_nation_id`).
+
+### 7.2 Priority claim
+
+`priority_claim(S, J)`: S must already be queued at J. S moves to the front,
+**behind any earlier priority claimants** (FIFO among the military). It does
+not interrupt a transit in progress or the interval after it. Every ship it
+passes has its forecast refreshed and gets a `queue_changed` push.
+
+### 7.3 Junction orders
+
+- `pause(J)`: `paused = true`. No `transit_start` is scheduled while paused;
+  arrivals still join. Forecasts at a paused junction are computed as if it
+  resumed now (§5.3) and the wire marks the junction paused.
+- `resume(J)`: `paused = false`; re-run §6.4.
+- `clear(J)`: every non-qualifying entry is removed; each such real ship gets
+  `route_aborted` semantics (§5.4) at the nexus — holding there, `idle`, for
+  its owner or policy to re-file. Phantom entries are dropped. `junction_gen`
+  increments, voiding scheduled junction events.
+- `posture(J, normal | emergency)`: selects `buffer_normal_s` or
+  `buffer_emergency_s` for subsequent intervals. Reserved with the rest.
+
+### 7.4 Engagement
+
+No runtime seam to treecat (korg:5299 comment 2). Reserved for in-sim
+combat, and the same mechanism a later treecat integration would use:
+
+- `engaged(S, at)`: S's route is suspended — committed segments truncated at
+  `at`, S holds at its position, `state = engaged`, removed from any queue
+  (it loses its place; re-joining is a new arrival).
+- `engagement_outcome(S, at, outcome)` where outcome is `resume` (recompile
+  the remaining legs from the hold point), `diverted(route)` (file the given
+  route), or `destroyed` (ship leaves the world). Stamped with the sim time
+  the result arrives.
+
+---
+
+## 8. Policies (seam only)
+
+Ruling 5280.5: automation is a policy attached to a ship, written as data.
+This spec fixes only the seam slice 12 (korg:5319) plugs into:
+
+- `route_complete(S)` looks up S's `policy`. None → `idle`. Otherwise the
+  policy is a pure function `(policy_state, world view, ship stream) →
+  (route document | none, new policy_state)`; a returned route is applied as
+  a `route_filed` at the same `t_us` (rank 1 then sorts it before anything
+  else due later at that instant — it is scheduled, not applied inline).
+- Today's **repeating routes** become the first policy: on completion at the
+  origin, file the next cycle; layovers draw from the ship stream. This
+  removes the cycle walk (`route/repeat.py`) and its boundary jump
+  (review §3.4, E2) once ported. The `hvsim.repeating-route/v1` document
+  stays the policy's data.
+
+---
+
+## 9. Persistence
+
+SQLite, in the engine's existing database file (WAL mode). The artifact
+stays a separate read-only file.
+
+### 9.1 Schema
+
+```sql
+-- One row per applied event, append-only. The log is the source of truth.
+CREATE TABLE event_log (
+    log_seq     INTEGER PRIMARY KEY,          -- application order (§2.1)
+    seq         INTEGER NOT NULL UNIQUE,      -- scheduling id
+    t_us        INTEGER NOT NULL,             -- sim time, µs since Unix epoch
+    kind        TEXT    NOT NULL,             -- §2.3
+    ship        TEXT,                         -- transponder, if any
+    junction    TEXT,                         -- junction id, if any
+    payload     TEXT    NOT NULL,             -- JSON: the event's inputs + its result
+    wall_applied TEXT   NOT NULL              -- ISO-8601 wall time, diagnostics only
+);
+CREATE INDEX idx_event_log_t     ON event_log(t_us);
+CREATE INDEX idx_event_log_ship  ON event_log(ship, log_seq);
+
+-- Periodic full snapshots of §3 world state, including the pending heap.
+CREATE TABLE snapshot (
+    log_seq     INTEGER PRIMARY KEY,          -- state AFTER applying this log_seq
+    t_us        INTEGER NOT NULL,
+    format      INTEGER NOT NULL,             -- snapshot format version
+    artifact_version TEXT NOT NULL,           -- schema_meta.version it was taken against
+    world_seed  INTEGER NOT NULL,
+    state       BLOB    NOT NULL,             -- JSON, zstd-compressed
+    wall_taken  TEXT    NOT NULL
+);
+
+CREATE TABLE engine_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+-- keys: world_seed, created_wall, last_wall_seen
+```
+
+The existing `RouteRow` table is superseded by the log (a `route_filed`
+payload carries the filed document) and the snapshot; it is not ported.
+
+`payload` carries enough to **re-apply** the event without the artifact
+changing under it: for `route_filed`, the document; for `comm_arrival`, the
+mass used; for `phantom_arrival`, the drawn mass and the draw index; for
+`transit_start`, the interval used.
+
+### 9.2 Snapshots
+
+Taken by the drain task between events, every **10 000 applied events or 1
+hour of wall time**, whichever first, and on clean shutdown. Keep the latest
+3. A snapshot is written in one transaction with the log rows it covers, so
+a snapshot never refers to a `log_seq` that is not on disk.
+
+The log is never truncated by this spec. At the §12 design load (~1 event/s)
+it grows ~30 M rows a year — tens of GB; pruning below the oldest retained
+snapshot is a later perf problem, saved on purpose.
+
+### 9.3 Restart and backlog catch-up
+
+1. Load the newest snapshot whose `artifact_version` matches the loaded
+   artifact. If none matches, refuse to start (a contract change needs a
+   migration, decided then).
+2. Replay log rows with `log_seq >` the snapshot's, applying each payload.
+   Replay is verification too: re-derived results must equal the logged
+   result, else stop with the first mismatch (determinism broke).
+3. The clock resumes from `last_wall_seen` mapping: sim-now jumps to what the
+   clock says now. The drain then works through every event due in the gap
+   (ruling 5280.3: after downtime the engine works through the backlog).
+4. During catch-up the feed accepts connections but sends **one snapshot
+   when caught up**, not one message per backlog event; `GET /health` reports
+   `catching_up: true` with the backlog depth.
+
+A week down at 10 000 ships (~600 k events) replays in well under a minute
+at the expected per-event cost; §12's metrics measure that, not this
+document.
+
+---
+
+## 10. The wire
+
+Ruling 5279: trajectories not positions, push on change, SSE, JSON, whole
+feed. Commands stay ordinary HTTP. Times on the wire are ISO-8601 strings
+(as the API uses today) **and** `*_us` integers where a client does
+arithmetic — the integer is authoritative.
+
+### 10.1 Segment
+
+Every segment the engine sends, committed or forecast, has one shape:
+
+```json
+{
+  "seq": 3,
+  "kind": "hyper_cruise",
+  "status": "committed",
+  "t_start": "2026-12-11T20:00:00Z", "t_start_us": 1797019200000000,
+  "t_end":   "2026-12-13T04:12:00Z", "t_end_us":   1797135120000000,
+  "frame": "galactic",
+  "system": null,
+  "motion": { "...": "kind-specific closed-form parameters (slice 8 fixes the field list per kind)" }
+}
+```
+
+- `status` is **`committed`**, **`open`** (the queue segment: `t_end` is
+  `null`, the ship holds at the nexus until a `transit_start` push) or
+  **`forecast`**.
+- A **forecast** segment additionally carries:
+
+  ```json
+  "forecast": {
+    "as_of": "2026-12-11T20:31:00Z", "as_of_us": 1797021060000000,
+    "basis_junction": "manticore-junction",
+    "assumed_wait_s": 1740
+  }
+  ```
+
+  `basis_junction` is the first uncleared junction whose assumed wait shifted
+  this segment; `assumed_wait_s` is the §5.3 value used for it.
+- A route payload is `{ "transponder", "route_gen", "segments": [...] }`,
+  segments in order: committed, then at most one open, then forecast.
+  Clients draw forecast segments distinctly (ruling 5279) — the style is
+  slice 11's.
+
+### 10.2 Snapshot on connect
+
+`GET /feed` (SSE). First message `event: snapshot`:
+
+```json
+{
+  "log_seq": 812345,
+  "clock": { "epoch_wall": "...", "epoch_sim_us": 0, "rate": 1.0 },
+  "universe_version": "0.6.0",
+  "ships": [ { "transponder": "...", "state": "queued", "route_gen": 4, "segments": [...] } ],
+  "junctions": [ { "id": "...", "paused": false, "busy_until_us": null,
+                   "queue": [ { "entrant": "1.12.3", "position": 1, "arrived_us": 0 } ] } ]
+}
+```
+
+Static universe data (orbital elements, systems) is fetched once over the
+existing HTTP endpoints, not repeated per connect.
+
+### 10.3 Changes
+
+Each subsequent message is one applied event, `id: <log_seq>` (so a client
+can reconnect with `Last-Event-ID` and receive the missed changes if they are
+still within the retained window, else a fresh snapshot):
+
+| SSE `event:` | Sent on | Data |
+|---|---|---|
+| `clock` | `clock_set` | new clock |
+| `route_changed` | `route_filed`, `transit_start`, `route_complete` (+ policy filing), `route_aborted` | full route payload (§10.1) |
+| `queue_joined` | `comm_arrival`, `phantom_arrival` | `{junction, entrant, position, forecast_transit_us}` |
+| `queue_changed` | `transit_start`, reserved orders | `{junction, queue: [...]}` — the whole queue, it is short |
+| `junction_state` | `junction_free`, reserved orders | `{junction, busy_until_us, paused}` |
+
+One message per event, never per ship per tick. The feed is the whole world
+at first (ruling 5279); region scoping is the deferred first lever.
+
+### 10.4 HTTP
+
+Existing read endpoints keep their shapes where they can and change where the
+model did: `QueuePosition.transit_eta` becomes a forecast with `as_of`
+(it is no longer a resolved time); `JunctionQueue.entries` become the live
+queue (`position` from §6.5). Slice 4 (korg:5298) owns the single API
+contract; this spec feeds it these deltas. New command endpoints for §7 are
+reserved and return 501.
+
+---
+
+## 11. Clock
+
+Forward only (ruling 5280.3). `PUT /clock` (dev-gated, as today) may set
+`rate >= 0` and may **jump forward**; a jump is just a rate change in
+disguise — the drain processes everything in the skipped interval before it
+answers anything at the new now. A request to move backwards is refused.
+Rewind is a UI replay over `event_log`, later, if wanted. `rate = 0`
+(frozen, Sprint 025) stays valid.
+
+---
+
+## 12. Finding the wall on purpose
+
+Ken's stated goal (korg:5279): push the sim until the UI is sluggish or the
+host is spending too many cycles, then enjoy fixing it. So the engine builds
+**knobs** and **meters**, not optimisations.
+
+### 12.1 Knobs
+
+| Knob | Where | Effect |
+|---|---|---|
+| Clock rate | `PUT /clock` (dev) | Multiplies event rate; the main lever. |
+| Synthetic ship count | `POST /dev/synthetic {count, seed, mix}` (dev-gated) | Files `count` generated ships on repeating-route policies between built systems, transponders in a reserved synthetic nation code, drawn from a dedicated `synthetic:<seed>` stream so a load test is reproducible. `DELETE /dev/synthetic` removes them (aborts + drops). |
+| Phantom intensity scale | `POST /dev/phantom-scale {factor}` (dev) | Multiplies every junction's `L` without touching the artifact. |
+| Feed scope | none yet | The deferred region filter (korg:5279); listed so the meter that would trigger it exists. |
+
+Design load to keep in mind, not to optimise for: 10 000 ships × ~10
+events/day ≈ 1 event/s at rate 1 (korg:5278 comment); at rate 100 that is
+~100/s.
+
+### 12.2 Meters
+
+Prometheus, on the existing `/metrics` (Grafana dashboards follow):
+
+- `hvsim_events_applied_total{kind}` — counter.
+- `hvsim_event_apply_seconds{kind}` — histogram, per-event apply cost.
+- `hvsim_drain_lag_seconds` — gauge: sim-now minus the `t_us` of the oldest
+  due-but-unapplied event, in sim seconds; **the** wall indicator. Zero means
+  keeping up; growing means the host cannot keep up at this rate.
+- `hvsim_event_queue_depth` — gauge, pending events.
+- `hvsim_feed_subscribers`, `hvsim_feed_messages_total`,
+  `hvsim_feed_bytes_total` — feed load.
+- `hvsim_snapshot_seconds`, `hvsim_snapshot_bytes` — persistence cost.
+- `hvsim_junction_queue_depth{junction}` and `hvsim_junction_wait_seconds`
+  — kept from Sprint 020, now read from live state.
+- UI side (slice 11): frame time and per-frame ship-evaluation time, shown in
+  a dev overlay and posted to `POST /dev/ui-metrics` so the engine exports
+  them as `hvsim_ui_frame_seconds` alongside its own.
+
+---
+
+## 13. What each slice must prove
+
+- **slice 3** (Python, korg:5297): §4's generator implemented in Python; the
+  parity harness marks junction queue depth (§6.6) and filing-order
+  fairness (§6.2) as intended breaks.
+- **slice 8**: event queue with §2 ordering; `route_filed`/`route_aborted`/
+  `route_complete`/`clock_set`; §5 split with no junctions active (every
+  route is committed whole except wormhole legs, which stop at the queue);
+  log + snapshot + restart replay, with a test that kills and restarts
+  mid-backlog and gets an identical log.
+- **slice 9**: §6 in full; a determinism test (same commands → byte-identical
+  `event_log` payloads across two runs); a test that two ships crossing N in
+  the same microsecond order by filing; a phantom-depth test that the mean
+  queue depth over a long run is within tolerance of `L`.
+- **slice 10**: §10 feed + §12 knobs/meters; the shadow run compares the Rust
+  engine's committed segments with the Python engine's for routes without
+  wormhole legs (identical) and reports, not fails, the queue differences.
+- **slice 11**: draws `open` and `forecast` segments distinctly.
+
+---
+
+## 14. Choices made in this spec that Ken did not rule on
+
+None of these needed a ruling to write the spec; each is reversible before
+slice 9 and is listed so the overseer can object:
+
+1. **Strict FIFO at the head** (§6.4): a ready ship never overtakes an
+   arrived-but-not-at-nexus head.
+2. **Queued ships hold at rest at the nexus** (§6.5) — no holding pattern.
+3. **Phantom traffic becomes a junction-owned arrival process** (§6.6), with
+   `traffic_intensity` keeping its "mean depth" meaning via M/D/1.
+4. **Forecasts refresh only at the owning ship's own events** (§5.3), not
+   when another ship changes a queue it will reach.
+5. **Filing order is the tie-break** for simultaneous arrivals (§2.4).
+6. **N lives in `transit_model.comm_range_ls`** (§6.1), global, no
+   per-junction override.
+7. **Junction controller defaults to the host system's nation** (§7.1),
+   reserved with the rest of §7.
+8. **Counter-based SHA-256 streams** (§4) as the portable generator.
