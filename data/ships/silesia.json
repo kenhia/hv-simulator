@@ -69,6 +69,76 @@
         "derived": []
       },
       "lore": "A common Silesian Confederacy bulk freighter (cargo ~1.8 Mt), succeeded by the Masquerade class. A well-known Q-ship 'Missile Platform' conversion exists — fitting 24 missile launchers, 8 rapid-fire laser clusters, and military sensors into the hull at the cost of cargo — making it a favourite armed-merchant disguise."
+    },
+    {
+      "id": "silesia-bc",
+      "name": "Silesia class",
+      "code": 2,
+      "ship_type": "battlecruiser",
+      "hull_classification": "BC",
+      "navy": "Silesian Confederate Navy",
+      "date_introduced_pd": null,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Honorverse Wiki"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Silesia_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": false,
+        "source": "Honorverse Wiki",
+        "derived": []
+      },
+      "acceleration": {
+        "canon": false,
+        "source": "Honorverse Wiki",
+        "normal_g": 384.0,
+        "max_g": 480.0,
+        "derived": [
+          "normal_g",
+          "max_g"
+        ],
+        "notes": "Canon gives no acceleration; both figures are estimates (canon:false) from same-type, same-era peers. Silesian ships are an older, slower generation than the Alliance's (JIR1)."
+      },
+      "crew": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "total": 2500,
+        "derived": []
+      }
+    },
+    {
+      "id": "telmach",
+      "name": "Telmach class",
+      "code": 3,
+      "ship_type": "heavy cruiser",
+      "hull_classification": "CA",
+      "navy": "Silesian Confederate Navy",
+      "date_introduced_pd": null,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Jayne's Intelligence Review v1"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Telmach_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": false,
+        "source": "Jayne's Intelligence Review v1",
+        "derived": []
+      },
+      "acceleration": {
+        "canon": false,
+        "source": "Jayne's Intelligence Review v1",
+        "normal_g": 400.0,
+        "max_g": 500.0,
+        "derived": [
+          "normal_g",
+          "max_g"
+        ],
+        "notes": "Canon gives no acceleration; both figures are estimates (canon:false) from same-type, same-era peers."
+      }
     }
   ],
   "ships": [
@@ -84,7 +154,188 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "Companion"
+      "source": "Companion",
+      "home_system_id": "silesia"
+    },
+    {
+      "id": "scns-autonomy",
+      "name": "SCNS Autonomy",
+      "prefix": "SCNS",
+      "hull_number": null,
+      "class_id": "silesia-bc",
+      "hull_code": 1,
+      "home_system_id": "silesia",
+      "navy": "Silesian Confederate Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "scns-silesia",
+      "name": "SCNS Silesia",
+      "prefix": "SCNS",
+      "hull_number": null,
+      "class_id": "silesia-bc",
+      "hull_code": 2,
+      "home_system_id": "silesia",
+      "navy": "Silesian Confederate Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "scns-versimov",
+      "name": "SCNS Versimov",
+      "prefix": "SCNS",
+      "hull_number": null,
+      "class_id": "telmach",
+      "hull_code": 1,
+      "home_system_id": "silesia",
+      "navy": "Silesian Confederate Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "scns-telmach",
+      "name": "SCNS Telmach",
+      "prefix": "SCNS",
+      "hull_number": null,
+      "class_id": "telmach",
+      "hull_code": 2,
+      "home_system_id": "silesia",
+      "navy": "Silesian Confederate Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "sil-ludmila-of-prague",
+      "name": "Ludmila of Prague",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "starhauler",
+      "hull_code": 2,
+      "home_system_id": "sarah",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "sil-ola-wiatr",
+      "name": "Ola Wiatr",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "starhauler",
+      "hull_code": 3,
+      "home_system_id": "tumult",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "sil-irena-sokol",
+      "name": "Irena Sokol",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "starhauler",
+      "hull_code": 4,
+      "home_system_id": "telmach",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "sil-ewa-of-breslau",
+      "name": "Ewa of Breslau",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "starhauler",
+      "hull_code": 5,
+      "home_system_id": "brinkman",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "sil-ola-of-saginaw",
+      "name": "Ola of Saginaw",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "starhauler",
+      "hull_code": 6,
+      "home_system_id": "carlton",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "sil-ludmila-gwiazda",
+      "name": "Ludmila Gwiazda",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "starhauler",
+      "hull_code": 7,
+      "home_system_id": "hendrickson",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "sil-helena-wiatr",
+      "name": "Helena Wiatr",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "starhauler",
+      "hull_code": 8,
+      "home_system_id": "silesia",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "sil-ewa-of-saginaw",
+      "name": "Ewa of Saginaw",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "starhauler",
+      "hull_code": 9,
+      "home_system_id": "hume",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
     }
   ]
 }

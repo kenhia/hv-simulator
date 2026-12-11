@@ -512,7 +512,8 @@
       "required": [
         "id",
         "name",
-        "canon"
+        "canon",
+        "home_system_id"
       ],
       "properties": {
         "id": {
@@ -545,6 +546,11 @@
           "type": "integer",
           "minimum": 1,
           "description": "Transponder hull code, unique within the class. NEVER renumber."
+        },
+        "home_system_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "The built system the hull is based at (home port). Fabricated unless the source names it; never a stub system."
         },
         "navy": {
           "type": [

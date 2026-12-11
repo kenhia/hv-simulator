@@ -277,6 +277,213 @@ secondarily from the Honorverse Wiki.
 | 2026-12-11 | Yorik System | https://honorverse.fandom.com/wiki/Yorik_System |
 | 2026-12-11 | Zoraster System | https://honorverse.fandom.com/wiki/Zoraster_System |
 | 2026-12-11 | Zuckerman System | https://honorverse.fandom.com/wiki/Zuckerman_System |
+| 2026-12-11 | Agamemnon class | https://honorverse.fandom.com/wiki/Agamemnon_class |
+| 2026-12-11 | Apollo class | https://honorverse.fandom.com/wiki/Apollo_class |
+| 2026-12-11 | Austin Grayson class | https://honorverse.fandom.com/wiki/Austin_Grayson_class |
+| 2026-12-11 | Avalon class | https://honorverse.fandom.com/wiki/Avalon_class |
+| 2026-12-11 | Bastogne class | https://honorverse.fandom.com/wiki/Bastogne_class |
+| 2026-12-11 | Brilliance class | https://honorverse.fandom.com/wiki/Brilliance_class |
+| 2026-12-11 | Charles Wade Pope class | https://honorverse.fandom.com/wiki/Charles_Wade_Pope_class |
+| 2026-12-11 | Conqueror class | https://honorverse.fandom.com/wiki/Conqueror_class |
+| 2026-12-11 | Covington class | https://honorverse.fandom.com/wiki/Covington_class |
+| 2026-12-11 | Culverin class | https://honorverse.fandom.com/wiki/Culverin_class |
+| 2026-12-11 | Desforge class | https://honorverse.fandom.com/wiki/Desforge_class |
+| 2026-12-11 | Dolch class | https://honorverse.fandom.com/wiki/Dolch_class |
+| 2026-12-11 | DuQuesne class | https://honorverse.fandom.com/wiki/DuQuesne_class |
+| 2026-12-11 | Edward Saganami B class | https://honorverse.fandom.com/wiki/Edward_Saganami_B_class |
+| 2026-12-11 | Emden class | https://honorverse.fandom.com/wiki/Emden_class |
+| 2026-12-11 | Falcon class | https://honorverse.fandom.com/wiki/Falcon_class |
+| 2026-12-11 | GNS Andrew Massengil | https://honorverse.fandom.com/wiki/GNS_Andrew_Massengil |
+| 2026-12-11 | GNS Ararat (CLAC) | https://honorverse.fandom.com/wiki/GNS_Ararat_(CLAC) |
+| 2026-12-11 | GNS Austin Grayson (CLAC) | https://honorverse.fandom.com/wiki/GNS_Austin_Grayson_(CLAC) |
+| 2026-12-11 | GNS Austin Grayson | https://honorverse.fandom.com/wiki/GNS_Austin_Grayson |
+| 2026-12-11 | GNS Bernard Yanakov | https://honorverse.fandom.com/wiki/GNS_Bernard_Yanakov |
+| 2026-12-11 | GNS Courageous | https://honorverse.fandom.com/wiki/GNS_Courageous |
+| 2026-12-11 | GNS Covington (Covington class) | https://honorverse.fandom.com/wiki/GNS_Covington_(Covington_class) |
+| 2026-12-11 | GNS Covington | https://honorverse.fandom.com/wiki/GNS_Covington |
+| 2026-12-11 | GNS David | https://honorverse.fandom.com/wiki/GNS_David |
+| 2026-12-11 | GNS Ephraim | https://honorverse.fandom.com/wiki/GNS_Ephraim |
+| 2026-12-11 | GNS Isaiah MacKenzie | https://honorverse.fandom.com/wiki/GNS_Isaiah_MacKenzie |
+| 2026-12-11 | GNS Joseph | https://honorverse.fandom.com/wiki/GNS_Joseph |
+| 2026-12-11 | GNS Madrigal | https://honorverse.fandom.com/wiki/GNS_Madrigal |
+| 2026-12-11 | GNS Magnificent | https://honorverse.fandom.com/wiki/GNS_Magnificent |
+| 2026-12-11 | GNS Manasseh (DD-12) | https://honorverse.fandom.com/wiki/GNS_Manasseh_(DD-12) |
+| 2026-12-11 | GNS Manticore's Gift | https://honorverse.fandom.com/wiki/GNS_Manticore's_Gift |
+| 2026-12-11 | GNS Protector Adrian | https://honorverse.fandom.com/wiki/GNS_Protector_Adrian |
+| 2026-12-11 | GNS Raoul Courvosier (battlecruiser) | https://honorverse.fandom.com/wiki/GNS_Raoul_Courvosier_(battlecruiser) |
+| 2026-12-11 | GNS Saul | https://honorverse.fandom.com/wiki/GNS_Saul |
+| 2026-12-11 | GNS Terrible | https://honorverse.fandom.com/wiki/GNS_Terrible |
+| 2026-12-11 | GNS Thomas Marrone | https://honorverse.fandom.com/wiki/GNS_Thomas_Marrone |
+| 2026-12-11 | GNS Vengeance | https://honorverse.fandom.com/wiki/GNS_Vengeance |
+| 2026-12-11 | HMS Achilles (Agamemnon Class) | https://honorverse.fandom.com/wiki/HMS_Achilles_(Agamemnon_Class) |
+| 2026-12-11 | HMS Achilles (Homer class) | https://honorverse.fandom.com/wiki/HMS_Achilles_(Homer_class) |
+| 2026-12-11 | HMS Aegis | https://honorverse.fandom.com/wiki/HMS_Aegis |
+| 2026-12-11 | HMS Agamemnon (Homer class) | https://honorverse.fandom.com/wiki/HMS_Agamemnon_(Homer_class) |
+| 2026-12-11 | HMS Agni | https://honorverse.fandom.com/wiki/HMS_Agni |
+| 2026-12-11 | HMS Ajax (Agamemnon class ) | https://honorverse.fandom.com/wiki/HMS_Ajax_(Agamemnon_class_) |
+| 2026-12-11 | HMS Amaterasu | https://honorverse.fandom.com/wiki/HMS_Amaterasu |
+| 2026-12-11 | HMS Apollo | https://honorverse.fandom.com/wiki/HMS_Apollo |
+| 2026-12-11 | HMS Arngrim | https://honorverse.fandom.com/wiki/HMS_Arngrim |
+| 2026-12-11 | HMS Aspis | https://honorverse.fandom.com/wiki/HMS_Aspis |
+| 2026-12-11 | HMS Avalon | https://honorverse.fandom.com/wiki/HMS_Avalon |
+| 2026-12-11 | HMS Cassandra | https://honorverse.fandom.com/wiki/HMS_Cassandra |
+| 2026-12-11 | HMS Cinqueda | https://honorverse.fandom.com/wiki/HMS_Cinqueda |
+| 2026-12-11 | HMS Culverin | https://honorverse.fandom.com/wiki/HMS_Culverin |
+| 2026-12-11 | HMS Defiant (battlecruiser) | https://honorverse.fandom.com/wiki/HMS_Defiant_(battlecruiser) |
+| 2026-12-11 | HMS Devastation (Havoc-class) | https://honorverse.fandom.com/wiki/HMS_Devastation_(Havoc-class) |
+| 2026-12-11 | HMS Duke of Cromarty | https://honorverse.fandom.com/wiki/HMS_Duke_of_Cromarty |
+| 2026-12-11 | HMS Elizabeth I | https://honorverse.fandom.com/wiki/HMS_Elizabeth_I |
+| 2026-12-11 | HMS Falcon | https://honorverse.fandom.com/wiki/HMS_Falcon |
+| 2026-12-11 | HMS Gauntlet | https://honorverse.fandom.com/wiki/HMS_Gauntlet |
+| 2026-12-11 | HMS Harrow | https://honorverse.fandom.com/wiki/HMS_Harrow |
+| 2026-12-11 | HMS Havoc | https://honorverse.fandom.com/wiki/HMS_Havoc |
+| 2026-12-11 | HMS Hawkwing | https://honorverse.fandom.com/wiki/HMS_Hawkwing |
+| 2026-12-11 | HMS Intransigent (Courageous class) | https://honorverse.fandom.com/wiki/HMS_Intransigent_(Courageous_class) |
+| 2026-12-11 | HMS Invincible (battlecruiser) | https://honorverse.fandom.com/wiki/HMS_Invincible_(battlecruiser) |
+| 2026-12-11 | HMS Ivanhoe | https://honorverse.fandom.com/wiki/HMS_Ivanhoe |
+| 2026-12-11 | HMS Juggernaut | https://honorverse.fandom.com/wiki/HMS_Juggernaut |
+| 2026-12-11 | HMS King Michael (superdreadnought) | https://honorverse.fandom.com/wiki/HMS_King_Michael_(superdreadnought) |
+| 2026-12-11 | HMS King Roger | https://honorverse.fandom.com/wiki/HMS_King_Roger |
+| 2026-12-11 | HMS King William | https://honorverse.fandom.com/wiki/HMS_King_William |
+| 2026-12-11 | HMS Lancaster | https://honorverse.fandom.com/wiki/HMS_Lancaster |
+| 2026-12-11 | HMS Linnet | https://honorverse.fandom.com/wiki/HMS_Linnet |
+| 2026-12-11 | HMS Locatelli | https://honorverse.fandom.com/wiki/HMS_Locatelli |
+| 2026-12-11 | HMS Nike (Redoubtable class) | https://honorverse.fandom.com/wiki/HMS_Nike_(Redoubtable_class) |
+| 2026-12-11 | HMS Obusier | https://honorverse.fandom.com/wiki/HMS_Obusier |
+| 2026-12-11 | HMS Onslaught | https://honorverse.fandom.com/wiki/HMS_Onslaught |
+| 2026-12-11 | HMS Patrocles | https://honorverse.fandom.com/wiki/HMS_Patrocles |
+| 2026-12-11 | HMS Penthesilea | https://honorverse.fandom.com/wiki/HMS_Penthesilea |
+| 2026-12-11 | HMS Perseus (CL-92) | https://honorverse.fandom.com/wiki/HMS_Perseus_(CL-92) |
+| 2026-12-11 | HMS Prince Adrian | https://honorverse.fandom.com/wiki/HMS_Prince_Adrian |
+| 2026-12-11 | HMS Prince Charles (cruiser) | https://honorverse.fandom.com/wiki/HMS_Prince_Charles_(cruiser) |
+| 2026-12-11 | HMS Prince Karl | https://honorverse.fandom.com/wiki/HMS_Prince_Karl |
+| 2026-12-11 | HMS Princess Adele | https://honorverse.fandom.com/wiki/HMS_Princess_Adele |
+| 2026-12-11 | HMS Queen Caitrin | https://honorverse.fandom.com/wiki/HMS_Queen_Caitrin |
+| 2026-12-11 | HMS Revenge (Medusa class) | https://honorverse.fandom.com/wiki/HMS_Revenge_(Medusa_class) |
+| 2026-12-11 | HMS Rigel | https://honorverse.fandom.com/wiki/HMS_Rigel |
+| 2026-12-11 | HMS Roland | https://honorverse.fandom.com/wiki/HMS_Roland |
+| 2026-12-11 | HMS Royalist | https://honorverse.fandom.com/wiki/HMS_Royalist |
+| 2026-12-11 | HMS Second Yeltsin | https://honorverse.fandom.com/wiki/HMS_Second_Yeltsin |
+| 2026-12-11 | HMS Shrike | https://honorverse.fandom.com/wiki/HMS_Shrike |
+| 2026-12-11 | HMS So-po | https://honorverse.fandom.com/wiki/HMS_So-po |
+| 2026-12-11 | HMS Talwar | https://honorverse.fandom.com/wiki/HMS_Talwar |
+| 2026-12-11 | HMS Testudo | https://honorverse.fandom.com/wiki/HMS_Testudo |
+| 2026-12-11 | HMS Tristram | https://honorverse.fandom.com/wiki/HMS_Tristram |
+| 2026-12-11 | HMS Troubadour (Medusa-class) | https://honorverse.fandom.com/wiki/HMS_Troubadour_(Medusa-class) |
+| 2026-12-11 | HMS Valiant (Courageous-class) | https://honorverse.fandom.com/wiki/HMS_Valiant_(Courageous-class) |
+| 2026-12-11 | HMS Vengeance (Havoc-class) | https://honorverse.fandom.com/wiki/HMS_Vengeance_(Havoc-class) |
+| 2026-12-11 | HMS Vigilant | https://honorverse.fandom.com/wiki/HMS_Vigilant |
+| 2026-12-11 | HMS Warrior (superdreadnought) | https://honorverse.fandom.com/wiki/HMS_Warrior_(superdreadnought) |
+| 2026-12-11 | HMS Wolfhound | https://honorverse.fandom.com/wiki/HMS_Wolfhound |
+| 2026-12-11 | Havoc class | https://honorverse.fandom.com/wiki/Havoc_class |
+| 2026-12-11 | Homer class | https://honorverse.fandom.com/wiki/Homer_class |
+| 2026-12-11 | IANS Alant | https://honorverse.fandom.com/wiki/IANS_Alant |
+| 2026-12-11 | IANS Alexander Valette | https://honorverse.fandom.com/wiki/IANS_Alexander_Valette |
+| 2026-12-11 | IANS Christian Dalwigk | https://honorverse.fandom.com/wiki/IANS_Christian_Dalwigk |
+| 2026-12-11 | IANS Dolch | https://honorverse.fandom.com/wiki/IANS_Dolch |
+| 2026-12-11 | IANS Heidelberg | https://honorverse.fandom.com/wiki/IANS_Heidelberg |
+| 2026-12-11 | IANS Kasimir Westphal | https://honorverse.fandom.com/wiki/IANS_Kasimir_Westphal |
+| 2026-12-11 | IANS Kriegsbeil | https://honorverse.fandom.com/wiki/IANS_Kriegsbeil |
+| 2026-12-11 | IANS Mendelsson | https://honorverse.fandom.com/wiki/IANS_Mendelsson |
+| 2026-12-11 | IANS Mendessohn | https://honorverse.fandom.com/wiki/IANS_Mendessohn |
+| 2026-12-11 | IANS Morgenstern | https://honorverse.fandom.com/wiki/IANS_Morgenstern |
+| 2026-12-11 | IANS Nachtschatten | https://honorverse.fandom.com/wiki/IANS_Nachtschatten |
+| 2026-12-11 | IANS Neue Bayern | https://honorverse.fandom.com/wiki/IANS_Neue_Bayern |
+| 2026-12-11 | IANS Schlachtschwert | https://honorverse.fandom.com/wiki/IANS_Schlachtschwert |
+| 2026-12-11 | IANS Silberdistel | https://honorverse.fandom.com/wiki/IANS_Silberdistel |
+| 2026-12-11 | IANS Storchschnabel | https://honorverse.fandom.com/wiki/IANS_Storchschnabel |
+| 2026-12-11 | IANS Todfeind | https://honorverse.fandom.com/wiki/IANS_Todfeind |
+| 2026-12-11 | IANS Tübingen | https://honorverse.fandom.com/wiki/IANS_Tübingen |
+| 2026-12-11 | IANS Waldmeister | https://honorverse.fandom.com/wiki/IANS_Waldmeister |
+| 2026-12-11 | IANS Werner Willmann | https://honorverse.fandom.com/wiki/IANS_Werner_Willmann |
+| 2026-12-11 | IANS Zweihänder | https://honorverse.fandom.com/wiki/IANS_Zweihänder |
+| 2026-12-11 | Indefatigable class | https://honorverse.fandom.com/wiki/Indefatigable_class |
+| 2026-12-11 | Joseph class | https://honorverse.fandom.com/wiki/Joseph_class |
+| 2026-12-11 | King William class | https://honorverse.fandom.com/wiki/King_William_class |
+| 2026-12-11 | Manticore's Gift class | https://honorverse.fandom.com/wiki/Manticore's_Gift_class |
+| 2026-12-11 | Mendelssohn class | https://honorverse.fandom.com/wiki/Mendelssohn_class |
+| 2026-12-11 | Nachtschatten class | https://honorverse.fandom.com/wiki/Nachtschatten_class |
+| 2026-12-11 | Nat Turner class | https://honorverse.fandom.com/wiki/Nat_Turner_class |
+| 2026-12-11 | PNS Alexander | https://honorverse.fandom.com/wiki/PNS_Alexander |
+| 2026-12-11 | PNS Attila | https://honorverse.fandom.com/wiki/PNS_Attila |
+| 2026-12-11 | PNS Bastogne | https://honorverse.fandom.com/wiki/PNS_Bastogne |
+| 2026-12-11 | PNS Baudin (Desforge class) | https://honorverse.fandom.com/wiki/PNS_Baudin_(Desforge_class) |
+| 2026-12-11 | PNS Brilliance | https://honorverse.fandom.com/wiki/PNS_Brilliance |
+| 2026-12-11 | PNS Bruges | https://honorverse.fandom.com/wiki/PNS_Bruges |
+| 2026-12-11 | PNS Charleroi | https://honorverse.fandom.com/wiki/PNS_Charleroi |
+| 2026-12-11 | PNS Charles Wade Pope | https://honorverse.fandom.com/wiki/PNS_Charles_Wade_Pope |
+| 2026-12-11 | PNS Conquistador | https://honorverse.fandom.com/wiki/PNS_Conquistador |
+| 2026-12-11 | PNS Conquérant | https://honorverse.fandom.com/wiki/PNS_Conquérant |
+| 2026-12-11 | PNS Count Tilly | https://honorverse.fandom.com/wiki/PNS_Count_Tilly |
+| 2026-12-11 | PNS Dainville | https://honorverse.fandom.com/wiki/PNS_Dainville |
+| 2026-12-11 | PNS Desforge | https://honorverse.fandom.com/wiki/PNS_Desforge |
+| 2026-12-11 | PNS Durandel | https://honorverse.fandom.com/wiki/PNS_Durandel |
+| 2026-12-11 | PNS Esperanza de Souza | https://honorverse.fandom.com/wiki/PNS_Esperanza_de_Souza |
+| 2026-12-11 | PNS Falchion | https://honorverse.fandom.com/wiki/PNS_Falchion |
+| 2026-12-11 | PNS Hideyoshi | https://honorverse.fandom.com/wiki/PNS_Hideyoshi |
+| 2026-12-11 | PNS Jaroslaw | https://honorverse.fandom.com/wiki/PNS_Jaroslaw |
+| 2026-12-11 | PNS Jonathan Talbott | https://honorverse.fandom.com/wiki/PNS_Jonathan_Talbott |
+| 2026-12-11 | PNS Joseph Tilden | https://honorverse.fandom.com/wiki/PNS_Joseph_Tilden |
+| 2026-12-11 | PNS Katana | https://honorverse.fandom.com/wiki/PNS_Katana |
+| 2026-12-11 | PNS Kenneth Nastanksy | https://honorverse.fandom.com/wiki/PNS_Kenneth_Nastanksy |
+| 2026-12-11 | PNS Kerebin (Desforge class) | https://honorverse.fandom.com/wiki/PNS_Kerebin_(Desforge_class) |
+| 2026-12-11 | PNS Montressor | https://honorverse.fandom.com/wiki/PNS_Montressor |
+| 2026-12-11 | PNS Napoleon | https://honorverse.fandom.com/wiki/PNS_Napoleon |
+| 2026-12-11 | PNS Radiance | https://honorverse.fandom.com/wiki/PNS_Radiance |
+| 2026-12-11 | PNS Rousseau | https://honorverse.fandom.com/wiki/PNS_Rousseau |
+| 2026-12-11 | PNS Schaumberg | https://honorverse.fandom.com/wiki/PNS_Schaumberg |
+| 2026-12-11 | PNS Solar Flare | https://honorverse.fandom.com/wiki/PNS_Solar_Flare |
+| 2026-12-11 | PNS Soult | https://honorverse.fandom.com/wiki/PNS_Soult |
+| 2026-12-11 | PNS Splendor | https://honorverse.fandom.com/wiki/PNS_Splendor |
+| 2026-12-11 | PNS Sunspot | https://honorverse.fandom.com/wiki/PNS_Sunspot |
+| 2026-12-11 | PNS Sword | https://honorverse.fandom.com/wiki/PNS_Sword |
+| 2026-12-11 | PNS Vaubon | https://honorverse.fandom.com/wiki/PNS_Vaubon |
+| 2026-12-11 | Prince Consort class | https://honorverse.fandom.com/wiki/Prince_Consort_class |
+| 2026-12-11 | Protector Adrian class | https://honorverse.fandom.com/wiki/Protector_Adrian_class |
+| 2026-12-11 | RHNS Canonnade | https://honorverse.fandom.com/wiki/RHNS_Canonnade |
+| 2026-12-11 | RHNS Guerriere | https://honorverse.fandom.com/wiki/RHNS_Guerriere |
+| 2026-12-11 | RHNS New Republic | https://honorverse.fandom.com/wiki/RHNS_New_Republic |
+| 2026-12-11 | RHNS Sovereign of Space | https://honorverse.fandom.com/wiki/RHNS_Sovereign_of_Space |
+| 2026-12-11 | RHNS William T. Sherman | https://honorverse.fandom.com/wiki/RHNS_William_T._Sherman |
+| 2026-12-11 | Raoul Courvosier class | https://honorverse.fandom.com/wiki/Raoul_Courvosier_class |
+| 2026-12-11 | Redoubtable class | https://honorverse.fandom.com/wiki/Redoubtable_class |
+| 2026-12-11 | Roland class | https://honorverse.fandom.com/wiki/Roland_class |
+| 2026-12-11 | SCNS Autonomy | https://honorverse.fandom.com/wiki/SCNS_Autonomy |
+| 2026-12-11 | SCNS Silesia | https://honorverse.fandom.com/wiki/SCNS_Silesia |
+| 2026-12-11 | SCNS Telmach | https://honorverse.fandom.com/wiki/SCNS_Telmach |
+| 2026-12-11 | SCNS Versimov | https://honorverse.fandom.com/wiki/SCNS_Versimov |
+| 2026-12-11 | SLNS Andreas Vesalius | https://honorverse.fandom.com/wiki/SLNS_Andreas_Vesalius |
+| 2026-12-11 | SLNS Anton von Leeuwenhoek | https://honorverse.fandom.com/wiki/SLNS_Anton_von_Leeuwenhoek |
+| 2026-12-11 | SLNS Belle Poule | https://honorverse.fandom.com/wiki/SLNS_Belle_Poule |
+| 2026-12-11 | SLNS Charles Babbage | https://honorverse.fandom.com/wiki/SLNS_Charles_Babbage |
+| 2026-12-11 | SLNS Foudroyant | https://honorverse.fandom.com/wiki/SLNS_Foudroyant |
+| 2026-12-11 | SLNS Hindustan | https://honorverse.fandom.com/wiki/SLNS_Hindustan |
+| 2026-12-11 | SLNS Horatius | https://honorverse.fandom.com/wiki/SLNS_Horatius |
+| 2026-12-11 | SLNS Impudent (Indefatigable-class) | https://honorverse.fandom.com/wiki/SLNS_Impudent_(Indefatigable-class) |
+| 2026-12-11 | SLNS Joseph Buckley (superdreadnought) | https://honorverse.fandom.com/wiki/SLNS_Joseph_Buckley_(superdreadnought) |
+| 2026-12-11 | SLNS Joseph Lister | https://honorverse.fandom.com/wiki/SLNS_Joseph_Lister |
+| 2026-12-11 | SLNS Paladin | https://honorverse.fandom.com/wiki/SLNS_Paladin |
+| 2026-12-11 | SLNS Reaper | https://honorverse.fandom.com/wiki/SLNS_Reaper |
+| 2026-12-11 | SLNS Resourceful | https://honorverse.fandom.com/wiki/SLNS_Resourceful |
+| 2026-12-11 | SLNS Success | https://honorverse.fandom.com/wiki/SLNS_Success |
+| 2026-12-11 | SLNS Triumphant | https://honorverse.fandom.com/wiki/SLNS_Triumphant |
+| 2026-12-11 | SLNS Vanquisher | https://honorverse.fandom.com/wiki/SLNS_Vanquisher |
+| 2026-12-11 | SLNS War Harvest | https://honorverse.fandom.com/wiki/SLNS_War_Harvest |
+| 2026-12-11 | SLNS al-Kawarizmi | https://honorverse.fandom.com/wiki/SLNS_al-Kawarizmi |
+| 2026-12-11 | Scientist class | https://honorverse.fandom.com/wiki/Scientist_class |
+| 2026-12-11 | Silesia class | https://honorverse.fandom.com/wiki/Silesia_class |
+| 2026-12-11 | Sovereign of Space class | https://honorverse.fandom.com/wiki/Sovereign_of_Space_class |
+| 2026-12-11 | Spica class | https://honorverse.fandom.com/wiki/Spica_class |
+| 2026-12-11 | Sword class | https://honorverse.fandom.com/wiki/Sword_class |
+| 2026-12-11 | TNS Denmark Vesey | https://honorverse.fandom.com/wiki/TNS_Denmark_Vesey |
+| 2026-12-11 | TNS Gabriel Prosser | https://honorverse.fandom.com/wiki/TNS_Gabriel_Prosser |
+| 2026-12-11 | TNS Nat Turner | https://honorverse.fandom.com/wiki/TNS_Nat_Turner |
+| 2026-12-11 | Telmach class | https://honorverse.fandom.com/wiki/Telmach_class |
+| 2026-12-11 | Triumphant class | https://honorverse.fandom.com/wiki/Triumphant_class |
+| 2026-12-11 | Trumbull class | https://honorverse.fandom.com/wiki/Trumbull_class |
+| 2026-12-11 | War Harvest class | https://honorverse.fandom.com/wiki/War_Harvest_class |
+| 2026-12-11 | Wolfhound class | https://honorverse.fandom.com/wiki/Wolfhound_class |
+| 2026-12-11 | Zion class | https://honorverse.fandom.com/wiki/Zion_class |
 
 ## In-text source tag legend
 
@@ -298,6 +505,10 @@ citations as follows:
 | `EH1` | The wiki's `{{Novel|EH1}}` citation, which it links to *Toll of Honor*; verify against the novel |
 | `MA<n>` | Manticore Ascendant series (prequel), book *n* |
 | `Infodump` | David Weber's answers collected at the Infodump (infodump.thefifthimperium.com) |
+| `Honorverse Wiki` | The wiki page itself, which carries no book citation for the fact; verify before relying on it |
+| `ours` | Fabricated by this project (a generic non-canon class or figure) |
+| `treecat project bible …` | Ken's treecat project (kenhia/treecat, `docs/bible/`), read once for the Treecat-class ships (Sprint 050); non-canon, no runtime link |
+| `non-canon generated …` | A ship written by a seeded generator block in an authoring spec (`data/authoring/`); non-canon traffic |
 | `Story:<abbr>` | A named short story or novella, abbreviated as the wiki's `{{Story}}` template does (e.g. `Story:DLS`, `Story:BATB`, `Story:TSotS`); verify the expansion against the wiki before relying on it |
 
 These tags are transcribed from the wiki's citation templates and should be

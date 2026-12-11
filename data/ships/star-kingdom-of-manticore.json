@@ -549,6 +549,619 @@
         "derived": []
       },
       "lore": "Luxury passenger liners built for Hauptman Lines' Silesian Confederacy runs (featured in Honor Among Enemies). Military-grade compensators/impellers, CA-level missiles, BC-level EW, up to ~5,000 passengers and minimal cargo — heavily armed for civilian ships because the Silesian run was pirate-infested."
+    },
+    {
+      "id": "medusa",
+      "name": "Medusa class",
+      "code": 8,
+      "ship_type": "pod-laying superdreadnought",
+      "hull_classification": "SD(P)",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1914,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH8"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Medusa_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "HH8",
+        "mass_tons": 8554750,
+        "length_m": 1383,
+        "beam_m": 201,
+        "draught_m": 187,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "HH8",
+        "normal_g": 402.3,
+        "max_g": 502.8,
+        "derived": []
+      }
+    },
+    {
+      "id": "edward-saganami-b",
+      "name": "Edward Saganami B class",
+      "code": 9,
+      "ship_type": "heavy cruiser",
+      "hull_classification": "CA",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1917,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "CS1"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Edward_Saganami_B_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "CS1",
+        "mass_tons": 422750,
+        "length_m": 583,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "CS1",
+        "normal_g": 584.7,
+        "max_g": 730.8,
+        "derived": []
+      },
+      "crew": {
+        "canon": true,
+        "source": "CS1",
+        "total": 385,
+        "derived": []
+      }
+    },
+    {
+      "id": "roland",
+      "name": "Roland class",
+      "code": 10,
+      "ship_type": "destroyer",
+      "hull_classification": "DD",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1921,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "SI2"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Roland_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "SI2",
+        "mass_tons": 188560,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "SI2",
+        "normal_g": 624.0,
+        "max_g": 780.0,
+        "derived": []
+      },
+      "crew": {
+        "canon": true,
+        "source": "SI2",
+        "total": 62,
+        "derived": []
+      }
+    },
+    {
+      "id": "apollo-cl",
+      "name": "Apollo class",
+      "code": 11,
+      "ship_type": "light cruiser",
+      "hull_classification": "CL",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1856,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH3"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Apollo_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "HH3",
+        "mass_tons": 126000,
+        "length_m": 438,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "HH3",
+        "normal_g": 414.2,
+        "max_g": 517.8,
+        "derived": []
+      },
+      "crew": {
+        "canon": true,
+        "source": "HH3",
+        "total": 493,
+        "derived": []
+      }
+    },
+    {
+      "id": "homer",
+      "name": "Homer class",
+      "code": 12,
+      "ship_type": "battlecruiser",
+      "hull_classification": "BC",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1863,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH3"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Homer_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "HH3",
+        "mass_tons": 834000,
+        "length_m": 700,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "HH3",
+        "normal_g": 392.0,
+        "max_g": 490.0,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      },
+      "crew": {
+        "canon": true,
+        "source": "HH3",
+        "total": 2013,
+        "derived": []
+      }
+    },
+    {
+      "id": "agamemnon",
+      "name": "Agamemnon class",
+      "code": 13,
+      "ship_type": "pod-laying battlecruiser",
+      "hull_classification": "BC(P)",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": null,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "SI2"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Agamemnon_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "SI2",
+        "mass_tons": 1750750,
+        "length_m": 815,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "SI2",
+        "normal_g": 554.1,
+        "max_g": 692.6,
+        "derived": [
+          "max_g"
+        ],
+        "notes": "Canon gives the 80% (normal) figure only; max_g = normal / 0.8 is derived."
+      }
+    },
+    {
+      "id": "prince-consort",
+      "name": "Prince Consort class",
+      "code": 14,
+      "ship_type": "heavy cruiser",
+      "hull_classification": "CA",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1851,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH7"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Prince_Consort_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "HH7",
+        "mass_tons": 246500,
+        "length_m": 487,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "HH7",
+        "normal_g": 409.7,
+        "max_g": 512.1,
+        "derived": []
+      },
+      "crew": {
+        "canon": true,
+        "source": "HH7",
+        "total": 856,
+        "derived": []
+      }
+    },
+    {
+      "id": "falcon",
+      "name": "Falcon class",
+      "code": 15,
+      "ship_type": "destroyer",
+      "hull_classification": "DD",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1851,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Jayne's Intelligence Review v1"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Falcon_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v1",
+        "mass_tons": 70500,
+        "length_m": 355,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v1",
+        "normal_g": 418.8,
+        "max_g": 523.6,
+        "derived": []
+      },
+      "crew": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v1",
+        "total": 300,
+        "derived": []
+      }
+    },
+    {
+      "id": "culverin",
+      "name": "Culverin class",
+      "code": 16,
+      "ship_type": "destroyer",
+      "hull_classification": "DD",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1899,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Honorverse Wiki"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Culverin_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "mass_tons": 104000,
+        "length_m": 404,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "normal_g": 437.9,
+        "max_g": 547.4,
+        "derived": []
+      }
+    },
+    {
+      "id": "king-william",
+      "name": "King William class",
+      "code": 17,
+      "ship_type": "superdreadnought",
+      "hull_classification": "SD",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1872,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH10"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/King_William_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "HH10",
+        "mass_tons": 7170750,
+        "length_m": 1304,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "HH10",
+        "normal_g": 334.2,
+        "max_g": 417.7,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      },
+      "crew": {
+        "canon": true,
+        "source": "HH10",
+        "total": 4903,
+        "derived": []
+      }
+    },
+    {
+      "id": "redoubtable",
+      "name": "Redoubtable class",
+      "code": 18,
+      "ship_type": "battlecruiser",
+      "hull_classification": "BC",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1786,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Jayne's Intelligence Review v1"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Redoubtable_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v1",
+        "mass_tons": 784750,
+        "length_m": 686,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v1",
+        "normal_g": 393.2,
+        "max_g": 491.5,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      },
+      "crew": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v1",
+        "total": 1970,
+        "derived": []
+      }
+    },
+    {
+      "id": "havoc",
+      "name": "Havoc class",
+      "code": 19,
+      "ship_type": "destroyer",
+      "hull_classification": "DD",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1861,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Jayne's Intelligence Review v1"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Havoc_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v1",
+        "mass_tons": 84500,
+        "length_m": 377,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v1",
+        "normal_g": 415.8,
+        "max_g": 519.8,
+        "derived": []
+      }
+    },
+    {
+      "id": "wolfhound",
+      "name": "Wolfhound class",
+      "code": 20,
+      "ship_type": "destroyer",
+      "hull_classification": "DD",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1919,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Honorverse Wiki"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Wolfhound_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "mass_tons": 123500,
+        "length_m": 428,
+        "beam_m": 51,
+        "draught_m": 29,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "normal_g": 627.7,
+        "max_g": 784.7,
+        "derived": []
+      },
+      "crew": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "total": 87,
+        "derived": []
+      }
+    },
+    {
+      "id": "avalon",
+      "name": "Avalon class",
+      "code": 21,
+      "ship_type": "light cruiser",
+      "hull_classification": "CL",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1919,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "SI1"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Avalon_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "SI1",
+        "mass_tons": 146750,
+        "length_m": 461,
+        "beam_m": 48,
+        "draught_m": 37,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "SI1",
+        "normal_g": 599.9,
+        "max_g": 749.9,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      }
+    },
+    {
+      "id": "manticoran-hauler",
+      "name": "Manticoran hauler (generic)",
+      "code": 22,
+      "ship_type": "freighter",
+      "hull_classification": null,
+      "navy": null,
+      "date_introduced_pd": null,
+      "also_known_as": [],
+      "canon": false,
+      "sources": [
+        "ours"
+      ],
+      "wiki_page": null,
+      "retrieved": "2026-12-11",
+      "cargo_tons": 5800000,
+      "dimensions": {
+        "canon": false,
+        "source": "ours",
+        "mass_tons": 6500000,
+        "derived": [
+          "mass_tons"
+        ]
+      },
+      "acceleration": {
+        "canon": false,
+        "source": "ours",
+        "normal_g": 168.0,
+        "max_g": 210.0,
+        "derived": [
+          "normal_g",
+          "max_g"
+        ]
+      },
+      "lore": "Stand-in for the Manticoran Merchant Marine's bulk freighters, which canon names only in passing.",
+      "notes": "non-canon (Sprint 050): a generic merchant class for generated traffic; every figure is ours"
+    },
+    {
+      "id": "manticoran-courier",
+      "name": "Manticoran courier (generic)",
+      "code": 23,
+      "ship_type": "courier",
+      "hull_classification": null,
+      "navy": null,
+      "date_introduced_pd": null,
+      "also_known_as": [],
+      "canon": false,
+      "sources": [
+        "ours"
+      ],
+      "wiki_page": null,
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": false,
+        "source": "ours",
+        "mass_tons": 60000,
+        "derived": [
+          "mass_tons"
+        ]
+      },
+      "acceleration": {
+        "canon": false,
+        "source": "ours",
+        "normal_g": 360.0,
+        "max_g": 450.0,
+        "derived": [
+          "normal_g",
+          "max_g"
+        ]
+      },
+      "hyper": {
+        "canon": false,
+        "max_band": 5,
+        "notes": "ours: a fast courier hull rated a band above a freighter"
+      },
+      "lore": "Stand-in for the fast private couriers that carry mail and small high-value cargo.",
+      "notes": "non-canon (Sprint 050): a generic merchant class for generated traffic; every figure is ours"
+    },
+    {
+      "id": "treecat",
+      "name": "Treecat class",
+      "code": 24,
+      "ship_type": "experimental knife-range combatant",
+      "hull_classification": "DD",
+      "navy": "Royal Manticoran Navy",
+      "date_introduced_pd": 1922,
+      "also_known_as": [],
+      "canon": false,
+      "sources": [
+        "treecat project bible (kenhia/treecat docs/bible/treecat-class.md, tech.md), non-canon"
+      ],
+      "wiki_page": null,
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": false,
+        "source": "treecat project bible (kenhia/treecat docs/bible/treecat-class.md, tech.md), non-canon",
+        "mass_tons": 125000,
+        "length_m": 430,
+        "beam_m": 50,
+        "draught_m": 30,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": false,
+        "source": "treecat project bible (kenhia/treecat docs/bible/treecat-class.md, tech.md), non-canon",
+        "normal_g": 680.0,
+        "max_g": 850.0,
+        "derived": [],
+        "notes": "ours (treecat tech.md working figures, 2026-12-06): 850 G maximum at a 100% compensator; 680 G is the traditional 80% margin."
+      },
+      "crew": {
+        "canon": false,
+        "source": "treecat project bible (kenhia/treecat docs/bible/treecat-class.md, tech.md), non-canon",
+        "total": 20,
+        "derived": []
+      },
+      "lore": "An experimental class from the treecat project (Ken's premise, not canon): an Admiral Hemphill idea made buildable with Admiral Foraker at Bolthole, evolved from the newer LACs - very high acceleration, best-of-canon stealth, a crew of 20 under heavy automation, built to run through an enemy wall of battle dropping pods. No earlier than 1922 PD, so later than this simulator's usual era.",
+      "notes": "Hull classification DD is ours: treecat's bible calls the class destroyer-sized and names no designator."
     }
   ],
   "ships": [
@@ -564,7 +1177,8 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "Companion"
+      "source": "Companion",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-fearless-ca-286",
@@ -580,7 +1194,8 @@
       "canon": true,
       "source": "HH2",
       "lore": "Honor Harrington's command in the Yeltsin's Star / Grayson campaign (The Honor of the Queen). Not to be confused with the earlier Courageous-class light cruiser HMS Fearless (CL-56) she commanded at Basilisk.",
-      "notes": "Ties into systems/yeltsins-star-system.json (the Second Battle of Yeltsin's Star)."
+      "notes": "Ties into systems/yeltsins-star-system.json (the Second Battle of Yeltsin's Star).",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-warlock-ca-277",
@@ -594,7 +1209,8 @@
       "status": "constructive total loss",
       "fate_pd": 1921,
       "canon": true,
-      "source": "Companion"
+      "source": "Companion",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-reliant",
@@ -608,7 +1224,8 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "Companion"
+      "source": "Companion",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-nike-bc-413",
@@ -624,7 +1241,8 @@
       "renamed_to": "HMS Hancock Station",
       "canon": true,
       "source": "Companion",
-      "lore": "Later recommissioned as HMS Hancock Station — a name that ties to the Hancock System naval base referenced in nations/star-kingdom-of-manticore.json."
+      "lore": "Later recommissioned as HMS Hancock Station — a name that ties to the Hancock System naval base referenced in nations/star-kingdom-of-manticore.json.",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-achilles-reliant",
@@ -638,7 +1256,8 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "Companion"
+      "source": "Companion",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-nike-bc-562",
@@ -653,7 +1272,8 @@
       "fate_pd": null,
       "canon": true,
       "source": "HH11",
-      "lore": "Lead ship, built as a one-off testbed under the Janacek Admiralty; for nearly a year the only Nike in service, whose performance convinced the White Haven Admiralty to mass-produce the class."
+      "lore": "Lead ship, built as a one-off testbed under the Janacek Admiralty; for nearly a year the only Nike in service, whose performance convinced the White Haven Admiralty to mass-produce the class.",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-artemis-nike",
@@ -667,7 +1287,8 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "Companion"
+      "source": "Companion",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-daedalus-nike",
@@ -681,7 +1302,8 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "Companion"
+      "source": "Companion",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-edward-saganami",
@@ -695,7 +1317,8 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "Companion"
+      "source": "Companion",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-borelli",
@@ -709,7 +1332,8 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "Companion"
+      "source": "Companion",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-jessica-epps",
@@ -723,7 +1347,8 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "Companion"
+      "source": "Companion",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-invictus",
@@ -738,7 +1363,8 @@
       "fate_pd": null,
       "canon": true,
       "source": "HH11",
-      "lore": "Lead ship; the only Invictus-class unit not built Keyhole II capable."
+      "lore": "Lead ship; the only Invictus-class unit not built Keyhole II capable.",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-imperator-sd-452",
@@ -753,7 +1379,8 @@
       "fate_pd": null,
       "canon": true,
       "source": "HH11",
-      "lore": "Assigned with Intransigent to Battle Squadron 61, Eighth Fleet's main wall formation early in the Second Haven-Manticore War."
+      "lore": "Assigned with Intransigent to Battle Squadron 61, Eighth Fleet's main wall formation early in the Second Haven-Manticore War.",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-intransigent-invictus",
@@ -767,7 +1394,8 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "HH11"
+      "source": "HH11",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-courageous",
@@ -781,7 +1409,8 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "Companion"
+      "source": "Companion",
+      "home_system_id": "manticore"
     },
     {
       "id": "hms-fearless-cl-56",
@@ -797,7 +1426,8 @@
       "canon": true,
       "source": "HH1",
       "lore": "Honor Harrington's first hyper-capable command (On Basilisk Station), assigned to the Basilisk System picket. The earlier, lighter namesake of the Star Knight-class HMS Fearless (CA-286) she later commanded at Yeltsin's Star.",
-      "notes": "Ties to systems/basilisk-system.json."
+      "notes": "Ties to systems/basilisk-system.json.",
+      "home_system_id": "manticore"
     },
     {
       "id": "rmms-atlas",
@@ -812,7 +1442,8 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "HH6"
+      "source": "HH6",
+      "home_system_id": "manticore"
     },
     {
       "id": "rmms-artemis",
@@ -828,7 +1459,8 @@
       "fate_pd": null,
       "canon": true,
       "source": "HH6",
-      "lore": "Atlas-class passenger liner on Hauptman Lines' Silesian run, central to Honor Among Enemies; noted for its shipowner's suites, military-grade impellers, and defensive armament. (Distinct from the warship HMS Artemis of the Nike class.)"
+      "lore": "Atlas-class passenger liner on Hauptman Lines' Silesian run, central to Honor Among Enemies; noted for its shipowner's suites, military-grade impellers, and defensive armament. (Distinct from the warship HMS Artemis of the Nike class.)",
+      "home_system_id": "manticore"
     },
     {
       "id": "rmms-athena",
@@ -843,7 +1475,1334 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
+      "source": "HH6",
+      "home_system_id": "manticore"
+    },
+    {
+      "id": "hms-warrior-superdreadnought",
+      "name": "HMS Warrior",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "medusa",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH10"
+    },
+    {
+      "id": "hms-troubadour-medusa-class",
+      "name": "HMS Troubadour",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "medusa",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH10"
+    },
+    {
+      "id": "hms-revenge-medusa-class",
+      "name": "HMS Revenge",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "medusa",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH10"
+    },
+    {
+      "id": "hms-elizabeth-i",
+      "name": "HMS Elizabeth I",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "medusa",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "destroyed",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH11"
+    },
+    {
+      "id": "hms-gauntlet",
+      "name": "HMS Gauntlet",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "edward-saganami-b",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "CS1"
+    },
+    {
+      "id": "hms-juggernaut",
+      "name": "HMS Juggernaut",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "edward-saganami-b",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "hms-cinqueda",
+      "name": "HMS Cinqueda",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "edward-saganami-b",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "destroyed",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH14"
+    },
+    {
+      "id": "hms-talwar",
+      "name": "HMS Talwar",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "edward-saganami-b",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "destroyed",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH14"
+    },
+    {
+      "id": "hms-tristram",
+      "name": "HMS Tristram",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "roland",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "SI2"
+    },
+    {
+      "id": "hms-roland",
+      "name": "HMS Roland",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "roland",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "SI2"
+    },
+    {
+      "id": "hms-arngrim",
+      "name": "HMS Arngrim",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "roland",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH14"
+    },
+    {
+      "id": "hms-ivanhoe",
+      "name": "HMS Ivanhoe",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "roland",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "SI2"
+    },
+    {
+      "id": "hms-perseus-cl-92",
+      "name": "HMS Perseus",
+      "prefix": "HMS",
+      "hull_number": "CL-92",
+      "class_id": "apollo-cl",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "hms-apollo",
+      "name": "HMS Apollo",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "apollo-cl",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH2"
+    },
+    {
+      "id": "hms-agni",
+      "name": "HMS Agni",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "apollo-cl",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH4"
+    },
+    {
+      "id": "hms-amaterasu",
+      "name": "HMS Amaterasu",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "apollo-cl",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
       "source": "HH6"
+    },
+    {
+      "id": "hms-cassandra",
+      "name": "HMS Cassandra",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "homer",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH3"
+    },
+    {
+      "id": "hms-achilles-homer-class",
+      "name": "HMS Achilles",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "homer",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH3"
+    },
+    {
+      "id": "hms-agamemnon-homer-class",
+      "name": "HMS Agamemnon",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "homer",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "destroyed",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH3"
+    },
+    {
+      "id": "hms-penthesilea",
+      "name": "HMS Penthesilea",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "homer",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "hms-duke-of-cromarty",
+      "name": "HMS Duke of Cromarty",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "agamemnon",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH9"
+    },
+    {
+      "id": "hms-ajax-agamemnon-class",
+      "name": "HMS Ajax",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "agamemnon",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH11"
+    },
+    {
+      "id": "hms-achilles-agamemnon-class",
+      "name": "HMS Achilles",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "agamemnon",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH11"
+    },
+    {
+      "id": "hms-patrocles",
+      "name": "HMS Patrocles",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "agamemnon",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH11"
+    },
+    {
+      "id": "hms-prince-adrian",
+      "name": "HMS Prince Adrian",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "prince-consort",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "hms-prince-charles-cruiser",
+      "name": "HMS Prince Charles",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "prince-consort",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH10"
+    },
+    {
+      "id": "hms-princess-adele",
+      "name": "HMS Princess Adele",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "prince-consort",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "hms-prince-karl",
+      "name": "HMS Prince Karl",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "prince-consort",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "hms-hawkwing",
+      "name": "HMS Hawkwing",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "falcon",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH1"
+    },
+    {
+      "id": "hms-shrike",
+      "name": "HMS Shrike",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "falcon",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "hms-linnet",
+      "name": "HMS Linnet",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "falcon",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH6"
+    },
+    {
+      "id": "hms-falcon",
+      "name": "HMS Falcon",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "falcon",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "hms-so-po",
+      "name": "HMS So-po",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "culverin",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH14"
+    },
+    {
+      "id": "hms-obusier",
+      "name": "HMS Obusier",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "culverin",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH14"
+    },
+    {
+      "id": "hms-culverin",
+      "name": "HMS Culverin",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "culverin",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "hms-lancaster",
+      "name": "HMS Lancaster",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "culverin",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH14"
+    },
+    {
+      "id": "hms-king-roger",
+      "name": "HMS King Roger",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "king-william",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH1"
+    },
+    {
+      "id": "hms-queen-caitrin",
+      "name": "HMS Queen Caitrin",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "king-william",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "hms-king-william",
+      "name": "HMS King William",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "king-william",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH8"
+    },
+    {
+      "id": "hms-king-michael-superdreadnought",
+      "name": "HMS King Michael",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "king-william",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH5"
+    },
+    {
+      "id": "hms-onslaught",
+      "name": "HMS Onslaught",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "redoubtable",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "hms-defiant-battlecruiser",
+      "name": "HMS Defiant",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "redoubtable",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH3"
+    },
+    {
+      "id": "hms-invincible-battlecruiser",
+      "name": "HMS Invincible",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "redoubtable",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH3"
+    },
+    {
+      "id": "hms-nike-redoubtable-class",
+      "name": "HMS Nike",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "redoubtable",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "hms-vengeance-havoc-class",
+      "name": "HMS Vengeance",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "havoc",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "hms-havoc",
+      "name": "HMS Havoc",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "havoc",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH3"
+    },
+    {
+      "id": "hms-devastation-havoc-class",
+      "name": "HMS Devastation",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "havoc",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "hms-harrow",
+      "name": "HMS Harrow",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "havoc",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v1"
+    },
+    {
+      "id": "hms-wolfhound",
+      "name": "HMS Wolfhound",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "wolfhound",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "hms-aegis",
+      "name": "HMS Aegis",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "avalon",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "SI1"
+    },
+    {
+      "id": "hms-aspis",
+      "name": "HMS Aspis",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "avalon",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "hms-testudo",
+      "name": "HMS Testudo",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "avalon",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "hms-avalon",
+      "name": "HMS Avalon",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "avalon",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "SI1"
+    },
+    {
+      "id": "hms-vigilant",
+      "name": "HMS Vigilant",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "star-knight",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "SI1"
+    },
+    {
+      "id": "hms-royalist",
+      "name": "HMS Royalist",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "reliant",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH10"
+    },
+    {
+      "id": "hms-rigel",
+      "name": "HMS Rigel",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "nike",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH12"
+    },
+    {
+      "id": "hms-locatelli",
+      "name": "HMS Locatelli",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "edward-saganami",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "hms-second-yeltsin",
+      "name": "HMS Second Yeltsin",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "invictus",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH11"
+    },
+    {
+      "id": "hms-intransigent-courageous-class",
+      "name": "HMS Intransigent",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "courageous",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "hms-valiant-courageous-class",
+      "name": "HMS Valiant",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "courageous",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "SI1"
+    },
+    {
+      "id": "hms-sorrow-singer",
+      "name": "HMS Sorrow Singer",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "treecat",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": "lead ship",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "treecat project bible (kenhia/treecat docs/bible/treecat-class.md, tech.md), non-canon",
+      "lore": "First division. Named by the Admiralty for the memory singer of the Black Rock Clan."
+    },
+    {
+      "id": "hms-leaps-from-shadow",
+      "name": "HMS Leaps From Shadow",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "treecat",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "treecat project bible (kenhia/treecat docs/bible/treecat-class.md, tech.md), non-canon",
+      "lore": "First division. Named by a treecat for her crew's clean stealth runs in the work-up."
+    },
+    {
+      "id": "hms-stands-between",
+      "name": "HMS Stands Between",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "treecat",
+      "hull_code": 3,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "treecat project bible (kenhia/treecat docs/bible/treecat-class.md, tech.md), non-canon",
+      "lore": "First division. Named by a treecat: she spent her shakedown in the missile umbrella."
+    },
+    {
+      "id": "hms-patient-claw",
+      "name": "HMS Patient Claw",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "treecat",
+      "hull_code": 4,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "treecat project bible (kenhia/treecat docs/bible/treecat-class.md, tech.md), non-canon",
+      "lore": "Second division. Named by a treecat: her captain held fire later than anyone dared."
+    },
+    {
+      "id": "hms-laughs-at-storms",
+      "name": "HMS Laughs at Storms",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "treecat",
+      "hull_code": 5,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "treecat project bible (kenhia/treecat docs/bible/treecat-class.md, tech.md), non-canon",
+      "lore": "Second division. Named by a treecat: her crew joked through every drill that went wrong."
+    },
+    {
+      "id": "hms-many-voices",
+      "name": "HMS Many Voices",
+      "prefix": "HMS",
+      "hull_number": null,
+      "class_id": "treecat",
+      "hull_code": 6,
+      "home_system_id": "manticore",
+      "navy": "Royal Manticoran Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "treecat project bible (kenhia/treecat docs/bible/treecat-class.md, tech.md), non-canon",
+      "lore": "Second division. Named by a treecat: her crew never stopped talking, to each other and the AI."
+    },
+    {
+      "id": "rmms-patient-bounty",
+      "name": "RMMS Patient Bounty",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 1,
+      "home_system_id": "manticore",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-western-horizon",
+      "name": "RMMS Western Horizon",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-wide-heritage",
+      "name": "RMMS Wide Heritage",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 3,
+      "home_system_id": "split",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-swift-crossing",
+      "name": "RMMS Swift Crossing",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 4,
+      "home_system_id": "rembrandt",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-bright-courier",
+      "name": "RMMS Bright Courier",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 5,
+      "home_system_id": "spindle",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-swift-voyager",
+      "name": "RMMS Swift Voyager",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 6,
+      "home_system_id": "manticore",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-western-crossing",
+      "name": "RMMS Western Crossing",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 7,
+      "home_system_id": "manticore",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-silver-meridian",
+      "name": "RMMS Silver Meridian",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 8,
+      "home_system_id": "manticore",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-northern-courier",
+      "name": "RMMS Northern Courier",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 9,
+      "home_system_id": "manticore",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-iron-heritage",
+      "name": "RMMS Iron Heritage",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 10,
+      "home_system_id": "trevors-star",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-swift-promise",
+      "name": "RMMS Swift Promise",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 11,
+      "home_system_id": "split",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-silver-voyager",
+      "name": "RMMS Silver Voyager",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 12,
+      "home_system_id": "trevors-star",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-copper-haven",
+      "name": "RMMS Copper Haven",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 13,
+      "home_system_id": "trevors-star",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-morning-passage",
+      "name": "RMMS Morning Passage",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 14,
+      "home_system_id": "san-miguel",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-western-haven",
+      "name": "RMMS Western Haven",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 15,
+      "home_system_id": "trevors-star",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-wide-courier",
+      "name": "RMMS Wide Courier",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 16,
+      "home_system_id": "manticore",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-patient-haven",
+      "name": "RMMS Patient Haven",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 17,
+      "home_system_id": "manticore",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-long-harvest",
+      "name": "RMMS Long Harvest",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-hauler",
+      "hull_code": 18,
+      "home_system_id": "montana",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-courier-copper-arrow",
+      "name": "RMMS Copper Arrow",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-courier",
+      "hull_code": 1,
+      "home_system_id": "trevors-star",
+      "navy": null,
+      "role": "courier",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-courier-evening-kestrel",
+      "name": "RMMS Evening Kestrel",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-courier",
+      "hull_code": 2,
+      "home_system_id": "manticore",
+      "navy": null,
+      "role": "courier",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-courier-patient-herald",
+      "name": "RMMS Patient Herald",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-courier",
+      "hull_code": 3,
+      "home_system_id": "trevors-star",
+      "navy": null,
+      "role": "courier",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "rmms-courier-blue-kestrel",
+      "name": "RMMS Blue Kestrel",
+      "prefix": "RMMS",
+      "hull_number": null,
+      "class_id": "manticoran-courier",
+      "hull_code": 4,
+      "home_system_id": "trevors-star",
+      "navy": null,
+      "role": "courier",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
     }
   ]
 }

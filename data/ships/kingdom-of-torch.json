@@ -1,0 +1,86 @@
+{
+  "schema_version": "0.2.0",
+  "kind": "ship_registry",
+  "nation_id": "kingdom-of-torch",
+  "retrieved": "2026-12-11",
+  "classes": [
+    {
+      "id": "nat-turner",
+      "name": "Nat Turner class",
+      "code": 1,
+      "ship_type": "frigate",
+      "hull_classification": "FF",
+      "navy": "Royal Torch Navy",
+      "date_introduced_pd": 1921,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "CS2"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Nat_Turner_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": false,
+        "source": "CS2",
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "CS2",
+        "normal_g": 400.0,
+        "max_g": 500.0,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      }
+    }
+  ],
+  "ships": [
+    {
+      "id": "tns-denmark-vesey",
+      "name": "TNS Denmark Vesey",
+      "prefix": "TNS",
+      "hull_number": null,
+      "class_id": "nat-turner",
+      "hull_code": 1,
+      "home_system_id": "congo",
+      "navy": "Royal Torch Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "CS3"
+    },
+    {
+      "id": "tns-nat-turner",
+      "name": "TNS Nat Turner",
+      "prefix": "TNS",
+      "hull_number": null,
+      "class_id": "nat-turner",
+      "hull_code": 2,
+      "home_system_id": "congo",
+      "navy": "Royal Torch Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "CS2"
+    },
+    {
+      "id": "tns-gabriel-prosser",
+      "name": "TNS Gabriel Prosser",
+      "prefix": "TNS",
+      "hull_number": null,
+      "class_id": "nat-turner",
+      "hull_code": 3,
+      "home_system_id": "congo",
+      "navy": "Royal Torch Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "CS3"
+    }
+  ]
+}

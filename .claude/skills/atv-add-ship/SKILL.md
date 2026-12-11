@@ -59,6 +59,7 @@ at the array close — preserve the 2-space indent; don't rewrite the file):
   "hull_number": null,
   "class_id": "starterkit",
   "hull_code": <next>,
+  "home_system_id": "all-the-vibes",
   "navy": null,
   "role": "personal transport",
   "status": "active",

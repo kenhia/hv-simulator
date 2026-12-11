@@ -169,6 +169,269 @@
         "notes": "492 missile pods; up to 800 Mk-17 flat-pack pods by 1921 PD."
       },
       "lore": "The GSN's pod-laying SD, named in memory of Steadholder Honor Harrington after Haven faked her execution; the Grayson Admiralty kept the name even after she returned alive (the RMN reverted theirs to 'Medusa'). The first warship designed from the keel up to deploy pods from an inboard hold."
+    },
+    {
+      "id": "manticores-gift",
+      "name": "Manticore's Gift class",
+      "code": 3,
+      "ship_type": "superdreadnought",
+      "hull_classification": "SD",
+      "navy": "Grayson Space Navy",
+      "date_introduced_pd": 1905,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Honorverse Wiki"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Manticore's_Gift_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "mass_tons": 8000000,
+        "length_m": 1350,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "normal_g": 402.4,
+        "max_g": 503.0,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      },
+      "crew": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "total": 4027,
+        "derived": []
+      }
+    },
+    {
+      "id": "raoul-courvosier",
+      "name": "Raoul Courvosier class",
+      "code": 4,
+      "ship_type": "battlecruiser",
+      "hull_classification": "BC",
+      "navy": "Grayson Space Navy",
+      "date_introduced_pd": 1904,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH4"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Raoul_Courvosier_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "HH4",
+        "mass_tons": 903750,
+        "length_m": 719,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "HH4",
+        "normal_g": 411.8,
+        "max_g": 514.7,
+        "derived": []
+      }
+    },
+    {
+      "id": "covington",
+      "name": "Covington class",
+      "code": 5,
+      "ship_type": "LAC carrier",
+      "hull_classification": "CLAC",
+      "navy": "Grayson Space Navy",
+      "date_introduced_pd": 1915,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH10"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Covington_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "HH10",
+        "mass_tons": 6244250,
+        "length_m": 1135,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "HH10",
+        "normal_g": 381.4,
+        "max_g": 476.7,
+        "derived": []
+      }
+    },
+    {
+      "id": "austin-grayson",
+      "name": "Austin Grayson class",
+      "code": 6,
+      "ship_type": "light cruiser",
+      "hull_classification": "CL",
+      "navy": "Grayson Space Navy",
+      "date_introduced_pd": 1880,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH2"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Austin_Grayson_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "HH2",
+        "mass_tons": 91750,
+        "length_m": 394,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "HH2",
+        "normal_g": 415.5,
+        "max_g": 519.4,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      }
+    },
+    {
+      "id": "protector-adrian",
+      "name": "Protector Adrian class",
+      "code": 7,
+      "ship_type": "heavy cruiser",
+      "hull_classification": "CA",
+      "navy": "Grayson Space Navy",
+      "date_introduced_pd": 1908,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Honorverse Wiki"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Protector_Adrian_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "mass_tons": 393000,
+        "length_m": 569,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "normal_g": 473.8,
+        "max_g": 592.2,
+        "derived": []
+      }
+    },
+    {
+      "id": "zion",
+      "name": "Zion class",
+      "code": 8,
+      "ship_type": "destroyer",
+      "hull_classification": "DD",
+      "navy": "Grayson Space Navy",
+      "date_introduced_pd": 1879,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Honorverse Wiki"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Zion_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "mass_tons": 65250,
+        "length_m": 346,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "normal_g": 420.4,
+        "max_g": 525.5,
+        "derived": []
+      }
+    },
+    {
+      "id": "joseph",
+      "name": "Joseph class",
+      "code": 9,
+      "ship_type": "destroyer",
+      "hull_classification": "DD",
+      "navy": "Grayson Space Navy",
+      "date_introduced_pd": 1903,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Honorverse Wiki"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Joseph_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "mass_tons": 78000,
+        "length_m": 367,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": false,
+        "source": "Honorverse Wiki",
+        "normal_g": 416.0,
+        "max_g": 520.0,
+        "derived": [
+          "normal_g",
+          "max_g"
+        ],
+        "notes": "Canon gives no acceleration; both figures are estimates (canon:false) from same-type, same-era peers. Hull matches the RMN Chanson class (78,000 t, 367 m)."
+      }
+    },
+    {
+      "id": "grayson-freighter",
+      "name": "Grayson freighter (generic)",
+      "code": 10,
+      "ship_type": "freighter",
+      "hull_classification": null,
+      "navy": null,
+      "date_introduced_pd": null,
+      "also_known_as": [],
+      "canon": false,
+      "sources": [
+        "ours"
+      ],
+      "wiki_page": null,
+      "retrieved": "2026-12-11",
+      "cargo_tons": 3900000,
+      "dimensions": {
+        "canon": false,
+        "source": "ours",
+        "mass_tons": 4500000,
+        "derived": [
+          "mass_tons"
+        ]
+      },
+      "acceleration": {
+        "canon": false,
+        "source": "ours",
+        "normal_g": 164.0,
+        "max_g": 205.0,
+        "derived": [
+          "normal_g",
+          "max_g"
+        ]
+      },
+      "lore": "Stand-in for Grayson's merchant fleet, which grew with the Manticoran Alliance.",
+      "notes": "non-canon (Sprint 050): a generic merchant class for generated traffic; every figure is ours"
     }
   ],
   "ships": [
@@ -185,7 +448,8 @@
       "fate_pd": null,
       "canon": true,
       "source": "HH11, Companion",
-      "lore": "Lead ship of the first pod-laying battlecruiser class built by any navy."
+      "lore": "Lead ship of the first pod-laying battlecruiser class built by any navy.",
+      "home_system_id": "yeltsins-star"
     },
     {
       "id": "gns-honor-harrington",
@@ -200,7 +464,8 @@
       "fate_pd": null,
       "canon": true,
       "source": "HH9",
-      "lore": "Name ship of the class, commissioned personally by Allison Chou Harrington, Honor's mother. (Wiki uses the 'GNS' prefix for this ship and 'GSNS' for others in the class — preserved as written; the inconsistency is unresolved in canon.)"
+      "lore": "Name ship of the class, commissioned personally by Allison Chou Harrington, Honor's mother. (Wiki uses the 'GNS' prefix for this ship and 'GSNS' for others in the class — preserved as written; the inconsistency is unresolved in canon.)",
+      "home_system_id": "yeltsins-star"
     },
     {
       "id": "gsns-andrew-massengil",
@@ -214,7 +479,8 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "HH9"
+      "source": "HH9",
+      "home_system_id": "yeltsins-star"
     },
     {
       "id": "gsns-isaiah-mackenzie",
@@ -228,7 +494,428 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
+      "source": "HH9",
+      "home_system_id": "yeltsins-star"
+    },
+    {
+      "id": "gns-terrible",
+      "name": "GNS Terrible",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "manticores-gift",
+      "hull_code": 1,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH5"
+    },
+    {
+      "id": "gns-courageous",
+      "name": "GNS Courageous",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "manticores-gift",
+      "hull_code": 2,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH5"
+    },
+    {
+      "id": "gns-vengeance",
+      "name": "GNS Vengeance",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "manticores-gift",
+      "hull_code": 3,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH5"
+    },
+    {
+      "id": "gns-magnificent",
+      "name": "GNS Magnificent",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "manticores-gift",
+      "hull_code": 4,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH5"
+    },
+    {
+      "id": "gns-manticores-gift",
+      "name": "GNS Manticore's Gift",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "manticores-gift",
+      "hull_code": 5,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH4"
+    },
+    {
+      "id": "gns-raoul-courvosier-battlecruiser",
+      "name": "GNS Raoul Courvosier",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "raoul-courvosier",
+      "hull_code": 1,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH4"
+    },
+    {
+      "id": "gns-bernard-yanakov",
+      "name": "GNS Bernard Yanakov",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "raoul-courvosier",
+      "hull_code": 2,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH3"
+    },
+    {
+      "id": "gns-madrigal",
+      "name": "GNS Madrigal",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "raoul-courvosier",
+      "hull_code": 3,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH4"
+    },
+    {
+      "id": "gns-ararat-clac",
+      "name": "GNS Ararat",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "covington",
+      "hull_code": 1,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH10"
+    },
+    {
+      "id": "gns-austin-grayson-clac",
+      "name": "GNS Austin Grayson",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "covington",
+      "hull_code": 2,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH10"
+    },
+    {
+      "id": "gns-covington-covington-class",
+      "name": "GNS Covington",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "covington",
+      "hull_code": 3,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH10"
+    },
+    {
+      "id": "gns-covington",
+      "name": "GNS Covington",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "austin-grayson",
+      "hull_code": 1,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH2"
+    },
+    {
+      "id": "gns-austin-grayson",
+      "name": "GNS Austin Grayson",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "austin-grayson",
+      "hull_code": 2,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "destroyed",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH2"
+    },
+    {
+      "id": "gns-thomas-marrone",
+      "name": "GNS Thomas Marrone",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "protector-adrian",
+      "hull_code": 1,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "gns-protector-adrian",
+      "name": "GNS Protector Adrian",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "protector-adrian",
+      "hull_code": 2,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "gns-saul",
+      "name": "GNS Saul",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "zion",
+      "hull_code": 1,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH2"
+    },
+    {
+      "id": "gns-david",
+      "name": "GNS David",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "zion",
+      "hull_code": 2,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH2"
+    },
+    {
+      "id": "gns-manasseh-dd-12",
+      "name": "GNS Manasseh",
+      "prefix": "GNS",
+      "hull_number": "DD-12",
+      "class_id": "joseph",
+      "hull_code": 1,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "gns-ephraim",
+      "name": "GNS Ephraim",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "joseph",
+      "hull_code": 2,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "gns-joseph",
+      "name": "GNS Joseph",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "joseph",
+      "hull_code": 3,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "gns-isaiah-mackenzie",
+      "name": "GNS Isaiah MacKenzie",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "honor-harrington",
+      "hull_code": 4,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
       "source": "HH9"
+    },
+    {
+      "id": "gns-andrew-massengil",
+      "name": "GNS Andrew Massengil",
+      "prefix": "GNS",
+      "hull_number": null,
+      "class_id": "honor-harrington",
+      "hull_code": 5,
+      "home_system_id": "yeltsins-star",
+      "navy": "Grayson Space Navy",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH10"
+    },
+    {
+      "id": "gra-righteous-labor",
+      "name": "Righteous Labor",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "grayson-freighter",
+      "hull_code": 1,
+      "home_system_id": "yeltsins-star",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "gra-joyful-witness",
+      "name": "Joyful Witness",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "grayson-freighter",
+      "hull_code": 2,
+      "home_system_id": "yeltsins-star",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "gra-covenant-witness",
+      "name": "Covenant Witness",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "grayson-freighter",
+      "hull_code": 3,
+      "home_system_id": "yeltsins-star",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "gra-sacred-endeavour",
+      "name": "Sacred Endeavour",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "grayson-freighter",
+      "hull_code": 4,
+      "home_system_id": "yeltsins-star",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "gra-prudent-endeavour",
+      "name": "Prudent Endeavour",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "grayson-freighter",
+      "hull_code": 5,
+      "home_system_id": "yeltsins-star",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "gra-covenant-harvest",
+      "name": "Covenant Harvest",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "grayson-freighter",
+      "hull_code": 6,
+      "home_system_id": "yeltsins-star",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
     }
   ]
 }

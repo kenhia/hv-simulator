@@ -31,7 +31,8 @@ the tools, the engine, and a possible future Rust engine independent.
   the in-system nexus location a ship flies out to before queuing), `wormhole_links` (edges),
   `transit_model` (the queue/destabilization coefficients), `hyperspace_bands`,
   `hyper_limits`.
-- **Fleet:** `ship_classes` (carries `normal_g`/`max_g`), `ships`.
+- **Fleet:** `ship_classes` (carries `normal_g`/`max_g`), `ships` (each with a
+  `home_system_id`, a built system — v0.9.0).
 
 ## Conventions
 

@@ -173,6 +173,376 @@
         "notes": "Variant PNS Tepes traded 3 grasers and 1 missile tube per broadside for extra boat bays and a double Marine complement (600)."
       },
       "lore": "A People's Navy battlecruiser introduced during the First Havenite-Manticoran War — a big ship for its type (larger than a Reliant), following the Mars-class trend, and among the first Havenite designs to benefit from Solarian League technology transfers. Counterpart to the Mars-class CA. Five hulls captured by Honor Harrington at Cerberus (1913 PD) became the GSN's Convert class in the Protector's Own. Later Warlord B and Warlord C variants served State Security forces and the People's Navy in Exile."
+    },
+    {
+      "id": "sword",
+      "name": "Sword class",
+      "code": 3,
+      "ship_type": "heavy cruiser",
+      "hull_classification": "CA",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "date_introduced_pd": 1867,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Jayne's Intelligence Review v2"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Sword_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v2",
+        "mass_tons": 286250,
+        "length_m": 512,
+        "beam_m": 62,
+        "draught_m": 52,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v2",
+        "normal_g": 408.2,
+        "max_g": 510.2,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      },
+      "crew": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v2",
+        "total": 960,
+        "derived": []
+      }
+    },
+    {
+      "id": "bastogne",
+      "name": "Bastogne class",
+      "code": 4,
+      "ship_type": "destroyer",
+      "hull_classification": "DD",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "date_introduced_pd": 1883,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH2"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Bastogne_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "HH2",
+        "mass_tons": 88500,
+        "length_m": 383,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "HH2",
+        "normal_g": 415.7,
+        "max_g": 519.6,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      },
+      "crew": {
+        "canon": true,
+        "source": "HH2",
+        "total": 417,
+        "derived": []
+      }
+    },
+    {
+      "id": "conqueror",
+      "name": "Conqueror class",
+      "code": 5,
+      "ship_type": "light cruiser",
+      "hull_classification": "CL",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "date_introduced_pd": null,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH6"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Conqueror_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "HH6",
+        "mass_tons": 145000,
+        "length_m": 459,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "HH6",
+        "normal_g": 413.5,
+        "max_g": 516.9,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      },
+      "crew": {
+        "canon": true,
+        "source": "HH6",
+        "total": 476,
+        "derived": []
+      }
+    },
+    {
+      "id": "desforge",
+      "name": "Desforge class",
+      "code": 6,
+      "ship_type": "destroyer",
+      "hull_classification": "DD",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "date_introduced_pd": 1887,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "SI1"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Desforge_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "SI1",
+        "mass_tons": 95750,
+        "length_m": 393,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "SI1",
+        "normal_g": 590.0,
+        "max_g": 735.0,
+        "derived": []
+      },
+      "crew": {
+        "canon": true,
+        "source": "SI1",
+        "total": 435,
+        "derived": []
+      }
+    },
+    {
+      "id": "duquesne",
+      "name": "DuQuesne class",
+      "code": 7,
+      "ship_type": "superdreadnought",
+      "hull_classification": "SD",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "date_introduced_pd": 1879,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Jayne's Intelligence Review v2"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/DuQuesne_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v2",
+        "mass_tons": 7939250,
+        "length_m": 1349,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v2",
+        "normal_g": 326.0,
+        "max_g": 407.5,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      },
+      "crew": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v2",
+        "total": 4825,
+        "derived": []
+      }
+    },
+    {
+      "id": "triumphant",
+      "name": "Triumphant class",
+      "code": 8,
+      "ship_type": "battleship",
+      "hull_classification": "BB",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "date_introduced_pd": 1823,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH8"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Triumphant_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "HH8",
+        "mass_tons": 4493250,
+        "length_m": 1168,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "HH8",
+        "normal_g": 356.1,
+        "max_g": 445.1,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      },
+      "crew": {
+        "canon": true,
+        "source": "HH8",
+        "total": 3876,
+        "derived": []
+      }
+    },
+    {
+      "id": "charles-wade-pope",
+      "name": "Charles Wade Pope class",
+      "code": 9,
+      "ship_type": "light cruiser",
+      "hull_classification": "CL",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "date_introduced_pd": 1872,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Jayne's Intelligence Review v2"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Charles_Wade_Pope_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v2",
+        "mass_tons": 125250,
+        "length_m": 437,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Jayne's Intelligence Review v2",
+        "normal_g": 414.2,
+        "max_g": 517.8,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      }
+    },
+    {
+      "id": "sovereign-of-space",
+      "name": "Sovereign of Space class",
+      "code": 10,
+      "ship_type": "pod-laying superdreadnought",
+      "hull_classification": "SD(P)",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "date_introduced_pd": null,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH11"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Sovereign_of_Space_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "HH11",
+        "mass_tons": 8750000,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "HH11",
+        "normal_g": 423.2,
+        "max_g": 529.0,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      }
+    },
+    {
+      "id": "brilliance",
+      "name": "Brilliance class",
+      "code": 11,
+      "ship_type": "light cruiser",
+      "hull_classification": "CL",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "date_introduced_pd": null,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "Honorverse Wiki"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Brilliance_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "mass_tons": 120000,
+        "length_m": 431,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "normal_g": 414.5,
+        "max_g": 518.1,
+        "derived": [
+          "normal_g"
+        ],
+        "notes": "Canon gives one unlabelled figure, read as the maximum (scribe rule); normal_g = 0.8 x max is derived."
+      },
+      "crew": {
+        "canon": true,
+        "source": "Honorverse Wiki",
+        "total": 476,
+        "derived": []
+      }
+    },
+    {
+      "id": "trumbull",
+      "name": "Trumbull class",
+      "code": 12,
+      "ship_type": "freighter",
+      "hull_classification": null,
+      "navy": null,
+      "date_introduced_pd": null,
+      "also_known_as": [],
+      "canon": true,
+      "sources": [
+        "HH1"
+      ],
+      "wiki_page": "https://honorverse.fandom.com/wiki/Trumbull_class",
+      "retrieved": "2026-12-11",
+      "dimensions": {
+        "canon": true,
+        "source": "HH1",
+        "mass_tons": 6100000,
+        "derived": []
+      },
+      "acceleration": {
+        "canon": false,
+        "source": "HH1",
+        "normal_g": 160.0,
+        "max_g": 200.0,
+        "derived": [
+          "normal_g",
+          "max_g"
+        ],
+        "notes": "Canon gives no acceleration; both figures are estimates (canon:false) from same-type, same-era peers. Operated by the People's Merchant Service."
+      }
     }
   ],
   "ships": [
@@ -188,7 +558,8 @@
       "status": "active",
       "fate_pd": null,
       "canon": true,
-      "source": "Companion"
+      "source": "Companion",
+      "home_system_id": "haven"
     },
     {
       "id": "pns-rash-al-din",
@@ -203,7 +574,8 @@
       "fate_pd": null,
       "canon": true,
       "source": "Companion",
-      "lore": "Rear Admiral Tourville's flagship."
+      "lore": "Rear Admiral Tourville's flagship.",
+      "home_system_id": "haven"
     },
     {
       "id": "pns-saladin",
@@ -220,7 +592,8 @@
       "canon": true,
       "source": "HH2, Companion",
       "lore": "Covertly transferred to Masada as the flagship MNS Thunder of God for the 1903 PD invasion of Yeltsin's Star; destroyed at the Second Battle of Yeltsin's Star. Ties to systems/endicott-system.json (Masada).",
-      "notes": "A Havenite hull operated under Masadan colors — affiliation reflects its build navy; see renamed_to and lore for the Masadan service."
+      "notes": "A Havenite hull operated under Masadan colors — affiliation reflects its build navy; see renamed_to and lore for the Masadan service.",
+      "home_system_id": "haven"
     },
     {
       "id": "pns-tepes",
@@ -236,7 +609,8 @@
       "canon": true,
       "source": "HH7, HH8",
       "lore": "A modified Warlord (extra boat bays, 600-Marine capacity) operated by State Security. Transported the captured Honor Harrington to the Cerberus System (Hades); destroyed in 1913 PD during her escape.",
-      "notes": "Ties to systems — Cerberus/Hades not yet built as a system file."
+      "notes": "Ties to systems — Cerberus/Hades not yet built as a system file.",
+      "home_system_id": "haven"
     },
     {
       "id": "pns-barbarossa",
@@ -251,7 +625,8 @@
       "fate_pd": null,
       "canon": true,
       "source": "Companion",
-      "lore": "A Sultan-class battlecruiser of the People's Navy (the class's conqueror-themed naming: Barbarossa, Mehmed, Murad)."
+      "lore": "A Sultan-class battlecruiser of the People's Navy (the class's conqueror-themed naming: Barbarossa, Mehmed, Murad).",
+      "home_system_id": "haven"
     },
     {
       "id": "pns-mehmed",
@@ -266,7 +641,8 @@
       "fate_pd": null,
       "canon": true,
       "source": "Companion",
-      "lore": "A Sultan-class battlecruiser of the People's Navy."
+      "lore": "A Sultan-class battlecruiser of the People's Navy.",
+      "home_system_id": "haven"
     },
     {
       "id": "pns-murad",
@@ -281,7 +657,743 @@
       "fate_pd": null,
       "canon": true,
       "source": "Companion",
-      "lore": "A Sultan-class battlecruiser of the People's Navy."
+      "lore": "A Sultan-class battlecruiser of the People's Navy.",
+      "home_system_id": "haven"
+    },
+    {
+      "id": "pns-sword",
+      "name": "PNS Sword",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "sword",
+      "hull_code": 1,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH3"
+    },
+    {
+      "id": "pns-durandel",
+      "name": "PNS Durandel",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "sword",
+      "hull_code": 2,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH6"
+    },
+    {
+      "id": "pns-falchion",
+      "name": "PNS Falchion",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "sword",
+      "hull_code": 3,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH6"
+    },
+    {
+      "id": "pns-katana",
+      "name": "PNS Katana",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "sword",
+      "hull_code": 4,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH7"
+    },
+    {
+      "id": "pns-bruges",
+      "name": "PNS Bruges",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "bastogne",
+      "hull_code": 1,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "pns-bastogne",
+      "name": "PNS Bastogne",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "bastogne",
+      "hull_code": 2,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH2"
+    },
+    {
+      "id": "pns-charleroi",
+      "name": "PNS Charleroi",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "bastogne",
+      "hull_code": 3,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "pns-jaroslaw",
+      "name": "PNS Jaroslaw",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "bastogne",
+      "hull_code": 4,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "pns-vaubon",
+      "name": "PNS Vaubon",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "conqueror",
+      "hull_code": 1,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH5"
+    },
+    {
+      "id": "pns-alexander",
+      "name": "PNS Alexander",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "conqueror",
+      "hull_code": 2,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH3"
+    },
+    {
+      "id": "pns-napoleon",
+      "name": "PNS Napoleon",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "conqueror",
+      "hull_code": 3,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH3"
+    },
+    {
+      "id": "pns-hideyoshi",
+      "name": "PNS Hideyoshi",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "conqueror",
+      "hull_code": 4,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v2"
+    },
+    {
+      "id": "pns-kerebin-desforge-class",
+      "name": "PNS Kerebin",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "desforge",
+      "hull_code": 1,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH6"
+    },
+    {
+      "id": "pns-baudin-desforge-class",
+      "name": "PNS Baudin",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "desforge",
+      "hull_code": 2,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH6"
+    },
+    {
+      "id": "pns-desforge",
+      "name": "PNS Desforge",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "desforge",
+      "hull_code": 3,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v2"
+    },
+    {
+      "id": "pns-dainville",
+      "name": "PNS Dainville",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "desforge",
+      "hull_code": 4,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "pns-rousseau",
+      "name": "PNS Rousseau",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "duquesne",
+      "hull_code": 1,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "pns-soult",
+      "name": "PNS Soult",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "duquesne",
+      "hull_code": 2,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "pns-montressor",
+      "name": "PNS Montressor",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "duquesne",
+      "hull_code": 3,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "pns-joseph-tilden",
+      "name": "PNS Joseph Tilden",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "duquesne",
+      "hull_code": 4,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "pns-schaumberg",
+      "name": "PNS Schaumberg",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "triumphant",
+      "hull_code": 1,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH8"
+    },
+    {
+      "id": "pns-conquistador",
+      "name": "PNS Conquistador",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "triumphant",
+      "hull_code": 2,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v2"
+    },
+    {
+      "id": "pns-splendor",
+      "name": "PNS Splendor",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "triumphant",
+      "hull_code": 3,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "destroyed",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Honorverse Wiki"
+    },
+    {
+      "id": "pns-conqu-rant",
+      "name": "PNS Conquérant",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "triumphant",
+      "hull_code": 4,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH5"
+    },
+    {
+      "id": "pns-jonathan-talbott",
+      "name": "PNS Jonathan Talbott",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "charles-wade-pope",
+      "hull_code": 1,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v2"
+    },
+    {
+      "id": "pns-charles-wade-pope",
+      "name": "PNS Charles Wade Pope",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "charles-wade-pope",
+      "hull_code": 2,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v2"
+    },
+    {
+      "id": "pns-esperanza-de-souza",
+      "name": "PNS Esperanza de Souza",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "charles-wade-pope",
+      "hull_code": 3,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v2"
+    },
+    {
+      "id": "pns-kenneth-nastanksy",
+      "name": "PNS Kenneth Nastanksy",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "charles-wade-pope",
+      "hull_code": 4,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v2"
+    },
+    {
+      "id": "rhns-sovereign-of-space",
+      "name": "RHNS Sovereign of Space",
+      "prefix": "RHNS",
+      "hull_number": null,
+      "class_id": "sovereign-of-space",
+      "hull_code": 1,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "destroyed",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH10"
+    },
+    {
+      "id": "rhns-guerriere",
+      "name": "RHNS Guerriere",
+      "prefix": "RHNS",
+      "hull_number": null,
+      "class_id": "sovereign-of-space",
+      "hull_code": 2,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH11"
+    },
+    {
+      "id": "rhns-canonnade",
+      "name": "RHNS Canonnade",
+      "prefix": "RHNS",
+      "hull_number": null,
+      "class_id": "sovereign-of-space",
+      "hull_code": 3,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH11"
+    },
+    {
+      "id": "rhns-new-republic",
+      "name": "RHNS New Republic",
+      "prefix": "RHNS",
+      "hull_number": null,
+      "class_id": "sovereign-of-space",
+      "hull_code": 4,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH10"
+    },
+    {
+      "id": "pns-brilliance",
+      "name": "PNS Brilliance",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "brilliance",
+      "hull_code": 1,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v2"
+    },
+    {
+      "id": "pns-solar-flare",
+      "name": "PNS Solar Flare",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "brilliance",
+      "hull_code": 2,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v2"
+    },
+    {
+      "id": "pns-radiance",
+      "name": "PNS Radiance",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "brilliance",
+      "hull_code": 3,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v2"
+    },
+    {
+      "id": "pns-sunspot",
+      "name": "PNS Sunspot",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "brilliance",
+      "hull_code": 4,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "Jayne's Intelligence Review v2"
+    },
+    {
+      "id": "pns-count-tilly",
+      "name": "PNS Count Tilly",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "warlord",
+      "hull_code": 2,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "destroyed",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH7"
+    },
+    {
+      "id": "rhns-william-t-sherman",
+      "name": "RHNS William T. Sherman",
+      "prefix": "RHNS",
+      "hull_number": null,
+      "class_id": "warlord",
+      "hull_code": 3,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH9"
+    },
+    {
+      "id": "pns-attila",
+      "name": "PNS Attila",
+      "prefix": "PNS",
+      "hull_number": null,
+      "class_id": "warlord",
+      "hull_code": 4,
+      "home_system_id": "haven",
+      "navy": "People's Navy (Republic of Haven Navy)",
+      "role": null,
+      "status": "active",
+      "fate_pd": null,
+      "canon": true,
+      "source": "HH8"
+    },
+    {
+      "id": "pms-solidarity-provider",
+      "name": "Solidarity Provider",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "trumbull",
+      "hull_code": 1,
+      "home_system_id": "barnett",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "pms-concord-of-haven",
+      "name": "Concord of Haven",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "trumbull",
+      "hull_code": 2,
+      "home_system_id": "haven",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "pms-citizen-of-gaston",
+      "name": "Citizen of Gaston",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "trumbull",
+      "hull_code": 3,
+      "home_system_id": "haven",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "pms-concord-of-welladay",
+      "name": "Concord of Welladay",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "trumbull",
+      "hull_code": 4,
+      "home_system_id": "haven",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "pms-solidarity-carrier",
+      "name": "Solidarity Carrier",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "trumbull",
+      "hull_code": 5,
+      "home_system_id": "seaford-nine",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "pms-solidarity-of-the-people",
+      "name": "Solidarity of the People",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "trumbull",
+      "hull_code": 6,
+      "home_system_id": "barnett",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "pms-solidarity-of-secour",
+      "name": "Solidarity of Secour",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "trumbull",
+      "hull_code": 7,
+      "home_system_id": "cerberus",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "pms-solidarity-of-gaston",
+      "name": "Solidarity of Gaston",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "trumbull",
+      "hull_code": 8,
+      "home_system_id": "welladay",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "pms-union-of-barnett",
+      "name": "Union of Barnett",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "trumbull",
+      "hull_code": 9,
+      "home_system_id": "tequila",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
+    },
+    {
+      "id": "pms-republic-of-haven",
+      "name": "Republic of Haven",
+      "prefix": null,
+      "hull_number": null,
+      "class_id": "trumbull",
+      "hull_code": 10,
+      "home_system_id": "sun-yat",
+      "navy": null,
+      "role": "freighter",
+      "status": "active",
+      "fate_pd": null,
+      "canon": false,
+      "source": "non-canon generated (Sprint 050 seeded merchant block)"
     }
   ]
 }

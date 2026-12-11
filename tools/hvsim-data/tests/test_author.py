@@ -315,3 +315,128 @@ def test_unmatched_reason_is_appended_to_an_existing_note() -> None:
     assert fan["systems"][0]["notes"] == "label position. No match."
     author.tag_fan_map(fan, spec)  # idempotent
     assert fan["systems"][0]["notes"] == "label position. No match."
+
+
+# --- ships (Sprint 050) ----------------------------------------------------
+
+from hvsim_data import author_ships  # noqa: E402
+
+
+def _ship_spec(**extra: object) -> dict:
+    spec: dict = {
+        "kind": "authoring_spec",
+        "id": "t",
+        "retrieved": "2026-12-11",
+        "ship_classes": [
+            {
+                "nation": "republic-of-candor",
+                "id": "test-hauler",
+                "name": "Test Hauler class",
+                "ship_type": "freighter",
+                "canon": False,
+                "source": "ours",
+                "mass_tons": 5000000,
+                "max_g": 200.0,
+                "normal_g": 160.0,
+                "derived": ["mass_tons", "max_g", "normal_g"],
+                "accel_canon": False,
+                "dims_canon": False,
+            }
+        ],
+        "ships": [
+            {
+                "id": "cns-named",
+                "name": "CNS Named",
+                "prefix": "CNS",
+                "class_id": "test-hauler",
+                "home_system_id": "candor",
+                "canon": True,
+                "source": "HH9",
+            }
+        ],
+        "generated": [
+            {
+                "nation": "republic-of-candor",
+                "class_id": "test-hauler",
+                "id_prefix": "can",
+                "count": 5,
+                "seed": 7,
+                "source": "non-canon generated (test)",
+                "homes": ["candor"],
+                "pools": {
+                    "first": ["Red", "Blue", "Green", "Grey", "Black"],
+                    "second": ["Fox", "Owl", "Elk", "Hare"],
+                },
+            }
+        ],
+    }
+    spec.update(extra)
+    return spec
+
+
+def test_generate_is_a_prefix_stable_sequence() -> None:
+    block = _ship_spec()["generated"][0]
+    five = author_ships.generate(block, set())
+    three = author_ships.generate({**block, "count": 3}, set())
+    assert [s["id"] for s in five[:3]] == [s["id"] for s in three]
+    assert len({s["name"] for s in five}) == 5
+    assert all(s["canon"] is False and s["navy"] is None for s in five)
+
+
+def test_generate_skips_reserved_names() -> None:
+    block = _ship_spec()["generated"][0]
+    first = author_ships.generate({**block, "count": 1}, set())[0]["name"]
+    again = author_ships.generate({**block, "count": 1}, {first})[0]["name"]
+    assert again != first
+
+
+def test_run_writes_ships_that_validate_and_is_idempotent(tmp_path: pathlib.Path) -> None:
+    data = tmp_path / "data"
+    shutil.copytree(DATA, data)
+    author.run(_ship_spec(), data)
+    doc = json.loads((data / "ships" / "republic-of-candor.json").read_text())
+    assert [c["id"] for c in doc["classes"]] == ["test-hauler"]
+    assert doc["classes"][0]["code"] == 1
+    assert [s["hull_code"] for s in doc["ships"]] == [1, 2, 3, 4, 5, 6]
+    assert all(s["home_system_id"] == "candor" for s in doc["ships"])
+    assert validate(data) == []
+    snapshot = {p.name: p.read_text() for p in (data / "ships").glob("*.json")}
+    author.run(_ship_spec(), data)
+    assert {p.name: p.read_text() for p in (data / "ships").glob("*.json")} == snapshot
+
+
+def test_raising_a_block_count_appends_only(tmp_path: pathlib.Path) -> None:
+    data = tmp_path / "data"
+    shutil.copytree(DATA, data)
+    author.run(_ship_spec(), data)
+    before = json.loads((data / "ships" / "republic-of-candor.json").read_text())["ships"]
+    spec = _ship_spec()
+    spec["generated"][0]["count"] = 8
+    author.run(spec, data)
+    after = json.loads((data / "ships" / "republic-of-candor.json").read_text())["ships"]
+    assert after[: len(before)] == before
+    assert len(after) == len(before) + 3
+
+
+def test_home_defaults_fill_only_missing_homes(tmp_path: pathlib.Path) -> None:
+    data = tmp_path / "data"
+    shutil.copytree(DATA, data)
+    path = data / "ships" / "silesia.json"
+    doc = json.loads(path.read_text())
+    keep = doc["ships"][0]["home_system_id"]
+    doc["ships"].append({**doc["ships"][0], "id": "x-no-home", "hull_code": 99})
+    del doc["ships"][-1]["home_system_id"]
+    path.write_text(json.dumps(doc))
+    author.run({"retrieved": "2026-12-11", "home_defaults": {"silesia": "telmach"}}, data)
+    ships = {s["id"]: s for s in json.loads(path.read_text())["ships"]}
+    assert ships["cms-starhauler"]["home_system_id"] == keep
+    assert ships["x-no-home"]["home_system_id"] == "telmach"
+
+
+def test_a_ship_homed_in_a_stub_is_refused(tmp_path: pathlib.Path) -> None:
+    data = tmp_path / "data"
+    shutil.copytree(DATA, data)
+    spec = _ship_spec()
+    spec["ships"][0]["home_system_id"] = "zunker"
+    with pytest.raises(author.SpecError, match="zunker"):
+        author.run(spec, data)

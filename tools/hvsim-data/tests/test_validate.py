@@ -117,3 +117,17 @@ def test_junction_host_must_be_built(broken) -> None:
         d["junctions"][0]["host_system_id"] = "nowhere"
 
     _one(broken("wormholes/wormhole-network.json", edit), "not a built system")
+
+
+def test_ship_home_must_be_a_built_system(broken) -> None:
+    def edit(d: dict) -> None:
+        d["ships"][0]["home_system_id"] = "zunker"  # a stub terminus, never built
+
+    _one(broken("ships/silesia.json", edit), "silesia.json", "cms-starhauler", "zunker")
+
+
+def test_ship_without_a_home_fails(broken) -> None:
+    def edit(d: dict) -> None:
+        d["ships"][0].pop("home_system_id", None)
+
+    _one(broken("ships/silesia.json", edit), "silesia.json", "home_system_id")
