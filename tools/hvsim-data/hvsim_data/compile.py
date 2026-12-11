@@ -503,13 +503,14 @@ def _load_wormholes(con: sqlite3.Connection, doc: dict) -> None:
         buf = tm.get("safety_buffer") or {}
         con.execute(
             "INSERT INTO transit_model (id,formula,coeff_a,coeff_b,buffer_normal_s,"
-            "buffer_emergency_s,canon) VALUES (1,?,?,?,?,?,?)",
+            "buffer_emergency_s,comm_range_ls,canon) VALUES (1,?,?,?,?,?,?,?)",
             (
                 tm.get("formula"),
                 coeff.get("A"),
                 coeff.get("B"),
                 buf.get("normal_seconds"),
                 buf.get("emergency_seconds"),
+                tm.get("comm_range_ls"),
                 _b(tm.get("canon")),
             ),
         )

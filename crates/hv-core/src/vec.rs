@@ -122,6 +122,22 @@ impl<F: Frame> Neg for Vec3<F> {
     }
 }
 
+/// On the wire and in snapshots a vector is `[x, y, z]`; its frame is the type's.
+#[cfg(feature = "serde")]
+impl<F: Frame> serde::Serialize for Vec3<F> {
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        self.to_array().serialize(s)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<'de, F: Frame> serde::Deserialize<'de> for Vec3<F> {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        let [x, y, z] = <[f64; 3]>::deserialize(d)?;
+        Ok(Self::new(x, y, z))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

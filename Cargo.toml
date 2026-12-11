@@ -1,7 +1,7 @@
 # The Rust engine workspace (program korg:5320, port in place beside engine/).
 #
-# Crates, in dependency order. Only the first two exist yet; the others are
-# reserved names, built in later slices:
+# Crates, in dependency order. hv-engine is a reserved name, built in a later
+# slice:
 #   hv-core      pure maths: time, units, frame-typed vectors, kinematics, Kepler,
 #                the portable RNG, the segment model. No I/O, no threads, no
 #                system clock, no hash maps -- it must also build for wasm32.
@@ -10,7 +10,7 @@
 #   hv-engine    the service and push feed                            (slice 10)
 [workspace]
 resolver = "3"
-members = ["crates/hv-core", "crates/hv-universe"]
+members = ["crates/hv-core", "crates/hv-universe", "crates/hv-sim"]
 
 [workspace.package]
 version = "0.1.0"
@@ -21,7 +21,9 @@ rust-version = "1.85"
 
 [workspace.dependencies]
 hv-core = { path = "crates/hv-core" }
+hv-universe = { path = "crates/hv-universe" }
 rusqlite = { version = "0.37", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 sha2 = { version = "0.10", default-features = false }
 

@@ -7,8 +7,13 @@ license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
 
+[features]
+# Serialize the time, kinematics and segment types (hv-sim's log and snapshots).
+serde = ["dep:serde"]
+
 [dependencies]
 sha2.workspace = true
+serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 serde_json.workspace = true

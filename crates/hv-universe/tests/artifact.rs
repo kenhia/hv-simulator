@@ -31,6 +31,14 @@ fn loads_the_whole_galaxy() {
     assert_eq!(u.ships.len(), 302);
     assert_eq!(u.bands.len(), 10);
     assert!(u.transit_model.is_some() && u.hyperspace_model.is_some());
+    // Contract v0.10.0: the comm range N is data (spec §6.1, ruling korg:5299).
+    assert_eq!(u.transit_model.as_ref().unwrap().comm_range_ls, 2.0);
+    // True junction links say so; the rest are hyper-leg/transfer annotations.
+    assert!(
+        u.links
+            .iter()
+            .any(|l| l.transit.as_deref() == Some("instant"))
+    );
     // Bridges are junction rows and load like any junction.
     assert!(u.junction("congo-bridge").is_some());
 }

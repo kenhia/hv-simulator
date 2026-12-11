@@ -26,7 +26,7 @@ use rusqlite::{Connection, OpenFlags, Row};
 
 /// The universe-artifact contract this crate reads. Its one home is the first
 /// line of `contracts/universe-artifact/schema.sql`; a test pins the two together.
-pub const CONTRACT_VERSION: &str = "0.9.0";
+pub const CONTRACT_VERSION: &str = "0.10.0";
 
 /// Why an artifact could not be loaded.
 #[derive(Debug)]
@@ -171,6 +171,9 @@ pub struct Link {
     pub to_system_id: Option<String>,
     pub to_terminus_name: Option<String>,
     pub distance_ly: Option<f64>,
+    /// `"instant"` for a true junction link; the table also carries hyper-leg and
+    /// transfer annotations (`None`), which are not wormholes.
+    pub transit: Option<String>,
     pub canon: bool,
 }
 
@@ -193,6 +196,9 @@ pub struct TransitModel {
     pub coeff_b: f64,
     pub buffer_normal_s: f64,
     pub buffer_emergency_s: f64,
+    /// The comm range N, light-seconds: a ship approaching a junction nexus joins
+    /// its queue on crossing it (spec §6.1). Contract v0.10.0.
+    pub comm_range_ls: f64,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -520,7 +526,7 @@ impl Universe {
         let links = rows(
             con,
             "SELECT id, junction_id, from_system_id, to_system_id, to_terminus_name, \
-             distance_ly, canon FROM wormhole_links ORDER BY id",
+             distance_ly, transit, canon FROM wormhole_links ORDER BY id",
             |r| {
                 Ok(Link {
                     id: r.get(0)?,
@@ -529,7 +535,8 @@ impl Universe {
                     to_system_id: r.get(3)?,
                     to_terminus_name: r.get(4)?,
                     distance_ly: r.get(5)?,
-                    canon: b(r.get(6)?),
+                    transit: r.get(6)?,
+                    canon: b(r.get(7)?),
                 })
             },
         )?;
@@ -553,8 +560,8 @@ impl Universe {
 
         let transit_model = rows(
             con,
-            "SELECT formula, coeff_a, coeff_b, buffer_normal_s, buffer_emergency_s \
-             FROM transit_model WHERE id = 1",
+            "SELECT formula, coeff_a, coeff_b, buffer_normal_s, buffer_emergency_s, \
+             comm_range_ls FROM transit_model WHERE id = 1",
             |r| {
                 Ok(TransitModel {
                     formula: r.get(0)?,
@@ -562,6 +569,7 @@ impl Universe {
                     coeff_b: r.get(2)?,
                     buffer_normal_s: r.get(3)?,
                     buffer_emergency_s: r.get(4)?,
+                    comm_range_ls: r.get(5)?,
                 })
             },
         )?

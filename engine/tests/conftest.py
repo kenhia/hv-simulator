@@ -108,7 +108,7 @@ def artifact_path(tmp_path) -> str:
 
     con.execute(
         "INSERT INTO transit_model (id,formula,coeff_a,coeff_b,buffer_normal_s,buffer_emergency_s,"
-        "canon) VALUES (1,'A*sqrt(M)+B*M^2',0.01684,6.9e-13,300,120,0)"
+        "comm_range_ls,canon) VALUES (1,'A*sqrt(M)+B*M^2',0.01684,6.9e-13,300,120,2.0,0)"
     )
     con.execute(
         "INSERT INTO wormhole_junctions (id,name,host_system_id,traffic_intensity,"

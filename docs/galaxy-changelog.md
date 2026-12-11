@@ -9,6 +9,15 @@ Maintained by the `expand-galaxy` skill: every expansion appends an entry.
 
 ---
 
+## 2026-12-11 — The comm range at a junction (Sprint 052, contract v0.10.0)
+
+No systems, ships or junctions changed. The wormhole network's `transit_model`
+gained **`comm_range_ls` = 2.0**: a ship approaching a junction nexus joins its
+queue on crossing 2 light-seconds (599,584,916 m), Ken's ruling on korg:5299
+(non-canon, with a `comm_range_note`). It is the one contract change (v0.10.0,
+an additive `NOT NULL` column), read by the Rust engine's live junction queue
+(slice 9). The golden dump changed only in its contract string.
+
 ## 2026-12-11 — The ship registry: canon ships, merchant traffic, the Treecat class (Sprint 050, contract v0.9.0)
 
 The last leg of the canon load (#5333). **The registry went from 40 ships to 302**

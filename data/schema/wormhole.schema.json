@@ -327,7 +327,8 @@
       "required": [
         "formula",
         "coefficients",
-        "safety_buffer"
+        "safety_buffer",
+        "comm_range_ls"
       ],
       "properties": {
         "canon": {
@@ -414,6 +415,14 @@
           "type": "string"
         },
         "tuning": {
+          "type": "string"
+        },
+        "comm_range_ls": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Comm range N in light-seconds: a ship approaching a junction nexus joins its queue on crossing it (spec §6.1; ruling korg:5299: 2 light-seconds)."
+        },
+        "comm_range_note": {
           "type": "string"
         }
       },

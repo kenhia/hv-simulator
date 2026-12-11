@@ -85,7 +85,7 @@ def artifact_path(tmp_path) -> str:
     )
     con.execute(
         "INSERT INTO transit_model (id,formula,coeff_a,coeff_b,buffer_normal_s,buffer_emergency_s,"
-        "canon) VALUES (1,'A',0.0,0.0,300,120,0)"
+        "comm_range_ls,canon) VALUES (1,'A',0.0,0.0,300,120,2.0,0)"
     )
     # No nexus location on bj: the run-out-to-nexus (Sprint 037) is unit-tested in
     # test_route; here the queue/board tests want ships queued right at WORM_AT, so

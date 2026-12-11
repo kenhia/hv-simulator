@@ -40,6 +40,7 @@ impl std::error::Error for KinematicsError {}
 
 /// A solved 1-D trip. Seconds, metres, m/s, m/s².
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Profile {
     pub distance: f64,
     pub accel: f64,
@@ -154,6 +155,8 @@ pub struct State<F: Frame> {
 
 /// A flip-and-burn run along the straight chord from `origin` along `direction`.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(bound = ""))]
 pub struct Trajectory<F: Frame> {
     pub origin: Vec3<F>,
     /// Unit vector (zero for a zero-length trip).

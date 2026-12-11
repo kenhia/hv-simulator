@@ -29,7 +29,7 @@ the tools, the engine, and a possible future Rust engine independent.
 - **Network:** `wormhole_junctions` (+ `traffic_intensity`, a fabricated mean
   queue depth feeding the queue resolver; + `nexus_dist_lmin`/`nexus_bearing_deg`,
   the in-system nexus location a ship flies out to before queuing), `wormhole_links` (edges),
-  `transit_model` (the queue/destabilization coefficients), `hyperspace_bands`,
+  `transit_model` (the queue/destabilization coefficients, and — v0.10.0 — `comm_range_ls`, the range N at which an approaching ship joins a junction queue), `hyperspace_bands`,
   `hyper_limits`.
 - **Fleet:** `ship_classes` (carries `normal_g`/`max_g`), `ships` (each with a
   `home_system_id`, a built system — v0.9.0).

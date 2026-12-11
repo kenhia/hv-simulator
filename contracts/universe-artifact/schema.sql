@@ -1,7 +1,12 @@
--- Universe artifact — compiled SQLite schema (CONTRACT v0.9.0)
+-- Universe artifact — compiled SQLite schema (CONTRACT v0.10.0)
 -- This first line is the ONE place the contract version is written: the compiler
 -- reads it into schema_meta.version, and the engine refuses an artifact whose
 -- version differs from the one it was built against (tests pin the two together).
+-- v0.10.0 (Sprint 052): transit_model gains comm_range_ls, the comm range N (in
+--   light-seconds) at which a ship approaching a junction nexus joins its queue
+--   (spec docs/design/event-model-and-junction-queue.md §6.1; Ken's ruling
+--   N = 2 light-seconds, korg:5299). Data, not a constant; read by the Rust
+--   engine's junction queue (slice 9). Additive column only.
 -- v0.9.0 (Sprint 050): ships gains home_system_id, the built system a hull is
 --   based at (its home port; fabricated unless the source says so). The data
 --   validator requires it on every ship and refuses an unbuilt (stub) system.
@@ -207,6 +212,7 @@ CREATE TABLE transit_model (
     coeff_b          REAL NOT NULL,
     buffer_normal_s    REAL NOT NULL,
     buffer_emergency_s REAL NOT NULL,
+    comm_range_ls    REAL NOT NULL,   -- queue-join range N from the nexus, light-seconds (v0.10.0)
     canon            INTEGER NOT NULL DEFAULT 0
 );
 

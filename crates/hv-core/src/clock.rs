@@ -27,6 +27,7 @@ pub const PD_EPOCH_YEAR: f64 = 1890.0;
 
 /// Maps real time to sim time.
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct SimClock {
     pub rate: f64,
     pub sim_epoch: SimTime,
