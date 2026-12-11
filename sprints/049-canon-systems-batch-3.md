@@ -110,6 +110,12 @@ table and the `galaxy-summary` block are in `docs/galaxy-changelog.md`.
   terminus Mannerheim's (CS2). Roulette–Limbo is recorded as Manticore's after the
   RMN seized it in 1922 PD, a reading of the latest state marked `canon:false`.
 
+**Overseer rulings (comment 5523 on korg:5335):** all accepted. These are: the
+Maya-referenced southern belt and the hand-placed Kay and Degenhart (canon
+neighbour relations outrank the nearest-built rule); Roulette off-map; and the
+Haven/Alliance distortion left as is. The root cause, batch 1's Maya cluster
+sitting ~135 ly off its map dots, joins #5340.
+
 ## Canon checks after framing
 
 `.scratch/gen049/check.py`, all passing:
