@@ -1,6 +1,11 @@
+# Local build-and-run of the same image `just build` makes. The Dockerfile needs the
+# repo root as its context (it builds ui/ and bundles build/universe.db), so run
+# `just artifact` first.
 services:
   hvsim:
-    build: ./engine
+    build:
+      context: .
+      dockerfile: engine/Dockerfile
     ports:
       # host:container — 4667 ("HONR") on the host avoids 8000 (taken by triton
       # on kai). Bound to 0.0.0.0, so reachable from other LAN machines at
@@ -17,6 +22,8 @@ services:
       interval: 30s
       timeout: 3s
       retries: 3
+      start_period: 60s
+      start_interval: 2s
 
 volumes:
   hvsim-data:

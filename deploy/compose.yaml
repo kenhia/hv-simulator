@@ -14,7 +14,7 @@ services:
       # backend) + LAN; not the tailscale IP or 0.0.0.0 — tailscaled holds
       # <ts-ip>:4667 for same-host ts.net traffic (EADDRINUSE otherwise).
       - "127.0.0.1:4667:8000"
-      - "192.168.1.60:4667:8000"
+      - "${HVSIM_LAN_IP:-192.168.1.60}:4667:8000"   # remote-up.sh writes HVSIM_LAN_IP
     volumes:
       - hvsim-data:/data       # persistent SQLite across restarts/redeploys
     environment:
@@ -28,6 +28,8 @@ services:
       interval: 30s
       timeout: 3s
       retries: 3
+      start_period: 60s
+      start_interval: 2s       # `docker compose up --wait` sees healthy in seconds
 
 volumes:
   hvsim-data:

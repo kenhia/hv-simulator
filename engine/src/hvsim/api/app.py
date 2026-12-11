@@ -142,10 +142,12 @@ def create_app(
     app = FastAPI(title="Honorverse Ship Simulator", version="0.1.0")
     app.state.clock = clock or SimClock()
     app.state.dev_clock = dev_clock
-    # Optional galaxy artifact (Phase 2a). Absent on the Phase-1 Sol deployment.
-    app.state.universe = (
-        Universe.open(universe_db) if universe_db and Path(universe_db).exists() else None
-    )
+    # The galaxy artifact. Not configured -> the galaxy endpoints 503 (tests, a bare
+    # dev run). Configured but missing -> refuse to start: a deploy that lost its
+    # artifact used to come up "healthy" and 503 every galaxy call (#5289, E8).
+    if universe_db and not Path(universe_db).exists():
+        raise FileNotFoundError(f"HVSIM_UNIVERSE_DB={universe_db!r} does not exist")
+    app.state.universe = Universe.open(universe_db) if universe_db else None
     if app.state.universe is not None:
         app.state.universe.check_contract()  # refuse an artifact built for another contract
         route_graph(app.state.universe)  # precompute the static route topology (#64)

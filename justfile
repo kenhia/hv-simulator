@@ -17,6 +17,8 @@ remote_dir := "hvsim"     # ~/hvsim on the host holds the deploy compose
 # this machine pushes, the deploy host pulls. TLS comes from `tailscale serve`, so
 # there is nothing to log in to and no insecure-registries entry to distribute.
 registry := env_var_or_default("HVSIM_REGISTRY", "kubsdb.encke-wahoo.ts.net:5000")
+# The host's LAN address the container also publishes on (deploy/compose.yaml).
+lan_ip := env_var_or_default("HVSIM_LAN_IP", "192.168.1.60")
 
 # Show available recipes.
 default:
@@ -67,8 +69,8 @@ deploy: deploy-preflight check build
     docker push "{{registry}}/hvsim:latest"
     ssh {{host}} mkdir -p {{remote_dir}}
     scp deploy/compose.yaml deploy/remote-up.sh {{host}}:{{remote_dir}}/
-    ssh {{host}} bash {{remote_dir}}/remote-up.sh "$ref" "$rev"
-    echo ">> waiting for health…" && sleep 3
+    # remote-up.sh gates on hvsim-route-check, then `up --wait`s for healthy.
+    ssh {{host}} env HVSIM_LAN_IP={{lan_ip}} bash {{remote_dir}}/remote-up.sh "$ref" "$rev"
     just health
 
 # Roll back to any build still in the registry: `just rollback 1a2b3c4d5e6f`.
@@ -79,10 +81,19 @@ rollback tag:
     # the candidates; deploying again moves it forward. No revision is passed: a
     # rollback runs a commit that is deliberately not the one checked out, so
     # remote-up.sh checks the image reference instead.
+    #
+    # The compose file and bring-up script come from THAT commit, not the checkout:
+    # an old image beside a newer compose.yaml is a combination nobody ever ran.
     ref="{{registry}}/hvsim:{{tag}}"
+    tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+    if ! git show "{{tag}}:deploy/compose.yaml" > "$tmp/compose.yaml" 2>/dev/null; then
+        echo "!! {{tag}} is not a commit this checkout knows (git fetch?); no compose.yaml for it." >&2
+        exit 1
+    fi
+    git show "{{tag}}:deploy/remote-up.sh" > "$tmp/remote-up.sh"
     ssh {{host}} mkdir -p {{remote_dir}}
-    scp deploy/compose.yaml deploy/remote-up.sh {{host}}:{{remote_dir}}/
-    ssh {{host}} bash {{remote_dir}}/remote-up.sh "$ref"
+    scp "$tmp/compose.yaml" "$tmp/remote-up.sh" {{host}}:{{remote_dir}}/
+    ssh {{host}} env HVSIM_LAN_IP={{lan_ip}} bash {{remote_dir}}/remote-up.sh "$ref"
     just health
 
 # List the builds in the registry — the rollback candidates.
@@ -109,7 +120,7 @@ fleet:
 
 # File repeating couriers so the galaxy runs itself (Sprint 039). Defaults to the
 # deployed host; pass a base to override (e.g. http://localhost:4667).
-seed-routes base=("http://" + host + ":" + port):
+seed-routes base=base_url:
     python3 tools/seed-routes.py {{base}}
 
 # Print a junction's live transit queue (the "you are #3" board). Args: [junction] [at]
@@ -169,7 +180,7 @@ validate-data:
 # deployed host (HVSIM_HOST:PORT, like `fleet`/`health`); pass a base to override
 # (e.g. `just shakedown http://localhost:4667` for a local dev server). The target
 # needs HVSIM_UNIVERSE_DB; the `?at=` clock sweep needs HVSIM_DEV_CLOCK=1 (403s in prod).
-shakedown base=("http://" + host + ":" + port):
+shakedown base=base_url:
     cd tools/nav-planner && uv run python ../../tools/shakedown.py {{base}} ../../build/universe.db
 
 # Markdown snapshot of the compiled artifact (seeds galaxy-changelog entries).
