@@ -53,7 +53,7 @@ def _fabricated_bearing_deg(seed_id: str) -> float:
 
 def _int(v: object) -> int | None:
     try:
-        return int(v)  # type: ignore[arg-type]
+        return int(v)  # ty: ignore[invalid-argument-type]
     except (TypeError, ValueError):
         return None
 
@@ -102,9 +102,10 @@ def _distance_from_sol(coords: dict) -> float | None:
     from the frame coordinates. The authored `location.distance_ly` is from the
     system's *reference* system and must not land here (T1)."""
     xyz = [coords.get(k) for k in ("x_ly", "y_ly", "z_ly")]
-    if any(v is None for v in xyz):
+    vals = [float(v) for v in xyz if v is not None]
+    if len(vals) != 3:
         return None
-    return round(math.sqrt(sum(v * v for v in xyz)), 3)
+    return round(math.sqrt(sum(v * v for v in vals)), 3)
 
 
 def _load_system(con: sqlite3.Connection, doc: dict, hyper_limits: dict[str, float]) -> None:

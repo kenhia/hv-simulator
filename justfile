@@ -30,8 +30,20 @@ build:
     docker build -f engine/Dockerfile -t {{image}} \
         --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" .
 
+# Refuse to deploy from a dirty tree, before anything is built: an image labelled
+# with a commit it is not is one nothing can roll back.
+deploy-preflight:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -n "$(git status --porcelain)" ]; then
+        echo "!! working tree is dirty: the image would be labelled $(git rev-parse HEAD) without being it." >&2
+        echo "   Commit first -- a build nothing can name is one nothing can roll back." >&2
+        exit 1
+    fi
+
 # Build, push through the registry, and bring the stack up on {{host}} (real time).
-deploy: build
+# Order: clean tree -> the full gate (incl. validate-data) -> build -> push -> up.
+deploy: deploy-preflight check build
     #!/usr/bin/env bash
     set -euo pipefail
     # Replaces `docker save | ssh docker load` (kwi #58, #1018). The registry is the
@@ -43,11 +55,7 @@ deploy: build
     # that is not maintained per release, so a semver tag would collide on every
     # build and name nothing; the commit is hvsim's real version.
     rev=$(git rev-parse HEAD)
-    if [ -n "$(git status --porcelain)" ]; then
-        echo "!! working tree is dirty: the image would be labelled $rev without being it." >&2
-        echo "   Commit first -- a build nothing can name is one nothing can roll back." >&2
-        exit 1
-    fi
+    just deploy-preflight   # again: check/build must not have dirtied the tree
     ref="{{registry}}/hvsim:${rev:0:12}"
     docker tag {{image}} "$ref"
     docker tag {{image}} "{{registry}}/hvsim:latest"
@@ -108,18 +116,23 @@ seed-routes base=("http://" + host + ":" + port):
 queue-board junction="manticore-junction" at="":
     ./deploy/queue-board.sh {{junction}} {{base_url}} "{{at}}"
 
-# Run the validation gate: engine (tests + lint + format), the tools, and the UI.
+# Run the validation gate: engine (tests, types, lint, format), the tools, the data,
+# the contracts and the UI. CI runs exactly this (.github/workflows/check.yml).
 check:
     just artifact
     cd engine && uv run pytest
-    cd engine && uv run ruff check .
-    cd engine && uv run ruff format --check .
+    cd engine && uv run ty check src
+    cd engine && uv run ruff check . ../tools/seed-routes.py ../tools/shakedown.py ../tools/scribe
+    cd engine && uv run ruff format --check . ../tools/seed-routes.py ../tools/shakedown.py ../tools/scribe
     cd tools/hvsim-data && uv run pytest -q
+    cd tools/hvsim-data && uv run ty check hvsim_data
     cd tools/hvsim-data && uv run ruff check . && uv run ruff format --check .
     cd tools/nav-planner && uv run pytest -q
+    cd tools/nav-planner && uv run ruff check . && uv run ruff format --check .
     just validate-data
     cd tools/hvsim-data && uv run hvsim-data orbits --check --data ../../data
     cd tools/hvsim-data && uv run hvsim-data frame --check --data ../../data
+    just contracts
     just ui-check
 
 # UI dev server (Vite); proxies the API to {{base_url}}.

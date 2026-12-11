@@ -4,15 +4,7 @@ import { defineConfig } from 'vite';
 // Dev server proxies the engine API so the SPA can fetch same-origin paths
 // (/systems, /wormholes, …) without CORS. Override the target with HVSIM_API.
 const api = process.env.HVSIM_API ?? 'http://localhost:4667';
-const apiPaths = [
-  '/systems',
-  '/wormholes',
-  '/junctions',
-  '/nations',
-  '/fleet',
-  '/plan',
-  '/clock'
-];
+const apiPaths = ['/systems', '/wormholes', '/junctions', '/nations', '/fleet', '/plan', '/clock'];
 
 export default defineConfig({
   plugins: [sveltekit()],

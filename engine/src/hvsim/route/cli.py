@@ -52,7 +52,8 @@ def render(u: Universe) -> str:
         band = u.hyperspace_band(ship.max_hyper_band or 4)
         total = (c.arrival - c.depart_at).total_seconds()
         lines.append(
-            f"== {ship.name}  (band {band['name']}, real {ship.hyper_cruise_velocity_c}c) =="
+            f"== {ship.name}  (band {band['name'] if band else '?'}, "
+            f"real {ship.hyper_cruise_velocity_c}c) =="
         )
         for s in c.segments:
             where = s.system or (f"{s.from_system}->{s.to_system}" if s.from_system else "?")

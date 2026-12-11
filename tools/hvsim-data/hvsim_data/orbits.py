@@ -109,7 +109,7 @@ def _derive_system(doc: dict, *, dry_run: bool = False) -> list[str]:
             if dry_run:
                 continue
             i = idx[p["id"]]
-            if anchor_a is not None:
+            if anchor_a is not None and anchor_idx is not None:
                 a_au = anchor_a * (_RATIO ** (i - anchor_idx))
             else:
                 a_au = _BASE_INNER_AU * (_RATIO ** (i - 1))

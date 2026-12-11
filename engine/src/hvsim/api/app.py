@@ -23,6 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from hvsim.clock import SimClock
+from hvsim.des import segment_end
 from hvsim.ephemeris import AU_M
 from hvsim.route import (
     FILED_ROUTE_SCHEMA,
@@ -306,7 +307,7 @@ def create_app(
                 seq=s.seq,
                 kind=s.kind,
                 t_start=s.t_start,
-                t_end=s.t_end,
+                t_end=segment_end(s, s.t_start),  # resolved routes are closed; raises if not
                 duration_seconds=s.duration_s,
                 duration_human=human_duration(s.duration_s),
                 body=s.body or s.system or s.to_system,

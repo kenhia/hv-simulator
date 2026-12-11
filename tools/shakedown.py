@@ -21,16 +21,23 @@ import urllib.request
 from datetime import UTC, datetime, timedelta
 from urllib.parse import quote
 
+from nav_planner import plan_route
+
 from hvsim.route import to_filed
 from hvsim.universe import Universe
-from nav_planner import plan_route
 
 T0 = datetime(1890, 1, 1, tzinfo=UTC)
 # (ship_id, from_system, from_body, to_system, to_body)
 FLEET = [
     ("hms-nike-bc-562", "sol", "earth", "yeltsins-star", "yeltsins-star:grayson"),
     ("cms-starhauler", "sol", "earth", "manticore", "manticore:manticore"),
-    ("gns-raoul-courvosier-ii-bc-44", "yeltsins-star", "yeltsins-star:grayson", "basilisk", "basilisk:medusa"),
+    (
+        "gns-raoul-courvosier-ii-bc-44",
+        "yeltsins-star",
+        "yeltsins-star:grayson",
+        "basilisk",
+        "basilisk:medusa",
+    ),
     ("hms-reliant", "manticore", "manticore:manticore", "trevors-star", "trevors-star:san-martin"),
     ("rmms-athena", "manticore", "manticore:manticore", "sigma-draconis", "sigma-draconis:beowulf"),
 ]
@@ -64,7 +71,8 @@ def main(argv: list[str] | None = None) -> int:
                 raise
         out = _req("POST", f"{base}/fleet/routes", doc)
         legs = " -> ".join(s["kind"] for s in out["segments"])
-        print(f"  {out['transponder']:>10s}  {ship_id:30s} {out['total_duration_human']:>10s}  [{legs}]")
+        total = out["total_duration_human"]
+        print(f"  {out['transponder']:>10s}  {ship_id:30s} {total:>10s}  [{legs}]")
 
     # Best-effort: in dev mode, anchor + accelerate the clock so a plain GET /fleet
     # advances in real time. In production (PUT /clock 403s) the board sweep below
