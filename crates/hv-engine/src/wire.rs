@@ -1,14 +1,15 @@
 //! What the engine puts on the wire: times, units, and the §10.1 segment shape.
 //!
-//! The HTTP shapes are the committed contract's (`contracts/engine-openapi.json`,
-//! generated from the Python engine until cutover). Internally everything is SI
+//! The shapes here are part of the HTTP contract (`contracts/engine-openapi.json`,
+//! generated from these types by `hv-engine contract`). Internally everything is SI
 //! (m, s); this module is the one place that converts to km/AU, km/s + c and g,
 //! and formats instants the way the Python API does.
 
-use hv_core::segment::{Segment, SegmentData};
+use hv_core::segment::{FrameKind, Segment, SegmentData, SegmentKind};
 use hv_core::time::{SimTime, US_PER_S, round_half_even};
 use hv_core::units::{AU_M, KM_M, SPEED_OF_LIGHT, STANDARD_GRAVITY};
 use hv_sim::world::{ActiveRoute, ShipRecord, ShipStatus};
+use hv_universe::Universe;
 use schemars::JsonSchema;
 use serde::Serialize;
 use serde_json::Value;
@@ -28,7 +29,7 @@ pub fn parse_time(s: &str) -> Result<SimTime, String> {
     hv_sim::iso::parse(s).map_err(|e| e.to_string())
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, JsonSchema)]
 pub struct Vector3 {
     pub x: f64,
     pub y: f64,
@@ -47,7 +48,7 @@ fn norm(v: [f64; 3]) -> f64 {
     (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt()
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
 pub struct PositionOut {
     pub km: Vector3,
     pub au: Vector3,
@@ -65,7 +66,7 @@ pub fn position(m: [f64; 3]) -> PositionOut {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
 pub struct VelocityOut {
     pub km_s: Vector3,
     pub speed_km_s: f64,
@@ -81,7 +82,7 @@ pub fn velocity(m_s: [f64; 3]) -> VelocityOut {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
 pub struct AccelOut {
     pub m_s2: f64,
     pub km_s2: f64,
@@ -149,32 +150,33 @@ pub struct WireForecast {
 #[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
 pub struct WireSegment {
     pub seq: u32,
-    /// The contract's `SegmentKind`.
-    pub kind: String,
+    pub kind: SegmentKind,
     pub status: SegmentStatus,
     pub t_start: String,
     pub t_start_us: i64,
     pub t_end: Option<String>,
     pub t_end_us: Option<i64>,
     /// `heliocentric` (in `system`'s frame) or `galactic`.
-    pub frame: String,
+    pub frame: FrameKind,
     pub system: Option<String>,
     /// The kind's closed-form parameters (spec §15.8): vectors are `[x, y, z]`
     /// metres in the segment's frame (a hyper cruise's in apparent units), times
     /// `i64` µs. A client evaluates these; it never invents them.
+    #[schemars(schema_with = "crate::openapi::motion_schema")]
     pub motion: Value,
     pub forecast: Option<WireForecast>,
 }
 
 /// The frame and system a segment reports in.
-pub fn segment_frame(seg: &Segment) -> (&'static str, Option<&str>) {
+pub fn segment_frame(seg: &Segment) -> (FrameKind, Option<&str>) {
+    use FrameKind::{Galactic, Heliocentric};
     match &seg.data {
         SegmentData::Transit { system, .. } | SegmentData::Layover { system, .. } => {
-            ("heliocentric", Some(system))
+            (Heliocentric, Some(system))
         }
-        SegmentData::HyperCruise { .. } => ("galactic", None),
-        SegmentData::WormholeQueue { from_system, .. } => ("heliocentric", Some(from_system)),
-        SegmentData::WormholeTransit { to_system, .. } => ("heliocentric", Some(to_system)),
+        SegmentData::HyperCruise { .. } => (Galactic, None),
+        SegmentData::WormholeQueue { from_system, .. } => (Heliocentric, Some(from_system)),
+        SegmentData::WormholeTransit { to_system, .. } => (Heliocentric, Some(to_system)),
     }
 }
 
@@ -208,13 +210,13 @@ pub fn segments(route: &ActiveRoute) -> Vec<WireSegment> {
             let (frame, system) = segment_frame(seg);
             WireSegment {
                 seq: seg.seq,
-                kind: seg.kind().as_str().to_string(),
+                kind: seg.kind(),
                 status,
                 t_start: time(seg.t_start),
                 t_start_us: seg.t_start.0,
                 t_end: seg.t_end.map(time),
                 t_end_us: seg.t_end.map(|t| t.0),
-                frame: frame.to_string(),
+                frame,
                 system: system.map(String::from),
                 motion: motion(&seg.data),
                 forecast: (status == SegmentStatus::Forecast)
@@ -238,12 +240,27 @@ pub enum WireShipState {
 }
 
 /// A route payload (§10.1): `{transponder, route_gen, segments}`, plus the
-/// ship's state and the repeating-route cycle.
+/// ship's state and the repeating-route cycle, and the route-level facts a board
+/// shows (name, ends, departure and arrival) so a client derives none of them.
 #[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
 pub struct WireRoute {
     pub transponder: String,
+    /// The ship's name (a synthetic hull's template name).
+    pub name: String,
     pub route_gen: u64,
     pub state: WireShipState,
+    /// Where the route starts: the ship sits at this body before departure.
+    pub origin_system: String,
+    pub origin_body: String,
+    /// Where it ends. `final_body` is null for a route that ends at a hyper limit
+    /// or a terminus; the ship then holds where its last segment leaves it.
+    pub final_system: String,
+    pub final_body: Option<String>,
+    pub depart_us: i64,
+    /// The last segment's end: a forecast when the route has an open queue.
+    pub arrival_us: i64,
+    /// When the route was filed (the board's `filed_at`), µs.
+    pub filed_us: Option<i64>,
     /// 1-based cycle of a repeating route, out of `cycles` (null = forever).
     pub cycle: Option<u64>,
     pub cycles: Option<u64>,
@@ -252,8 +269,9 @@ pub struct WireRoute {
     pub segments: Vec<WireSegment>,
 }
 
-pub fn route_payload(transponder: &str, rec: &ShipRecord) -> WireRoute {
+pub fn route_payload(u: &Universe, transponder: &str, rec: &ShipRecord) -> WireRoute {
     let route = rec.route.as_ref();
+    let compiled = route.map(|r| &r.compiled);
     let held = route.and_then(|r| r.held.as_ref()).map(|(t, _)| *t);
     let state = match (held, rec.status) {
         (Some(_), _) => WireShipState::Held,
@@ -264,8 +282,19 @@ pub fn route_payload(transponder: &str, rec: &ShipRecord) -> WireRoute {
     };
     WireRoute {
         transponder: transponder.to_string(),
+        name: hv_sim::synthetic::effective_ship(u, transponder)
+            .map_or_else(|| transponder.to_string(), |e| e.name.clone()),
         route_gen: rec.route_gen,
         state,
+        origin_system: compiled
+            .map(|c| c.origin_system.clone())
+            .unwrap_or_default(),
+        origin_body: compiled.map(|c| c.origin_body.clone()).unwrap_or_default(),
+        final_system: compiled.map(|c| c.final_system.clone()).unwrap_or_default(),
+        final_body: compiled.and_then(|c| c.final_body.clone()),
+        depart_us: compiled.map_or(0, |c| c.depart_at.0),
+        arrival_us: compiled.map_or(0, |c| c.arrival().0),
+        filed_us: rec.filed_us,
         cycle: route.and_then(|r| r.cycle).map(|c| c + 1),
         cycles: route.and_then(|r| r.cycles),
         held_us: held,

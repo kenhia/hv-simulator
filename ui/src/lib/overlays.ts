@@ -61,3 +61,34 @@ export function drawScaleBar(
   ctx.fillText(bar.label, (x0 + x1) / 2, y - 7);
   ctx.restore();
 }
+
+// Label declutter (#5294): a coarse occupancy grid over the screen. A label is
+// drawn only if every cell its box covers is free, so a dense cluster shows the
+// labels that fit and the rest appear as you zoom in. O(cells per label), where
+// the old nudge-until-free loop was O(n^2) per frame.
+export class LabelGrid {
+  private used = new Set<number>();
+  constructor(
+    private cellW = 8,
+    private cellH = 6
+  ) {}
+
+  // Claim the box (x, y top-left, w x h px). False, and nothing claimed, if any
+  // part of it is taken.
+  claim(x: number, y: number, w: number, h: number): boolean {
+    const x0 = Math.floor(x / this.cellW);
+    const x1 = Math.floor((x + w) / this.cellW);
+    const y0 = Math.floor(y / this.cellH);
+    const y1 = Math.floor((y + h) / this.cellH);
+    const cells: number[] = [];
+    for (let cx = x0; cx <= x1; cx++) {
+      for (let cy = y0; cy <= y1; cy++) {
+        const k = cx * 100_003 + cy;
+        if (this.used.has(k)) return false;
+        cells.push(k);
+      }
+    }
+    for (const k of cells) this.used.add(k);
+    return true;
+  }
+}

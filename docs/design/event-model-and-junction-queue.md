@@ -965,7 +965,8 @@ rulings are on korg:5317 (comments 5507, 5554).
    The Rust-only surface (§10.2–10.3 messages, the §12.1 dev requests) is
    generated from Rust (`schemars`) into `contracts/engine-feed.json` by
    `hv-engine contract`, and drift-gated in `just contracts`. At slice 11 the
-   HTTP generator moves to Rust and both files come from one place.
+   HTTP generator moved to Rust and both files became one (§18.1);
+   `engine-feed.json` no longer exists.
 2. **§10.4.** The contract has no `QueuePosition` type: `StateOut.queue_position`
    is an integer, now the live queue's index (§6.5), and a queued ship's `eta`
    (and its route's open segment end) is the forecast transit. Every
@@ -1027,3 +1028,43 @@ rulings are on korg:5317 (comments 5507, 5554).
     output names the snapshot and the rows read.
 11. **Missing artifact is fatal.** `HVSIM_UNIVERSE_DB` unset or unreadable stops
     the process (review E8).
+
+## 18. As built in slice 11 (Sprint 056, the UI feed client)
+
+Read with `sprints/056-rust-port-5.md`. Where it differs from earlier text, this
+section wins.
+
+1. **One contract, generated from Rust.** `contracts/engine-openapi.json` is
+   written by `hv-engine contract` (`crates/hv-engine/src/openapi.rs`, schemars
+   1, OpenAPI 3.1) and covers every HTTP route, `GET /feed` (as
+   `text/event-stream` whose data is `FeedMessage`) and `GET /metrics`. The feed
+   messages and the dev requests live in the same file; `engine-feed.json` is
+   gone. `Phase`, `SegmentKind` and `Frame` are hv-core enums
+   (`crates/hv-core/src/segment.rs`, `schemars` feature) and appear once. Every
+   response field is required, nullable where it can be absent.
+   `ui/src/lib/api.gen.ts` is generated from it (`openapi-typescript
+   --default-non-nullable false`). `just contracts` drift-gates both.
+2. **`as_of` on HTTP forecasts (§10.4).** `StateOut.eta_as_of`,
+   `FleetEntry.eta_as_of` and `RouteOut.arrival_as_of` carry the instant a
+   forecast was made when the route has an open queue or forecast legs, `null`
+   otherwise; `JunctionQueue.as_of` is the queue's read time.
+3. **Python is held to its own frozen contract.** The Python engine still runs
+   on 4667 until cutover (korg:5355); it is checked against `engine/openapi.json`,
+   the last Python-generated contract, by `hvsim-openapi --check`. Holding it to
+   the Rust contract would mean editing a frozen engine due for deletion.
+4. **The browser evaluates, never originates.** The UI's state is what `/feed`
+   said: the clock, every ship's route as segments, every junction's queue. Ship
+   positions are `Segment::evaluate` from hv-core compiled to wasm
+   (`crates/hv-wasm`, a C ABI over one `f64` buffer, no wasm-bindgen; ABI 1,
+   17 inputs and 8 outputs per segment). Segment selection mirrors hv-sim's
+   `evaluate_route`, including the open queue's `when <= now` visibility rule.
+   A UI test checks the wasm against 126 engine-evaluated cases bit for bit.
+5. **Reconnect.** The browser's `EventSource` reconnects by itself and sends
+   `Last-Event-ID`; the server replays from its ring or sends a fresh snapshot,
+   which replaces the client's state wholesale. A `route_changed` with a lower
+   `route_gen` than the one held is dropped.
+6. **UI meters (§12.2).** `POST /dev/ui-metrics` takes frame and eval samples,
+   ships known and drawn, and feed bytes and messages; `/metrics` exports them as
+   `hvsim_ui_*`. It is not dev-gated: meters are read-only to the engine.
+7. **`HVSIM_INSTANCE`.** A deployment label, reported as `HealthOut.instance`
+   and shown by the UI as a badge. The shadow sets `shadow`.

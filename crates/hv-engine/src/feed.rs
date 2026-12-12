@@ -117,8 +117,8 @@ pub struct PhantomScaleMsg {
     pub factor: f64,
 }
 
-/// Every message type on the feed, by its SSE `event:` name. This enum is the
-/// feed's contract (`contracts/engine-feed.json`).
+/// Every message type on the feed, by its SSE `event:` name: the `FeedMessage`
+/// schema of `contracts/engine-openapi.json`, under `GET /feed`.
 #[derive(Clone, Debug, PartialEq, Serialize, JsonSchema)]
 #[serde(tag = "event", content = "data", rename_all = "snake_case")]
 pub enum FeedMessage {
@@ -196,6 +196,9 @@ pub struct FeedHub {
     pub catching_up: AtomicBool,
     /// A snapshot is owed to every subscriber (catch-up ended).
     pub resync: AtomicBool,
+    /// Set once the engine is stopping: every open stream ends, so a graceful
+    /// shutdown is not held open by connected browsers.
+    stop: tokio::sync::watch::Sender<bool>,
 }
 
 impl FeedHub {
@@ -210,7 +213,19 @@ impl FeedHub {
             produced: AtomicU64::new(0),
             catching_up: AtomicBool::new(false),
             resync: AtomicBool::new(false),
+            stop: tokio::sync::watch::channel(false).0,
         })
+    }
+
+    /// End every open feed stream (the engine is stopping). Clients reconnect
+    /// with `Last-Event-ID` to whatever serves next.
+    pub fn close(&self) {
+        self.stop.send_replace(true);
+    }
+
+    /// Watches for [`FeedHub::close`].
+    pub fn stopping(&self) -> tokio::sync::watch::Receiver<bool> {
+        self.stop.subscribe()
     }
 
     pub fn subscribe(&self) -> broadcast::Receiver<Arc<Encoded>> {
@@ -239,8 +254,14 @@ impl FeedHub {
         let _ = self.tx.send(Arc::new(enc));
     }
 
-    /// The messages after `log_seq`, if the ring still covers it.
-    pub fn since(&self, log_seq: u64) -> Option<Vec<Arc<Encoded>>> {
+    /// The messages after `log_seq`, if the ring still covers it. `head` is the
+    /// world's last applied `log_seq`: a client claiming to be past it saw a
+    /// different world (the database was reset under it), so it gets `None` and
+    /// with that a fresh snapshot, never an empty resume over stale state.
+    pub fn since(&self, log_seq: u64, head: u64) -> Option<Vec<Arc<Encoded>>> {
+        if log_seq > head {
+            return None;
+        }
         let ring = self.ring.lock().unwrap_or_else(|p| p.into_inner());
         let oldest = ring.front().map(|m| m.log_seq)?;
         if log_seq + 1 < oldest {
@@ -319,9 +340,9 @@ fn junction(id: &str, j: &JunctionState, svc: &Service, now: SimTime) -> WireJun
     }
 }
 
-fn route_changed(world: &World, ship: &str) -> Option<FeedMessage> {
+fn route_changed(world: &World, u: &Universe, ship: &str) -> Option<FeedMessage> {
     let rec = world.ships.get(ship)?;
-    Some(FeedMessage::RouteChanged(wire::route_payload(ship, rec)))
+    Some(FeedMessage::RouteChanged(wire::route_payload(u, ship, rec)))
 }
 
 /// The messages one applied event produces (§10.3).
@@ -337,7 +358,9 @@ pub fn messages(a: &Applied, world: &World, u: &Universe) -> Vec<FeedMessage> {
         }
         EventBody::RouteFiled { ship, .. }
         | EventBody::RouteAborted { ship }
-        | EventBody::RouteComplete { ship, .. } => route_changed(world, ship).into_iter().collect(),
+        | EventBody::RouteComplete { ship, .. } => {
+            route_changed(world, u, ship).into_iter().collect()
+        }
         EventBody::CommArrival {
             junction: id, ship, ..
         } => {
@@ -352,7 +375,7 @@ pub fn messages(a: &Applied, world: &World, u: &Universe) -> Vec<FeedMessage> {
                 forecast_transit_us: result["forecast_transit_us"].as_i64(),
             })];
             // The ship's forecast was refreshed against the queue it joined.
-            out.extend(route_changed(world, ship));
+            out.extend(route_changed(world, u, ship));
             out
         }
         EventBody::PhantomArrival {
@@ -389,7 +412,7 @@ pub fn messages(a: &Applied, world: &World, u: &Universe) -> Vec<FeedMessage> {
             })];
             let entrant = a.payload["result"]["entrant"].as_str().unwrap_or_default();
             if !entrant.starts_with("phantom:") && !entrant.is_empty() {
-                out.extend(route_changed(world, entrant));
+                out.extend(route_changed(world, u, entrant));
             }
             out
         }
@@ -422,7 +445,7 @@ pub fn snapshot(sim: &Sim, now: SimTime) -> FeedSnapshot {
             .ships
             .iter()
             .filter(|(_, r)| r.route.is_some())
-            .map(|(tp, r)| wire::route_payload(tp, r))
+            .map(|(tp, r)| wire::route_payload(u, tp, r))
             .collect(),
         junctions: world
             .junctions

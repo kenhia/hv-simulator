@@ -1,5 +1,6 @@
 <script lang="ts">
-  import type { FleetEntry, RouteOut } from './api';
+  import type { FleetEntry } from './api';
+  import type { TimelineRoute } from './timeline';
   import {
     boardFilter,
     boardSort,
@@ -24,7 +25,7 @@
     roster?: FleetEntry[];
     tracked: Set<string>;
     selected?: string | null;
-    selectedRoute?: RouteOut | null;
+    selectedRoute?: TimelineRoute | null;
     onselect?: (tp: string) => void;
     ontoggle?: (tp: string) => void;
   } = $props();
@@ -137,6 +138,11 @@
           <ShipTimeline route={selectedRoute} percent={e.percent_complete} />
           <div class="itin muted">
             {selectedRoute.origin.body} → {selectedRoute.segments.at(-1)?.body ?? '—'}
+            {#if selectedRoute.forecast_as_of}
+              <span title="the faded part is a forecast past an uncleared junction"
+                >· forecast as of {selectedRoute.forecast_as_of.slice(11, 16)}</span
+              >
+            {/if}
           </div>
         {/if}
       {/each}

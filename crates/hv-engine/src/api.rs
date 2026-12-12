@@ -1,27 +1,28 @@
-//! The HTTP request and response shapes — the committed contract's
-//! (`contracts/engine-openapi.json`), field for field and in the same order.
+//! The HTTP request and response shapes. These types **are** the contract:
+//! `hv-engine contract` generates `contracts/engine-openapi.json` from them
+//! ([`crate::openapi`]), and the UI's types are generated from that file.
 //!
-//! Until cutover (slice 11) the contract is generated from the Python engine,
-//! which is frozen; these types conform to it, and `tests/contract.rs` validates
-//! every response the Rust service gives against the contract's own schemas. The
-//! Rust-only surface (the feed, the dev knobs) is in `contracts/engine-feed.json`,
-//! generated from [`crate::feed`] and [`crate::dev`].
+//! Every response field is always serialised, `null` when absent; the generator
+//! marks each one required. `Phase`, `SegmentKind` and `Frame` are hv-core's.
 
+use hv_core::segment::{FrameKind, Phase, SegmentKind};
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 pub use crate::wire::{AccelOut, PositionOut, Vector3, VelocityOut};
 
 // -- requests ------------------------------------------------------------------------
 
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize, JsonSchema)]
 pub struct ClockUpdate {
     pub rate: Option<f64>,
     pub jump_to: Option<String>,
     pub advance_seconds: Option<f64>,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize)]
+#[derive(Clone, Debug, Deserialize, Serialize, JsonSchema)]
 pub struct FiledLegIn {
+    #[schemars(extend("enum" = ["nspace", "hyper", "wormhole"]))]
     pub mode: String,
     pub to_system: String,
     #[serde(default)]
@@ -30,26 +31,26 @@ pub struct FiledLegIn {
     pub layover_s: f64,
 }
 
-#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, JsonSchema)]
 pub struct FiledOriginIn {
     pub system: String,
     pub body: String,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, JsonSchema)]
 pub struct LayoverRangeIn {
     pub min_s: f64,
     pub max_s: f64,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, JsonSchema)]
 pub struct CycleRuleIn {
     pub every: i64,
     pub stop: i64,
     pub layover_s: f64,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, JsonSchema)]
 pub struct RepeatIn {
     #[serde(default)]
     pub layovers: Vec<LayoverRangeIn>,
@@ -61,7 +62,7 @@ pub struct RepeatIn {
     pub rules: Vec<CycleRuleIn>,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, JsonSchema)]
 pub struct FiledRouteIn {
     pub ship: String,
     pub origin: FiledOriginIn,
@@ -72,7 +73,7 @@ pub struct FiledRouteIn {
     pub repeat: Option<RepeatIn>,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, JsonSchema)]
 pub struct PlanWaypoint {
     pub system: String,
     pub body: String,
@@ -80,7 +81,7 @@ pub struct PlanWaypoint {
     pub layover_s: f64,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, JsonSchema)]
 pub struct PlanRequest {
     pub ship: String,
     pub origin: FiledOriginIn,
@@ -91,30 +92,37 @@ pub struct PlanRequest {
 
 // -- responses -----------------------------------------------------------------------
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct HealthOut {
+    #[schemars(extend("enum" = ["ok"]))]
     pub status: &'static str,
     /// Rust-only (spec §9.3): the drain is working through a backlog.
     pub catching_up: bool,
     /// Rust-only: events due and not yet applied.
     pub backlog: usize,
+    /// Rust-only: a label naming this deployment (`HVSIM_INSTANCE`, e.g. `shadow`),
+    /// shown by the UI so two instances can be told apart; `null` when unset.
+    pub instance: Option<String>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct BandOut {
     pub order: i64,
     pub name: Option<String>,
     pub velocity_multiplier: f64,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct StateOut {
     pub when: String,
-    pub phase: &'static str,
+    pub phase: Phase,
     pub segment_seq: Option<u32>,
     pub position: PositionOut,
     pub velocity: VelocityOut,
     pub eta: Option<String>,
+    /// When `eta` is a forecast (the route waits on an uncleared junction), the
+    /// instant it was computed (spec §10.4); null when it is committed.
+    pub eta_as_of: Option<String>,
     pub percent_complete: Option<f64>,
     pub destination: Option<String>,
     pub distance_to_destination_km: Option<f64>,
@@ -122,7 +130,7 @@ pub struct StateOut {
     pub acceleration: Option<AccelOut>,
     pub subjective_time_delta_s: Option<f64>,
     pub system: Option<String>,
-    pub frame: &'static str,
+    pub frame: FrameKind,
     pub transponder: Option<String>,
     pub queue_position: Option<usize>,
     pub cycle: Option<u64>,
@@ -130,10 +138,10 @@ pub struct StateOut {
     pub band: Option<BandOut>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct SegmentOut {
     pub seq: u32,
-    pub kind: &'static str,
+    pub kind: SegmentKind,
     pub t_start: String,
     pub t_end: String,
     pub duration_seconds: f64,
@@ -141,13 +149,16 @@ pub struct SegmentOut {
     pub body: Option<String>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct RouteOut {
     pub transponder: String,
+    #[schemars(extend("enum" = ["active", "superseded", "aborted", "planned"]))]
     pub status: &'static str,
     pub origin: FiledOriginIn,
     pub depart_at: String,
     pub arrival: String,
+    /// When `arrival` is a forecast, the instant it was computed (§10.4).
+    pub arrival_as_of: Option<String>,
     pub total_duration_seconds: f64,
     pub total_duration_human: String,
     pub segments: Vec<SegmentOut>,
@@ -156,20 +167,46 @@ pub struct RouteOut {
     pub warnings: Vec<String>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct PlanOut {
     /// The `hvsim.filed-route/v1` document, verbatim: POST it to `/fleet/routes`.
+    #[schemars(with = "FiledRouteOut")]
     pub filed: serde_json::Value,
     pub route: RouteOut,
 }
 
-#[derive(Clone, Debug, Serialize)]
+/// The `hvsim.filed-route/v1` document `POST /plan` returns, verbatim (schema
+/// only: the engine passes hv-sim's document through untouched). `depart_at`
+/// stays the ISO string the document carries, so the preview echoes the bytes
+/// that will be stored when it is filed.
+#[derive(Clone, Debug, Serialize, JsonSchema)]
+pub struct FiledRouteOut {
+    pub schema: String,
+    pub ship: String,
+    pub origin: FiledOriginIn,
+    pub depart_at: String,
+    pub legs: Vec<FiledLegOut>,
+}
+
+/// One leg of a [`FiledRouteOut`].
+#[derive(Clone, Debug, Serialize, JsonSchema)]
+pub struct FiledLegOut {
+    #[schemars(extend("enum" = ["nspace", "hyper", "wormhole"]))]
+    pub mode: String,
+    pub to_system: String,
+    pub to_body: Option<String>,
+    pub layover_s: f64,
+}
+
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct FleetEntry {
     pub transponder: String,
     pub ship: String,
-    pub phase: &'static str,
+    pub phase: Phase,
     pub system: Option<String>,
     pub eta: Option<String>,
+    /// When `eta` is a forecast, the instant it was computed (§10.4).
+    pub eta_as_of: Option<String>,
     pub percent_complete: Option<f64>,
     pub queue_position: Option<usize>,
     pub filed_at: Option<String>,
@@ -177,13 +214,13 @@ pub struct FleetEntry {
     pub cycles: Option<u64>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct FleetOut {
     pub when: String,
     pub ships: Vec<FleetEntry>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct JunctionQueueEntry {
     pub transponder: Option<String>,
     pub position: usize,
@@ -192,22 +229,24 @@ pub struct JunctionQueueEntry {
     pub transit_eta: String,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct JunctionQueue {
     pub junction_id: String,
     pub when: String,
+    /// The instant every entry's `transit_eta` forecast was computed (§10.4).
+    pub as_of: String,
     pub traffic_intensity: Option<f64>,
     pub entries: Vec<JunctionQueueEntry>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct SystemCoords {
     pub x_ly: f64,
     pub y_ly: f64,
     pub z_ly: f64,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct SystemOut {
     pub id: String,
     pub name: String,
@@ -217,7 +256,7 @@ pub struct SystemOut {
     pub coordinates: Option<SystemCoords>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct BinaryOut {
     pub system_id: String,
     pub eccentricity: Option<f64>,
@@ -229,7 +268,7 @@ pub struct BinaryOut {
     pub canon: i64,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct JunctionOut {
     pub id: String,
     pub name: String,
@@ -241,7 +280,7 @@ pub struct JunctionOut {
     pub nexus_position: Option<PositionOut>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct WormholeLinkOut {
     pub id: String,
     pub junction_id: Option<String>,
@@ -254,7 +293,7 @@ pub struct WormholeLinkOut {
     pub canon: i64,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct BodyOut {
     pub id: String,
     pub name: String,
@@ -264,21 +303,23 @@ pub struct BodyOut {
     pub position: PositionOut,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct DistanceOut {
     pub from: String,
     pub to: String,
     pub distance_ly: Option<f64>,
+    #[schemars(extend("enum" = ["wormhole-canon", "frame", "unknown"]))]
     pub method: &'static str,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct AbortOut {
     pub transponder: String,
+    #[schemars(extend("enum" = ["aborted"]))]
     pub status: &'static str,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct StarOut {
     pub id: String,
     pub name: Option<String>,
@@ -289,7 +330,7 @@ pub struct StarOut {
     pub position: Option<PositionOut>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct SystemDetail {
     pub id: String,
     pub name: String,
@@ -303,7 +344,7 @@ pub struct SystemDetail {
     pub binary: Option<BinaryOut>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct PlaceOut {
     pub id: String,
     pub name: Option<String>,
@@ -313,7 +354,7 @@ pub struct PlaceOut {
     pub position: Option<PositionOut>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct NationOut {
     pub id: String,
     pub code: i64,
@@ -322,7 +363,7 @@ pub struct NationOut {
     pub color: Option<String>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct ShipCatalogEntry {
     pub transponder: String,
     pub name: String,
@@ -334,7 +375,7 @@ pub struct ShipCatalogEntry {
     pub location_body: Option<String>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, JsonSchema)]
 pub struct ClockOut {
     pub now: String,
     pub rate: f64,

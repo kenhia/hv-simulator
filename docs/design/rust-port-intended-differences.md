@@ -29,6 +29,7 @@ that made it and the ruling that accepted it.
 | 15 | `FleetEntry.filed_at` | a naive timestamp (no `Z`), the only one in the API | `Z`-suffixed like every other time | slice 10 (sprint 055) | correctness fix |
 | 16 | `?at=` on `GET /fleet/{tp}/route` and `GET /junctions/{id}/queue` | re-resolves the route/queue as of `at` | the route is the current one and the queue is the live one; `at` only labels the queue's `when`. Past state is the event log's, future state the forecast's | slice 10 (sprint 055) | spec §10.4 |
 | 17 | `GET /health` | `{status}` | `{status, catching_up, backlog}` (spec §9.3.4); the contract's `HealthOut` allows extra fields | slice 10 (sprint 055) | spec §9.3.4 |
+| 18 | The contract itself | `engine/openapi.json` (frozen; `hvsim-openapi --check`) | `contracts/engine-openapi.json`, generated from Rust. Adds `eta_as_of` / `arrival_as_of` / `JunctionQueue.as_of` (forecast instants, §10.4), `HealthOut.instance` (`HVSIM_INSTANCE`), `POST /dev/ui-metrics`, `GET /feed`; `HealthOut` now requires `catching_up`, `backlog` and `instance`; `Phase`/`SegmentKind`/`Frame` are hv-core enums | slice 11 (sprint 056) | overseer, korg:5318 comment 5560 item 1 |
 
 ## For slice 10's shadow comparison: junction routes
 

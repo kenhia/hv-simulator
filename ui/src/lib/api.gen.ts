@@ -4,15 +4,85 @@
  */
 
 export interface paths {
-    "/health": {
+    "/clock": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Health */
-        get: operations["health_health_get"];
+        /** The sim clock */
+        get: operations["get_clock"];
+        /** Set the clock's rate or jump it (dev only) */
+        put: operations["set_clock"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dev/phantom-scale": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Scale every junction's phantom traffic (dev only) */
+        post: operations["set_phantom_scale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dev/synthetic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** File generated ships on repeating routes (dev only) */
+        post: operations["add_synthetic"];
+        /** Abort every generated ship (dev only) */
+        delete: operations["remove_synthetic"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/dev/ui-metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A browser's frame meters (not dev-gated: it commands nothing) */
+        post: operations["record_ui_metrics"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The push feed (server-sent events): a snapshot, then one message per change. Each message's SSE `event:` is the `event` tag of FeedMessage and its `data:` the matching `data` object; `id:` is the causing event's log_seq. Resume with Last-Event-ID. */
+        get: operations["feed"];
         put?: never;
         post?: never;
         delete?: never;
@@ -21,18 +91,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/systems": {
+    "/fleet": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Systems
-         * @description Star systems in the loaded universe artifact (empty if none loaded).
-         */
-        get: operations["list_systems_systems_get"];
+        /** Every ship with an active route */
+        get: operations["fleet_board"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fleet/routes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** File a route for a ship */
+        post: operations["file_route"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fleet/ships": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every registered ship, and where an idle one is */
+        get: operations["ship_catalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fleet/{transponder}/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A ship's active route, segment by segment */
+        get: operations["ship_route"];
+        put?: never;
+        post?: never;
+        /** Abort a ship's route; it holds where it is */
+        delete: operations["abort_route"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fleet/{transponder}/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where a ship is, and what it is doing */
+        get: operations["ship_state"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Liveness, and whether the drain is catching up */
+        get: operations["health"];
         put?: never;
         post?: never;
         delete?: never;
@@ -48,8 +201,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Junctions */
-        get: operations["list_junctions_junctions_get"];
+        /** Every wormhole junction, with its nexus */
+        get: operations["list_junctions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -65,15 +218,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Junction Queue
-         * @description The transit queue at a junction (the "you are #3" board).
-         *
-         *     Folds the whole active fleet, then snapshots the junction's occupants at
-         *     ``at``: real ships (by transponder) and the phantom traffic ahead of them
-         *     (``transponder == null``), ordered front-first with positions + transit ETAs.
-         */
-        get: operations["get_junction_queue_junctions__junction_id__queue_get"];
+        /** A junction's live queue, each entry with its forecast transit */
+        get: operations["junction_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Prometheus metrics */
+        get: operations["metrics"];
         put?: never;
         post?: never;
         delete?: never;
@@ -89,109 +252,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Nations
-         * @description Every nation's transponder code, names and map colour (contract v0.6.0+).
-         */
-        get: operations["get_nations_nations_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/wormholes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Wormholes
-         * @description Wormhole links (the route-graph edges).
-         */
-        get: operations["list_wormholes_wormholes_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/systems/{a}/distance/{b}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** System Distance */
-        get: operations["system_distance_systems__a__distance__b__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/systems/{system_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * System Detail
-         * @description One system's catalog detail: stars (with in-system positions), hyper-limit
-         *     ring radius, binary. ``at`` syncs star positions with /bodies on a time-scrub.
-         */
-        get: operations["system_detail_systems__system_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/systems/{system_id}/places": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * System Places
-         * @description Stations / forts / nexus in a system; ride-on places carry a position.
-         */
-        get: operations["system_places_systems__system_id__places_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/systems/{system_id}/bodies": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * System Bodies
-         * @description Placeable body positions in a system at a time (km + AU).
-         */
-        get: operations["system_bodies_systems__system_id__bodies_get"];
+        /** Every star nation */
+        get: operations["list_nations"];
         put?: never;
         post?: never;
         delete?: never;
@@ -209,46 +271,23 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Plan
-         * @description Plan a multi-destination route → a filed-route doc + a compiled preview.
-         *
-         *     Computed, not filed: the UI previews this, then POSTs ``filed`` to
-         *     ``/fleet/routes`` to commit. No min-layover is added here (UI policy).
-         */
-        post: operations["plan_plan_post"];
+        /** Plan and preview a route (computed, not filed) */
+        post: operations["plan_route"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/fleet/routes": {
+    "/systems": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
-        /** File Route */
-        post: operations["file_route_fleet_routes_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/fleet/{transponder}/state": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Route State */
-        get: operations["get_route_state_fleet__transponder__state_get"];
+        /** Every system, placed or stub */
+        get: operations["list_systems"];
         put?: never;
         post?: never;
         delete?: never;
@@ -257,47 +296,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/fleet/{transponder}/route": {
+    "/systems/{a}/distance/{b}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Fleet Route
-         * @description The active route's compiled segments (for the UI's Ship Timeline).
-         *
-         *     From the fleet-wide resolve, so its times agree with ``/fleet/{tp}/state``
-         *     when real ships share a junction, and at ``at`` so a time-scrub shows the
-         *     cycle flying then (Sprint 044, E1).
-         */
-        get: operations["get_fleet_route_fleet__transponder__route_get"];
-        put?: never;
-        post?: never;
-        /** Abort Route */
-        delete: operations["abort_route_fleet__transponder__route_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/fleet/ships": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Fleet Ships
-         * @description The galaxy ship catalog (for the Flight Planner's picker).
-         *
-         *     ``under_way`` is phase-based (a ship that has *arrived* is at rest and
-         *     re-fileable, not under way); ``location_*`` is its current navigable point,
-         *     so the planner can prefill the origin.
-         */
-        get: operations["fleet_ships_fleet_ships_get"];
+        /** Light-years between two systems */
+        get: operations["system_distance"];
         put?: never;
         post?: never;
         delete?: never;
@@ -306,15 +313,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/fleet": {
+    "/systems/{system_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Fleet */
-        get: operations["get_fleet_fleet_get"];
+        /** One system: stars, hyper limit, binary */
+        get: operations["get_system"];
         put?: never;
         post?: never;
         delete?: never;
@@ -323,17 +330,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/clock": {
+    "/systems/{system_id}/bodies": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Clock State */
-        get: operations["get_clock_state_clock_get"];
-        /** Update Clock */
-        put: operations["update_clock_clock_put"];
+        /** Planets and moons, positioned */
+        get: operations["list_bodies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/systems/{system_id}/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stations and other places, positioned */
+        get: operations["list_places"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/wormholes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every wormhole link */
+        get: operations["list_wormholes"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -345,649 +385,809 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** AbortOut */
         AbortOut: {
-            /** Transponder */
-            transponder: string;
-            /**
-             * Status
-             * @constant
-             */
+            /** @enum {string} */
             status: "aborted";
+            transponder: string;
         };
-        /**
-         * AccelOut
-         * @description Current felt acceleration (real). Null at rest / while coasting.
-         */
         AccelOut: {
-            /** M S2 */
-            m_s2: number;
-            /** Km S2 */
-            km_s2: number;
-            /** G */
+            /** Format: double */
             g: number;
+            /** Format: double */
+            km_s2: number;
+            /** Format: double */
+            m_s2: number;
         };
-        /**
-         * BandOut
-         * @description The active hyperspace band (set only during a hyper_cruise leg).
-         */
         BandOut: {
-            /** Order */
-            order: number;
-            /** Name */
             name: string | null;
-            /** Velocity Multiplier */
+            /** Format: int64 */
+            order: number;
+            /** Format: double */
             velocity_multiplier: number;
         };
-        /**
-         * BinaryOut
-         * @description A binary system's orbit (the artifact's ``binaries`` row).
-         */
         BinaryOut: {
-            /** System Id */
-            system_id: string;
-            /** Eccentricity */
-            eccentricity: number | null;
-            /** Barycenter A Lmin */
+            /** Format: double */
             barycenter_a_lmin: number | null;
-            /** Barycenter B Lmin */
+            /** Format: double */
             barycenter_b_lmin: number | null;
-            /** Separation Periastron Lmin */
-            separation_periastron_lmin: number | null;
-            /** Separation Apastron Lmin */
-            separation_apastron_lmin: number | null;
-            /** Orbital Period Days */
-            orbital_period_days: number | null;
-            /** Canon */
+            /** Format: int64 */
             canon: number;
+            /** Format: double */
+            eccentricity: number | null;
+            /** Format: double */
+            orbital_period_days: number | null;
+            /** Format: double */
+            separation_apastron_lmin: number | null;
+            /** Format: double */
+            separation_periastron_lmin: number | null;
+            system_id: string;
         };
-        /**
-         * BodyOut
-         * @description A placeable body's position in its system at a time.
-         */
         BodyOut: {
-            /** Id */
             id: string;
-            /** Name */
             name: string;
-            /** Type */
-            type: string | null;
-            /** Parent Star Id */
             parent_star_id: string | null;
             position: components["schemas"]["PositionOut"];
+            type: string | null;
         };
-        /** ClockOut */
         ClockOut: {
-            /**
-             * Now
-             * Format: date-time
-             */
-            now: string;
-            /** Rate */
-            rate: number;
-            /**
-             * Sim Epoch
-             * Format: date-time
-             */
-            sim_epoch: string;
-            /**
-             * Real Epoch
-             * Format: date-time
-             */
-            real_epoch: string;
-            /** Dev Controls Enabled */
             dev_controls_enabled: boolean;
+            now: string;
+            /** Format: double */
+            rate: number;
+            real_epoch: string;
+            sim_epoch: string;
         };
-        /** ClockUpdate */
         ClockUpdate: {
-            /** Rate */
-            rate?: number | null;
-            /** Jump To */
-            jump_to?: string | null;
-            /** Advance Seconds */
+            /** Format: double */
             advance_seconds?: number | null;
+            jump_to?: string | null;
+            /** Format: double */
+            rate?: number | null;
+        };
+        CycleRuleIn: {
+            /** Format: int64 */
+            every: number;
+            /** Format: double */
+            layover_s: number;
+            /** Format: int64 */
+            stop: number;
+        };
+        DistanceOut: {
+            /** Format: double */
+            distance_ly: number | null;
+            from: string;
+            /** @enum {string} */
+            method: "wormhole-canon" | "frame" | "unknown";
+            to: string;
+        };
+        /** @description `{"detail": "..."}`: every error the service returns. */
+        ErrorOut: {
+            detail: string;
         };
         /**
-         * CycleRuleIn
-         * @description Override a stop's layover on every N-th cycle ("every 5th trip, 12 h").
+         * @description Every message type on the feed, by its SSE `event:` name: the `FeedMessage`
+         *     schema of `contracts/engine-openapi.json`, under `GET /feed`.
          */
-        CycleRuleIn: {
-            /** Every */
-            every: number;
-            /** Stop */
-            stop: number;
-            /** Layover S */
-            layover_s: number;
+        FeedMessage: {
+            data: components["schemas"]["FeedSnapshot"];
+            /** @constant */
+            event: "snapshot";
+        } | {
+            data: components["schemas"]["WireClock"];
+            /** @constant */
+            event: "clock";
+        } | {
+            data: components["schemas"]["WireRoute"];
+            /** @constant */
+            event: "route_changed";
+        } | {
+            data: components["schemas"]["QueueJoined"];
+            /** @constant */
+            event: "queue_joined";
+        } | {
+            data: components["schemas"]["QueueChanged"];
+            /** @constant */
+            event: "queue_changed";
+        } | {
+            data: components["schemas"]["JunctionStateMsg"];
+            /** @constant */
+            event: "junction_state";
+        } | {
+            data: components["schemas"]["PhantomScaleMsg"];
+            /** @constant */
+            event: "phantom_scale";
         };
-        /** DistanceOut */
-        DistanceOut: {
-            /** From */
-            from: string;
-            /** To */
-            to: string;
-            /** Distance Ly */
-            distance_ly: number | null;
+        /** @description `event: snapshot` — the whole world, once on connect (§10.2). */
+        FeedSnapshot: {
+            clock: components["schemas"]["WireClock"];
+            junctions: components["schemas"]["WireJunction"][];
             /**
-             * Method
-             * @enum {string}
+             * Format: uint64
+             * @description The last applied event; every later message has a greater id.
              */
-            method: "wormhole-canon" | "frame" | "unknown";
+            log_seq: number;
+            /** Format: double */
+            phantom_scale: number;
+            /** @description Every ship that has ever had a route. */
+            ships: components["schemas"]["WireRoute"][];
+            universe_version: string;
         };
-        /** FiledLegIn */
         FiledLegIn: {
             /**
-             * Mode
-             * @enum {string}
-             */
-            mode: "nspace" | "hyper" | "wormhole";
-            /** To System */
-            to_system: string;
-            /** To Body */
-            to_body?: string | null;
-            /**
-             * Layover S
+             * Format: double
              * @default 0
              */
-            layover_s: number;
-        };
-        /** FiledLegOut */
-        FiledLegOut: {
-            /**
-             * Mode
-             * @enum {string}
-             */
+            layover_s?: number;
+            /** @enum {string} */
             mode: "nspace" | "hyper" | "wormhole";
-            /** To System */
+            /** @default null */
+            to_body?: string | null;
             to_system: string;
-            /** To Body */
-            to_body: string | null;
-            /** Layover S */
+        };
+        /** @description One leg of a [`FiledRouteOut`]. */
+        FiledLegOut: {
+            /** Format: double */
             layover_s: number;
+            /** @enum {string} */
+            mode: "nspace" | "hyper" | "wormhole";
+            to_body: string | null;
+            to_system: string;
         };
-        /** FiledOriginIn */
         FiledOriginIn: {
-            /** System */
-            system: string;
-            /** Body */
             body: string;
+            system: string;
         };
-        /**
-         * FiledRouteIn
-         * @description A planner-produced filed route (the nav-planner JSON body). Ship by transponder.
-         *
-         *     With ``repeat`` set, the legs describe **one cycle** of a repeating itinerary
-         *     rather than a one-shot trip, and the route is filed as a repeating route.
-         */
         FiledRouteIn: {
-            /** Ship */
-            ship: string;
-            origin: components["schemas"]["FiledOriginIn"];
-            /** Legs */
-            legs: components["schemas"]["FiledLegIn"][];
-            /** Depart At */
+            /** @default null */
             depart_at?: string | null;
+            legs: components["schemas"]["FiledLegIn"][];
+            origin: components["schemas"]["FiledOriginIn"];
             repeat?: components["schemas"]["RepeatIn"] | null;
+            ship: string;
         };
         /**
-         * FiledRouteOut
-         * @description The ``hvsim.filed-route/v1`` document (``hvsim.route.to_filed``), verbatim.
-         *
-         *     ``depart_at`` stays the ISO string the document carries rather than a datetime,
-         *     so the preview echoes exactly the bytes that will be stored when it is filed.
+         * @description The `hvsim.filed-route/v1` document `POST /plan` returns, verbatim (schema
+         *     only: the engine passes hv-sim's document through untouched). `depart_at`
+         *     stays the ISO string the document carries, so the preview echoes the bytes
+         *     that will be stored when it is filed.
          */
         FiledRouteOut: {
-            /** Schema */
-            schema: string;
-            /** Ship */
-            ship: string;
-            origin: components["schemas"]["FiledOriginIn"];
-            /** Depart At */
             depart_at: string;
-            /** Legs */
             legs: components["schemas"]["FiledLegOut"][];
-        };
-        /** FleetEntry */
-        FleetEntry: {
-            /** Transponder */
-            transponder: string;
-            /** Ship */
+            origin: components["schemas"]["FiledOriginIn"];
+            schema: string;
             ship: string;
-            /**
-             * Phase
-             * @enum {string}
-             */
-            phase: "predeparture" | "transit" | "layover" | "hyper_cruise" | "queued" | "wormhole_transit" | "arrived";
-            /** System */
-            system: string | null;
-            /** Eta */
-            eta: string | null;
-            /** Percent Complete */
-            percent_complete: number | null;
-            /** Queue Position */
-            queue_position: number | null;
-            /** Filed At */
-            filed_at: string | null;
-            /** Cycle */
+        };
+        FleetEntry: {
+            /** Format: uint64 */
             cycle: number | null;
-            /** Cycles */
+            /** Format: uint64 */
             cycles: number | null;
+            eta: string | null;
+            /** @description When `eta` is a forecast, the instant it was computed (§10.4). */
+            eta_as_of: string | null;
+            filed_at: string | null;
+            /** Format: double */
+            percent_complete: number | null;
+            phase: components["schemas"]["Phase"];
+            /** Format: uint */
+            queue_position: number | null;
+            ship: string;
+            system: string | null;
+            transponder: string;
         };
-        /** FleetOut */
         FleetOut: {
-            /**
-             * When
-             * Format: date-time
-             */
-            when: string;
-            /** Ships */
             ships: components["schemas"]["FleetEntry"][];
+            when: string;
         };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
-        };
-        /** HealthOut */
+        /**
+         * @description The frame a position is reported in (the API contract's `Frame` enum). The
+         *     type-level frames of [`crate::vec`] are markers; this is their wire name.
+         */
+        Frame: "heliocentric" | "galactic";
         HealthOut: {
             /**
-             * Status
-             * @constant
+             * Format: uint
+             * @description Rust-only: events due and not yet applied.
              */
+            backlog: number;
+            /** @description Rust-only (spec §9.3): the drain is working through a backlog. */
+            catching_up: boolean;
+            /**
+             * @description Rust-only: a label naming this deployment (`HVSIM_INSTANCE`, e.g. `shadow`),
+             *     shown by the UI so two instances can be told apart; `null` when unset.
+             */
+            instance: string | null;
+            /** @enum {string} */
             status: "ok";
         };
-        /**
-         * JunctionOut
-         * @description One wormhole junction (the artifact's ``wormhole_junctions`` row + its nexus).
-         */
         JunctionOut: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Host System Id */
-            host_system_id: string | null;
-            /** Traffic Intensity */
-            traffic_intensity: number | null;
-            /** Nexus Dist Lmin */
-            nexus_dist_lmin: number | null;
-            /** Nexus Bearing Deg */
-            nexus_bearing_deg: number | null;
-            /** Canon */
+            /** Format: int64 */
             canon: number;
-            nexus_position: components["schemas"]["PositionOut"] | null;
-        };
-        /** JunctionQueue */
-        JunctionQueue: {
-            /** Junction Id */
-            junction_id: string;
-            /**
-             * When
-             * Format: date-time
-             */
-            when: string;
-            /** Traffic Intensity */
-            traffic_intensity: number | null;
-            /** Entries */
-            entries: components["schemas"]["JunctionQueueEntry"][];
-        };
-        /** JunctionQueueEntry */
-        JunctionQueueEntry: {
-            /** Transponder */
-            transponder: string | null;
-            /** Position */
-            position: number;
-            /** Mass Tons */
-            mass_tons: number;
-            /**
-             * Transit Eta
-             * Format: date-time
-             */
-            transit_eta: string;
-        };
-        /**
-         * LayoverRangeIn
-         * @description One stop's layover range on a repeating route (equal bounds == fixed).
-         */
-        LayoverRangeIn: {
-            /** Min S */
-            min_s: number;
-            /** Max S */
-            max_s: number;
-        };
-        /** NationOut */
-        NationOut: {
-            /** Id */
+            host_system_id: string | null;
             id: string;
-            /** Code */
-            code: number;
-            /** Name */
             name: string;
-            /** Short Name */
-            short_name: string;
-            /** Color */
-            color: string | null;
+            /** Format: double */
+            nexus_bearing_deg: number | null;
+            /** Format: double */
+            nexus_dist_lmin: number | null;
+            nexus_position: components["schemas"]["PositionOut"] | null;
+            /** Format: double */
+            traffic_intensity: number | null;
         };
-        /** PlaceOut */
-        PlaceOut: {
-            /** Id */
+        JunctionQueue: {
+            /** @description The instant every entry's `transit_eta` forecast was computed (§10.4). */
+            as_of: string;
+            entries: components["schemas"]["JunctionQueueEntry"][];
+            junction_id: string;
+            /** Format: double */
+            traffic_intensity: number | null;
+            when: string;
+        };
+        JunctionQueueEntry: {
+            /** Format: double */
+            mass_tons: number;
+            /** Format: uint */
+            position: number;
+            /** @description A forecast (spec §10.4): the transit instant if nothing changes ahead. */
+            transit_eta: string;
+            transponder: string | null;
+        };
+        /** @description `event: junction_state` (`junction_free`). */
+        JunctionStateMsg: {
+            /** Format: int64 */
+            busy_until_us: number | null;
+            junction: string;
+            paused: boolean;
+        };
+        LayoverRangeIn: {
+            /** Format: double */
+            max_s: number;
+            /** Format: double */
+            min_s: number;
+        };
+        /** @description How the generated routes split between shapes (weights, normalised). */
+        Mix: {
+            /**
+             * Format: double
+             * @description To a body in another system (hyper, and wormholes where faster).
+             * @default 0.7
+             */
+            interstellar?: number;
+            /**
+             * Format: double
+             * @description Between two bodies of one system (n-space only).
+             * @default 0.3
+             */
+            local?: number;
+            /**
+             * Format: double
+             * @description An interstellar destination is drawn among systems within this range.
+             * @default 60
+             */
+            max_ly?: number;
+        };
+        NationOut: {
+            /** Format: int64 */
+            code: number;
+            color: string | null;
             id: string;
-            /** Name */
-            name: string | null;
-            /** Type */
-            type: string | null;
-            /** Rides On Body Id */
-            rides_on_body_id: string | null;
-            position: components["schemas"]["PositionOut"] | null;
+            name: string;
+            short_name: string;
+        };
+        /** @description `event: phantom_scale` (`phantom_scale_set`, a dev knob). */
+        PhantomScaleMsg: {
+            /** Format: double */
+            factor: number;
+        };
+        /** @description `POST /dev/phantom-scale`. */
+        PhantomScaleOut: {
+            /** Format: double */
+            phantom_scale: number;
+        };
+        /** @description `POST /dev/phantom-scale` body. */
+        PhantomScaleRequest: {
+            /**
+             * Format: double
+             * @description Multiplies every junction's `traffic_intensity`; 0 stops phantoms.
+             */
+            factor: number;
         };
         /**
-         * PlanOut
-         * @description A planned (not filed) route: the filed-route doc to POST + a compiled preview.
+         * @description What a ship is doing at an instant (the API contract's `Phase` enum): one per
+         *     segment kind, plus the two states outside any segment.
+         * @enum {string}
          */
+        Phase: "predeparture" | "transit" | "layover" | "hyper_cruise" | "queued" | "wormhole_transit" | "arrived";
+        PlaceOut: {
+            id: string;
+            name: string | null;
+            position: components["schemas"]["PositionOut"] | null;
+            rides_on_body_id: string | null;
+            type: string | null;
+        };
         PlanOut: {
+            /** @description The `hvsim.filed-route/v1` document, verbatim: POST it to `/fleet/routes`. */
             filed: components["schemas"]["FiledRouteOut"];
             route: components["schemas"]["RouteOut"];
         };
-        /**
-         * PlanRequest
-         * @description Plan a multi-destination route to preview (not file). Ship by transponder.
-         */
         PlanRequest: {
-            /** Ship */
-            ship: string;
-            origin: components["schemas"]["FiledOriginIn"];
-            /** Waypoints */
-            waypoints: components["schemas"]["PlanWaypoint"][];
-            /** Depart At */
+            /** @default null */
             depart_at?: string | null;
+            origin: components["schemas"]["FiledOriginIn"];
+            ship: string;
+            waypoints: components["schemas"]["PlanWaypoint"][];
         };
-        /** PlanWaypoint */
         PlanWaypoint: {
-            /** System */
-            system: string;
-            /** Body */
             body: string;
             /**
-             * Layover S
+             * Format: double
              * @default 0
              */
-            layover_s: number;
+            layover_s?: number;
+            system: string;
         };
-        /** PositionOut */
         PositionOut: {
-            km: components["schemas"]["Vector3"];
             au: components["schemas"]["Vector3"];
-            /** Distance From Sun Km */
-            distance_from_sun_km: number;
-            /** Distance From Sun Au */
+            /** Format: double */
             distance_from_sun_au: number;
+            /** Format: double */
+            distance_from_sun_km: number;
+            km: components["schemas"]["Vector3"];
         };
-        /**
-         * RepeatIn
-         * @description Turn a filed route into a loop the ship lives on (Sprint 039, #59).
-         *
-         *     ``layovers`` is index-aligned with the legs and supersedes their ``layover_s``;
-         *     ``cycles`` is null for forever. The last leg must return to the origin.
-         */
+        /** @description `event: queue_changed` (`transit_start`): the whole queue, it is short. */
+        QueueChanged: {
+            /** Format: int64 */
+            busy_until_us: number | null;
+            junction: string;
+            queue: components["schemas"]["WireQueueEntry"][];
+        };
+        /** @description `event: queue_joined` (`comm_arrival`, `phantom_arrival`). */
+        QueueJoined: {
+            entrant: string;
+            /** Format: int64 */
+            forecast_transit_us: number | null;
+            junction: string;
+            /** Format: uint */
+            position: number;
+        };
         RepeatIn: {
-            /** Layovers */
-            layovers?: components["schemas"]["LayoverRangeIn"][];
-            /** Cycles */
-            cycles?: number | null;
             /**
-             * Seed
+             * Format: int64
+             * @default null
+             */
+            cycles?: number | null;
+            layovers?: components["schemas"]["LayoverRangeIn"][];
+            rules?: components["schemas"]["CycleRuleIn"][];
+            /**
+             * Format: int64
              * @default 0
              */
-            seed: number;
-            /** Rules */
-            rules?: components["schemas"]["CycleRuleIn"][];
+            seed?: number;
         };
-        /** RouteOut */
         RouteOut: {
-            /** Transponder */
-            transponder: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "active" | "superseded" | "aborted" | "planned";
-            origin: components["schemas"]["FiledOriginIn"];
-            /**
-             * Depart At
-             * Format: date-time
-             */
-            depart_at: string;
-            /**
-             * Arrival
-             * Format: date-time
-             */
             arrival: string;
-            /** Total Duration Seconds */
-            total_duration_seconds: number;
-            /** Total Duration Human */
-            total_duration_human: string;
-            /** Segments */
-            segments: components["schemas"]["SegmentOut"][];
-            /** Cycle */
+            /** @description When `arrival` is a forecast, the instant it was computed (§10.4). */
+            arrival_as_of: string | null;
+            /** Format: uint64 */
             cycle: number | null;
-            /** Cycles */
+            /** Format: uint64 */
             cycles: number | null;
-            /**
-             * Warnings
-             * @default []
-             */
+            depart_at: string;
+            origin: components["schemas"]["FiledOriginIn"];
+            segments: components["schemas"]["SegmentOut"][];
+            /** @enum {string} */
+            status: "active" | "superseded" | "aborted" | "planned";
+            total_duration_human: string;
+            /** Format: double */
+            total_duration_seconds: number;
+            transponder: string;
             warnings: string[];
         };
-        /** SegmentOut */
-        SegmentOut: {
-            /** Seq */
-            seq: number;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "transit" | "layover" | "hyper_cruise" | "wormhole_queue" | "wormhole_transit";
-            /**
-             * T Start
-             * Format: date-time
-             */
-            t_start: string;
-            /**
-             * T End
-             * Format: date-time
-             */
-            t_end: string;
-            /** Duration Seconds */
-            duration_seconds: number;
-            /** Duration Human */
-            duration_human: string;
-            /** Body */
-            body?: string | null;
-        };
-        /** ShipCatalogEntry */
-        ShipCatalogEntry: {
-            /** Transponder */
-            transponder: string;
-            /** Name */
-            name: string;
-            /** Nation Code */
-            nation_code: string;
-            /** Ship Class */
-            ship_class: string | null;
-            /** Military */
-            military: boolean;
-            /** Under Way */
-            under_way: boolean;
-            /** Location System */
-            location_system: string | null;
-            /** Location Body */
-            location_body: string | null;
-        };
-        /** StarOut */
-        StarOut: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string | null;
-            /** Role */
-            role: string | null;
-            /** Spectral Type */
-            spectral_type: string | null;
-            /** Mass Solar */
-            mass_solar: number | null;
-            /** Hyper Limit Lmin */
-            hyper_limit_lmin: number | null;
-            position: components["schemas"]["PositionOut"] | null;
-        };
-        /** StateOut */
-        StateOut: {
-            /**
-             * When
-             * Format: date-time
-             */
-            when: string;
-            /**
-             * Phase
-             * @enum {string}
-             */
-            phase: "predeparture" | "transit" | "layover" | "hyper_cruise" | "queued" | "wormhole_transit" | "arrived";
-            /** Segment Seq */
-            segment_seq: number | null;
-            position: components["schemas"]["PositionOut"];
-            velocity: components["schemas"]["VelocityOut"];
-            /** Eta */
-            eta: string | null;
-            /** Percent Complete */
-            percent_complete: number | null;
-            /** Destination */
-            destination: string | null;
-            /** Distance To Destination Km */
-            distance_to_destination_km: number | null;
-            /** Distance From Origin Km */
-            distance_from_origin_km: number | null;
-            acceleration: components["schemas"]["AccelOut"] | null;
-            /** Subjective Time Delta S */
-            subjective_time_delta_s: number | null;
-            /** System */
-            system: string | null;
-            /**
-             * Frame
-             * @default heliocentric
-             * @enum {string}
-             */
-            frame: "heliocentric" | "galactic";
-            /** Transponder */
-            transponder: string | null;
-            /** Queue Position */
-            queue_position: number | null;
-            /** Cycle */
-            cycle: number | null;
-            /** Cycles */
-            cycles: number | null;
-            band: components["schemas"]["BandOut"] | null;
-        };
         /**
-         * SystemCoords
-         * @description A placed system's galactic-frame coordinates (light-years, Sol origin).
+         * @description The closed set of segment kinds (the API contract's `SegmentKind` enum).
+         * @enum {string}
          */
+        SegmentKind: "transit" | "layover" | "hyper_cruise" | "wormhole_queue" | "wormhole_transit";
+        SegmentOut: {
+            body: string | null;
+            duration_human: string;
+            /** Format: double */
+            duration_seconds: number;
+            kind: components["schemas"]["SegmentKind"];
+            /** Format: uint32 */
+            seq: number;
+            t_end: string;
+            t_start: string;
+        };
+        /** @description Whether a segment is fact, a queue being waited in, or an estimate (§10.1). */
+        SegmentStatus: ("committed" | "forecast") | "open";
+        ShipCatalogEntry: {
+            location_body: string | null;
+            location_system: string | null;
+            military: boolean;
+            name: string;
+            nation_code: string;
+            ship_class: string | null;
+            transponder: string;
+            under_way: boolean;
+        };
+        StarOut: {
+            /** Format: double */
+            hyper_limit_lmin: number | null;
+            id: string;
+            /** Format: double */
+            mass_solar: number | null;
+            name: string | null;
+            position: components["schemas"]["PositionOut"] | null;
+            role: string | null;
+            spectral_type: string | null;
+        };
+        StateOut: {
+            acceleration: components["schemas"]["AccelOut"] | null;
+            band: components["schemas"]["BandOut"] | null;
+            /** Format: uint64 */
+            cycle: number | null;
+            /** Format: uint64 */
+            cycles: number | null;
+            destination: string | null;
+            /** Format: double */
+            distance_from_origin_km: number | null;
+            /** Format: double */
+            distance_to_destination_km: number | null;
+            eta: string | null;
+            /**
+             * @description When `eta` is a forecast (the route waits on an uncleared junction), the
+             *     instant it was computed (spec §10.4); null when it is committed.
+             */
+            eta_as_of: string | null;
+            frame: components["schemas"]["Frame"];
+            /** Format: double */
+            percent_complete: number | null;
+            phase: components["schemas"]["Phase"];
+            position: components["schemas"]["PositionOut"];
+            /** Format: uint */
+            queue_position: number | null;
+            /** Format: uint32 */
+            segment_seq: number | null;
+            /** Format: double */
+            subjective_time_delta_s: number | null;
+            system: string | null;
+            transponder: string | null;
+            velocity: components["schemas"]["VelocityOut"];
+            when: string;
+        };
+        /** @description `POST /dev/synthetic` answer. */
+        SyntheticOut: {
+            at: string;
+            /** Format: uint */
+            filed: number;
+            /** Format: uint */
+            rejected: number;
+            transponders: string[];
+        };
+        /** @description `DELETE /dev/synthetic`. */
+        SyntheticRemovedOut: {
+            /** Format: uint64 */
+            aborted: number;
+        };
+        /** @description `POST /dev/synthetic` body. */
+        SyntheticRequest: {
+            /**
+             * Format: uint32
+             * @description Ships to add (at most 20 000 per request).
+             */
+            count: number;
+            /**
+             * Format: double
+             * @default 43200
+             */
+            layover_max_s?: number;
+            /**
+             * Format: double
+             * @description Layover range at each end, seconds (default 2–12 h).
+             * @default 7200
+             */
+            layover_min_s?: number;
+            /**
+             * @default {
+             *       "interstellar": 0.7,
+             *       "local": 0.3,
+             *       "max_ly": 60
+             *     }
+             */
+            mix?: components["schemas"]["Mix"];
+            /**
+             * Format: uint64
+             * @description The `synthetic:<seed>` stream the choices are drawn from.
+             * @default 0
+             */
+            seed?: number;
+        };
         SystemCoords: {
-            /** X Ly */
+            /** Format: double */
             x_ly: number;
-            /** Y Ly */
+            /** Format: double */
             y_ly: number;
-            /** Z Ly */
+            /** Format: double */
             z_ly: number;
         };
-        /** SystemDetail */
         SystemDetail: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Star Nation Id */
-            star_nation_id: string | null;
-            /** Is Binary */
-            is_binary: boolean;
-            /** Distance Ly */
-            distance_ly: number | null;
-            coordinates: components["schemas"]["SystemCoords"] | null;
-            /** Primary Hyper Limit Lmin */
-            primary_hyper_limit_lmin: number | null;
-            /** Primary Hyper Limit Au */
-            primary_hyper_limit_au: number | null;
-            /** Stars */
-            stars: components["schemas"]["StarOut"][];
             binary: components["schemas"]["BinaryOut"] | null;
+            coordinates: components["schemas"]["SystemCoords"] | null;
+            /** Format: double */
+            distance_ly: number | null;
+            id: string;
+            is_binary: boolean;
+            name: string;
+            /** Format: double */
+            primary_hyper_limit_au: number | null;
+            /** Format: double */
+            primary_hyper_limit_lmin: number | null;
+            star_nation_id: string | null;
+            stars: components["schemas"]["StarOut"][];
+        };
+        SystemOut: {
+            coordinates: components["schemas"]["SystemCoords"] | null;
+            /** Format: double */
+            distance_ly: number | null;
+            id: string;
+            is_binary: boolean;
+            name: string;
+            star_nation_id: string | null;
         };
         /**
-         * SystemOut
-         * @description One row of ``GET /systems``.
+         * @description `POST /dev/ui-metrics` body: what one browser measured since its last post.
+         *     Accepted without dev mode — it commands nothing — so the deployed service can
+         *     see the wall a real viewer hits.
          */
-        SystemOut: {
-            /** Id */
-            id: string;
-            /** Name */
-            name: string;
-            /** Star Nation Id */
-            star_nation_id: string | null;
-            /** Is Binary */
-            is_binary: boolean;
-            /** Distance Ly */
-            distance_ly: number | null;
-            coordinates: components["schemas"]["SystemCoords"] | null;
+        UiMetricsIn: {
+            /**
+             * @description Per-frame ship-evaluation time (the wasm calls), seconds.
+             * @default []
+             */
+            eval_s?: number[];
+            /**
+             * Format: uint64
+             * @description Feed bytes received since the last post.
+             * @default 0
+             */
+            feed_bytes?: number;
+            /**
+             * Format: uint64
+             * @description Feed messages received since the last post.
+             * @default 0
+             */
+            feed_messages?: number;
+            /**
+             * @description Frame times since the last post, seconds (the first 4 000 are kept).
+             * @default []
+             */
+            frame_s?: number[];
+            /**
+             * Format: uint64
+             * @description Ships drawn in the last frame.
+             * @default 0
+             */
+            ships_drawn?: number;
+            /**
+             * Format: uint64
+             * @description Ships the client holds routes for.
+             * @default 0
+             */
+            ships_known?: number;
         };
-        /** ValidationError */
-        ValidationError: {
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
+        /** @description `POST /dev/ui-metrics`. */
+        UiMetricsOut: {
+            /**
+             * Format: uint64
+             * @description Posts received since the service started, all browsers.
+             */
+            posts: number;
         };
-        /** Vector3 */
         Vector3: {
-            /** X */
+            /** Format: double */
             x: number;
-            /** Y */
+            /** Format: double */
             y: number;
-            /** Z */
+            /** Format: double */
             z: number;
         };
-        /** VelocityOut */
         VelocityOut: {
-            km_s: components["schemas"]["Vector3"];
-            /** Speed Km S */
-            speed_km_s: number;
-            /** Fraction C */
+            /** Format: double */
             fraction_c: number;
+            km_s: components["schemas"]["Vector3"];
+            /** Format: double */
+            speed_km_s: number;
+        };
+        /** @description The clock (§10.2): sim time is `epoch_sim + (wall - epoch_wall) * rate`. */
+        WireClock: {
+            epoch_sim: string;
+            /** Format: int64 */
+            epoch_sim_us: number;
+            epoch_wall: string;
+            /** Format: int64 */
+            epoch_wall_us: number;
+            /** Format: double */
+            rate: number;
+        };
+        /** @description What a forecast segment assumed (§10.1). */
+        WireForecast: {
+            as_of: string;
+            /** Format: int64 */
+            as_of_us: number;
+            /** Format: double */
+            assumed_wait_s: number;
+            /** @description The first uncleared junction, whose assumed wait shifted this segment. */
+            basis_junction: string;
+        };
+        /** @description A junction's live state. */
+        WireJunction: {
+            /** Format: int64 */
+            busy_until_us: number | null;
+            id: string;
+            paused: boolean;
+            queue: components["schemas"]["WireQueueEntry"][];
+        };
+        /** @description One place in a junction's queue. */
+        WireQueueEntry: {
+            /** Format: int64 */
+            arrived_us: number;
+            /** @description A transponder, or `phantom:<n>` for background traffic. */
+            entrant: string;
+            /**
+             * Format: int64
+             * @description Forecast transit instant if nothing changes ahead (§5.3).
+             */
+            forecast_transit_us: number;
+            /** Format: double */
+            mass_t: number;
+            /**
+             * Format: uint
+             * @description 1 == next to transit.
+             */
+            position: number;
+            /**
+             * Format: int64
+             * @description When it can transit (a real ship at the end of its run-out).
+             */
+            ready_us: number;
         };
         /**
-         * WormholeLinkOut
-         * @description One route-graph edge (the artifact's ``wormhole_links`` row).
+         * @description A route payload (§10.1): `{transponder, route_gen, segments}`, plus the
+         *     ship's state and the repeating-route cycle, and the route-level facts a board
+         *     shows (name, ends, departure and arrival) so a client derives none of them.
          */
+        WireRoute: {
+            /**
+             * Format: int64
+             * @description The last segment's end: a forecast when the route has an open queue.
+             */
+            arrival_us: number;
+            /**
+             * Format: uint64
+             * @description 1-based cycle of a repeating route, out of `cycles` (null = forever).
+             */
+            cycle: number | null;
+            /** Format: uint64 */
+            cycles: number | null;
+            /** Format: int64 */
+            depart_us: number;
+            /**
+             * Format: int64
+             * @description When the route was filed (the board's `filed_at`), µs.
+             */
+            filed_us: number | null;
+            final_body: string | null;
+            /**
+             * @description Where it ends. `final_body` is null for a route that ends at a hyper limit
+             *     or a terminus; the ship then holds where its last segment leaves it.
+             */
+            final_system: string;
+            /**
+             * Format: int64
+             * @description When the route was cut by an abort, µs; the ship holds after it.
+             */
+            held_us: number | null;
+            /** @description The ship's name (a synthetic hull's template name). */
+            name: string;
+            origin_body: string;
+            /** @description Where the route starts: the ship sits at this body before departure. */
+            origin_system: string;
+            /** Format: uint64 */
+            route_gen: number;
+            segments: components["schemas"]["WireSegment"][];
+            state: components["schemas"]["WireShipState"];
+            transponder: string;
+        };
+        /**
+         * @description One segment on the wire (§10.1). Times are ISO strings **and** `*_us`
+         *     integers; the integer is authoritative.
+         */
+        WireSegment: {
+            forecast: components["schemas"]["WireForecast"] | null;
+            /** @description `heliocentric` (in `system`'s frame) or `galactic`. */
+            frame: components["schemas"]["Frame"];
+            kind: components["schemas"]["SegmentKind"];
+            /**
+             * Motion
+             * @description The kind's closed-form parameters (spec §15.8): vectors are `[x, y, z]`
+             *     metres in the segment's frame (a hyper cruise's in apparent units), times
+             *     `i64` µs. A client evaluates these; it never invents them.
+             */
+            motion: {
+                system: string;
+                trajectory: {
+                    direction: number[];
+                    origin: number[];
+                    profile: {
+                        accel: number;
+                        distance: number;
+                        t_accel: number;
+                        t_coast: number;
+                        v_max: number;
+                        v_peak: number;
+                    };
+                };
+            } | {
+                body: string;
+                system: string;
+            } | {
+                band: {
+                    band_order: number;
+                    name: string;
+                    velocity_multiplier: number;
+                };
+                from_system: string;
+                to_system: string;
+                trajectory: {
+                    direction: number[];
+                    origin: number[];
+                    profile: {
+                        accel: number;
+                        distance: number;
+                        t_accel: number;
+                        t_coast: number;
+                        v_max: number;
+                        v_peak: number;
+                    };
+                };
+            } | {
+                from_system: string;
+                junction: string | null;
+                nexus: number[] | null;
+                queue_ahead: number[] | null;
+                to_system: string;
+            } | {
+                from_system: string;
+                to_system: string;
+            };
+            /** Format: uint32 */
+            seq: number;
+            status: components["schemas"]["SegmentStatus"];
+            system: string | null;
+            t_end: string | null;
+            /** Format: int64 */
+            t_end_us: number | null;
+            t_start: string;
+            /** Format: int64 */
+            t_start_us: number;
+        };
+        /** @description A ship's world state, as the feed names it. */
+        WireShipState: ("idle" | "underway" | "queued" | "engaged") | "held";
         WormholeLinkOut: {
-            /** Id */
-            id: string;
-            /** Junction Id */
-            junction_id: string | null;
-            /** From System Id */
-            from_system_id: string;
-            /** To System Id */
-            to_system_id: string | null;
-            /** To Terminus Name */
-            to_terminus_name: string | null;
-            /** Distance Ly */
-            distance_ly: number | null;
-            /** Transit */
-            transit: string | null;
-            /** Discovered Pd */
-            discovered_pd: number | null;
-            /** Canon */
+            /** Format: int64 */
             canon: number;
+            /** Format: int64 */
+            discovered_pd: number | null;
+            /** Format: double */
+            distance_ly: number | null;
+            from_system_id: string;
+            id: string;
+            junction_id: string | null;
+            to_system_id: string | null;
+            to_terminus_name: string | null;
+            transit: string | null;
         };
     };
     responses: never;
@@ -998,7 +1198,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_get: {
+    get_clock: {
         parameters: {
             query?: never;
             header?: never;
@@ -1007,485 +1207,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthOut"];
-                };
-            };
-        };
-    };
-    list_systems_systems_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SystemOut"][];
-                };
-            };
-        };
-    };
-    list_junctions_junctions_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JunctionOut"][];
-                };
-            };
-        };
-    };
-    get_junction_queue_junctions__junction_id__queue_get: {
-        parameters: {
-            query?: {
-                at?: string | null;
-            };
-            header?: never;
-            path: {
-                junction_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JunctionQueue"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_nations_nations_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NationOut"][];
-                };
-            };
-        };
-    };
-    list_wormholes_wormholes_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WormholeLinkOut"][];
-                };
-            };
-        };
-    };
-    system_distance_systems__a__distance__b__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                a: string;
-                b: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DistanceOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    system_detail_systems__system_id__get: {
-        parameters: {
-            query?: {
-                at?: string | null;
-            };
-            header?: never;
-            path: {
-                system_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SystemDetail"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    system_places_systems__system_id__places_get: {
-        parameters: {
-            query?: {
-                at?: string | null;
-            };
-            header?: never;
-            path: {
-                system_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaceOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    system_bodies_systems__system_id__bodies_get: {
-        parameters: {
-            query?: {
-                at?: string | null;
-            };
-            header?: never;
-            path: {
-                system_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BodyOut"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    plan_plan_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PlanRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlanOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    file_route_fleet_routes_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FiledRouteIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RouteOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_route_state_fleet__transponder__state_get: {
-        parameters: {
-            query?: {
-                at?: string | null;
-            };
-            header?: never;
-            path: {
-                transponder: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StateOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_fleet_route_fleet__transponder__route_get: {
-        parameters: {
-            query?: {
-                at?: string | null;
-            };
-            header?: never;
-            path: {
-                transponder: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RouteOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    abort_route_fleet__transponder__route_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                transponder: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AbortOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    fleet_ships_fleet_ships_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ShipCatalogEntry"][];
-                };
-            };
-        };
-    };
-    get_fleet_fleet_get: {
-        parameters: {
-            query?: {
-                at?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FleetOut"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_clock_state_clock_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
+            /** @description OK */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1494,9 +1216,18 @@ export interface operations {
                     "application/json": components["schemas"]["ClockOut"];
                 };
             };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
         };
     };
-    update_clock_clock_put: {
+    set_clock: {
         parameters: {
             query?: never;
             header?: never;
@@ -1509,7 +1240,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Successful Response */
+            /** @description OK */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1518,13 +1249,735 @@ export interface operations {
                     "application/json": components["schemas"]["ClockOut"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    set_phantom_scale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhantomScaleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhantomScaleOut"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    add_synthetic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyntheticRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyntheticOut"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    remove_synthetic: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SyntheticRemovedOut"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    record_ui_metrics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UiMetricsIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UiMetricsOut"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    feed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["FeedMessage"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    fleet_board: {
+        parameters: {
+            query?: {
+                /** @description An instant (ISO-8601); default sim-now. */
+                at?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FleetOut"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    file_route: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FiledRouteIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteOut"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ship_catalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShipCatalogEntry"][];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ship_route: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transponder: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteOut"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    abort_route: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transponder: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AbortOut"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ship_state: {
+        parameters: {
+            query?: {
+                /** @description An instant (ISO-8601); default sim-now. */
+                at?: string;
+            };
+            header?: never;
+            path: {
+                transponder: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StateOut"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    health: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthOut"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_junctions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JunctionOut"][];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    junction_queue: {
+        parameters: {
+            query?: {
+                /** @description An instant (ISO-8601); default sim-now. */
+                at?: string;
+            };
+            header?: never;
+            path: {
+                junction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JunctionQueue"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    metrics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_nations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NationOut"][];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    plan_route: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_systems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemOut"][];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    system_distance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                a: string;
+                b: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DistanceOut"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_system: {
+        parameters: {
+            query?: {
+                /** @description An instant (ISO-8601); default sim-now. */
+                at?: string;
+            };
+            header?: never;
+            path: {
+                system_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemDetail"];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_bodies: {
+        parameters: {
+            query?: {
+                /** @description An instant (ISO-8601); default sim-now. */
+                at?: string;
+            };
+            header?: never;
+            path: {
+                system_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BodyOut"][];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_places: {
+        parameters: {
+            query?: {
+                /** @description An instant (ISO-8601); default sim-now. */
+                at?: string;
+            };
+            header?: never;
+            path: {
+                system_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceOut"][];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_wormholes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WormholeLinkOut"][];
+                };
+            };
+            /** @description An error: 403 dev-only, 404 unknown, 422 refused, 501 reserved */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
         };

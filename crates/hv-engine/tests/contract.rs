@@ -1,11 +1,13 @@
 //! The Rust service against the committed contract.
 //!
-//! `contracts/engine-openapi.json` is the API's single source (generated from
-//! the Python engine until cutover). Every response here is validated against
-//! the schema that contract declares for it, so a Rust shape that drifts from
-//! what the UI's generated types expect fails the gate. The Rust-only surface
-//! (`contracts/engine-feed.json`) is checked for drift, and the feed is checked
-//! end to end: a snapshot on connect, then the events a filing causes.
+//! `contracts/engine-openapi.json` is the API's single source, generated from
+//! this crate's types (`hv-engine contract`, slice 11). Every response here is
+//! validated against the schema that contract declares for it, so serde and the
+//! derived schemas cannot disagree (a field the schema says is required but the
+//! serialiser skips, an enum value it does not list). The committed file is
+//! checked for drift, and the feed is checked end to end, each message against
+//! the contract's `FeedMessage`: a snapshot on connect, then the events a filing
+//! causes.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -55,6 +57,23 @@ impl Contract {
         let mut schema = ok["content"]["application/json"]["schema"].clone();
         schema["components"] = self.0["components"].clone();
         schema
+    }
+
+    /// Validate one feed message (`event`, `data`) against `FeedMessage`.
+    fn check_feed(&self, event: &str, data: &Value) {
+        let mut schema = json!({"$ref": "#/components/schemas/FeedMessage"});
+        schema["components"] = self.0["components"].clone();
+        let v = jsonschema::draft202012::new(&schema).unwrap();
+        let msg = json!({"event": event, "data": data});
+        let errors: Vec<String> = v
+            .iter_errors(&msg)
+            .map(|e| format!("{} at {}", e, e.instance_path()))
+            .collect();
+        assert!(
+            errors.is_empty(),
+            "feed {event} does not match the contract:\n  {}",
+            errors.join("\n  ")
+        );
     }
 
     fn check(&self, method: &str, path: &str, body: &Value) {
@@ -383,6 +402,63 @@ async fn sse_events(body: Body, n: usize) -> Vec<(String, Option<String>, Value)
     out
 }
 
+/// A stopping engine ends every open feed stream, so a graceful shutdown is not
+/// held open by a connected browser (found in sprint 056: a SIGTERM'd shadow kept
+/// serving its subscribers and never reached its final snapshot).
+#[tokio::test(flavor = "multi_thread")]
+async fn closing_the_feed_ends_open_streams() {
+    use futures_util::StreamExt;
+    let e = engine(false);
+    let app = hv_engine::http::router(Arc::clone(&e), None);
+    let res = app
+        .oneshot(Request::get("/feed").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let mut body = res.into_body().into_data_stream();
+    // The snapshot arrives, then the stream idles (keep-alives only).
+    let first = tokio::time::timeout(std::time::Duration::from_secs(10), body.next())
+        .await
+        .expect("snapshot within 10 s");
+    assert!(first.is_some());
+    e.feed.close();
+    let end = tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        while body.next().await.is_some() {}
+    })
+    .await;
+    assert!(end.is_ok(), "the stream did not end after FeedHub::close");
+}
+
+/// A `Last-Event-ID` past the world's head comes from a different world (the
+/// database was reset under the client): it gets a snapshot, not an empty resume.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_resume_from_ahead_of_the_world_gets_a_snapshot() {
+    let e = engine(true);
+    let app = hv_engine::http::router(Arc::clone(&e), None);
+    // Something in the ring, so an empty-ring fallback is not what is tested.
+    let (s, _) = call(
+        &app,
+        "POST",
+        "/fleet/routes",
+        Some(json!({
+            "ship": "1.1.1", "origin": {"system": "sol", "body": "earth"},
+            "legs": [{"mode": "nspace", "to_system": "sol", "to_body": "mars"}],
+        })),
+    )
+    .await;
+    assert_eq!(s, StatusCode::CREATED);
+    let res = app
+        .oneshot(
+            Request::get("/feed")
+                .header("last-event-id", "999999")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let got = sse_events(res.into_body(), 1).await;
+    assert_eq!(got[0].0, "snapshot");
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn the_feed_snapshots_then_pushes_changes() {
     let e = engine(true);
@@ -431,6 +507,10 @@ async fn the_feed_snapshots_then_pushes_changes() {
     call(&app, "PUT", "/clock", Some(json!({"rate": 2.0}))).await;
 
     let events = reader.await.unwrap();
+    let c = Contract::load();
+    for (ev, _, data) in &events {
+        c.check_feed(ev, data);
+    }
     let (ev, id, snap) = &events[0];
     assert_eq!(ev, "snapshot");
     let snap_seq = snap["log_seq"].as_u64().unwrap();
@@ -481,16 +561,27 @@ fn the_validator_rejects_a_drifted_shape() {
     assert!(!v.is_valid(&json!({"when": "2026-12-01T00:00:00Z", "phase": "warp"})));
     let schema = c.schema("get", "/health");
     let v = jsonschema::draft202012::new(&schema).unwrap();
-    assert!(!v.is_valid(&json!({"status": "fine"})));
-    assert!(v.is_valid(&json!({"status": "ok"})));
+    assert!(!v.is_valid(
+        &json!({"status": "fine", "catching_up": false, "backlog": 0, "instance": null})
+    ));
+    assert!(
+        !v.is_valid(&json!({"status": "ok"})),
+        "catching_up, backlog and instance are required"
+    );
+    assert!(
+        v.is_valid(&json!({"status": "ok", "catching_up": false, "backlog": 0, "instance": null}))
+    );
+    assert!(v.is_valid(
+        &json!({"status": "ok", "catching_up": false, "backlog": 0, "instance": "shadow"})
+    ));
 }
 
 #[test]
-fn the_feed_contract_is_current() {
-    let path = root().join("contracts/engine-feed.json");
+fn the_contract_is_current() {
+    let path = root().join("contracts/engine-openapi.json");
     let committed = std::fs::read_to_string(&path).unwrap_or_default();
     assert!(
-        committed == hv_engine::contract::render(),
+        committed == hv_engine::openapi::render(),
         "{} is stale: run `just openapi` (or `cargo run -p hv-engine -- contract`) and commit it",
         path.display()
     );

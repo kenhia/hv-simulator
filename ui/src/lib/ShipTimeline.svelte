@@ -1,8 +1,15 @@
 <script lang="ts">
-  import type { RouteOut, RouteSegment, SegmentKind } from './api';
-  import { legDurationS, legLabel, legProgress, splitLegs } from './timeline';
+  import type { SegmentKind } from './api';
+  import {
+    legDurationS,
+    legLabel,
+    legProgress,
+    splitLegs,
+    type TimelineRoute,
+    type TimelineSegment
+  } from './timeline';
 
-  let { route, percent = null }: { route: RouteOut; percent?: number | null } = $props();
+  let { route, percent = null }: { route: TimelineRoute; percent?: number | null } = $props();
 
   // Short glyph + colour per segment kind (see docs/terminology + the ASCII legend).
   const STYLE: Record<SegmentKind, { glyph: string; color: string }> = {
@@ -17,12 +24,27 @@
   const prog = $derived(percent != null ? legProgress(legs, percent) : null);
   const clamp = (p: number) => Math.min(Math.max(p, 0), 1);
 
+  // Committed segments are solid; the open queue (waiting, no end yet) is striped;
+  // forecast segments (past an uncleared junction) are faded and hatched, so an
+  // estimate never reads as a fact.
+  const STATUS_NOTE = { committed: '', open: ' · waiting (open)', forecast: ' · forecast' };
+  function background(s: TimelineSegment): string {
+    const c = STYLE[s.kind].color;
+    if (s.status === 'open')
+      return `repeating-linear-gradient(135deg, ${c} 0 4px, #c9a14a 4px 6px)`;
+    if (s.status === 'forecast')
+      return `repeating-linear-gradient(135deg, ${c}66 0 3px, transparent 3px 6px)`;
+    return c;
+  }
+
   // Segment view models sized ∝ duration within a given total (floor so instants show).
-  function segViews(segments: RouteSegment[], total: number) {
+  function segViews(segments: TimelineSegment[], total: number) {
     return segments.map((s) => ({
       pct: Math.max(s.duration_seconds / (total || 1), 0.02),
       style: STYLE[s.kind],
-      title: `${s.kind} · ${s.duration_human}`
+      bg: background(s),
+      forecast: s.status === 'forecast',
+      title: `${s.kind} · ${s.duration_human}${STATUS_NOTE[s.status ?? 'committed']}`
     }));
   }
 </script>
@@ -30,7 +52,12 @@
 {#if legs.length <= 1}
   <div class="timeline" title={route.total_duration_human}>
     {#each segViews(route.segments, route.total_duration_seconds || 1) as s, i (i)}
-      <div class="seg" style="flex-grow:{s.pct}; background:{s.style.color}" title={s.title}>
+      <div
+        class="seg"
+        class:forecast={s.forecast}
+        style="flex-grow:{s.pct}; background:{s.bg}"
+        title={s.title}
+      >
         {s.style.glyph}
       </div>
     {/each}
@@ -45,7 +72,12 @@
       <div class="leg" style="margin-left:{i * 8}px">
         <div class="timeline" title={legLabel(leg)}>
           {#each segViews(leg, legDurationS(leg)) as s, j (j)}
-            <div class="seg" style="flex-grow:{s.pct}; background:{s.style.color}" title={s.title}>
+            <div
+              class="seg"
+              class:forecast={s.forecast}
+              style="flex-grow:{s.pct}; background:{s.bg}"
+              title={s.title}
+            >
               {s.style.glyph}
             </div>
           {/each}
@@ -77,6 +109,11 @@
     font-size: 9px;
     color: #cfd8e8;
     min-width: 6px;
+  }
+  .seg.forecast {
+    color: #8a97ad;
+    outline: 1px dashed #5a6b86;
+    outline-offset: -1px;
   }
   .marker {
     position: absolute;

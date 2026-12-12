@@ -10,10 +10,13 @@ rust-version.workspace = true
 [features]
 # Serialize the time, kinematics and segment types (hv-sim's log and snapshots).
 serde = ["dep:serde"]
+# JSON Schema for the wire enums (hv-engine generates the HTTP contract from them).
+schemars = ["serde", "dep:schemars"]
 
 [dependencies]
 sha2.workspace = true
 serde = { workspace = true, optional = true }
+schemars = { workspace = true, optional = true }
 
 [dev-dependencies]
 serde_json.workspace = true

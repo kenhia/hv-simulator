@@ -3,13 +3,13 @@
   import { setNations } from '$lib/nations.svelte';
   import {
     fetchGalaxy,
+    fetchHealth,
     fetchNations,
     fetchShipCatalog,
-    fetchShipRoute,
     fetchShipState,
+    fetchSystemBodies,
     fetchSystemDetail,
     type Galaxy,
-    type RouteOut,
     type ShipCatalogEntry,
     type System,
     type SystemDetail
@@ -20,7 +20,9 @@
   import { shipRows, shipStateRows, systemRows, type Detail } from '$lib/detail';
   import { kmToAu, kmToLy } from '$lib/units';
   import { DEFAULT_LAYERS, type Layers } from '$lib/layers';
-  import { LiveFleet } from '$lib/live';
+  import { FeedFleet } from '$lib/fleet';
+  import { timelineFromWire, type TimelineRoute } from '$lib/timeline';
+  import MetersOverlay from '$lib/MetersOverlay.svelte';
   import AtAGlance from '$lib/AtAGlance.svelte';
   import DataPanel from '$lib/DataPanel.svelte';
   import FleetBoard from '$lib/FleetBoard.svelte';
@@ -48,12 +50,15 @@
   let fitSignal = $state(0);
   let summary = $state<{ planets: number; moons: number; stations: number } | null>(null);
 
-  // Live fleet (created eagerly so the maps' render loop can read it on frame 1).
-  const live = new LiveFleet();
+  // Live fleet from the push feed (created eagerly so the maps' render loop can
+  // read it on frame 1; it draws nothing until the snapshot arrives).
+  const live = new FeedFleet();
   let roster = $state(live.roster);
   let tracked = $state(new Set<string>());
   let selectedShip = $state<string | null>(null);
-  let selectedRoute = $state<RouteOut | null>(null);
+  let selectedRoute = $state<TimelineRoute | null>(null);
+  let showMeters = $state(false); // the §12.2 dev overlay (`p`)
+  let meterTick = $state(0);
   let junctionQueueId = $state<string | null>(null);
   // #78 parked-ships panel. `current` re-reads the map's grouping, so the list is
   // refreshed on each roster poll rather than frozen at the click (#5293 bug 12).
@@ -163,21 +168,18 @@
     }
     selectedShip = tp;
     panel = shipRows(entry); // immediate lightweight rows; enriched below
-    selectedRoute = null;
-    // Both fetches are guarded: a reply for a ship that is no longer selected (a
-    // quick second click) must not overwrite the newer one's timeline (#5293 bug 7).
-    try {
-      const route = await fetchShipRoute(tp);
-      if (selectedShip === tp) selectedRoute = route;
-    } catch {
-      if (selectedShip === tp) selectedRoute = null;
-    }
+    // The timeline is the feed's route, with its committed / open / forecast parts;
+    // it follows route_changed (see onchange), so it never needs a fetch.
+    const wire = live.route(tp);
+    selectedRoute = wire ? timelineFromWire(wire) : null;
     await refreshShipPanel(tp);
   }
 
   // Enrich the ship's data panel with live state (velocity + hyper band/apparent,
   // destination, distance). Re-run on a timer while the panel is open, so it shows
-  // the ship now rather than at the moment it was clicked (#5293 bug 12).
+  // the ship now rather than at the moment it was clicked (#5293 bug 12). This is
+  // the one periodic ship read left after the feed (slice 11): one ship, only while
+  // its panel is open, for the server-computed distances to origin and destination.
   async function refreshShipPanel(tp: string) {
     try {
       const state = await fetchShipState(tp);
@@ -207,13 +209,9 @@
       live.tracked.add(tp); // locate implies show
       tracked = new Set(live.tracked);
     }
-    // A ship that was hidden has no sample yet (only shown ships are polled), so
-    // fetch it now rather than doing nothing (#5293 bug 2).
-    let sh = ships().find((s) => s.transponder === tp);
-    if (!sh) {
-      await live.refreshShip(tp);
-      sh = ships().find((s) => s.transponder === tp);
-    }
+    // Every ship's route is on the feed, so a ship that was hidden is evaluated the
+    // moment it is shown (#5293 bug 2 needed a fetch here; the feed does not).
+    const sh = ships().find((s) => s.transponder === tp);
     if (!sh) return;
     if (sh.frame === 'galactic') {
       if (scene.kind !== 'galaxy') exitToGalaxy();
@@ -224,7 +222,18 @@
     } else if (sh.system) {
       const sys = galaxy.systems.find((s) => s.id === sh.system);
       if (sys && !(scene.kind === 'system' && scene.id === sys.id)) await enterSystem(sys);
-      focusTarget = { x: kmToAu(sh.posKm.x), y: kmToAu(sh.posKm.y), span: SYSTEM_FOCUS_SPAN_AU };
+      let at = { x: kmToAu(sh.posKm.x), y: kmToAu(sh.posKm.y) };
+      if (sh.atBody) {
+        // At rest at a body: centre on the server's position for that body.
+        try {
+          const bodies = await fetchSystemBodies(sh.atBody.system);
+          const b = bodies.find((x) => x.id === sh.atBody!.body);
+          if (b) at = { x: b.position.au.x, y: b.position.au.y };
+        } catch {
+          /* fall back to the system centre */
+        }
+      }
+      focusTarget = { ...at, span: SYSTEM_FOCUS_SPAN_AU };
     } else {
       return;
     }
@@ -286,6 +295,9 @@
     } else if (action === 'stepForward' && dev) {
       e.preventDefault();
       stepClock(3600);
+    } else if (action === 'meters') {
+      e.preventDefault();
+      showMeters = !showMeters;
     } else if (action === 'menu') {
       e.preventDefault();
       showPlanner = !showPlanner;
@@ -299,7 +311,14 @@
     }
   }
 
+  // A deployment label (HVSIM_INSTANCE on the engine, e.g. "shadow"): shown as a
+  // badge so two instances can be told apart at a glance.
+  let instance = $state<string | null>(null);
+
   onMount(() => {
+    fetchHealth()
+      .then((h) => (instance = h.instance ?? null))
+      .catch(() => {});
     fetchGalaxy()
       .then((g) => (galaxy = g))
       .catch((e) => (error = e instanceof Error ? e.message : String(e)))
@@ -309,13 +328,19 @@
       .catch(() => setNations([])); // names fall back to "Nation <code>"
     loadCatalog();
     live.onchange = () => {
-      roster = [...live.roster];
+      roster = live.roster;
       tracked = new Set(live.tracked);
       if (planetShips) planetShips = { ...planetShips, tps: planetShips.current() };
       dev = live.dev;
       clockRate = live.rate;
+      if (live.error) error = live.error;
+      if (selectedShip) {
+        const wire = live.route(selectedShip);
+        selectedRoute = wire ? timelineFromWire(wire) : null;
+      }
+      meterTick++;
     };
-    live.start();
+    void live.start();
     window.addEventListener('keydown', onkey);
     return () => {
       window.removeEventListener('keydown', onkey);
@@ -338,6 +363,7 @@
       {ships}
       {layers}
       {previewPath}
+      onframe={(ms, n) => live.frameDrawn(ms, n)}
       onselect={(s) => {
         selectedSystem = s;
         selectedShip = null;
@@ -358,6 +384,7 @@
         {focusSignal}
         {ships}
         {layers}
+        onframe={(ms, n) => live.frameDrawn(ms, n)}
         onselect={(d, body) => {
           junctionQueueId = null;
           panel = d;
@@ -430,6 +457,9 @@
     {#key junctionQueueId}
       <JunctionQueuePanel
         junctionId={junctionQueueId}
+        junction={() => live.feed.state.junctions.get(junctionQueueId ?? '')}
+        trafficIntensity={galaxy.junctions.find((j) => j.id === junctionQueueId)
+          ?.traffic_intensity ?? null}
         simNow={() => live.simNowMs()}
         onclose={() => (junctionQueueId = null)}
       />
@@ -453,6 +483,10 @@
     />
   {/if}
 
+  {#if instance}
+    <div class="instance-badge" title="HVSIM_INSTANCE on the engine">{instance}</div>
+  {/if}
+
   {#if dev}
     <TimeScrubber
       simNow={() => live.simNowMs()}
@@ -474,12 +508,33 @@
     {/if}
   </div>
 
+  {#if showMeters}
+    <MetersOverlay fleet={live} tick={meterTick} />
+  {/if}
+
   {#if showHelp}
     <HelpOverlay onclose={() => (showHelp = false)} />
   {/if}
 </main>
 
 <style>
+  .instance-badge {
+    position: fixed;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    padding: 3px 14px;
+    border: 1px solid #ff9d4d;
+    border-radius: 4px;
+    background: rgba(255, 157, 77, 0.15);
+    color: #ffb877;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
   /* Stack At-a-glance + the Fleet Board in one top-left column so they never
      overlap (their own top/left become inert once positioned statically here). */
   .left-col {

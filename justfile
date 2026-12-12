@@ -190,37 +190,46 @@ rust:
     cargo fmt --all --check
     cargo clippy --workspace --all-targets --locked -- -D warnings
     cargo clippy -p hv-core --all-features --target wasm32-unknown-unknown --locked -- -D warnings
+    cargo clippy -p hv-wasm --target wasm32-unknown-unknown --locked -- -D warnings
     cargo test --workspace --locked
     cargo build -p hv-core --all-features --target wasm32-unknown-unknown --locked
 
+# hv-core for the browser (crates/hv-wasm -> ui/static/hv_core.wasm, gitignored):
+# the segment evaluator the UI's feed client calls. Every UI recipe builds it first.
+wasm:
+    mkdir -p ui/static
+    cargo build -q -p hv-wasm --profile wasm --target wasm32-unknown-unknown --locked
+    cp target/wasm32-unknown-unknown/wasm/hv_wasm.wasm ui/static/hv_core.wasm
+
 # UI dev server (Vite); proxies the API to {{base_url}}.
-ui-dev:
+ui-dev: wasm
     cd ui && HVSIM_API={{base_url}} npm run dev
 
 # Build the galaxy SPA to ui/build (consumed by the engine + the image).
-ui-build:
+ui-build: wasm
     cd ui && npm run build
 
 # UI gate: types (svelte-check) + format + unit tests.
-ui-check:
+ui-check: wasm
     cd ui && npm run check
     cd ui && npm run lint
     cd ui && npm test
 
-# Validate the boundary contracts: the OpenAPI file and the UI types generated from
-# it are current, the DDL builds, and the spec lints.
+# Validate the boundary contracts: the OpenAPI file (generated from the Rust service)
+# and the UI types generated from it are current, the DDL builds, and the spec lints.
+# The frozen Python engine is held to its own last contract (engine/openapi.json).
 contracts:
-    cd engine && uv run hvsim-openapi --check
+    cargo run -q -p hv-engine --locked -- contract --check
     cd ui && npm run --silent api:check
     uv run --with openapi-spec-validator python contracts/validate.py
-    cargo run -q -p hv-engine --locked -- contract --check
+    cd engine && uv run hvsim-openapi --check
 
-# Regenerate the API contract from the engine, then the UI types from the contract.
-# Run after changing an endpoint or a model in engine/src/hvsim/api; commit both.
+# Regenerate the API contract from the Rust service, then the UI types from it.
+# Run after changing a shape in crates/hv-engine (api.rs, wire.rs, feed.rs, dev.rs);
+# commit both.
 openapi:
-    cd engine && uv run hvsim-openapi
-    cd ui && npm run --silent api:gen
     cargo run -q -p hv-engine --locked -- contract
+    cd ui && npm run --silent api:gen
 
 # Fill fabricated orbits for planets that have none (fill-only). Commit the result.
 derive-orbits:

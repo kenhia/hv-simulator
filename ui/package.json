@@ -11,8 +11,8 @@
     "lint": "prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "api:gen": "openapi-typescript ../contracts/engine-openapi.json -o src/lib/api.gen.ts",
-    "api:check": "openapi-typescript ../contracts/engine-openapi.json -o src/lib/api.gen.ts --check"
+    "api:gen": "openapi-typescript ../contracts/engine-openapi.json --default-non-nullable false -o src/lib/api.gen.ts",
+    "api:check": "openapi-typescript ../contracts/engine-openapi.json --default-non-nullable false -o src/lib/api.gen.ts --check"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.6",
