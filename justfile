@@ -21,6 +21,9 @@ image_repo := "hv-engine"
 remote_dir := "hvsim"     # ~/hvsim on the host holds the deploy compose
 # The host's LAN address the container also publishes on (deploy/compose.yaml).
 lan_ip := env_var_or_default("HVSIM_LAN_IP", "192.168.1.60")
+# The preview instance (`just deploy-preview`): its own compose project and port.
+preview_dir := "hvsim-preview"
+preview_port := "4668"
 
 # Show available recipes.
 default:
@@ -100,6 +103,34 @@ rollback tag:
     scp "$tmp/compose.yaml" "$tmp/remote-up.sh" {{host}}:{{remote_dir}}/
     ssh {{host}} env HVSIM_LAN_IP={{lan_ip}} bash {{remote_dir}}/remote-up.sh "$ref"
     just health
+
+# A PREVIEW of this checkout on {{host}}:{{preview_port}}, beside the service: the
+# same gates as a deploy (clean tree, the full check, `hv-engine route-check`), on a
+# fresh copy of the live database, labelled "preview" in the UI. It pushes only the
+# commit's own tag -- never :latest, which is the service's. For looking at a UI
+# change with the real fleet before it ships; `just preview-down` removes it.
+deploy-preview: deploy-preflight check build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    rev=$(git rev-parse HEAD)
+    just deploy-preflight   # again: check/build must not have dirtied the tree
+    ref="{{registry}}/{{image_repo}}:${rev:0:12}"
+    docker tag {{image}} "$ref"
+    echo ">> pushing $ref (not :latest) …"
+    docker push "$ref"
+    ssh {{host}} mkdir -p {{preview_dir}}
+    scp deploy/preview/compose.yaml deploy/preview/remote-up.sh {{host}}:{{preview_dir}}/
+    ssh {{host}} env HVSIM_LAN_IP={{lan_ip}} bash {{preview_dir}}/remote-up.sh "$ref" "$rev"
+    just preview-health
+    echo ">> preview: http://{{lan_ip}}:{{preview_port}}/ui/"
+
+# The preview's health, clock and fleet size (asked on the host, over loopback).
+preview-health:
+    @ssh {{host}} 'printf "health: "; curl -fsS http://127.0.0.1:{{preview_port}}/health; echo; printf "clock:  "; curl -fsS http://127.0.0.1:{{preview_port}}/clock; echo; curl -fsS http://127.0.0.1:{{preview_port}}/metrics | grep -E "^hvsim_world_ships "'
+
+# Stop the preview and delete its compose project and database copy.
+preview-down:
+    ssh {{host}} 'cd {{preview_dir}} && docker compose down --remove-orphans && cd .. && rm -rf {{preview_dir}}'
 
 # List the builds in the registry — the rollback candidates.
 image-tags:
