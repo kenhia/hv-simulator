@@ -17,6 +17,10 @@ sha2.workspace = true
 zstd = { version = "0.13", default-features = false }
 
 [[bin]]
+name = "hv-sim-golden"
+path = "src/bin/golden.rs"
+
+[[bin]]
 name = "hv-sim-backlog"
 path = "src/bin/backlog.rs"
 

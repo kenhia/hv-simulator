@@ -1,0 +1,4464 @@
+{
+ "contract": "0.10.0",
+ "ephemeris": [
+  {
+   "bodies": {
+    "earth": [
+     54263113740.09801,
+     137187157241.09933,
+     -8379895.560249959
+    ],
+    "jupiter": [
+     -572905240920.6177,
+     553215974002.324,
+     10519555588.64956
+    ],
+    "mars": [
+     -100489757975.73253,
+     221016569559.4726,
+     7095917666.047769
+    ],
+    "mercury": [
+     -58710971779.56317,
+     -5738277081.643538,
+     4915782713.3873
+    ],
+    "neptune": [
+     4461973850566.581,
+     234546456911.72278,
+     -107655015976.11826
+    ],
+    "saturn": [
+     1371558789072.4177,
+     315772103919.4941,
+     -60071404229.178474
+    ],
+    "titan": [
+     1370316585685.123,
+     315582223161.82153,
+     -60071404229.178474
+    ],
+    "titan-station": [
+     1370316585685.123,
+     315582223161.82153,
+     -60071404229.178474
+    ],
+    "uranus": [
+     1303382347224.5688,
+     2597240957687.09,
+     -7254757654.193486
+    ],
+    "venus": [
+     -2250030093.84923,
+     107614336986.12389,
+     1608529614.9529712
+    ]
+   },
+   "parity": "exact",
+   "system": "sol",
+   "t_us": 1796083200000000
+  },
+  {
+   "bodies": {
+    "manticore:aphrodite": [
+     5881400002496.224,
+     2336955606385.311,
+     954518604.8893051
+    ],
+    "manticore:damocles": [
+     6088514897833.183,
+     2086590047490.7637,
+     6464116808.589901
+    ],
+    "manticore:draco": [
+     -4931421036557.431,
+     -1345385321850.893,
+     0.0
+    ],
+    "manticore:erinye": [
+     5977822393875.509,
+     2340113733040.568,
+     380206434.43492156
+    ],
+    "manticore:fenris": [
+     6074252700569.675,
+     3344976932779.877,
+     13857549255.748293
+    ],
+    "manticore:gorgon": [
+     6030254849963.787,
+     2231534105527.9634,
+     439491246.33608675
+    ],
+    "manticore:gryphon": [
+     6313974502930.731,
+     2041952832420.5723,
+     0.0
+    ],
+    "manticore:manticore": [
+     -4781402251175.703,
+     -1770931971455.285,
+     -4065646268.698266
+    ],
+    "manticore:phoenix": [
+     -5074732335746.305,
+     -1983158961684.902,
+     1845036050.5876021
+    ],
+    "manticore:roc": [
+     -5620075475334.546,
+     -1279126526460.7092,
+     185501359.15648425
+    ],
+    "manticore:salamander": [
+     -4947530523971.975,
+     -1825513894895.3389,
+     301351046.40795994
+    ],
+    "manticore:sphinx": [
+     -4642881680388.793,
+     -1748274975937.4,
+     807470713.1201584
+    ],
+    "manticore:titan": [
+     5936833373822.009,
+     2952860485591.027,
+     2787483987.109103
+    ],
+    "manticore:wyvern": [
+     -5033884429332.55,
+     -420914200393.2815,
+     20627777770.914536
+    ]
+   },
+   "parity": "exact",
+   "system": "manticore",
+   "t_us": 1796083200000000
+  },
+  {
+   "bodies": {
+    "gregor:gregor-a-ii": [
+     -4842786899509.009,
+     -1879301953644.9285,
+     1297815879.607875
+    ],
+    "gregor:gregor-b-iii": [
+     5739909956499.16,
+     2350270523740.943,
+     -459293149.09677684
+    ],
+    "gregor:gregor-b-v": [
+     6032099139233.95,
+     1908265205177.1318,
+     0.0
+    ]
+   },
+   "parity": "exact",
+   "system": "gregor",
+   "t_us": 1796083200000000
+  },
+  {
+   "bodies": {
+    "sigma-draconis:beowulf": [
+     138370317911.0309,
+     -59124558956.99364,
+     117513666.76548564
+    ],
+    "sigma-draconis:cassandra": [
+     91389721525.10248,
+     34358050325.3119,
+     -1358929072.956638
+    ],
+    "sigma-draconis:enlil": [
+     -598591490684.0114,
+     -146826265688.17914,
+     -3558079503.224162
+    ]
+   },
+   "parity": "exact",
+   "system": "sigma-draconis",
+   "t_us": 1796083200000000
+  },
+  {
+   "bodies": {
+    "earth": [
+     -146294771169.2022,
+     25978691083.74773,
+     -1602965.718427507
+    ],
+    "jupiter": [
+     -647006817336.6974,
+     471954489434.0151,
+     12515615047.317165
+    ],
+    "mars": [
+     -232374883301.24277,
+     89721278672.88095,
+     7578166826.035377
+    ],
+    "mercury": [
+     -46777381057.46175,
+     -48295653073.057014,
+     343246213.24189925
+    ],
+    "neptune": [
+     4458949574113.947,
+     281763676668.36536,
+     -108557700029.74342
+    ],
+    "saturn": [
+     1345869632460.2654,
+     396395292406.935,
+     -60450062056.334694
+    ],
+    "titan": [
+     1346216403664.9102,
+     395235139516.31494,
+     -60450062056.334694
+    ],
+    "titan-station": [
+     1346216403664.9102,
+     395235139516.31494,
+     -60450062056.334694
+    ],
+    "uranus": [
+     1250038272513.8013,
+     2620389197868.684,
+     -6477917187.575388
+    ],
+    "venus": [
+     -32095613942.945354,
+     -103732536805.36191,
+     426482124.2826801
+    ]
+   },
+   "parity": "exact",
+   "system": "sol",
+   "t_us": 1804734000000000
+  },
+  {
+   "bodies": {
+    "manticore:aphrodite": [
+     6025484964783.185,
+     2199659912562.987,
+     2943604192.805622
+    ],
+    "manticore:damocles": [
+     6233950853480.37,
+     2218838570842.213,
+     6137879861.863442
+    ],
+    "manticore:draco": [
+     -5065272135303.4,
+     -1376048160067.2886,
+     0.0
+    ],
+    "manticore:erinye": [
+     5968238642478.434,
+     2348136540160.7285,
+     328377026.4406121
+    ],
+    "manticore:fenris": [
+     5972619822646.77,
+     3368708776188.5625,
+     14121386255.378862
+    ],
+    "manticore:gorgon": [
+     6032704551867.528,
+     2445377275810.35,
+     -433722590.99075013
+    ],
+    "manticore:gryphon": [
+     6390922004300.068,
+     2187959519221.047,
+     0.0
+    ],
+    "manticore:manticore": [
+     -4966000225453.943,
+     -1701010241533.8625,
+     -4364175955.185964
+    ],
+    "manticore:phoenix": [
+     -4831106787508.307,
+     -2004662272082.2122,
+     -1328101090.2276587
+    ],
+    "manticore:roc": [
+     -5683257373556.649,
+     -1383508599197.6765,
+     -584313354.2091641
+    ],
+    "manticore:salamander": [
+     -4887873684050.246,
+     -1991150436783.8708,
+     -613043335.4177603
+    ],
+    "manticore:sphinx": [
+     -4753261338746.547,
+     -1635227670849.4465,
+     -4041248905.3089323
+    ],
+    "manticore:titan": [
+     5813902691374.732,
+     2943858644339.6562,
+     2085073405.8439484
+    ],
+    "manticore:wyvern": [
+     -5112857282235.527,
+     -444860211669.18994,
+     20782876486.84739
+    ]
+   },
+   "parity": "exact",
+   "system": "manticore",
+   "t_us": 1804734000000000
+  },
+  {
+   "bodies": {
+    "gregor:gregor-a-ii": [
+     -4676119906386.6875,
+     -1796451971590.975,
+     -1242563801.222128
+    ],
+    "gregor:gregor-b-iii": [
+     5789383026809.308,
+     2168275509584.037,
+     3103732339.329433
+    ],
+    "gregor:gregor-b-v": [
+     6144257869672.488,
+     2009634392394.2332,
+     0.0
+    ]
+   },
+   "parity": "exact",
+   "system": "gregor",
+   "t_us": 1804734000000000
+  },
+  {
+   "bodies": {
+    "sigma-draconis:beowulf": [
+     78738500985.35728,
+     134072431966.97783,
+     -3212952562.2798557
+    ],
+    "sigma-draconis:cassandra": [
+     -93019447458.41101,
+     -12310512606.19243,
+     1295946074.028075
+    ],
+    "sigma-draconis:enlil": [
+     -561803462006.2185,
+     -251383530171.05215,
+     -3928690092.9363446
+    ]
+   },
+   "parity": "exact",
+   "system": "sigma-draconis",
+   "t_us": 1804734000000000
+  },
+  {
+   "bodies": {
+    "earth": [
+     60451073177.90356,
+     134647569719.10855,
+     -11265211.761310248
+    ],
+    "jupiter": [
+     140229889539.15762,
+     747660480844.626,
+     -6252665049.245555
+    ],
+    "mars": [
+     -205627607111.74588,
+     -121697022409.33334,
+     2486934057.9326305
+    ],
+    "mercury": [
+     45011480659.47625,
+     -41820949948.27634,
+     -7545464307.315478
+    ],
+    "neptune": [
+     4036457065438.9316,
+     1896881928070.6733,
+     -132082894631.15187
+    ],
+    "saturn": [
+     -1141876563890.37,
+     771608228559.2631,
+     32065717754.873714
+    ],
+    "titan": [
+     -1143045404923.8,
+     772063891752.9684,
+     32065717754.873714
+    ],
+    "titan-station": [
+     -1143045404923.8,
+     772063891752.9684,
+     32065717754.873714
+    ],
+    "uranus": [
+     -800322441853.7241,
+     2690548064947.3467,
+     20334533066.191402
+    ],
+    "venus": [
+     -107543019877.79619,
+     -187443456.0533477,
+     6201837165.98295
+    ]
+   },
+   "parity": "exact",
+   "system": "sol",
+   "t_us": 2111443200000000
+  },
+  {
+   "bodies": {
+    "manticore:aphrodite": [
+     5698062753749.942,
+     2984591469090.486,
+     2969141210.1006784
+    ],
+    "manticore:damocles": [
+     5546218103757.834,
+     3322071171534.65,
+     -6790035248.999796
+    ],
+    "manticore:draco": [
+     -4994007768568.601,
+     -3061281538889.705,
+     0.0
+    ],
+    "manticore:erinye": [
+     5669490302973.416,
+     3181924775219.4214,
+     394034402.2653502
+    ],
+    "manticore:fenris": [
+     5914998035580.46,
+     2173495561430.3499,
+     -13728802031.955889
+    ],
+    "manticore:gorgon": [
+     5614210656390.289,
+     3161822111287.8516,
+     1100102887.0582726
+    ],
+    "manticore:gryphon": [
+     5975948694222.448,
+     3415091756677.4316,
+     0.0
+    ],
+    "manticore:manticore": [
+     -4527045019016.637,
+     -2725288482783.084,
+     1760343771.8404076
+    ],
+    "manticore:phoenix": [
+     -4703421334019.223,
+     -2435384140605.749,
+     -295004882.5785108
+    ],
+    "manticore:roc": [
+     -3875491166918.0146,
+     -2107577166995.2725,
+     6206237530.94418
+    ],
+    "manticore:salamander": [
+     -4617873070202.34,
+     -2631342852816.413,
+     -616307810.3303726
+    ],
+    "manticore:sphinx": [
+     -4365791059831.9395,
+     -2730965102261.214,
+     8440605104.095484
+    ],
+    "manticore:titan": [
+     5222551197954.345,
+     3533100516247.6914,
+     -179522567.40842524
+    ],
+    "manticore:wyvern": [
+     -5937936309818.646,
+     -3357594737403.1055,
+     -7397867694.036015
+    ]
+   },
+   "parity": "exact",
+   "system": "manticore",
+   "t_us": 2111443200000000
+  },
+  {
+   "bodies": {
+    "gregor:gregor-a-ii": [
+     -4574425636640.435,
+     -2517148001091.736,
+     1297942329.3366952
+    ],
+    "gregor:gregor-b-iii": [
+     5482162163161.497,
+     3206388835436.7754,
+     -2345255225.09814
+    ],
+    "gregor:gregor-b-v": [
+     5937773378362.73,
+     3013186105698.003,
+     0.0
+    ]
+   },
+   "parity": "exact",
+   "system": "gregor",
+   "t_us": 2111443200000000
+  },
+  {
+   "bodies": {
+    "sigma-draconis:beowulf": [
+     -32550091131.129932,
+     153531206022.73947,
+     -2758068591.087628
+    ],
+    "sigma-draconis:cassandra": [
+     94937428921.97083,
+     -21913093574.066204,
+     -1189968069.8602052
+    ],
+    "sigma-draconis:enlil": [
+     -590455634592.3186,
+     -175790680015.49176,
+     -3670346519.783947
+    ]
+   },
+   "parity": "exact",
+   "system": "sigma-draconis",
+   "t_us": 2111443200000000
+  }
+ ],
+ "fleet": [
+  {
+   "intended_break": "junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
+   "name": "fleet-fairness-manticore-junction",
+   "parity": "intended-break",
+   "ships": [
+    {
+     "segments": [
+      {
+       "band": null,
+       "body": null,
+       "from_system": null,
+       "junction": null,
+       "kind": "transit",
+       "seq": 0,
+       "system": "manticore",
+       "t_end_us": 1796131253519742,
+       "t_start_us": 1796083200000000,
+       "to_system": null
+      },
+      {
+       "band": null,
+       "body": null,
+       "from_system": "manticore",
+       "junction": "manticore-junction",
+       "kind": "wormhole_queue",
+       "seq": 1,
+       "system": null,
+       "t_end_us": 1796134847791056,
+       "t_start_us": 1796131253519742,
+       "to_system": "basilisk"
+      },
+      {
+       "band": null,
+       "body": null,
+       "from_system": "manticore",
+       "junction": null,
+       "kind": "wormhole_transit",
+       "seq": 2,
+       "system": null,
+       "t_end_us": 1796134847791056,
+       "t_start_us": 1796134847791056,
+       "to_system": "basilisk"
+      }
+     ],
+     "transponder": "347.5.3"
+    },
+    {
+     "segments": [
+      {
+       "band": null,
+       "body": null,
+       "from_system": null,
+       "junction": null,
+       "kind": "transit",
+       "seq": 0,
+       "system": "manticore",
+       "t_end_us": 1796168480620620,
+       "t_start_us": 1796083380000000,
+       "to_system": null
+      },
+      {
+       "band": null,
+       "body": null,
+       "from_system": "manticore",
+       "junction": "manticore-junction",
+       "kind": "wormhole_queue",
+       "seq": 1,
+       "system": null,
+       "t_end_us": 1796170547791056,
+       "t_start_us": 1796168480620620,
+       "to_system": "basilisk"
+      },
+      {
+       "band": null,
+       "body": null,
+       "from_system": "manticore",
+       "junction": null,
+       "kind": "wormhole_transit",
+       "seq": 2,
+       "system": null,
+       "t_end_us": 1796170547791056,
+       "t_start_us": 1796170547791056,
+       "to_system": "basilisk"
+      }
+     ],
+     "transponder": "555.1.1"
+    }
+   ]
+  }
+ ],
+ "intended_breaks": "junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
+ "length_unit": "metres; velocity m/s; acceleration m/s^2",
+ "plans": [
+  {
+   "arrival_us": 1797029784848259,
+   "filed": {
+    "depart_at": "2026-12-01T00:00:00+00:00",
+    "legs": [
+     {
+      "layover_s": 0.0,
+      "mode": "hyper",
+      "to_body": null,
+      "to_system": "sigma-draconis"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "wormhole",
+      "to_body": null,
+      "to_system": "manticore"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "hyper",
+      "to_body": "yeltsins-star:grayson",
+      "to_system": "yeltsins-star"
+     }
+    ],
+    "origin": {
+     "body": "earth",
+     "system": "sol"
+    },
+    "schema": "hvsim.filed-route/v1",
+    "ship": "347.5.3"
+   },
+   "from": [
+    "sol",
+    "earth"
+   ],
+   "intended_break": "arrival_us only: junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
+   "parity": "intended-break",
+   "ship": "347.5.3",
+   "to": [
+    "yeltsins-star",
+    "yeltsins-star:grayson"
+   ]
+  },
+  {
+   "arrival_us": 1797349797384226,
+   "filed": {
+    "depart_at": "2026-12-01T00:00:00+00:00",
+    "legs": [
+     {
+      "layover_s": 0.0,
+      "mode": "hyper",
+      "to_body": null,
+      "to_system": "sigma-draconis"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "wormhole",
+      "to_body": null,
+      "to_system": "manticore"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "wormhole",
+      "to_body": null,
+      "to_system": "basilisk"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "nspace",
+      "to_body": "basilisk:medusa",
+      "to_system": "basilisk"
+     }
+    ],
+    "origin": {
+     "body": "earth",
+     "system": "sol"
+    },
+    "schema": "hvsim.filed-route/v1",
+    "ship": "555.1.1"
+   },
+   "from": [
+    "sol",
+    "earth"
+   ],
+   "intended_break": "arrival_us only: junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
+   "parity": "intended-break",
+   "ship": "555.1.1",
+   "to": [
+    "basilisk",
+    "basilisk:medusa"
+   ]
+  },
+  {
+   "arrival_us": 1797961811779140,
+   "filed": {
+    "depart_at": "2026-12-01T00:00:00+00:00",
+    "legs": [
+     {
+      "layover_s": 0.0,
+      "mode": "hyper",
+      "to_body": null,
+      "to_system": "trevors-star"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "wormhole",
+      "to_body": null,
+      "to_system": "manticore"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "wormhole",
+      "to_body": null,
+      "to_system": "gregor"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "hyper",
+      "to_body": "new-berlin:potsdam",
+      "to_system": "new-berlin"
+     }
+    ],
+    "origin": {
+     "body": "haven:haven",
+     "system": "haven"
+    },
+    "schema": "hvsim.filed-route/v1",
+    "ship": "347.5.3"
+   },
+   "from": [
+    "haven",
+    "haven:haven"
+   ],
+   "intended_break": "arrival_us only: junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
+   "parity": "intended-break",
+   "ship": "347.5.3",
+   "to": [
+    "new-berlin",
+    "new-berlin:potsdam"
+   ]
+  },
+  {
+   "arrival_us": 1797039828448006,
+   "filed": {
+    "depart_at": "2026-12-01T00:00:00+00:00",
+    "legs": [
+     {
+      "layover_s": 0.0,
+      "mode": "wormhole",
+      "to_body": null,
+      "to_system": "terra-haute"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "hyper",
+      "to_body": null,
+      "to_system": "hennesy"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "wormhole",
+      "to_body": null,
+      "to_system": "manticore"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "wormhole",
+      "to_body": null,
+      "to_system": "trevors-star"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "nspace",
+      "to_body": "trevors-star:san-martin",
+      "to_system": "trevors-star"
+     }
+    ],
+    "origin": {
+     "body": "erewhon:erewhon",
+     "system": "erewhon"
+    },
+    "schema": "hvsim.filed-route/v1",
+    "ship": "555.1.1"
+   },
+   "from": [
+    "erewhon",
+    "erewhon:erewhon"
+   ],
+   "intended_break": "arrival_us only: junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
+   "parity": "intended-break",
+   "ship": "555.1.1",
+   "to": [
+    "trevors-star",
+    "trevors-star:san-martin"
+   ]
+  }
+ ],
+ "routes": [
+  {
+   "arrival_us": 1796111571155303,
+   "depart_us": 1796083200000000,
+   "filed": {
+    "depart_at": "2026-12-01T00:00:00+00:00",
+    "legs": [
+     {
+      "layover_s": 0.0,
+      "mode": "nspace",
+      "to_body": "saturn",
+      "to_system": "sol"
+     }
+    ],
+    "origin": {
+     "body": "earth",
+     "system": "sol"
+    },
+    "schema": "hvsim.filed-route/v1",
+    "ship": "347.5.3"
+   },
+   "final_body": "saturn",
+   "final_system": "sol",
+   "name": "sol-nspace-earth-saturn",
+   "parity": "exact",
+   "segments": [
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 0,
+     "system": "sol",
+     "t_end_us": 1796111571155303,
+     "t_start_us": 1796083200000000,
+     "to_system": null
+    }
+   ],
+   "states": [
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796083200000000,
+     "frame": "heliocentric",
+     "phase": "predeparture",
+     "position_m": [
+      54313843910.90828,
+      137167627627.33456,
+      -8378684.94076463
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "sol",
+     "t_us": 1796081400000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": null,
+     "eta_us": 1796111571155303,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      54263113740.09801,
+      137187157241.09933,
+      -8379895.560249959
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796083200000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": null,
+     "eta_us": 1796111571155303,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      95426218986.80902,
+      142776262112.16476,
+      -1885399181.4645722
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796086746394413,
+     "velocity_m_s": [
+      23214059.381449297,
+      3151992.824361251,
+      -1058550.7799266444
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": null,
+     "eta_us": 1796111571155303,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      218915534726.94208,
+      159543576725.361,
+      -7516457039.177539
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796090292788826,
+     "velocity_m_s": [
+      46428118.762898594,
+      6303985.648722502,
+      -2117101.559853289
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": null,
+     "eta_us": 1796111571155303,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      424731060960.4972,
+      187489101080.68808,
+      -16901553468.69915
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796093839183239,
+     "velocity_m_s": [
+      69642178.1443479,
+      9455978.473083755,
+      -3175652.3397799334
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": null,
+     "eta_us": 1796111571155303,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      712872797687.4742,
+      226612835178.146,
+      -30040688470.029404
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796097385577652,
+     "velocity_m_s": [
+      92856237.51947334,
+      12607971.296586355,
+      -4234203.119418212
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": null,
+     "eta_us": 1796111571155303,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      1001014534322.3823,
+      265736569263.1028,
+      -43179823467.161354
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796100931972064,
+     "velocity_m_s": [
+      69642178.14456984,
+      9455978.473113889,
+      -3175652.339790054
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": null,
+     "eta_us": 1796111571155303,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      1206830060556.7244,
+      293682093618.53674,
+      -52564919896.71885
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796104478366477,
+     "velocity_m_s": [
+      46428118.763120554,
+      6303985.64875264,
+      -2117101.55986341
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": null,
+     "eta_us": 1796111571155303,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      1330319376297.6445,
+      310449408231.83984,
+      -58195977754.467705
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796108024760890,
+     "velocity_m_s": [
+      23214059.381671254,
+      3151992.8243913883,
+      -1058550.7799367656
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      1371482481545.1426,
+      316038513103.01215,
+      -60072997040.40792
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "sol",
+     "t_us": 1796111571155303,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      1371477638467.1282,
+      316055414951.8086,
+      -60073098018.38384
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "sol",
+     "t_us": 1796113371155303,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "arrival_us": 1796161608826482,
+   "depart_us": 1796083200000000,
+   "filed": {
+    "depart_at": "2026-12-01T00:00:00+00:00",
+    "legs": [
+     {
+      "layover_s": 7200.0,
+      "mode": "nspace",
+      "to_body": "mars",
+      "to_system": "sol"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "nspace",
+      "to_body": "titan-station",
+      "to_system": "sol"
+     }
+    ],
+    "origin": {
+     "body": "sol:earth",
+     "system": "sol"
+    },
+    "schema": "hvsim.filed-route/v1",
+    "ship": "555.1.1"
+   },
+   "final_body": "titan-station",
+   "final_system": "sol",
+   "name": "sol-nspace-titan-station-multi",
+   "parity": "exact",
+   "segments": [
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 0,
+     "system": "sol",
+     "t_end_us": 1796101494321818,
+     "t_start_us": 1796083200000000,
+     "to_system": null
+    },
+    {
+     "band": null,
+     "body": "mars",
+     "from_system": null,
+     "junction": null,
+     "kind": "layover",
+     "seq": 1,
+     "system": "sol",
+     "t_end_us": 1796108694321818,
+     "t_start_us": 1796101494321818,
+     "to_system": null
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 2,
+     "system": "sol",
+     "t_end_us": 1796161608826482,
+     "t_start_us": 1796108694321818,
+     "to_system": null
+    }
+   ],
+   "states": [
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796083200000000,
+     "frame": "heliocentric",
+     "phase": "predeparture",
+     "position_m": [
+      54313843910.90828,
+      137167627627.33456,
+      -8378684.94076463
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "sol",
+     "t_us": 1796081400000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796101494321818,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      54263113740.09801,
+      137187157241.09933,
+      -8379895.560249959
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796083200000000,
+     "velocity_m_s": [
+      -0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796101494321818,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -34001293072.291473,
+      184797580935.05316,
+      4037160652.6008096
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796093001103310,
+     "velocity_m_s": [
+      -15747876.7903075,
+      8494512.265407069,
+      721793.4884902074
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796108694321818,
+     "frame": "heliocentric",
+     "phase": "layover",
+     "position_m": [
+      -100903999984.36888,
+      220859983210.6516,
+      7102793540.951935
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": "sol",
+     "t_us": 1796102802206620,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796161608826482,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -84970055586.16151,
+      221850803590.1032,
+      6371603028.651855
+     ],
+     "queue_position": null,
+     "segment_seq": 2,
+     "system": "sol",
+     "t_us": 1796112603309931,
+     "velocity_m_s": [
+      8216135.9753450425,
+      531104.9115918528,
+      -375162.232488962
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796161608826482,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      96511066459.77771,
+      233582049953.23938,
+      -1915122398.6859112
+     ],
+     "queue_position": null,
+     "segment_seq": 2,
+     "system": "sol",
+     "t_us": 1796122404413241,
+     "velocity_m_s": [
+      28816658.457252212,
+      1862757.4918718191,
+      -1315815.8472712783
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796161608826482,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      479900037590.8667,
+      258364960828.7276,
+      -19421291083.430103
+     ],
+     "queue_position": null,
+     "segment_seq": 2,
+     "system": "sol",
+     "t_us": 1796132205516551,
+     "velocity_m_s": [
+      49417180.93915938,
+      3194410.0721517853,
+      -2256469.4620535946
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796161608826482,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      966427102379.5851,
+      289814892342.4042,
+      -41636914137.888145
+     ],
+     "queue_position": null,
+     "segment_seq": 2,
+     "system": "sol",
+     "t_us": 1796142006619862,
+     "velocity_m_s": [
+      41201044.96460845,
+      2663305.1606112653,
+      -1881307.229600893
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796161608826482,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      1269288876015.0933,
+      309392389111.4353,
+      -55466079024.353195
+     ],
+     "queue_position": null,
+     "segment_seq": 2,
+     "system": "sol",
+     "t_us": 1796151807723172,
+     "velocity_m_s": [
+      20600522.482701287,
+      1331652.5803312995,
+      -940653.6148185771
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      1370242800565.4512,
+      315918221368.11444,
+      -60075800653.41179
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "sol",
+     "t_us": 1796161608826482,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      1370242713526.237,
+      315926577647.97327,
+      -60075901374.35127
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "sol",
+     "t_us": 1796163408826482,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "arrival_us": 1796231523099851,
+   "depart_us": 1796083200000000,
+   "filed": {
+    "depart_at": "2026-12-01T00:00:00+00:00",
+    "legs": [
+     {
+      "layover_s": 0.0,
+      "mode": "nspace",
+      "to_body": "manticore:gryphon",
+      "to_system": "manticore"
+     }
+    ],
+    "origin": {
+     "body": "manticore:sphinx",
+     "system": "manticore"
+    },
+    "schema": "hvsim.filed-route/v1",
+    "ship": "555.1.1"
+   },
+   "final_body": "manticore:gryphon",
+   "final_system": "manticore",
+   "name": "manticore-nspace-sphinx-gryphon",
+   "parity": "exact",
+   "segments": [
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 0,
+     "system": "manticore",
+     "t_end_us": 1796231523099851,
+     "t_start_us": 1796083200000000,
+     "to_system": null
+    }
+   ],
+   "states": [
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796083200000000,
+     "frame": "heliocentric",
+     "phase": "predeparture",
+     "position_m": [
+      -4642866013970.044,
+      -1748303979894.6045,
+      808501356.5147431
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "manticore",
+     "t_us": 1796081400000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796231523099851,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -4642881680388.793,
+      -1748274975937.4,
+      807470713.1201584
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796083200000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796231523099851,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -4300426789149.562,
+      -1629761506730.5078,
+      782237253.3362075
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796101740387481,
+     "velocity_m_s": [
+      36941503.14713489,
+      12784357.320292637,
+      -2721.999182574793
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796231523099851,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -3273062115357.986,
+      -1274221099084.2625,
+      706536873.9789106
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796120280774963,
+     "velocity_m_s": [
+      73883006.29626228,
+      25568714.641274817,
+      -5443.998365296401
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796231523099851,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -1560787659124.8901,
+      -681653753037.0175,
+      580369575.0564338
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796138821162444,
+     "velocity_m_s": [
+      110824509.44339716,
+      38353071.961567454,
+      -8165.997547871193
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796231523099851,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      836396579734.4355,
+      147940531475.1499,
+      403735356.55516696
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796157361549926,
+     "velocity_m_s": [
+      147766012.59072667,
+      51137429.28192744,
+      -10887.996730460325
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796231523099851,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      3233580818449.6006,
+      977534815937.4277,
+      227101138.0645224
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796175901937407,
+     "velocity_m_s": [
+      110824509.44359177,
+      38353071.9616348,
+      -8165.997547885533
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796231523099851,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      4945855274686.303,
+      1570102161985.921,
+      100933839.1417799
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796194442324888,
+     "velocity_m_s": [
+      73883006.29645689,
+      25568714.641342167,
+      -5443.998365310741
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796231523099851,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      5973219948481.49,
+      1925642569633.4155,
+      25233459.784217
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796212982712370,
+     "velocity_m_s": [
+      36941503.14732954,
+      12784357.320359997,
+      -2721.999182589135
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      6315674839724.33,
+      2044156038841.557,
+      0.0
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "manticore",
+     "t_us": 1796231523099851,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      6315695401168.988,
+      2044182850338.562,
+      0.0
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "manticore",
+     "t_us": 1796233323099851,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "arrival_us": 1796622218512100,
+   "depart_us": 1796083200000000,
+   "filed": {
+    "depart_at": "2026-12-01T00:00:00+00:00",
+    "legs": [
+     {
+      "layover_s": 0.0,
+      "mode": "hyper",
+      "to_body": "sigma-draconis:beowulf",
+      "to_system": "sigma-draconis"
+     }
+    ],
+    "origin": {
+     "body": "earth",
+     "system": "sol"
+    },
+    "schema": "hvsim.filed-route/v1",
+    "ship": "347.5.3"
+   },
+   "final_body": "sigma-draconis:beowulf",
+   "final_system": "sigma-draconis",
+   "name": "hyper-sol-beowulf",
+   "parity": "exact",
+   "segments": [
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 0,
+     "system": "sol",
+     "t_end_us": 1796095055810629,
+     "t_start_us": 1796083200000000,
+     "to_system": null
+    },
+    {
+     "band": "Eta",
+     "body": null,
+     "from_system": "sol",
+     "junction": null,
+     "kind": "hyper_cruise",
+     "seq": 1,
+     "system": null,
+     "t_end_us": 1796612202329244,
+     "t_start_us": 1796095055810629,
+     "to_system": "sigma-draconis"
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 2,
+     "system": "sigma-draconis",
+     "t_end_us": 1796622218512100,
+     "t_start_us": 1796612202329244,
+     "to_system": null
+    }
+   ],
+   "states": [
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796083200000000,
+     "frame": "heliocentric",
+     "phase": "predeparture",
+     "position_m": [
+      54313843910.90828,
+      137167627627.33456,
+      -8378684.94076463
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "sol",
+     "t_us": 1796081400000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624095,
+     "cycle": null,
+     "eta_us": 1796095055810629,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      54263113740.09801,
+      137187157241.09933,
+      -8379895.560249959
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796083200000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796612202329244,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      3960775277688741.5,
+      7050552354111781.0,
+      3.1352697334036444e+16
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796150577314012,
+     "velocity_m_s": [
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796612202329244,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      1.0326773683292682e+16,
+      1.838262799539736e+16,
+      8.17446552833215e+16
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796217954628025,
+     "velocity_m_s": [
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796612202329244,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      1.6692772088896622e+16,
+      2.9714703636682936e+16,
+      1.3213661323260658e+17
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796285331942038,
+     "velocity_m_s": [
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796612202329244,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      2.305877049440608e+16,
+      4.104677927780033e+16,
+      1.8252857118114374e+17
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796352709256050,
+     "velocity_m_s": [
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796612202329244,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      2.9424768899915536e+16,
+      5.237885491891771e+16,
+      2.3292052912968086e+17
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796420086570062,
+     "velocity_m_s": [
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796612202329244,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      3.579076730551948e+16,
+      6.37109305602033e+16,
+      2.8331248707896595e+17
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796487463884075,
+     "velocity_m_s": [
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796612202329244,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      4.215676571112342e+16,
+      7.504300620148886e+16,
+      3.33704445028251e+17
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796554841198088,
+     "velocity_m_s": [
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      143496638586.61465,
+      -46133159973.24117,
+      -175024470.8740632
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "sigma-draconis",
+     "t_us": 1796622218512100,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      143511746519.75372,
+      -46089060906.2527,
+      -176000271.27867106
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "sigma-draconis",
+     "t_us": 1796624018512100,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "arrival_us": 1804620923878631,
+   "depart_us": 1796101200000000,
+   "filed": {
+    "depart_at": "2026-12-01T05:00:00+00:00",
+    "legs": [
+     {
+      "layover_s": 86400.0,
+      "mode": "hyper",
+      "to_body": "yeltsins-star:grayson",
+      "to_system": "yeltsins-star"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "hyper",
+      "to_body": "endicott:masada",
+      "to_system": "endicott"
+     }
+    ],
+    "origin": {
+     "body": "haven:haven",
+     "system": "haven"
+    },
+    "schema": "hvsim.filed-route/v1",
+    "ship": "555.1.1"
+   },
+   "final_body": "endicott:masada",
+   "final_system": "endicott",
+   "name": "hyper-multi-haven-grayson-masada",
+   "parity": "exact",
+   "segments": [
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 0,
+     "system": "haven",
+     "t_end_us": 1796121875715937,
+     "t_start_us": 1796101200000000,
+     "to_system": null
+    },
+    {
+     "band": "Delta",
+     "body": null,
+     "from_system": "haven",
+     "junction": null,
+     "kind": "hyper_cruise",
+     "seq": 1,
+     "system": null,
+     "t_end_us": 1804022645096766,
+     "t_start_us": 1796121875715937,
+     "to_system": "yeltsins-star"
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 2,
+     "system": "yeltsins-star",
+     "t_end_us": 1804041488032750,
+     "t_start_us": 1804022645096766,
+     "to_system": null
+    },
+    {
+     "band": null,
+     "body": "yeltsins-star:grayson",
+     "from_system": null,
+     "junction": null,
+     "kind": "layover",
+     "seq": 3,
+     "system": "yeltsins-star",
+     "t_end_us": 1804127888032750,
+     "t_start_us": 1804041488032750,
+     "to_system": null
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 4,
+     "system": "yeltsins-star",
+     "t_end_us": 1804146729669652,
+     "t_start_us": 1804127888032750,
+     "to_system": null
+    },
+    {
+     "band": "Delta",
+     "body": null,
+     "from_system": "yeltsins-star",
+     "junction": null,
+     "kind": "hyper_cruise",
+     "seq": 5,
+     "system": null,
+     "t_end_us": 1804600315548399,
+     "t_start_us": 1804146729669652,
+     "to_system": "endicott"
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 6,
+     "system": "endicott",
+     "t_end_us": 1804620923878631,
+     "t_start_us": 1804600315548399,
+     "to_system": null
+    }
+   ],
+   "states": [
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796101200000000,
+     "frame": "heliocentric",
+     "phase": "predeparture",
+     "position_m": [
+      112287630593.18036,
+      106176016953.00827,
+      -2919262560.774702
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "haven",
+     "t_us": 1796099400000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.4297500000002,
+     "cycle": null,
+     "eta_us": 1796121875715937,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      112252443258.56161,
+      106214986140.74287,
+      -2919760489.2667885
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "haven",
+     "t_us": 1796101200000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1804022645096766,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      2.558678592074569e+18,
+      7.40784878289089e+16,
+      6.099977701334671e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1797166165484829,
+     "velocity_m_s": [
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1804022645096766,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      2.26263886303025e+18,
+      5.65005820201258e+16,
+      5.918496761794518e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1798231130969658,
+     "velocity_m_s": [
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1804022645096766,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      1.9665991339859305e+18,
+      3.89226762113427e+16,
+      5.737015822254366e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1799296096454487,
+     "velocity_m_s": [
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1804022645096766,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      1.670559404941611e+18,
+      2.134477040255961e+16,
+      5.555534882714212e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1800361061939316,
+     "velocity_m_s": [
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1804022645096766,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      1.3745196758975695e+18,
+      3766864593793024.0,
+      5.37405394317423e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1801426027424144,
+     "velocity_m_s": [
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1804022645096766,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      1.07847994685325e+18,
+      -1.381104121499008e+16,
+      5.192573003634078e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1802490992908973,
+     "velocity_m_s": [
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1804022645096766,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      7.824402178089311e+17,
+      -3.138894702377315e+16,
+      5.011092064093924e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1803555958393802,
+     "velocity_m_s": [
+      -277980585532.17255,
+      -16505610800.715815,
+      -170410160822.52945
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      59752779168.2896,
+      12591613183.632593,
+      -280254649.21594745
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "endicott",
+     "t_us": 1804620923878631,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      59736682071.81771,
+      12662536024.514317,
+      -279866913.5275237
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "endicott",
+     "t_us": 1804622723878631,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "arrival_us": 1797029845865542,
+   "depart_us": 1796083200000000,
+   "filed": {
+    "depart_at": "2026-12-01T00:00:00+00:00",
+    "legs": [
+     {
+      "layover_s": 0.0,
+      "mode": "hyper",
+      "to_body": null,
+      "to_system": "sigma-draconis"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "wormhole",
+      "to_body": null,
+      "to_system": "manticore"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "hyper",
+      "to_body": "yeltsins-star:grayson",
+      "to_system": "yeltsins-star"
+     }
+    ],
+    "origin": {
+     "body": "earth",
+     "system": "sol"
+    },
+    "schema": "hvsim.filed-route/v1",
+    "ship": "347.5.3"
+   },
+   "final_body": "yeltsins-star:grayson",
+   "final_system": "yeltsins-star",
+   "intended_break": "junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
+   "name": "wormhole-canonical-sol-beowulf-manticore-grayson",
+   "parity": "intended-break",
+   "segments": [
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 0,
+     "system": "sol",
+     "t_end_us": 1796095055810629,
+     "t_start_us": 1796083200000000,
+     "to_system": null
+    },
+    {
+     "band": "Eta",
+     "body": null,
+     "from_system": "sol",
+     "junction": null,
+     "kind": "hyper_cruise",
+     "seq": 1,
+     "system": null,
+     "t_end_us": 1796612202329244,
+     "t_start_us": 1796095055810629,
+     "to_system": "sigma-draconis"
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": "sigma-draconis",
+     "junction": "manticore-junction",
+     "kind": "wormhole_queue",
+     "seq": 2,
+     "system": null,
+     "t_end_us": 1796612263346524,
+     "t_start_us": 1796612202329244,
+     "to_system": "manticore"
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": "sigma-draconis",
+     "junction": null,
+     "kind": "wormhole_transit",
+     "seq": 3,
+     "system": null,
+     "t_end_us": 1796612263346524,
+     "t_start_us": 1796612263346524,
+     "to_system": "manticore"
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 4,
+     "system": "manticore",
+     "t_end_us": 1796612263346524,
+     "t_start_us": 1796612263346524,
+     "to_system": null
+    },
+    {
+     "band": "Eta",
+     "body": null,
+     "from_system": "manticore",
+     "junction": null,
+     "kind": "hyper_cruise",
+     "seq": 5,
+     "system": null,
+     "t_end_us": 1797019176288587,
+     "t_start_us": 1796612263346524,
+     "to_system": "yeltsins-star"
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 6,
+     "system": "yeltsins-star",
+     "t_end_us": 1797029845865542,
+     "t_start_us": 1797019176288587,
+     "to_system": null
+    }
+   ],
+   "states": [
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796083200000000,
+     "frame": "heliocentric",
+     "phase": "predeparture",
+     "position_m": [
+      54313843910.90828,
+      137167627627.33456,
+      -8378684.94076463
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "sol",
+     "t_us": 1796081400000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624095,
+     "cycle": null,
+     "eta_us": 1796095055810629,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      54263113740.09801,
+      137187157241.09933,
+      -8379895.560249959
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796083200000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      -0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796612202329244,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      8774997839361803.0,
+      1.5620321107876828e+16,
+      6.946111103906833e+16
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796201530733193,
+     "velocity_m_s": [
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796612202329244,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      1.9955218806544324e+16,
+      3.5522165502759268e+16,
+      1.5796148269263738e+17
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796319861466386,
+     "velocity_m_s": [
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796612202329244,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      3.113543977363236e+16,
+      5.542400989747351e+16,
+      2.464618543454585e+17
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796438192199578,
+     "velocity_m_s": [
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796612202329244,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      4.231566074081488e+16,
+      7.532585429235595e+16,
+      3.349622259990276e+17
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796556522932771,
+     "velocity_m_s": [
+      94482816640.26654,
+      168188296124.40665,
+      747906898448.9686
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1797019176288587,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      4.3117590768002054e+17,
+      1.159481754495185e+16,
+      4.841764026141108e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 5,
+     "system": null,
+     "t_us": 1796674853665964,
+     "velocity_m_s": [
+      699729731294.973,
+      -151486852523.6233,
+      289843183455.1506
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1797019176288587,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      5.139754398203959e+17,
+      -6330732783116872.0,
+      4.87606138255006e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 5,
+     "system": null,
+     "t_us": 1796793184399156,
+     "velocity_m_s": [
+      699729731294.973,
+      -151486852523.6233,
+      289843183455.1506
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1797019176288587,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      5.96774971961471e+17,
+      -2.4256283111337076e+16,
+      4.910358738959302e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 5,
+     "system": null,
+     "t_us": 1796911515132349,
+     "velocity_m_s": [
+      699729731294.973,
+      -151486852523.6233,
+      289843183455.1506
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      -136381660201.6924,
+      196498440656.7797,
+      0.0
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "yeltsins-star",
+     "t_us": 1797029845865542,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      -136421667431.20393,
+      196470663677.16574,
+      0.0
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "yeltsins-star",
+     "t_us": 1797031645865542,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "arrival_us": 1796186322489465,
+   "depart_us": 1796084220000000,
+   "filed": {
+    "depart_at": "2026-12-01T00:17:00+00:00",
+    "legs": [
+     {
+      "layover_s": 0.0,
+      "mode": "wormhole",
+      "to_body": null,
+      "to_system": "basilisk"
+     },
+     {
+      "layover_s": 0.0,
+      "mode": "nspace",
+      "to_body": "basilisk:medusa",
+      "to_system": "basilisk"
+     }
+    ],
+    "origin": {
+     "body": "manticore:manticore",
+     "system": "manticore"
+    },
+    "schema": "hvsim.filed-route/v1",
+    "ship": "555.1.1"
+   },
+   "final_body": "basilisk:medusa",
+   "final_system": "basilisk",
+   "intended_break": "junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
+   "name": "wormhole-host-originating-manticore-basilisk",
+   "parity": "intended-break",
+   "segments": [
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 0,
+     "system": "manticore",
+     "t_end_us": 1796169320779536,
+     "t_start_us": 1796084220000000,
+     "to_system": null
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": "manticore",
+     "junction": "manticore-junction",
+     "kind": "wormhole_queue",
+     "seq": 1,
+     "system": null,
+     "t_end_us": 1796170967791056,
+     "t_start_us": 1796169320779536,
+     "to_system": "basilisk"
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": "manticore",
+     "junction": null,
+     "kind": "wormhole_transit",
+     "seq": 2,
+     "system": null,
+     "t_end_us": 1796170967791056,
+     "t_start_us": 1796170967791056,
+     "to_system": "basilisk"
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 3,
+     "system": "basilisk",
+     "t_end_us": 1796186322489465,
+     "t_start_us": 1796170967791056,
+     "to_system": null
+    }
+   ],
+   "states": [
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": 1796084220000000,
+     "frame": "heliocentric",
+     "phase": "predeparture",
+     "position_m": [
+      -4781390795057.979,
+      -1770946211628.2053,
+      -4065425175.926954
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "manticore",
+     "t_us": 1796082420000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796169320779536,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -4781417234355.052,
+      -1770913351358.8882,
+      -4065935341.6000094
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796084220000000,
+     "velocity_m_s": [
+      -0.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796169320779536,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -4795671248169.402,
+      -1942041013730.5852,
+      -3883034343.501112
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796096982811183,
+     "velocity_m_s": [
+      -2233679.3375642323,
+      -26816609.588276014,
+      28661.553552170495
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796169320779536,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -4838433289612.453,
+      -2455424000845.6763,
+      -3334331349.2044196
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796109745622366,
+     "velocity_m_s": [
+      -4467358.675128465,
+      -53633219.17655203,
+      57323.10710434099
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796169320779536,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -4909703358684.205,
+      -3311062312704.162,
+      -2419826358.709932
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796122508433549,
+     "velocity_m_s": [
+      -6701038.012692698,
+      -80449828.76482804,
+      85984.66065651149
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796169320779536,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -4996834100768.541,
+      -4357117157872.9155,
+      -1301804452.7483625
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796135271244732,
+     "velocity_m_s": [
+      -5959168.497857374,
+      -71543257.07827748,
+      76465.32971648398
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796169320779536,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -5058635829303.752,
+      -5099082577052.829,
+      -508792885.58213234
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796148034055916,
+     "velocity_m_s": [
+      -3725489.160118128,
+      -44726647.487900324,
+      47803.77616206778
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796169320779536,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -5091929530204.302,
+      -5498792671417.805,
+      -81583314.69016266
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "manticore",
+     "t_us": 1796160796867099,
+     "velocity_m_s": [
+      -1491809.8225538959,
+      -17910037.899624318,
+      19142.22260989729
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": null,
+     "eta_us": 1796186322489465,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -4288093524.782221,
+      5636130327.855479,
+      47589141.58279896
+     ],
+     "queue_position": null,
+     "segment_seq": 3,
+     "system": "basilisk",
+     "t_us": 1796173559678282,
+     "velocity_m_s": [
+      -3308858.1029043742,
+      4349055.214530757,
+      36721.61435529908
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      -75246210275.0269,
+      98901165596.38431,
+      835080329.6738216
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "basilisk",
+     "t_us": 1796186322489465,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": null,
+     "eta_us": null,
+     "frame": "heliocentric",
+     "phase": "arrived",
+     "position_m": [
+      -75293584962.82297,
+      98865658619.00648,
+      835195289.2272302
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "basilisk",
+     "t_us": 1796188122489465,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "arrival_us": 1796141663679398,
+   "cycle_segments": {
+    "1": [
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 0,
+      "system": "sol",
+      "t_end_us": 1796101494321818,
+      "t_start_us": 1796083200000000,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "mars",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 1,
+      "system": "sol",
+      "t_end_us": 1796115594708586,
+      "t_start_us": 1796101494321818,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 2,
+      "system": "sol",
+      "t_end_us": 1796133821200442,
+      "t_start_us": 1796115594708586,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "earth",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 3,
+      "system": "sol",
+      "t_end_us": 1796141663679398,
+      "t_start_us": 1796133821200442,
+      "to_system": null
+     }
+    ],
+    "2": [
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 0,
+      "system": "sol",
+      "t_end_us": 1796159912015546,
+      "t_start_us": 1796141663679398,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "mars",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 1,
+      "system": "sol",
+      "t_end_us": 1796166476240398,
+      "t_start_us": 1796159912015546,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 2,
+      "system": "sol",
+      "t_end_us": 1796184662705224,
+      "t_start_us": 1796166476240398,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "earth",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 3,
+      "system": "sol",
+      "t_end_us": 1796194654169610,
+      "t_start_us": 1796184662705224,
+      "to_system": null
+     }
+    ],
+    "3": [
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 0,
+      "system": "sol",
+      "t_end_us": 1796212860715786,
+      "t_start_us": 1796194654169610,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "mars",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 1,
+      "system": "sol",
+      "t_end_us": 1796225887650509,
+      "t_start_us": 1796212860715786,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 2,
+      "system": "sol",
+      "t_end_us": 1796244027260541,
+      "t_start_us": 1796225887650509,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "earth",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 3,
+      "system": "sol",
+      "t_end_us": 1796255859290260,
+      "t_start_us": 1796244027260541,
+      "to_system": null
+     }
+    ],
+    "4": [
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 0,
+      "system": "sol",
+      "t_end_us": 1796274017441419,
+      "t_start_us": 1796255859290260,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "mars",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 1,
+      "system": "sol",
+      "t_end_us": 1796279785725581,
+      "t_start_us": 1796274017441419,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 2,
+      "system": "sol",
+      "t_end_us": 1796297882721636,
+      "t_start_us": 1796279785725581,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "earth",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 3,
+      "system": "sol",
+      "t_end_us": 1796303585210491,
+      "t_start_us": 1796297882721636,
+      "to_system": null
+     }
+    ]
+   },
+   "depart_us": 1796083200000000,
+   "filed": {
+    "legs": [
+     {
+      "mode": "nspace",
+      "to_body": "mars",
+      "to_system": "sol"
+     },
+     {
+      "mode": "nspace",
+      "to_body": "earth",
+      "to_system": "sol"
+     }
+    ],
+    "origin": {
+     "body": "earth",
+     "system": "sol"
+    },
+    "repeat": {
+     "cycles": null,
+     "layovers": [
+      {
+       "max_s": 14400.0,
+       "min_s": 3600.0
+      },
+      {
+       "max_s": 14400.0,
+       "min_s": 3600.0
+      }
+     ],
+     "rules": [],
+     "seed": 7
+    },
+    "schema": "hvsim.repeating-route/v1",
+    "ship": "555.1.1",
+    "start_at": "2026-12-01T00:00:00+00:00"
+   },
+   "final_body": "earth",
+   "final_system": "sol",
+   "name": "repeating-sol-earth-mars",
+   "parity": "exact",
+   "segments": [
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 0,
+     "system": "sol",
+     "t_end_us": 1796101494321818,
+     "t_start_us": 1796083200000000,
+     "to_system": null
+    },
+    {
+     "band": null,
+     "body": "mars",
+     "from_system": null,
+     "junction": null,
+     "kind": "layover",
+     "seq": 1,
+     "system": "sol",
+     "t_end_us": 1796115594708586,
+     "t_start_us": 1796101494321818,
+     "to_system": null
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 2,
+     "system": "sol",
+     "t_end_us": 1796133821200442,
+     "t_start_us": 1796115594708586,
+     "to_system": null
+    },
+    {
+     "band": null,
+     "body": "earth",
+     "from_system": null,
+     "junction": null,
+     "kind": "layover",
+     "seq": 3,
+     "system": "sol",
+     "t_end_us": 1796141663679398,
+     "t_start_us": 1796133821200442,
+     "to_system": null
+    }
+   ],
+   "states": [
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": 1,
+     "eta_us": 1796083200000000,
+     "frame": "heliocentric",
+     "phase": "predeparture",
+     "position_m": [
+      54313843910.90828,
+      137167627627.33456,
+      -8378684.94076463
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "sol",
+     "t_us": 1796081400000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": 1,
+     "eta_us": 1796101494321818,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      54263113740.09801,
+      137187157241.09933,
+      -8379895.560249959
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796083200000000,
+     "velocity_m_s": [
+      -0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": 1,
+     "eta_us": 1796101494321818,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -88332313389.80626,
+      214104104260.36032,
+      6527386935.825724
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796097815919850,
+     "velocity_m_s": [
+      -6820385.10135527,
+      3678962.2924863314,
+      312607.8277538854
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": 1,
+     "eta_us": 1796115594708586,
+     "frame": "heliocentric",
+     "phase": "layover",
+     "position_m": [
+      -101107366008.15123,
+      220782771925.71054,
+      7106162076.817996
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": "sol",
+     "t_us": 1796112431839699,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.4297499999993,
+     "cycle": 1,
+     "eta_us": 1796133821200442,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      10294731985.25415,
+      160662324220.41214,
+      1957022769.4159603
+     ],
+     "queue_position": null,
+     "segment_seq": 2,
+     "system": "sol",
+     "t_us": 1796127047759548,
+     "velocity_m_s": [
+      12560455.636006707,
+      -6771586.792159596,
+      -580336.1345321673
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": 2,
+     "eta_us": 1796159912015546,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      52611494269.50838,
+      137811470974.95947,
+      -8418607.840413084
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796141663679398,
+     "velocity_m_s": [
+      -0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": 2,
+     "eta_us": 1796159912015546,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -89847926593.48009,
+      213854587479.1278,
+      6557574149.217332
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796156279599248,
+     "velocity_m_s": [
+      -6750817.892960585,
+      3603504.9730164753,
+      311146.99976230954
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": 2,
+     "eta_us": 1796184662705224,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -84102896788.18748,
+      210651672913.15253,
+      6282526053.7186575
+     ],
+     "queue_position": null,
+     "segment_seq": 2,
+     "system": "sol",
+     "t_us": 1796170895519097,
+     "velocity_m_s": [
+      8211387.852680401,
+      -4387255.529734433,
+      -381251.3675576004
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": 2,
+     "eta_us": 1796194654169610,
+     "frame": "heliocentric",
+     "phase": "layover",
+     "position_m": [
+      51367887817.115456,
+      138266930710.16675,
+      -8446865.008693421
+     ],
+     "queue_position": null,
+     "segment_seq": 3,
+     "system": "sol",
+     "t_us": 1796185511438946,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.42975,
+     "cycle": 3,
+     "eta_us": 1796212860715786,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      23214153576.5175,
+      153109986377.52914,
+      1283731074.7285142
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796200127358796,
+     "velocity_m_s": [
+      -10192927.77165019,
+      5389717.319592792,
+      472186.76481493784
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": 3,
+     "eta_us": 1796225887650509,
+     "frame": "heliocentric",
+     "phase": "layover",
+     "position_m": [
+      -103262667072.79855,
+      219950746116.16156,
+      7141574525.390033
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": "sol",
+     "t_us": 1796214743278646,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.4297499999993,
+     "cycle": 3,
+     "eta_us": 1796244027260541,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      -92274695336.6255,
+      213925316216.4973,
+      6621353464.577982
+     ],
+     "queue_position": null,
+     "segment_seq": 2,
+     "system": "sol",
+     "t_us": 1796229359198495,
+     "velocity_m_s": [
+      6465208.183938268,
+      -3418367.717195166,
+      -301903.7731960827
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.4297499999993,
+     "cycle": 3,
+     "eta_us": 1796244027260541,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      49699390102.14595,
+      138858958485.29535,
+      -8365311.765972137
+     ],
+     "queue_position": null,
+     "segment_seq": 2,
+     "system": "sol",
+     "t_us": 1796243975118344,
+     "velocity_m_s": [
+      97106.58271133549,
+      -51343.43674999299,
+      -4534.555251532734
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.4297500000002,
+     "cycle": 4,
+     "eta_us": 1796274017441419,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      42399138871.35343,
+      142617838478.80942,
+      316075357.20984906
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796258591038194,
+     "velocity_m_s": [
+      -5099341.334803778,
+      2667279.5701004965,
+      237625.26165620872
+     ]
+    },
+    {
+     "acceleration_m_s2": 2108.4297500000002,
+     "cycle": 4,
+     "eta_us": 1796274017441419,
+     "frame": "heliocentric",
+     "phase": "transit",
+     "position_m": [
+      30196277901.465,
+      149000710231.2085,
+      884718999.7001308
+     ],
+     "queue_position": null,
+     "segment_seq": 0,
+     "system": "sol",
+     "t_us": 1796260391038194,
+     "velocity_m_s": [
+      -8459393.07618337,
+      4424800.1547873905,
+      394201.0077774376
+     ]
+    }
+   ]
+  },
+  {
+   "arrival_us": 1796993689877302,
+   "cycle_segments": {
+    "1": [
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 0,
+      "system": "manticore",
+      "t_end_us": 1796083200000000,
+      "t_start_us": 1796083200000000,
+      "to_system": null
+     },
+     {
+      "band": "Eta",
+      "body": null,
+      "from_system": "manticore",
+      "junction": null,
+      "kind": "hyper_cruise",
+      "seq": 1,
+      "system": null,
+      "t_end_us": 1796490112942063,
+      "t_start_us": 1796083200000000,
+      "to_system": "yeltsins-star"
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 2,
+      "system": "yeltsins-star",
+      "t_end_us": 1796500782314814,
+      "t_start_us": 1796490112942063,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "yeltsins-star:grayson",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 3,
+      "system": "yeltsins-star",
+      "t_end_us": 1796514882701582,
+      "t_start_us": 1796500782314814,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 4,
+      "system": "yeltsins-star",
+      "t_end_us": 1796525552073211,
+      "t_start_us": 1796514882701582,
+      "to_system": null
+     },
+     {
+      "band": "Eta",
+      "body": null,
+      "from_system": "yeltsins-star",
+      "junction": null,
+      "kind": "hyper_cruise",
+      "seq": 5,
+      "system": null,
+      "t_end_us": 1796932465015274,
+      "t_start_us": 1796525552073211,
+      "to_system": "manticore"
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 6,
+      "system": "manticore",
+      "t_end_us": 1796985847398346,
+      "t_start_us": 1796932465015274,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "manticore:manticore",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 7,
+      "system": "manticore",
+      "t_end_us": 1796993689877302,
+      "t_start_us": 1796985847398346,
+      "to_system": null
+     }
+    ],
+    "2": [
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 0,
+      "system": "manticore",
+      "t_end_us": 1796993689877302,
+      "t_start_us": 1796993689877302,
+      "to_system": null
+     },
+     {
+      "band": "Eta",
+      "body": null,
+      "from_system": "manticore",
+      "junction": null,
+      "kind": "hyper_cruise",
+      "seq": 1,
+      "system": null,
+      "t_end_us": 1797400602819365,
+      "t_start_us": 1796993689877302,
+      "to_system": "yeltsins-star"
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 2,
+      "system": "yeltsins-star",
+      "t_end_us": 1797411272320939,
+      "t_start_us": 1797400602819365,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "yeltsins-star:grayson",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 3,
+      "system": "yeltsins-star",
+      "t_end_us": 1797417836545791,
+      "t_start_us": 1797411272320939,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 4,
+      "system": "yeltsins-star",
+      "t_end_us": 1797428506033219,
+      "t_start_us": 1797417836545791,
+      "to_system": null
+     },
+     {
+      "band": "Eta",
+      "body": null,
+      "from_system": "yeltsins-star",
+      "junction": null,
+      "kind": "hyper_cruise",
+      "seq": 5,
+      "system": null,
+      "t_end_us": 1797835418975282,
+      "t_start_us": 1797428506033219,
+      "to_system": "manticore"
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 6,
+      "system": "manticore",
+      "t_end_us": 1797888858555632,
+      "t_start_us": 1797835418975282,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "manticore:manticore",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 7,
+      "system": "manticore",
+      "t_end_us": 1797898850020018,
+      "t_start_us": 1797888858555632,
+      "to_system": null
+     }
+    ],
+    "3": [
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 0,
+      "system": "manticore",
+      "t_end_us": 1797898850020402,
+      "t_start_us": 1797898850020018,
+      "to_system": null
+     },
+     {
+      "band": "Eta",
+      "body": null,
+      "from_system": "manticore",
+      "junction": null,
+      "kind": "hyper_cruise",
+      "seq": 1,
+      "system": null,
+      "t_end_us": 1798305762962465,
+      "t_start_us": 1797898850020402,
+      "to_system": "yeltsins-star"
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 2,
+      "system": "yeltsins-star",
+      "t_end_us": 1798316431540129,
+      "t_start_us": 1798305762962465,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "yeltsins-star:grayson",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 3,
+      "system": "yeltsins-star",
+      "t_end_us": 1798329458474852,
+      "t_start_us": 1798316431540129,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 4,
+      "system": "yeltsins-star",
+      "t_end_us": 1798340127020385,
+      "t_start_us": 1798329458474852,
+      "to_system": null
+     },
+     {
+      "band": "Eta",
+      "body": null,
+      "from_system": "yeltsins-star",
+      "junction": null,
+      "kind": "hyper_cruise",
+      "seq": 5,
+      "system": null,
+      "t_end_us": 1798747039962448,
+      "t_start_us": 1798340127020385,
+      "to_system": "manticore"
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 6,
+      "system": "manticore",
+      "t_end_us": 1798800549279992,
+      "t_start_us": 1798747039962448,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "manticore:manticore",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 7,
+      "system": "manticore",
+      "t_end_us": 1798812381309711,
+      "t_start_us": 1798800549279992,
+      "to_system": null
+     }
+    ],
+    "4": [
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 0,
+      "system": "manticore",
+      "t_end_us": 1798812381309711,
+      "t_start_us": 1798812381309711,
+      "to_system": null
+     },
+     {
+      "band": "Eta",
+      "body": null,
+      "from_system": "manticore",
+      "junction": null,
+      "kind": "hyper_cruise",
+      "seq": 1,
+      "system": null,
+      "t_end_us": 1799219294251774,
+      "t_start_us": 1798812381309711,
+      "to_system": "yeltsins-star"
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 2,
+      "system": "yeltsins-star",
+      "t_end_us": 1799229960843383,
+      "t_start_us": 1799219294251774,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "yeltsins-star:grayson",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 3,
+      "system": "yeltsins-star",
+      "t_end_us": 1799235729127545,
+      "t_start_us": 1799229960843383,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 4,
+      "system": "yeltsins-star",
+      "t_end_us": 1799246395692085,
+      "t_start_us": 1799235729127545,
+      "to_system": null
+     },
+     {
+      "band": "Eta",
+      "body": null,
+      "from_system": "yeltsins-star",
+      "junction": null,
+      "kind": "hyper_cruise",
+      "seq": 5,
+      "system": null,
+      "t_end_us": 1799653308634148,
+      "t_start_us": 1799246395692085,
+      "to_system": "manticore"
+     },
+     {
+      "band": null,
+      "body": null,
+      "from_system": null,
+      "junction": null,
+      "kind": "transit",
+      "seq": 6,
+      "system": "manticore",
+      "t_end_us": 1799706898300278,
+      "t_start_us": 1799653308634148,
+      "to_system": null
+     },
+     {
+      "band": null,
+      "body": "manticore:manticore",
+      "from_system": null,
+      "junction": null,
+      "kind": "layover",
+      "seq": 7,
+      "system": "manticore",
+      "t_end_us": 1799712600789133,
+      "t_start_us": 1799706898300278,
+      "to_system": null
+     }
+    ]
+   },
+   "depart_us": 1796083200000000,
+   "filed": {
+    "legs": [
+     {
+      "mode": "hyper",
+      "to_body": "yeltsins-star:grayson",
+      "to_system": "yeltsins-star"
+     },
+     {
+      "mode": "hyper",
+      "to_body": "manticore:manticore",
+      "to_system": "manticore"
+     }
+    ],
+    "origin": {
+     "body": "manticore:manticore",
+     "system": "manticore"
+    },
+    "repeat": {
+     "cycles": null,
+     "layovers": [
+      {
+       "max_s": 14400.0,
+       "min_s": 3600.0
+      },
+      {
+       "max_s": 14400.0,
+       "min_s": 3600.0
+      }
+     ],
+     "rules": [],
+     "seed": 7
+    },
+    "schema": "hvsim.repeating-route/v1",
+    "ship": "347.5.3",
+    "start_at": "2026-12-01T00:00:00+00:00"
+   },
+   "final_body": "manticore:manticore",
+   "final_system": "manticore",
+   "name": "repeating-hyper-manticore-grayson",
+   "parity": "exact",
+   "segments": [
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 0,
+     "system": "manticore",
+     "t_end_us": 1796083200000000,
+     "t_start_us": 1796083200000000,
+     "to_system": null
+    },
+    {
+     "band": "Eta",
+     "body": null,
+     "from_system": "manticore",
+     "junction": null,
+     "kind": "hyper_cruise",
+     "seq": 1,
+     "system": null,
+     "t_end_us": 1796490112942063,
+     "t_start_us": 1796083200000000,
+     "to_system": "yeltsins-star"
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 2,
+     "system": "yeltsins-star",
+     "t_end_us": 1796500782314814,
+     "t_start_us": 1796490112942063,
+     "to_system": null
+    },
+    {
+     "band": null,
+     "body": "yeltsins-star:grayson",
+     "from_system": null,
+     "junction": null,
+     "kind": "layover",
+     "seq": 3,
+     "system": "yeltsins-star",
+     "t_end_us": 1796514882701582,
+     "t_start_us": 1796500782314814,
+     "to_system": null
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 4,
+     "system": "yeltsins-star",
+     "t_end_us": 1796525552073211,
+     "t_start_us": 1796514882701582,
+     "to_system": null
+    },
+    {
+     "band": "Eta",
+     "body": null,
+     "from_system": "yeltsins-star",
+     "junction": null,
+     "kind": "hyper_cruise",
+     "seq": 5,
+     "system": null,
+     "t_end_us": 1796932465015274,
+     "t_start_us": 1796525552073211,
+     "to_system": "manticore"
+    },
+    {
+     "band": null,
+     "body": null,
+     "from_system": null,
+     "junction": null,
+     "kind": "transit",
+     "seq": 6,
+     "system": "manticore",
+     "t_end_us": 1796985847398346,
+     "t_start_us": 1796932465015274,
+     "to_system": null
+    },
+    {
+     "band": null,
+     "body": "manticore:manticore",
+     "from_system": null,
+     "junction": null,
+     "kind": "layover",
+     "seq": 7,
+     "system": "manticore",
+     "t_end_us": 1796993689877302,
+     "t_start_us": 1796985847398346,
+     "to_system": null
+    }
+   ],
+   "states": [
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": 1,
+     "eta_us": 1796083200000000,
+     "frame": "heliocentric",
+     "phase": "predeparture",
+     "position_m": [
+      -4781375816082.643,
+      -1770964835061.7893,
+      -4065136006.1829996
+     ],
+     "queue_position": null,
+     "segment_seq": null,
+     "system": "manticore",
+     "t_us": 1796081400000000,
+     "velocity_m_s": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": 1,
+     "eta_us": 1796490112942063,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      3.968965647857097e+17,
+      1.9016068249887404e+16,
+      4.827564781165695e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796083200000000,
+     "velocity_m_s": [
+      0.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": 1,
+     "eta_us": 1796490112942063,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      5.466538095747831e+17,
+      -1.3405383406485124e+16,
+      4.889597469836514e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796310822469326,
+     "velocity_m_s": [
+      699729731294.973,
+      -151486852523.6233,
+      289843183455.1506
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": 1,
+     "eta_us": 1796932465015274,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      6.604537518054892e+17,
+      -3.8042317203760904e+16,
+      4.936735866360151e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 5,
+     "system": null,
+     "t_us": 1796538444938651,
+     "velocity_m_s": [
+      -331651265908.1478,
+      71800302546.70058,
+      -137377124922.00172
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": 1,
+     "eta_us": 1796932465015274,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      5.038129533193418e+17,
+      -4130621761666616.0,
+      4.87185186091971e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 5,
+     "system": null,
+     "t_us": 1796766067407976,
+     "velocity_m_s": [
+      -699729731294.973,
+      151486852523.6233,
+      -289843183455.1506
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": 2,
+     "eta_us": 1797400602819365,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      3.968965647857097e+17,
+      1.9016068249887404e+16,
+      4.827564781165695e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1796993689877302,
+     "velocity_m_s": [
+      0.0,
+      -0.0,
+      0.0
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": 2,
+     "eta_us": 1797400602819365,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      5.466538095747831e+17,
+      -1.3405383406485124e+16,
+      4.889597469836514e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1797221312346628,
+     "velocity_m_s": [
+      699729731294.973,
+      -151486852523.6233,
+      289843183455.1506
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": 2,
+     "eta_us": 1797835418975282,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      6.57224032260698e+17,
+      -3.7343104312707976e+16,
+      4.935398046695411e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 5,
+     "system": null,
+     "t_us": 1797448934815953,
+     "velocity_m_s": [
+      -525502394035.19385,
+      113767787912.4761,
+      -217674453418.72348
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": 2,
+     "eta_us": 1797835418975282,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      4.9853984793615e+17,
+      -2989029369920220.0,
+      4.869667626660962e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 5,
+     "system": null,
+     "t_us": 1797676557285278,
+     "velocity_m_s": [
+      -699729731294.973,
+      151486852523.6233,
+      -289843183455.1506
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": 3,
+     "eta_us": 1798305762962465,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      3.972619183222225e+17,
+      1.893697162896453e+16,
+      4.827716118499773e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1797904179754604,
+     "velocity_m_s": [
+      137100096427.2262,
+      -29681262864.17659,
+      56789824161.014366
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": 3,
+     "eta_us": 1798305762962465,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      5.503831830558222e+17,
+      -1.4212768065533612e+16,
+      4.891142256964592e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1798131802223930,
+     "velocity_m_s": [
+      699729731294.973,
+      -151486852523.6233,
+      289843183455.1506
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": 3,
+     "eta_us": 1798747039962448,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      6.578019776752366e+17,
+      -3.746822566722994e+16,
+      4.935637444181786e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 5,
+     "system": null,
+     "t_us": 1798359424693255,
+     "velocity_m_s": [
+      -496406145414.3913,
+      107468642790.183,
+      -205622158154.30966
+     ]
+    },
+    {
+     "acceleration_m_s2": 0.0,
+     "cycle": 3,
+     "eta_us": 1798747039962448,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      4.993313191373518e+17,
+      -3160377643075996.0,
+      4.869995471144781e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 5,
+     "system": null,
+     "t_us": 1798587047162580,
+     "velocity_m_s": [
+      -699729731294.973,
+      151486852523.6233,
+      -289843183455.1506
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": 4,
+     "eta_us": 1799219294251774,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      3.969639146243418e+17,
+      1.900148745588073e+16,
+      4.827592678925017e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1798814669631906,
+     "velocity_m_s": [
+      58863947375.337036,
+      -12743654751.532873,
+      24382719691.543156
+     ]
+    },
+    {
+     "acceleration_m_s2": 6612.624094999999,
+     "cycle": 4,
+     "eta_us": 1799219294251774,
+     "frame": "galactic",
+     "phase": "hyper_cruise",
+     "position_m": [
+      3.9711154200590637e+17,
+      1.8969527105506416e+16,
+      4.827653829378291e+18
+     ],
+     "queue_position": null,
+     "segment_seq": 1,
+     "system": null,
+     "t_us": 1798816469631906,
+     "velocity_m_s": [
+      105166476585.21811,
+      -22767845664.36854,
+      43562228390.39475
+     ]
+    }
+   ]
+  }
+ ],
+ "schema": "hvsim.golden-state/v1",
+ "time_unit": "microseconds since 1970-01-01T00:00:00Z (spec §2.1)"
+}

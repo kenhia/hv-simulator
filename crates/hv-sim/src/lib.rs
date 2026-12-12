@@ -28,6 +28,7 @@ pub mod compile;
 pub mod doc;
 pub mod event;
 pub mod find;
+pub mod golden;
 pub mod iso;
 pub mod junction;
 pub mod repeat;
