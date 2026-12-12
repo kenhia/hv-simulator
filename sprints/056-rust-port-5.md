@@ -348,3 +348,47 @@ Deployed. Files are in `.scratch/s056/` (gitignored).
 - **The snapshot size** (about 4 KB per ship, 12 MB at 3,000) is the measured
   input to the deferred region-scoped feed (#5294 comment 5465). It is not filed:
   Ken said he would decide when to hit that wall, and this is the number.
+
+## Deployed (shadow)
+
+At 2026-12-11 19:06 PST, deployed to the **shadow on kubsdb:4668** by
+`just deploy-shadow`, from commit `0d55596` on this branch, before the ship. The
+live Python service on 4667 was not touched.
+
+**What ran:**
+
+- The recipe re-ran `just check`.
+- It pushed `hv-engine:0d55596d38a2` to the registry.
+- The deploy gate passed: `route-check: active routes OK (18 against contract
+  0.10.0; snapshot at log_seq 1011 + 150 rows after)`.
+- Compose recreated the container, which reported healthy.
+
+**Verified live:**
+
+- **Restart.** The container restored from its snapshot at log_seq 1161 and
+  replayed 0 rows. The old container shut down cleanly.
+- **`/health`** returns `{"status":"ok","catching_up":false,"backlog":0,"instance":"shadow"}`.
+- **`/ui/hv_core.wasm`** is served with 49,333 bytes.
+- **The LAN address** http://192.168.1.60:4668/ui/ answers 200 from kai.
+- **Headless Chromium on kai**, against that LAN address, with no console errors:
+  - **Galaxy view.**
+    - It ran at 60 fps, with frame 0.8 / 1.0 ms and eval 0.1 ms, drawing 18 of
+      18 ships.
+    - The feed snapshot was 52 kB, and the client connected with no
+      reconnects.
+    - The SHADOW badge shows at top centre.
+    - All 171 systems are drawn with the wormhole links. Count badges sit at
+      Manticore (4), Basilisk (3), Sol (3), All-The-Vibes (3), Sigma Draconis (2)
+      and the Silesian cluster (2).
+    - In the dense clusters (the Manticore/Silesia region and the west), the
+      grid drops some labels until you zoom in. The dots stay.
+  - **System view (Sol)**, opened by selecting Emerald Dawn (1.1.1), which is in
+    layover at Earth on cycle 166.
+    - Its two-leg timeline shows under the board row.
+    - The ship panel fills in its fields.
+    - The fit takes in Uranus and Neptune, so the inner system sits small at
+      bottom left.
+  - **Fleet board.** It lists all 18 ships with phase glyphs, and ↻ cycle badges
+    on the repeating ones.
+- The shadow runs without the dev clock, so `/dev/synthetic` is gated off there.
+  The scale numbers above come from the local engine.
