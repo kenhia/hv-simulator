@@ -318,3 +318,16 @@ Verified live, all probed from kai:
 - the image's revision label matches.
 
 Python on 4667 is untouched (revision `c035565`, deployed by sprint 054 at 16:47).
+
+## Deployed (merged main)
+
+On 2026-12-11 at 18:31 PST, `just deploy-shadow` deployed from merged `main` (`e6e286a`, PR #62, CI green), under the overseer's clearance on korg:5317 (comment 5558). There is no `.sprint-deploy`. The recipe re-ran `just check`, then pushed `kubsdb.encke-wahoo.ts.net:5000/hv-engine:e6e286a8709b`. On kubsdb, `hv-engine route-check` passed ("18 against contract 0.10.0; snapshot at log_seq 831 + 180 rows after"). The shadow came up healthy on revision `e6e286a8709bb7c38d62edb0ba1fa44ef5b55d8c`. The world carried on from its snapshot: same clock epoch, 18 ships.
+
+Verified live on kubsdb:4668, probed from kai:
+- `/health` ok, not catching up;
+- clock rate 1.0, and `PUT /clock` returns 403;
+- `/ui/`, `/fleet` and `/junctions/manticore-junction/queue` return 200;
+- `GET /feed` opens with a snapshot;
+- `/fleet` has 18 ships.
+
+Python on 4667 was not touched. It still runs revision `c035565` and answers `/health` ok. Nothing switched over.
