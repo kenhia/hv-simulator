@@ -192,16 +192,38 @@ Measured on a local engine with 302 synthetic ships (`POST /dev/synthetic
 
 ## Shadow meters, after an hour
 
-Shadow revision `f5654d5`, up since 2026-12-11 17:24 PST. It flies Python's 18
-routes plus every junction's phantoms. Samples are in
-`.scratch/eng/shadow-samples.txt`; the final reading is in **Deployed**.
+The shadow world has run since 2026-12-11 17:19 PST. Three redeploys in that
+time (the fixes below) each restarted from the SIGTERM snapshot, with the clock
+continuous. It flies Python's 18 routes plus every junction's phantoms. The
+final reading was at 18:22 PST. Samples are in `.scratch/eng/shadow-samples.txt`;
+slopes are over the last revision's 34.6 minutes.
+
+| Meter | Value |
+|---|---|
+| events applied | 0.08–0.12 /s (`hvsim_events_applied_per_second`); ~6 500 per sim-day, all but a handful phantom traffic |
+| event-log content growth | **2.58 MB per sim-day** (396 B per row, indexes included), ~0.94 GB per sim-year, in line with 5552's ~1.07 GB |
+| `hvsim_event_log_rows` | 988 (about 700 of them the filings and the repeating couriers' past cycles) |
+| `hvsim_event_log_bytes` (disk, WAL included) | 3.5 MB; the DB is `/home/ken/hv-engine/data/hv-engine.db` (+ `-wal`), `du` 3.4 MB |
+| `hvsim_event_log_bytes_per_sim_day` | 13.9 MB: this is still the mean over a 1-hour log that the start-up filings dominate. It falls towards 2.6 MB as the window fills |
+| `hvsim_drain_lag_seconds` | 0 throughout |
+| `hvsim_event_queue_depth` | 27 pending |
+| feed (one subscriber, 18 ships) | 0.09 msg/s, 30 B/s; snapshot 50 KB. Over 9 min: 20 `queue_joined`, 15 `queue_changed`, 12 `junction_state`, 2 `route_changed` (2.9 KB each) |
+| pruning | 0 rows yet (nothing is older than 7 sim days). The local 180-day run pruned 1.12 M rows and kept 7.6 days |
+
+**Is the cheap phantom mode (§6.6) needed?** Not built, as directed. With the
+7-day default, the disk is bounded at about 18 MB of log, plus up to ~4 MB of
+WAL and three snapshots, **whatever the clock rate**: retention is counted in
+sim days. Rate 100 changes how fast the window turns over, not its size.
+Without pruning (`HVSIM_LOG_RETAIN_DAYS=off`) it is ~0.94 GB per sim-year.
+That is the figure to decide on if someone wants the full history kept.
 
 ## Memory and CPU, Rust against Python
 
 On kubsdb, from cgroup `memory.stat`/`cpu.stat` and `docker stats`:
 
-- **Memory:** Rust ~3 MiB resident (anon 1.9 MB); Python 88 MiB.
-- **CPU:** both are near idle without clients (0.02–0.12 %).
+- **Memory:** Rust ~3.2 MiB resident (anon 2.1 MB); Python 88.5 MiB.
+- **CPU, the hour's idle load** (Prometheus scrapes, my feed subscription, the
+  phantom traffic): Python 0.51 % of a core, Rust 0.13 %.
 - **Same 300 reads from kai** (6 endpoints × 50, sequential): Python spent about
   2.6 s of CPU, Rust about 0.23 s. That includes its background drain.
 - **Median latency:**
@@ -244,6 +266,10 @@ On kubsdb, from cgroup `memory.stat`/`cpu.stat` and `docker stats`:
   the first row in the window, and the span is measured to `MAX(t_us)`. Proven
   by `prune_cuts_before_the_first_row_in_the_window`, and the shadow meter is
   now positive.
+- **The bytes-per-sim-day meter measured the WAL.** It read 156 MB per
+  sim-day after 27 minutes, because it divided file + WAL by the span. It now
+  divides the content (`LogStats.used_bytes`). `hvsim_event_log_bytes` keeps the
+  on-disk figure.
 - **The shadow's deploy gate passed with nothing checked.** On the second deploy
   route-check printed "OK (0 …)" while 18 routes were filed, because the newest
   snapshot predated them. It now overlays the route commands logged after the
@@ -266,3 +292,29 @@ None filed. For the overseer, on korg:5317:
   - The choice is between replay-without-verify after an artifact change, and
     snapshotting under the new artifact as a migration. That belongs with slice
     11's cutover.
+
+## Deployed (shadow)
+
+Deployed to kubsdb:4668 by `just deploy-shadow`, from this branch, before the
+ship. 5554 asks for an hour of shadow meters in the wrap-up, which needs the
+shadow up first. The recipe re-ran `just check`. It pushed
+`kubsdb.encke-wahoo.ts.net:5000/hv-engine:<sha>`, and `hv-engine route-check` on
+the host passed before each swap.
+
+| Time (PST) | Revision | Gate |
+|---|---|---|
+| 17:19 | `1b1ffb3` | first deploy, no DB |
+| 17:22 | `c91ea22` | the gate that checked nothing |
+| 17:24 | `f5654d5` | "18 routes, snapshot at log_seq 691 + 13 rows after" |
+| 17:48 | `dc31770` | "18 routes, snapshot 704 + 127 rows after" |
+
+Verified live, all probed from kai:
+
+- `/health` ok, `catching_up` false;
+- rate 1.0, with `PUT /clock` returning 403;
+- `/ui/` 200;
+- 18 ships, the same as Python's;
+- every Python and Grafana metric name present;
+- the image's revision label matches.
+
+Python on 4667 is untouched (revision `c035565`, deployed by sprint 054 at 16:47).
