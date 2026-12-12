@@ -461,6 +461,7 @@ checksum = "df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9"
 name = "hv-core"
 version = "0.1.0"
 dependencies = [
+ "schemars",
  "serde",
  "serde_json",
  "sha2",
@@ -505,6 +506,13 @@ dependencies = [
  "hv-core",
  "rusqlite",
  "serde_json",
+]
+
+[[package]]
+name = "hv-wasm"
+version = "0.1.0"
+dependencies = [
+ "hv-core",
 ]
 
 [[package]]

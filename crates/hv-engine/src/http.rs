@@ -20,7 +20,7 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast;
 
 use crate::api::{ClockUpdate, FiledRouteIn, PlanRequest};
-use crate::dev::{PhantomScaleRequest, SyntheticRequest};
+use crate::dev::{PhantomScaleRequest, SyntheticRequest, UiMetricsIn};
 use crate::engine::{ApiError, ApiResult, Engine};
 use crate::feed::{self, Encoded, FeedHub, FeedMessage};
 
@@ -199,6 +199,14 @@ pub fn router(engine: Shared, ui: Option<PathBuf>) -> Router {
             ),
         )
         .route(
+            "/dev/ui-metrics",
+            post(
+                |State(e): State<Shared>, Json(body): Json<UiMetricsIn>| async move {
+                    blocking(e, move |e| ok(e.record_ui_metrics(&body)?)).await
+                },
+            ),
+        )
+        .route(
             "/dev/synthetic",
             post(
                 |State(e): State<Shared>, Json(body): Json<SyntheticRequest>| async move {
@@ -277,7 +285,8 @@ async fn feed_sse(
     let (rx, first) = tokio::task::spawn_blocking(move || {
         let sim = e.lock();
         let rx = e.feed.subscribe();
-        let first: VecDeque<Arc<Encoded>> = match last.and_then(|l| e.feed.since(l)) {
+        let head = sim.world().last_log_seq();
+        let first: VecDeque<Arc<Encoded>> = match last.and_then(|l| e.feed.since(l, head)) {
             Some(missed) => missed.into(),
             None => {
                 let snap = feed::snapshot(&sim, sim.now((e.wall)()));
@@ -297,28 +306,38 @@ async fn feed_sse(
     struct St {
         first: VecDeque<Arc<Encoded>>,
         rx: broadcast::Receiver<Arc<Encoded>>,
+        stop: tokio::sync::watch::Receiver<bool>,
         hub: Arc<FeedHub>,
         _sub: Subscriber,
     }
     let st = St {
         first,
         rx,
+        stop: hub.stopping(),
         _sub: Subscriber::new(&hub),
         hub,
     };
     let stream = futures_util::stream::unfold(st, |mut st| async move {
+        if *st.stop.borrow() {
+            return None;
+        }
         if let Some(m) = st.first.pop_front() {
             let ev = event_of(&st.hub, &m);
             return Some((Ok(ev), st));
         }
-        match st.rx.recv().await {
-            Ok(m) => {
-                let ev = event_of(&st.hub, &m);
-                Some((Ok(ev), st))
-            }
-            // Too slow to keep up, or the engine is stopping: end the stream. The
-            // client reconnects with Last-Event-ID and is resumed or re-snapshotted.
-            Err(_) => None,
+        tokio::select! {
+            r = st.rx.recv() => match r {
+                Ok(m) => {
+                    let ev = event_of(&st.hub, &m);
+                    Some((Ok(ev), st))
+                }
+                // Too slow to keep up: end the stream. The client reconnects with
+                // Last-Event-ID and is resumed or re-snapshotted.
+                Err(_) => None,
+            },
+            // The engine is stopping (FeedHub::close): end the stream so the
+            // graceful shutdown is not held open by a connected browser.
+            _ = st.stop.changed() => None,
         }
     });
     Ok(Sse::new(stream).keep_alive(KeepAlive::default()))

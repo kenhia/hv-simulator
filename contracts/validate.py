@@ -3,8 +3,8 @@
 1. Build an empty SQLite database from the universe-artifact DDL in memory — this
    proves the schema parses and its foreign keys/indexes are well-formed.
 2. Lint the engine OpenAPI spec with openapi-spec-validator. The spec itself is
-   generated from the engine (``hvsim-openapi``); `just contracts` checks it is
-   current before this lints it.
+   generated from the Rust service (``hv-engine contract``); `just contracts`
+   checks it is current before this lints it.
 
 Run with the ad-hoc deps: `uv run --with openapi-spec-validator
 python contracts/validate.py`.

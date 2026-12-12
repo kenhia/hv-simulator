@@ -1,65 +1,67 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { fetchJunctionQueue, type JunctionQueue } from './api';
+  import type { WireJunction } from './feed';
   import { etaText } from './format';
 
+  // The queue comes from the push feed (slice 11): the panel reads what the feed
+  // holds for this junction and makes no request of its own. A 1 s local refresh
+  // re-reads it and moves the countdown.
   let {
     junctionId,
+    junction,
+    trafficIntensity,
     simNow,
     onclose
-  }: { junctionId: string; simNow: () => number; onclose?: () => void } = $props();
+  }: {
+    junctionId: string;
+    junction: () => WireJunction | undefined;
+    trafficIntensity: number | null;
+    simNow: () => number;
+    onclose?: () => void;
+  } = $props();
 
-  let queue = $state<JunctionQueue | null>(null);
+  let queue = $state<WireJunction | undefined>(undefined);
   let nowMs = $state(0);
-  let error = $state(false);
 
-  async function poll() {
-    try {
-      queue = await fetchJunctionQueue(junctionId, new Date(simNow()).toISOString());
-      error = false;
-    } catch {
-      error = true;
-    }
+  function refresh() {
+    const j = junction();
+    // Copy: the feed mutates its own objects in place.
+    queue = j ? { ...j, queue: j.queue.map((e) => ({ ...e })) } : undefined;
+    nowMs = simNow();
   }
 
   onMount(() => {
-    nowMs = simNow();
-    poll();
-    // Refresh the entry set; a hidden tab skips it, as LiveFleet does (#477).
-    const p = setInterval(() => {
-      if (!document.hidden) poll();
-    }, 4000);
-    const t = setInterval(() => (nowMs = simNow()), 1000); // smooth the countdown
-    return () => {
-      clearInterval(p);
-      clearInterval(t);
-    };
+    refresh();
+    const t = setInterval(refresh, 1000);
+    return () => clearInterval(t);
   });
+
+  const isPhantom = (entrant: string) => entrant.startsWith('phantom:');
 </script>
 
 <aside class="overlay panel">
   <button class="close" onclick={() => onclose?.()} aria-label="close">×</button>
   <div class="title">JUNCTION QUEUE</div>
-  <h2>{queue?.junction_id ?? junctionId}</h2>
-  {#if queue}
-    <div class="muted">traffic intensity {queue.traffic_intensity ?? '—'}</div>
-    {#if queue.entries.length === 0}
-      <div class="muted empty">no transits queued</div>
-    {:else}
-      <ol class="rows">
-        {#each queue.entries as e (e.position)}
-          <li class:phantom={e.transponder === null}>
-            <span class="pos">#{e.position}</span>
-            <span class="who">{e.transponder ?? '(phantom)'}</span>
-            <span class="eta muted">{etaText(Date.parse(e.transit_eta), nowMs)}</span>
-          </li>
-        {/each}
-      </ol>
-    {/if}
-  {:else if error}
-    <div class="err">queue unavailable</div>
+  <h2>{junctionId}</h2>
+  <div class="muted">
+    traffic intensity {trafficIntensity ?? '—'}{queue?.paused ? ' · paused' : ''}
+  </div>
+  {#if !queue || queue.queue.length === 0}
+    <div class="muted empty">no transits queued</div>
   {:else}
-    <div class="muted">loading…</div>
+    <ol class="rows">
+      {#each queue.queue as e (e.entrant)}
+        <li class:phantom={isPhantom(e.entrant)}>
+          <span class="pos">#{e.position}</span>
+          <span class="who">{isPhantom(e.entrant) ? '(phantom)' : e.entrant}</span>
+          <span class="eta muted"
+            >{Number.isFinite(e.forecast_transit_us)
+              ? etaText(e.forecast_transit_us / 1000, nowMs)
+              : '—'}</span
+          >
+        </li>
+      {/each}
+    </ol>
   {/if}
 </aside>
 
@@ -115,8 +117,5 @@
   }
   .empty {
     padding: 6px 0;
-  }
-  .err {
-    color: #ff7a7a;
   }
 </style>

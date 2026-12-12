@@ -22,6 +22,8 @@ services:
     environment:
       - HVSIM_ENGINE_DB=/data/hv-engine.db
       - HVSIM_UNIVERSE_DB=/app/universe.db
+      # The UI shows this label as a badge, so the shadow is told apart at a glance.
+      - HVSIM_INSTANCE=shadow
       # Spec §9.2 pruning: keep a week of event log behind the newest snapshot.
       - HVSIM_LOG_RETAIN_DAYS=${HVSIM_LOG_RETAIN_DAYS:-7}
     restart: unless-stopped

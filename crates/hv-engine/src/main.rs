@@ -5,7 +5,7 @@
 //! hv-engine route-check    the deploy gate: every active route compiles against
 //!                          this binary's artifact (exit 1 names the ones that do not)
 //! hv-engine healthcheck    GET /health on the local port (the container healthcheck)
-//! hv-engine contract [--check]   write (or check) contracts/engine-feed.json
+//! hv-engine contract [--check]   write (or check) contracts/engine-openapi.json
 //! ```
 //!
 //! Environment (all but the first optional):
@@ -16,6 +16,7 @@
 //! | `HVSIM_ENGINE_DB` | the event log + snapshots (SQLite) | `hv-engine.db` |
 //! | `HVSIM_BIND` | listen address | `0.0.0.0:8000` |
 //! | `HVSIM_DEV_CLOCK` | enables `PUT /clock` and `/dev/*` | off |
+//! | `HVSIM_INSTANCE` | a label for this deployment, on `/health` and shown by the UI | none |
 //! | `HVSIM_UI_DIST` | the built SPA, served at `/ui` | none |
 //! | `HVSIM_LOG_RETAIN_DAYS` | log retention in sim days (`off` = never prune) | `7` |
 //! | `HVSIM_SNAPSHOT_EVERY` | snapshot every N applied events | `10000` |
@@ -64,6 +65,7 @@ fn config() -> Result<Config, String> {
     let mut c = Config::new(universe_db()?);
     c.engine_db = Some(engine_db());
     c.dev = env("HVSIM_DEV_CLOCK").is_some();
+    c.instance = env("HVSIM_INSTANCE").filter(|s| !s.is_empty());
     c.retain = match env("HVSIM_LOG_RETAIN_DAYS").as_deref() {
         Some("off" | "never") => None,
         Some(d) => Some(SimDuration::from_secs_f64(
@@ -151,8 +153,15 @@ fn serve() -> Result<(), String> {
             .await
             .map_err(|e| format!("bind {}: {e}", bind()))?;
         eprintln!("hv-engine: listening on {}", bind());
+        let feed = Arc::clone(&engine.feed);
         axum::serve(listener, hv_engine::http::router(Arc::clone(&engine), ui))
-            .with_graceful_shutdown(shutdown_signal())
+            .with_graceful_shutdown(async move {
+                shutdown_signal().await;
+                // Open /feed streams never end on their own; without this a
+                // connected browser holds the shutdown open until SIGKILL, and
+                // the final snapshot below is never taken.
+                feed.close();
+            })
             .await
             .map_err(|e| e.to_string())
     })?;
@@ -283,8 +292,9 @@ fn healthcheck() -> Result<(), String> {
 }
 
 fn contract(args: &[String]) -> Result<(), String> {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contracts/engine-feed.json");
-    let text = hv_engine::contract::render();
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contracts/engine-openapi.json");
+    let text = hv_engine::openapi::render();
     if args.iter().any(|a| a == "--check") {
         let current = std::fs::read_to_string(&path).unwrap_or_default();
         if current != text {
@@ -293,7 +303,7 @@ fn contract(args: &[String]) -> Result<(), String> {
                 path.display()
             ));
         }
-        println!("  engine feed: {} matches the engine", path.display());
+        println!("  engine contract: {} matches the engine", path.display());
         return Ok(());
     }
     std::fs::write(&path, text).map_err(|e| e.to_string())?;

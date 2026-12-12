@@ -315,6 +315,7 @@ pub fn render(engine: &Engine) -> String {
             h.count as f64,
         );
     }
+    ui_meters(&mut o, &engine.ui.lock().unwrap_or_else(|p| p.into_inner()));
     let lag = sim
         .next_due()
         .filter(|due| *due <= now)
@@ -426,4 +427,56 @@ pub fn render(engine: &Engine) -> String {
         );
     }
     o.0
+}
+
+/// The browsers' meters (§12.2): frame and evaluation histograms, and the last
+/// post's ship counts.
+fn ui_meters(o: &mut Out, ui: &crate::dev::UiMeters) {
+    use crate::dev::UI_BUCKETS;
+    for (name, help, h) in [
+        (
+            "hvsim_ui_frame_seconds",
+            "Browser frame time, as the UI measured it",
+            &ui.frame,
+        ),
+        (
+            "hvsim_ui_eval_seconds",
+            "Browser per-frame ship evaluation time (hv-core wasm)",
+            &ui.eval,
+        ),
+    ] {
+        o.head(name, "histogram", help);
+        let bucket = format!("{name}_bucket");
+        for (le, n) in UI_BUCKETS.iter().zip(&h.buckets) {
+            o.val(&bucket, &[("le", &format!("{le:?}"))], *n as f64);
+        }
+        o.val(&bucket, &[("le", "+Inf")], h.count as f64);
+        o.val(&format!("{name}_sum"), &[], h.sum);
+        o.val(&format!("{name}_count"), &[], h.count as f64);
+    }
+    o.gauge(
+        "hvsim_ui_ships_known",
+        "Ships the last reporting browser held routes for",
+        ui.ships_known as f64,
+    );
+    o.gauge(
+        "hvsim_ui_ships_drawn",
+        "Ships the last reporting browser drew in a frame",
+        ui.ships_drawn as f64,
+    );
+    o.counter(
+        "hvsim_ui_feed_bytes_total",
+        "Feed bytes browsers report receiving",
+        ui.feed_bytes as f64,
+    );
+    o.counter(
+        "hvsim_ui_feed_messages_total",
+        "Feed messages browsers report receiving",
+        ui.feed_messages as f64,
+    );
+    o.counter(
+        "hvsim_ui_metrics_posts_total",
+        "POST /dev/ui-metrics calls",
+        ui.posts as f64,
+    );
 }

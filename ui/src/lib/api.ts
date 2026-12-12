@@ -2,9 +2,10 @@
 // production under /ui; the Vite dev server proxies them to the engine).
 //
 // Every type here is an alias into ./api.gen.ts, which is GENERATED from
-// contracts/engine-openapi.json, which is in turn generated from the engine
+// contracts/engine-openapi.json, which is in turn generated from the Rust engine
 // (`just openapi`; the gate fails if either is stale). There is one API shape, and
-// it lives in engine/src/hvsim/api/schemas.py -- change it there, never here.
+// it lives in crates/hv-engine (api.rs, wire.rs, feed.rs, dev.rs) -- change it
+// there, never here. The feed's types (WireRoute, ...) are in feed.ts.
 
 import type { components } from './api.gen';
 
@@ -37,7 +38,6 @@ export type FleetOut = Schemas['FleetOut'];
 export type RouteSegment = Schemas['SegmentOut'];
 export type RouteOut = Schemas['RouteOut'];
 export type JunctionQueueEntry = Schemas['JunctionQueueEntry']; // transponder null = phantom
-export type JunctionQueue = Schemas['JunctionQueue'];
 
 // The engine's closed vocabularies (enums in the contract).
 export type Phase = ShipState['phase'];
@@ -51,6 +51,8 @@ export type FiledRouteIn = Schemas['FiledRouteIn']; // what /fleet/routes accept
 export type RepeatSpec = Schemas['RepeatIn'];
 export type PlanRequest = Schemas['PlanRequest'];
 export type PlanResult = Schemas['PlanOut'];
+export type UiMetrics = Schemas['UiMetricsIn'];
+export type WireSegment = Schemas['WireSegment'];
 
 async function getJSON<T>(path: string): Promise<T> {
   const res = await fetch(path, { headers: { accept: 'application/json' } });
@@ -82,12 +84,13 @@ export const fetchSystemPlaces = (id: string, at?: string) =>
   getJSON<Place[]>(`/systems/${id}/places${atQuery(at)}`);
 
 export const fetchClock = () => getJSON<ClockOut>('/clock');
+export const fetchHealth = () => getJSON<Schemas['HealthOut']>('/health');
 export const putClock = (body: ClockUpdate) => send<ClockOut>('PUT', '/clock', body);
 export const fetchFleet = () => getJSON<FleetOut>('/fleet');
+export const postUiMetrics = (body: UiMetrics) =>
+  send<Schemas['UiMetricsOut']>('POST', '/dev/ui-metrics', body);
 export const fetchShipState = (tp: string) => getJSON<ShipState>(`/fleet/${tp}/state`);
 export const fetchShipRoute = (tp: string) => getJSON<RouteOut>(`/fleet/${tp}/route`);
-export const fetchJunctionQueue = (id: string, at?: string) =>
-  getJSON<JunctionQueue>(`/junctions/${id}/queue${atQuery(at)}`);
 
 export const fetchShipCatalog = () => getJSON<ShipCatalogEntry[]>('/fleet/ships');
 export const postPlan = (req: PlanRequest) => send<PlanResult>('POST', '/plan', req);

@@ -17,3 +17,4 @@ grafana
 deploy
 sprints
 data
+ui/static/hv_core.wasm

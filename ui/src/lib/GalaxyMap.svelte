@@ -13,9 +13,9 @@
   } from './camera';
   import { factionColor } from './nations.svelte';
   import { DEFAULT_LAYERS, type Layers } from './layers';
-  import type { LiveShip } from './live';
+  import type { LiveShip } from './fleet';
   import { kmToLy } from './units';
-  import { drawScaleBar, labelHit } from './overlays';
+  import { LabelGrid, drawScaleBar, labelHit } from './overlays';
 
   let {
     systems = [],
@@ -29,6 +29,7 @@
     ships,
     layers = DEFAULT_LAYERS,
     previewPath = null,
+    onframe,
     onselect,
     onenter
   }: {
@@ -40,9 +41,10 @@
     focus?: { x: number; y: number; span: number } | null; // Locate-ship target (ly)
     focusSignal?: number;
     lockGalaxy?: boolean; // when set, zoom-in does NOT drill into a system (follow a ship)
-    ships?: () => LiveShip[]; // dead-reckoned each frame
+    ships?: () => LiveShip[]; // evaluated by hv-core (wasm) each frame
     layers?: Layers;
     previewPath?: string[] | null; // planned-route system path to highlight
+    onframe?: (ms: number, drawn: number) => void; // the §12.2 frame meter
     onselect?: (s: System) => void;
     onenter?: (s: System) => void;
   } = $props();
@@ -61,6 +63,7 @@
 
   const NODE_R = 4;
   const HIT_PX = 14;
+  const CULL_PX = 24; // draw what is on screen, plus a margin
 
   // Top-down view of the galactic plane: X = galactic east (right), Z = galactic
   // north (up). The frame reserves Y (out-of-plane) ~ 0, so we project X-Z.
@@ -121,11 +124,13 @@
       ctx.stroke();
     }
 
-    // System nodes.
+    // System nodes (culled to the viewport); labels in a second pass.
     ctx.font = '11px ui-monospace, monospace';
     ctx.textBaseline = 'middle';
+    const onScreen: { s: System; p: Vec2; rank: number }[] = [];
     for (const s of placed) {
       const p = worldToScreen(world(s), cam, width, height);
+      if (offScreen(p)) continue;
       const isHost = hostSystems.has(s.id);
       const isSel = s.id === selectedId;
 
@@ -147,51 +152,99 @@
         ctx.arc(p.x, p.y, NODE_R + 6, 0, Math.PI * 2);
         ctx.stroke();
       }
-      if (layers.labels) {
-        ctx.fillStyle = isSel ? '#ffd9b0' : '#8da2c0';
-        ctx.fillText(s.name, p.x + NODE_R + 4, p.y);
-      }
+      onScreen.push({ s, p, rank: isSel ? 0 : isHost ? 1 : 2 });
     }
 
-    if (layers.ships) drawShips(ctx);
+    // Labels and ship marks share one declutter grid (#5294), claimed in priority
+    // order: the selected system's and junction hosts' names, then the count
+    // badges (always drawn), then the other names, then in-hyper ships. A label
+    // that would overprint one already drawn is skipped until zooming makes room.
+    const grid = new LabelGrid();
+    const list = layers.ships ? (ships?.() ?? []) : [];
+    const inSystem = new Map<string, number>();
+    for (const sh of list) {
+      if (sh.frame !== 'galactic' && sh.system)
+        inSystem.set(sh.system, (inSystem.get(sh.system) ?? 0) + 1);
+    }
+    const label = ({ s, p, rank }: (typeof onScreen)[number]) => {
+      const x = p.x + NODE_R + 4;
+      if (!grid.claim(x, p.y - 6, ctx.measureText(s.name).width, 12)) return;
+      ctx.fillStyle = rank === 0 ? '#ffd9b0' : '#8da2c0';
+      ctx.fillText(s.name, x, p.y);
+    };
+    onScreen.sort((a, b) => a.rank - b.rank);
+    if (layers.labels) onScreen.filter((o) => o.rank < 2).forEach(label);
+    drawn = drawBadges(ctx, grid, inSystem);
+    if (layers.labels) onScreen.filter((o) => o.rank === 2).forEach(label);
+    drawn += drawHyperShips(ctx, grid, list);
     drawScaleBar(ctx, width, height, cam.scale, 'ly');
   }
+  let drawn = 0;
 
-  // Tracked ships: in-hyper ones at their galactic position (km -> ly, X-Z), the
-  // rest parked at their system's node. A dot + leader line to the transponder,
-  // with a best-effort nudge so labels don't stack.
-  function drawShips(ctx: CanvasRenderingContext2D) {
-    const list = ships?.() ?? [];
-    const placed: { x: number; y: number }[] = [];
+  const offScreen = (p: Vec2) =>
+    p.x < -CULL_PX || p.y < -CULL_PX || p.x > width + CULL_PX || p.y > height + CULL_PX;
+
+  // Ships in a system are not drawn one by one at its node (#5294): each node gets
+  // one count badge, left of the node. Returns the ships the badges stand for.
+  function drawBadges(
+    ctx: CanvasRenderingContext2D,
+    grid: LabelGrid,
+    inSystem: Map<string, number>
+  ): number {
+    let shown = 0;
+    ctx.font = '10px system-ui, sans-serif';
+    for (const [id, n] of inSystem) {
+      const sys = byId.get(id);
+      if (!sys?.coordinates) continue;
+      const p = worldToScreen(world(sys), cam, width, height);
+      if (offScreen(p)) continue;
+      shown += n;
+      const text = String(n);
+      const w = Math.max(14, ctx.measureText(text).width + 8);
+      const bx = p.x - NODE_R - 4 - w;
+      const by = p.y - 7;
+      grid.claim(bx, by, w, 14);
+      ctx.fillStyle = '#26324a';
+      ctx.strokeStyle = '#6f86ad';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, w, 14, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#dbe6f7';
+      ctx.fillText(text, bx + (w - ctx.measureText(text).width) / 2, by + 7);
+    }
+    ctx.font = '11px ui-monospace, monospace';
+    return shown;
+  }
+
+  // In-hyper ships at their galactic position (km -> ly, X-Z), culled to the
+  // viewport; a transponder label where the grid has room. O(n), where the old
+  // nudge-until-free loop was O(n^2) per frame.
+  function drawHyperShips(ctx: CanvasRenderingContext2D, grid: LabelGrid, list: LiveShip[]) {
+    let shown = 0;
     for (const sh of list) {
-      let w: Vec2 | null = null;
-      if (sh.frame === 'galactic') {
-        w = { x: kmToLy(sh.posKm.x), y: kmToLy(sh.posKm.z) };
-      } else if (sh.system) {
-        const sys = byId.get(sh.system);
-        if (sys?.coordinates) w = { x: sys.coordinates.x_ly, y: sys.coordinates.z_ly };
-      }
-      if (!w) continue;
-      const p = worldToScreen(w, cam, width, height);
+      if (sh.frame !== 'galactic') continue;
+      const p = worldToScreen({ x: kmToLy(sh.posKm.x), y: kmToLy(sh.posKm.z) }, cam, width, height);
+      if (offScreen(p)) continue;
+      shown++;
       const color = factionColor(sh.transponder);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      if (!layers.labels) continue;
+      const lx = p.x + 12;
+      const ly = p.y - 11;
+      if (!grid.claim(lx, ly - 6, ctx.measureText(sh.transponder).width, 12)) continue;
       ctx.strokeStyle = color;
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
       ctx.lineTo(p.x + 10, p.y - 10);
       ctx.stroke();
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-      if (layers.labels) {
-        const lx = p.x + 12;
-        let ly = p.y - 11;
-        while (placed.some((s) => Math.abs(s.x - lx) < 70 && Math.abs(s.y - ly) < 11)) ly -= 11;
-        placed.push({ x: lx, y: ly });
-        ctx.fillStyle = color;
-        ctx.fillText(sh.transponder, lx, ly);
-      }
+      ctx.fillText(sh.transponder, lx, ly);
     }
+    return shown;
   }
 
   function nearest(sx: number, sy: number, maxPx = HIT_PX): System | null {
@@ -269,7 +322,11 @@
     resize();
     let raf = 0;
     const loop = () => {
-      if (!document.hidden) draw();
+      if (!document.hidden) {
+        const t0 = performance.now();
+        draw();
+        onframe?.(performance.now() - t0, drawn);
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);

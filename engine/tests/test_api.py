@@ -173,7 +173,8 @@ def test_segment_kind_enum_is_the_engines_own() -> None:
 
 
 def test_checked_in_openapi_contract_is_current() -> None:
-    """contracts/engine-openapi.json is generated; an API change must regenerate it."""
+    """engine/openapi.json is the frozen Python engine's own contract (the API's
+    source moved to the Rust service in slice 11); the Python API must not drift."""
     from hvsim.api.openapi import CONTRACT, render
 
     assert CONTRACT.read_text() == render(), "stale contract: run `just openapi`"

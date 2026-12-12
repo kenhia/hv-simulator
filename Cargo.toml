@@ -8,9 +8,16 @@
 #   hv-sim       route compiler, route finding, event queue and log, the live
 #                junction queue                                       (slices 8-9)
 #   hv-engine    the service: HTTP API, push feed, knobs and meters    (slice 10)
+#   hv-wasm      hv-core's segment evaluator for the browser (wasm32)   (slice 11)
 [workspace]
 resolver = "3"
-members = ["crates/hv-core", "crates/hv-universe", "crates/hv-sim", "crates/hv-engine"]
+members = [
+    "crates/hv-core",
+    "crates/hv-universe",
+    "crates/hv-sim",
+    "crates/hv-engine",
+    "crates/hv-wasm",
+]
 
 [workspace.package]
 version = "0.1.0"
@@ -22,6 +29,7 @@ rust-version = "1.85"
 [workspace.dependencies]
 hv-core = { path = "crates/hv-core" }
 hv-universe = { path = "crates/hv-universe" }
+schemars = "1"
 rusqlite = { version = "0.37", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
@@ -35,3 +43,12 @@ float_cmp = "allow"
 
 [profile.test]
 opt-level = 1
+
+# The browser's wasm (`just wasm`): small over fast, no unwinding.
+[profile.wasm]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -10,6 +10,7 @@ export type Action =
   | 'help' // toggle the shortcut overlay
   | 'layers' // layer toggles
   | 'menu' // the Flight Planner
+  | 'meters' // the frame / feed meters overlay (spec §12.2)
   | 'playPause' // dev time scrubber
   | 'stepBack'
   | 'stepForward';
@@ -38,7 +39,8 @@ export const KEYMAP: Binding[] = [
   { key: ' ', action: 'playPause', label: 'play/pause clock (dev)', sprint: '025', active: true },
   { key: ',', action: 'stepBack', label: 'step clock back (dev)', sprint: '025', active: true },
   { key: '.', action: 'stepForward', label: 'step clock fwd (dev)', sprint: '025', active: true },
-  { key: 'm', action: 'menu', label: 'flight planner', sprint: '027', active: true }
+  { key: 'm', action: 'menu', label: 'flight planner', sprint: '027', active: true },
+  { key: 'p', action: 'meters', label: 'frame and feed meters', sprint: '056', active: true }
 ];
 
 // Minimal shape so this is unit-testable without a DOM KeyboardEvent.

@@ -243,3 +243,90 @@ pub fn generate(
     }
     Ok((docs, failed))
 }
+
+// -- the UI's meters (§12.2, slice 11) ------------------------------------------------
+
+/// `POST /dev/ui-metrics` body: what one browser measured since its last post.
+/// Accepted without dev mode — it commands nothing — so the deployed service can
+/// see the wall a real viewer hits.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, JsonSchema)]
+pub struct UiMetricsIn {
+    /// Frame times since the last post, seconds (the first 4 000 are kept).
+    #[serde(default)]
+    pub frame_s: Vec<f64>,
+    /// Per-frame ship-evaluation time (the wasm calls), seconds.
+    #[serde(default)]
+    pub eval_s: Vec<f64>,
+    /// Ships the client holds routes for.
+    #[serde(default)]
+    pub ships_known: u64,
+    /// Ships drawn in the last frame.
+    #[serde(default)]
+    pub ships_drawn: u64,
+    /// Feed bytes received since the last post.
+    #[serde(default)]
+    pub feed_bytes: u64,
+    /// Feed messages received since the last post.
+    #[serde(default)]
+    pub feed_messages: u64,
+}
+
+/// Upper bounds (seconds) of the UI frame and evaluation histograms: 60 fps is
+/// 0.0167, 30 fps 0.033.
+pub const UI_BUCKETS: [f64; 11] = [
+    0.0005, 0.001, 0.002, 0.004, 0.008, 0.0167, 0.033, 0.05, 0.1, 0.25, 1.0,
+];
+
+/// A cumulative histogram over [`UI_BUCKETS`].
+#[derive(Clone, Debug, Default)]
+pub struct UiHistogram {
+    pub buckets: [u64; UI_BUCKETS.len()],
+    pub sum: f64,
+    pub count: u64,
+}
+
+impl UiHistogram {
+    pub fn observe(&mut self, secs: f64) {
+        if !secs.is_finite() || secs < 0.0 {
+            return;
+        }
+        for (b, le) in self.buckets.iter_mut().zip(UI_BUCKETS) {
+            if secs <= le {
+                *b += 1;
+            }
+        }
+        self.sum += secs;
+        self.count += 1;
+    }
+}
+
+/// Every UI post, folded together (all browsers).
+#[derive(Clone, Debug, Default)]
+pub struct UiMeters {
+    pub frame: UiHistogram,
+    pub eval: UiHistogram,
+    pub ships_known: u64,
+    pub ships_drawn: u64,
+    pub feed_bytes: u64,
+    pub feed_messages: u64,
+    pub posts: u64,
+}
+
+/// Samples kept from one post.
+pub const UI_SAMPLES_MAX: usize = 4_000;
+
+impl UiMeters {
+    pub fn record(&mut self, m: &UiMetricsIn) {
+        for s in m.frame_s.iter().take(UI_SAMPLES_MAX) {
+            self.frame.observe(*s);
+        }
+        for s in m.eval_s.iter().take(UI_SAMPLES_MAX) {
+            self.eval.observe(*s);
+        }
+        self.ships_known = m.ships_known;
+        self.ships_drawn = m.ships_drawn;
+        self.feed_bytes += m.feed_bytes;
+        self.feed_messages += m.feed_messages;
+        self.posts += 1;
+    }
+}

@@ -115,7 +115,8 @@ convention.
 - **OpenAPI** `[sim]` — the machine-readable HTTP API spec
   (`contracts/engine-openapi.json`), the other half of the boundary contract.
   Generated from the engine and never hand-edited; the UI's types are generated
-  from it in turn (`just openapi`, Sprint 045).
+  from it in turn (`just openapi`, Sprint 045). Since Sprint 056 the generator is
+  the Rust service (`hv-engine contract`), and the feed's messages are in it too.
 - **OpenEndedSegment** `[sim]` — a segment with no fixed end time, resolved at
   arrival by a stateful resolver (the seam the wormhole queue uses).
 - **PD (Post Diaspora)** `[lore]` — the Honorverse calendar. `SimClock` carries a

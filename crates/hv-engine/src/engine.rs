@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use hv_core::clock::SimClock;
-use hv_core::segment::{Phase, Segment, SegmentData};
+use hv_core::segment::{FrameKind, Phase, Segment, SegmentData};
 use hv_core::time::{SimDuration, SimTime, round_half_even};
 use hv_core::units::{AU_M, LMIN_M};
 use hv_sim::compile::{CompiledRoute, ship_spec};
@@ -47,6 +47,8 @@ pub struct Config {
     pub retain: Option<SimDuration>,
     /// Snapshot every this many events (§9.2).
     pub snapshot_every: u64,
+    /// A label naming this deployment (`HVSIM_INSTANCE`), reported on `/health`.
+    pub instance: Option<String>,
 }
 
 impl Config {
@@ -59,6 +61,7 @@ impl Config {
             phantom_scale: 1.0,
             retain: None,
             snapshot_every: SnapshotPolicy::default().every_events,
+            instance: None,
         }
     }
 }
@@ -128,6 +131,10 @@ pub struct Engine {
     rate_samples: Mutex<VecDeque<(i64, u64)>>,
     /// The last events/s reading (f64 bits).
     rate_now: std::sync::atomic::AtomicU64,
+    /// The browsers' meters (`POST /dev/ui-metrics`).
+    pub ui: Mutex<crate::dev::UiMeters>,
+    /// This deployment's label (`HVSIM_INSTANCE`).
+    pub instance: Option<String>,
 }
 
 /// What a restart did, for the startup log.
@@ -206,6 +213,8 @@ impl Engine {
                 wall,
                 rate_samples: Mutex::new(VecDeque::new()),
                 rate_now: std::sync::atomic::AtomicU64::new(0),
+                ui: Mutex::new(crate::dev::UiMeters::default()),
+                instance: config.instance.clone(),
             },
             started,
         ))
@@ -262,6 +271,7 @@ impl Engine {
                 .catching_up
                 .load(std::sync::atomic::Ordering::Relaxed),
             backlog,
+            instance: self.instance.clone(),
         }
     }
 
@@ -538,11 +548,12 @@ impl Engine {
         };
         StateOut {
             when: wire::time(when),
-            phase: st.phase.as_str(),
+            phase: st.phase,
             segment_seq: st.segment_seq,
             position: wire::position(st.position),
             velocity: wire::velocity(st.velocity),
             eta: Some(wire::time(arrival)),
+            eta_as_of: Self::forecast_as_of(route),
             percent_complete: pct,
             destination: c.final_body.clone(),
             distance_to_destination_km: dist_km(&c.final_system, c.final_body.as_deref()),
@@ -550,7 +561,7 @@ impl Engine {
             acceleration: (st.acceleration_m_s2 > 1e-9).then(|| wire::accel(st.acceleration_m_s2)),
             subjective_time_delta_s: None,
             system: st.system.clone(),
-            frame: st.frame,
+            frame: FrameKind::from_name(st.frame).unwrap_or(FrameKind::Heliocentric),
             transponder: Some(tp.to_string()),
             queue_position: (st.phase == Phase::Queued)
                 .then(|| sim.queue_position(tp).map(|(_, p)| p))
@@ -569,12 +580,14 @@ impl Engine {
 
     /// The route as `RouteOut`. An open queue segment ends, on this read, at its
     /// forecast transit (§10.4: a forecast, not a resolved time).
+    #[allow(clippy::too_many_arguments)]
     fn route_out(
         tp: &str,
         status: &'static str,
         compiled: &CompiledRoute,
         open: Option<usize>,
         forecasts: &[QueueForecast],
+        as_of: Option<String>,
         cycle: Option<u64>,
         cycles: Option<u64>,
     ) -> RouteOut {
@@ -591,7 +604,7 @@ impl Engine {
                 let dur = wire::secs(s.t_start, end);
                 SegmentOut {
                     seq: s.seq,
-                    kind: s.kind().as_str(),
+                    kind: s.kind(),
                     t_start: wire::time(s.t_start),
                     t_end: wire::time(end),
                     duration_seconds: dur,
@@ -611,6 +624,7 @@ impl Engine {
             },
             depart_at: wire::time(depart),
             arrival: wire::time(arrival),
+            arrival_as_of: as_of,
             total_duration_seconds: total,
             total_duration_human: wire::human_duration(total),
             segments,
@@ -627,9 +641,18 @@ impl Engine {
             &route.compiled,
             route.open,
             &route.forecasts,
+            Self::forecast_as_of(route),
             route.cycle.map(|c| c + 1),
             route.cycles,
         )
+    }
+
+    /// When the route's arrival is a forecast — it waits on a junction it has not
+    /// cleared — the instant that forecast was computed (§10.4); `None` when the
+    /// whole route is committed.
+    fn forecast_as_of(route: &ActiveRoute) -> Option<String> {
+        (route.open.is_some() || !route.forecasts.is_empty())
+            .then(|| wire::time(SimTime(route.forecast_as_of_us)))
     }
 
     /// `GET /fleet/{tp}/route`. The route the world holds now: a repeating
@@ -708,6 +731,7 @@ impl Engine {
                 phase: s.phase,
                 system: s.system,
                 eta: s.eta,
+                eta_as_of: s.eta_as_of,
                 percent_complete: s.percent_complete,
                 queue_position: s.queue_position,
                 filed_at: rec.filed_us.map(|t| wire::time(SimTime(t))),
@@ -747,6 +771,7 @@ impl Engine {
         Ok(JunctionQueue {
             junction_id: id.to_string(),
             when: wire::time(when),
+            as_of: wire::time(now),
             traffic_intensity: spec.traffic_intensity,
             entries,
         })
@@ -820,6 +845,7 @@ impl Engine {
                 &built.compiled,
                 open,
                 &built.forecasts,
+                (open.is_some() || !built.forecasts.is_empty()).then(|| wire::time(now)),
                 None,
                 None,
             ),
@@ -977,6 +1003,14 @@ impl Engine {
             "at": wire::time(now),
             "transponders": filed,
         }))
+    }
+
+    /// `POST /dev/ui-metrics`: fold one browser's frame meters in (§12.2). Not
+    /// dev-gated: it commands nothing.
+    pub fn record_ui_metrics(&self, m: &crate::dev::UiMetricsIn) -> ApiResult<Value> {
+        let mut ui = self.ui.lock().unwrap_or_else(|p| p.into_inner());
+        ui.record(m);
+        Ok(json!({"posts": ui.posts}))
     }
 
     pub fn remove_synthetic(&self) -> ApiResult<Value> {

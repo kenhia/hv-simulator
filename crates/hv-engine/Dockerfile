@@ -5,12 +5,26 @@
 # one named after the Dockerfile in preference to the root .dockerignore, which
 # keeps the Rust workspace out of the Python image).
 
+# --- Stage 0: hv-core for the browser (crates/hv-wasm -> /hv_core.wasm) ---------
+# The UI evaluates the feed's segments with the same Rust maths (Sprint 056).
+FROM rust:1.98-slim-bookworm AS wasm
+WORKDIR /src
+COPY rust-toolchain.toml ./
+RUN rustup target add wasm32-unknown-unknown
+COPY Cargo.toml Cargo.lock ./
+COPY crates ./crates
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/target \
+    cargo build --locked -p hv-wasm --target wasm32-unknown-unknown --profile wasm \
+    && cp target/wasm32-unknown-unknown/wasm/hv_wasm.wasm /hv_core.wasm
+
 # --- Stage 1: the galaxy SPA (ui/ -> /ui/build) --------------------------------
 FROM node:22-slim AS ui
 WORKDIR /ui
 COPY ui/package.json ui/package-lock.json ./
 RUN npm ci
 COPY ui/ ./
+COPY --from=wasm /hv_core.wasm ./static/hv_core.wasm
 RUN npm run build
 
 # --- Stage 2: the static binary (musl; rusqlite bundles SQLite) ---------------

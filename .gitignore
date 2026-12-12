@@ -41,6 +41,9 @@ htmlcov/
 *.swp
 .DS_Store
 
+# hv-core compiled for the browser (`just wasm`, crates/hv-wasm): build output
+ui/static/hv_core.wasm
+
 # start-sprint local marker (never commit)
 .korg-sprint-proposal
 .sprint-defaults

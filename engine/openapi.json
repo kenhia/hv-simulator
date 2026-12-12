@@ -1,0 +1,2766 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Honorverse Ship Simulator",
+    "description": "The hvsim engine: it loads a compiled universe artifact, accepts filed routes by transponder, and answers where everything is at a time, analytically. Units are human-facing (km/AU, km/s + fraction of c, g); SI stays internal. This document is generated from the app (`just openapi`); do not edit it.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/systems": {
+      "get": {
+        "summary": "List Systems",
+        "description": "Star systems in the loaded universe artifact (empty if none loaded).",
+        "operationId": "list_systems_systems_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SystemOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Systems Systems Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/junctions": {
+      "get": {
+        "summary": "List Junctions",
+        "operationId": "list_junctions_junctions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/JunctionOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Junctions Junctions Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/junctions/{junction_id}/queue": {
+      "get": {
+        "summary": "Get Junction Queue",
+        "description": "The transit queue at a junction (the \"you are #3\" board).\n\nFolds the whole active fleet, then snapshots the junction's occupants at\n``at``: real ships (by transponder) and the phantom traffic ahead of them\n(``transponder == null``), ordered front-first with positions + transit ETAs.",
+        "operationId": "get_junction_queue_junctions__junction_id__queue_get",
+        "parameters": [
+          {
+            "name": "junction_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Junction Id"
+            }
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JunctionQueue"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/nations": {
+      "get": {
+        "summary": "Get Nations",
+        "description": "Every nation's transponder code, names and map colour (contract v0.6.0+).",
+        "operationId": "get_nations_nations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NationOut"
+                  },
+                  "type": "array",
+                  "title": "Response Get Nations Nations Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/wormholes": {
+      "get": {
+        "summary": "List Wormholes",
+        "description": "Wormhole links (the route-graph edges).",
+        "operationId": "list_wormholes_wormholes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WormholeLinkOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Wormholes Wormholes Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/systems/{a}/distance/{b}": {
+      "get": {
+        "summary": "System Distance",
+        "operationId": "system_distance_systems__a__distance__b__get",
+        "parameters": [
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "A"
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "B"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DistanceOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/systems/{system_id}": {
+      "get": {
+        "summary": "System Detail",
+        "description": "One system's catalog detail: stars (with in-system positions), hyper-limit\nring radius, binary. ``at`` syncs star positions with /bodies on a time-scrub.",
+        "operationId": "system_detail_systems__system_id__get",
+        "parameters": [
+          {
+            "name": "system_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "System Id"
+            }
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/systems/{system_id}/places": {
+      "get": {
+        "summary": "System Places",
+        "description": "Stations / forts / nexus in a system; ride-on places carry a position.",
+        "operationId": "system_places_systems__system_id__places_get",
+        "parameters": [
+          {
+            "name": "system_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "System Id"
+            }
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlaceOut"
+                  },
+                  "title": "Response System Places Systems  System Id  Places Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/systems/{system_id}/bodies": {
+      "get": {
+        "summary": "System Bodies",
+        "description": "Placeable body positions in a system at a time (km + AU).",
+        "operationId": "system_bodies_systems__system_id__bodies_get",
+        "parameters": [
+          {
+            "name": "system_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "System Id"
+            }
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BodyOut"
+                  },
+                  "title": "Response System Bodies Systems  System Id  Bodies Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/plan": {
+      "post": {
+        "summary": "Plan",
+        "description": "Plan a multi-destination route → a filed-route doc + a compiled preview.\n\nComputed, not filed: the UI previews this, then POSTs ``filed`` to\n``/fleet/routes`` to commit. No min-layover is added here (UI policy).",
+        "operationId": "plan_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fleet/routes": {
+      "post": {
+        "summary": "File Route",
+        "operationId": "file_route_fleet_routes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FiledRouteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fleet/{transponder}/state": {
+      "get": {
+        "summary": "Get Route State",
+        "operationId": "get_route_state_fleet__transponder__state_get",
+        "parameters": [
+          {
+            "name": "transponder",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Transponder"
+            }
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StateOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fleet/{transponder}/route": {
+      "get": {
+        "summary": "Get Fleet Route",
+        "description": "The active route's compiled segments (for the UI's Ship Timeline).\n\nFrom the fleet-wide resolve, so its times agree with ``/fleet/{tp}/state``\nwhen real ships share a junction, and at ``at`` so a time-scrub shows the\ncycle flying then (Sprint 044, E1).",
+        "operationId": "get_fleet_route_fleet__transponder__route_get",
+        "parameters": [
+          {
+            "name": "transponder",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Transponder"
+            }
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Abort Route",
+        "operationId": "abort_route_fleet__transponder__route_delete",
+        "parameters": [
+          {
+            "name": "transponder",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Transponder"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbortOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fleet/ships": {
+      "get": {
+        "summary": "Fleet Ships",
+        "description": "The galaxy ship catalog (for the Flight Planner's picker).\n\n``under_way`` is phase-based (a ship that has *arrived* is at rest and\nre-fileable, not under way); ``location_*`` is its current navigable point,\nso the planner can prefill the origin.",
+        "operationId": "fleet_ships_fleet_ships_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ShipCatalogEntry"
+                  },
+                  "type": "array",
+                  "title": "Response Fleet Ships Fleet Ships Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/fleet": {
+      "get": {
+        "summary": "Get Fleet",
+        "operationId": "get_fleet_fleet_get",
+        "parameters": [
+          {
+            "name": "at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clock": {
+      "get": {
+        "summary": "Get Clock State",
+        "operationId": "get_clock_state_clock_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Update Clock",
+        "operationId": "update_clock_clock_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClockUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClockOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AbortOut": {
+        "properties": {
+          "transponder": {
+            "type": "string",
+            "title": "Transponder"
+          },
+          "status": {
+            "type": "string",
+            "const": "aborted",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transponder",
+          "status"
+        ],
+        "title": "AbortOut"
+      },
+      "AccelOut": {
+        "properties": {
+          "m_s2": {
+            "type": "number",
+            "title": "M S2"
+          },
+          "km_s2": {
+            "type": "number",
+            "title": "Km S2"
+          },
+          "g": {
+            "type": "number",
+            "title": "G"
+          }
+        },
+        "type": "object",
+        "required": [
+          "m_s2",
+          "km_s2",
+          "g"
+        ],
+        "title": "AccelOut",
+        "description": "Current felt acceleration (real). Null at rest / while coasting."
+      },
+      "BandOut": {
+        "properties": {
+          "order": {
+            "type": "integer",
+            "title": "Order"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "velocity_multiplier": {
+            "type": "number",
+            "title": "Velocity Multiplier"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order",
+          "name",
+          "velocity_multiplier"
+        ],
+        "title": "BandOut",
+        "description": "The active hyperspace band (set only during a hyper_cruise leg)."
+      },
+      "BinaryOut": {
+        "properties": {
+          "system_id": {
+            "type": "string",
+            "title": "System Id"
+          },
+          "eccentricity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eccentricity"
+          },
+          "barycenter_a_lmin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Barycenter A Lmin"
+          },
+          "barycenter_b_lmin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Barycenter B Lmin"
+          },
+          "separation_periastron_lmin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Separation Periastron Lmin"
+          },
+          "separation_apastron_lmin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Separation Apastron Lmin"
+          },
+          "orbital_period_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orbital Period Days"
+          },
+          "canon": {
+            "type": "integer",
+            "title": "Canon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "system_id",
+          "eccentricity",
+          "barycenter_a_lmin",
+          "barycenter_b_lmin",
+          "separation_periastron_lmin",
+          "separation_apastron_lmin",
+          "orbital_period_days",
+          "canon"
+        ],
+        "title": "BinaryOut",
+        "description": "A binary system's orbit (the artifact's ``binaries`` row)."
+      },
+      "BodyOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "parent_star_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Star Id"
+          },
+          "position": {
+            "$ref": "#/components/schemas/PositionOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "parent_star_id",
+          "position"
+        ],
+        "title": "BodyOut",
+        "description": "A placeable body's position in its system at a time."
+      },
+      "ClockOut": {
+        "properties": {
+          "now": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Now"
+          },
+          "rate": {
+            "type": "number",
+            "title": "Rate"
+          },
+          "sim_epoch": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Sim Epoch"
+          },
+          "real_epoch": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Real Epoch"
+          },
+          "dev_controls_enabled": {
+            "type": "boolean",
+            "title": "Dev Controls Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "now",
+          "rate",
+          "sim_epoch",
+          "real_epoch",
+          "dev_controls_enabled"
+        ],
+        "title": "ClockOut"
+      },
+      "ClockUpdate": {
+        "properties": {
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "jump_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jump To"
+          },
+          "advance_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advance Seconds"
+          }
+        },
+        "type": "object",
+        "title": "ClockUpdate"
+      },
+      "CycleRuleIn": {
+        "properties": {
+          "every": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Every"
+          },
+          "stop": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Stop"
+          },
+          "layover_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Layover S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "every",
+          "stop",
+          "layover_s"
+        ],
+        "title": "CycleRuleIn",
+        "description": "Override a stop's layover on every N-th cycle (\"every 5th trip, 12 h\")."
+      },
+      "DistanceOut": {
+        "properties": {
+          "from": {
+            "type": "string",
+            "title": "From"
+          },
+          "to": {
+            "type": "string",
+            "title": "To"
+          },
+          "distance_ly": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Ly"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "wormhole-canon",
+              "frame",
+              "unknown"
+            ],
+            "title": "Method"
+          }
+        },
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "distance_ly",
+          "method"
+        ],
+        "title": "DistanceOut"
+      },
+      "FiledLegIn": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "nspace",
+              "hyper",
+              "wormhole"
+            ],
+            "title": "Mode"
+          },
+          "to_system": {
+            "type": "string",
+            "title": "To System"
+          },
+          "to_body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Body"
+          },
+          "layover_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Layover S",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "to_system"
+        ],
+        "title": "FiledLegIn"
+      },
+      "FiledLegOut": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "nspace",
+              "hyper",
+              "wormhole"
+            ],
+            "title": "Mode"
+          },
+          "to_system": {
+            "type": "string",
+            "title": "To System"
+          },
+          "to_body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Body"
+          },
+          "layover_s": {
+            "type": "number",
+            "title": "Layover S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "to_system",
+          "to_body",
+          "layover_s"
+        ],
+        "title": "FiledLegOut"
+      },
+      "FiledOriginIn": {
+        "properties": {
+          "system": {
+            "type": "string",
+            "title": "System"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "system",
+          "body"
+        ],
+        "title": "FiledOriginIn"
+      },
+      "FiledRouteIn": {
+        "properties": {
+          "ship": {
+            "type": "string",
+            "title": "Ship"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/FiledOriginIn"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/FiledLegIn"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Legs"
+          },
+          "depart_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depart At"
+          },
+          "repeat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RepeatIn"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "ship",
+          "origin",
+          "legs"
+        ],
+        "title": "FiledRouteIn",
+        "description": "A planner-produced filed route (the nav-planner JSON body). Ship by transponder.\n\nWith ``repeat`` set, the legs describe **one cycle** of a repeating itinerary\nrather than a one-shot trip, and the route is filed as a repeating route."
+      },
+      "FiledRouteOut": {
+        "properties": {
+          "schema": {
+            "type": "string",
+            "title": "Schema"
+          },
+          "ship": {
+            "type": "string",
+            "title": "Ship"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/FiledOriginIn"
+          },
+          "depart_at": {
+            "type": "string",
+            "title": "Depart At"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/FiledLegOut"
+            },
+            "type": "array",
+            "title": "Legs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema",
+          "ship",
+          "origin",
+          "depart_at",
+          "legs"
+        ],
+        "title": "FiledRouteOut",
+        "description": "The ``hvsim.filed-route/v1`` document (``hvsim.route.to_filed``), verbatim.\n\n``depart_at`` stays the ISO string the document carries rather than a datetime,\nso the preview echoes exactly the bytes that will be stored when it is filed."
+      },
+      "FleetEntry": {
+        "properties": {
+          "transponder": {
+            "type": "string",
+            "title": "Transponder"
+          },
+          "ship": {
+            "type": "string",
+            "title": "Ship"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "predeparture",
+              "transit",
+              "layover",
+              "hyper_cruise",
+              "queued",
+              "wormhole_transit",
+              "arrived"
+            ],
+            "title": "Phase"
+          },
+          "system": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System"
+          },
+          "eta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eta"
+          },
+          "percent_complete": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent Complete"
+          },
+          "queue_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Position"
+          },
+          "filed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filed At"
+          },
+          "cycle": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cycle"
+          },
+          "cycles": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cycles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transponder",
+          "ship",
+          "phase",
+          "system",
+          "eta",
+          "percent_complete",
+          "queue_position",
+          "filed_at",
+          "cycle",
+          "cycles"
+        ],
+        "title": "FleetEntry"
+      },
+      "FleetOut": {
+        "properties": {
+          "when": {
+            "type": "string",
+            "format": "date-time",
+            "title": "When"
+          },
+          "ships": {
+            "items": {
+              "$ref": "#/components/schemas/FleetEntry"
+            },
+            "type": "array",
+            "title": "Ships"
+          }
+        },
+        "type": "object",
+        "required": [
+          "when",
+          "ships"
+        ],
+        "title": "FleetOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthOut": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "HealthOut"
+      },
+      "JunctionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "host_system_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host System Id"
+          },
+          "traffic_intensity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traffic Intensity"
+          },
+          "nexus_dist_lmin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nexus Dist Lmin"
+          },
+          "nexus_bearing_deg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nexus Bearing Deg"
+          },
+          "canon": {
+            "type": "integer",
+            "title": "Canon"
+          },
+          "nexus_position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PositionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "host_system_id",
+          "traffic_intensity",
+          "nexus_dist_lmin",
+          "nexus_bearing_deg",
+          "canon",
+          "nexus_position"
+        ],
+        "title": "JunctionOut",
+        "description": "One wormhole junction (the artifact's ``wormhole_junctions`` row + its nexus)."
+      },
+      "JunctionQueue": {
+        "properties": {
+          "junction_id": {
+            "type": "string",
+            "title": "Junction Id"
+          },
+          "when": {
+            "type": "string",
+            "format": "date-time",
+            "title": "When"
+          },
+          "traffic_intensity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traffic Intensity"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/JunctionQueueEntry"
+            },
+            "type": "array",
+            "title": "Entries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "junction_id",
+          "when",
+          "traffic_intensity",
+          "entries"
+        ],
+        "title": "JunctionQueue"
+      },
+      "JunctionQueueEntry": {
+        "properties": {
+          "transponder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transponder"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "mass_tons": {
+            "type": "number",
+            "title": "Mass Tons"
+          },
+          "transit_eta": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Transit Eta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transponder",
+          "position",
+          "mass_tons",
+          "transit_eta"
+        ],
+        "title": "JunctionQueueEntry"
+      },
+      "LayoverRangeIn": {
+        "properties": {
+          "min_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Min S"
+          },
+          "max_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Max S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "min_s",
+          "max_s"
+        ],
+        "title": "LayoverRangeIn",
+        "description": "One stop's layover range on a repeating route (equal bounds == fixed)."
+      },
+      "NationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "code": {
+            "type": "integer",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "short_name": {
+            "type": "string",
+            "title": "Short Name"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "short_name",
+          "color"
+        ],
+        "title": "NationOut"
+      },
+      "PlaceOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type"
+          },
+          "rides_on_body_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rides On Body Id"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PositionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "rides_on_body_id",
+          "position"
+        ],
+        "title": "PlaceOut"
+      },
+      "PlanOut": {
+        "properties": {
+          "filed": {
+            "$ref": "#/components/schemas/FiledRouteOut"
+          },
+          "route": {
+            "$ref": "#/components/schemas/RouteOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filed",
+          "route"
+        ],
+        "title": "PlanOut",
+        "description": "A planned (not filed) route: the filed-route doc to POST + a compiled preview."
+      },
+      "PlanRequest": {
+        "properties": {
+          "ship": {
+            "type": "string",
+            "title": "Ship"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/FiledOriginIn"
+          },
+          "waypoints": {
+            "items": {
+              "$ref": "#/components/schemas/PlanWaypoint"
+            },
+            "type": "array",
+            "title": "Waypoints"
+          },
+          "depart_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depart At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ship",
+          "origin",
+          "waypoints"
+        ],
+        "title": "PlanRequest",
+        "description": "Plan a multi-destination route to preview (not file). Ship by transponder."
+      },
+      "PlanWaypoint": {
+        "properties": {
+          "system": {
+            "type": "string",
+            "title": "System"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "layover_s": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Layover S",
+            "default": 0.0
+          }
+        },
+        "type": "object",
+        "required": [
+          "system",
+          "body"
+        ],
+        "title": "PlanWaypoint"
+      },
+      "PositionOut": {
+        "properties": {
+          "km": {
+            "$ref": "#/components/schemas/Vector3"
+          },
+          "au": {
+            "$ref": "#/components/schemas/Vector3"
+          },
+          "distance_from_sun_km": {
+            "type": "number",
+            "title": "Distance From Sun Km"
+          },
+          "distance_from_sun_au": {
+            "type": "number",
+            "title": "Distance From Sun Au"
+          }
+        },
+        "type": "object",
+        "required": [
+          "km",
+          "au",
+          "distance_from_sun_km",
+          "distance_from_sun_au"
+        ],
+        "title": "PositionOut"
+      },
+      "RepeatIn": {
+        "properties": {
+          "layovers": {
+            "items": {
+              "$ref": "#/components/schemas/LayoverRangeIn"
+            },
+            "type": "array",
+            "title": "Layovers"
+          },
+          "cycles": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cycles"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "default": 0
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/CycleRuleIn"
+            },
+            "type": "array",
+            "title": "Rules"
+          }
+        },
+        "type": "object",
+        "title": "RepeatIn",
+        "description": "Turn a filed route into a loop the ship lives on (Sprint 039, #59).\n\n``layovers`` is index-aligned with the legs and supersedes their ``layover_s``;\n``cycles`` is null for forever. The last leg must return to the origin."
+      },
+      "RouteOut": {
+        "properties": {
+          "transponder": {
+            "type": "string",
+            "title": "Transponder"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "superseded",
+              "aborted",
+              "planned"
+            ],
+            "title": "Status"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/FiledOriginIn"
+          },
+          "depart_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Depart At"
+          },
+          "arrival": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Arrival"
+          },
+          "total_duration_seconds": {
+            "type": "number",
+            "title": "Total Duration Seconds"
+          },
+          "total_duration_human": {
+            "type": "string",
+            "title": "Total Duration Human"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/SegmentOut"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "cycle": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cycle"
+          },
+          "cycles": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cycles"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "transponder",
+          "status",
+          "origin",
+          "depart_at",
+          "arrival",
+          "total_duration_seconds",
+          "total_duration_human",
+          "segments",
+          "cycle",
+          "cycles",
+          "warnings"
+        ],
+        "title": "RouteOut"
+      },
+      "SegmentOut": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "transit",
+              "layover",
+              "hyper_cruise",
+              "wormhole_queue",
+              "wormhole_transit"
+            ],
+            "title": "Kind"
+          },
+          "t_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "T Start"
+          },
+          "t_end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "T End"
+          },
+          "duration_seconds": {
+            "type": "number",
+            "title": "Duration Seconds"
+          },
+          "duration_human": {
+            "type": "string",
+            "title": "Duration Human"
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seq",
+          "kind",
+          "t_start",
+          "t_end",
+          "duration_seconds",
+          "duration_human"
+        ],
+        "title": "SegmentOut"
+      },
+      "ShipCatalogEntry": {
+        "properties": {
+          "transponder": {
+            "type": "string",
+            "title": "Transponder"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "nation_code": {
+            "type": "string",
+            "title": "Nation Code"
+          },
+          "ship_class": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ship Class"
+          },
+          "military": {
+            "type": "boolean",
+            "title": "Military"
+          },
+          "under_way": {
+            "type": "boolean",
+            "title": "Under Way"
+          },
+          "location_system": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location System"
+          },
+          "location_body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transponder",
+          "name",
+          "nation_code",
+          "ship_class",
+          "military",
+          "under_way",
+          "location_system",
+          "location_body"
+        ],
+        "title": "ShipCatalogEntry"
+      },
+      "StarOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "spectral_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spectral Type"
+          },
+          "mass_solar": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mass Solar"
+          },
+          "hyper_limit_lmin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hyper Limit Lmin"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PositionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "spectral_type",
+          "mass_solar",
+          "hyper_limit_lmin",
+          "position"
+        ],
+        "title": "StarOut"
+      },
+      "StateOut": {
+        "properties": {
+          "when": {
+            "type": "string",
+            "format": "date-time",
+            "title": "When"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "predeparture",
+              "transit",
+              "layover",
+              "hyper_cruise",
+              "queued",
+              "wormhole_transit",
+              "arrived"
+            ],
+            "title": "Phase"
+          },
+          "segment_seq": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segment Seq"
+          },
+          "position": {
+            "$ref": "#/components/schemas/PositionOut"
+          },
+          "velocity": {
+            "$ref": "#/components/schemas/VelocityOut"
+          },
+          "eta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eta"
+          },
+          "percent_complete": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent Complete"
+          },
+          "destination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination"
+          },
+          "distance_to_destination_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance To Destination Km"
+          },
+          "distance_from_origin_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance From Origin Km"
+          },
+          "acceleration": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccelOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subjective_time_delta_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subjective Time Delta S"
+          },
+          "system": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "System"
+          },
+          "frame": {
+            "type": "string",
+            "enum": [
+              "heliocentric",
+              "galactic"
+            ],
+            "title": "Frame",
+            "default": "heliocentric"
+          },
+          "transponder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transponder"
+          },
+          "queue_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queue Position"
+          },
+          "cycle": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cycle"
+          },
+          "cycles": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cycles"
+          },
+          "band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BandOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "when",
+          "phase",
+          "segment_seq",
+          "position",
+          "velocity",
+          "eta",
+          "percent_complete",
+          "destination",
+          "distance_to_destination_km",
+          "distance_from_origin_km",
+          "acceleration",
+          "subjective_time_delta_s",
+          "system",
+          "frame",
+          "transponder",
+          "queue_position",
+          "cycle",
+          "cycles",
+          "band"
+        ],
+        "title": "StateOut"
+      },
+      "SystemCoords": {
+        "properties": {
+          "x_ly": {
+            "type": "number",
+            "title": "X Ly"
+          },
+          "y_ly": {
+            "type": "number",
+            "title": "Y Ly"
+          },
+          "z_ly": {
+            "type": "number",
+            "title": "Z Ly"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x_ly",
+          "y_ly",
+          "z_ly"
+        ],
+        "title": "SystemCoords",
+        "description": "A placed system's galactic-frame coordinates (light-years, Sol origin)."
+      },
+      "SystemDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "star_nation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Star Nation Id"
+          },
+          "is_binary": {
+            "type": "boolean",
+            "title": "Is Binary"
+          },
+          "distance_ly": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Ly"
+          },
+          "coordinates": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SystemCoords"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "primary_hyper_limit_lmin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Hyper Limit Lmin"
+          },
+          "primary_hyper_limit_au": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Primary Hyper Limit Au"
+          },
+          "stars": {
+            "items": {
+              "$ref": "#/components/schemas/StarOut"
+            },
+            "type": "array",
+            "title": "Stars"
+          },
+          "binary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BinaryOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "star_nation_id",
+          "is_binary",
+          "distance_ly",
+          "coordinates",
+          "primary_hyper_limit_lmin",
+          "primary_hyper_limit_au",
+          "stars",
+          "binary"
+        ],
+        "title": "SystemDetail"
+      },
+      "SystemOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "star_nation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Star Nation Id"
+          },
+          "is_binary": {
+            "type": "boolean",
+            "title": "Is Binary"
+          },
+          "distance_ly": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Ly"
+          },
+          "coordinates": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SystemCoords"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "star_nation_id",
+          "is_binary",
+          "distance_ly",
+          "coordinates"
+        ],
+        "title": "SystemOut",
+        "description": "One row of ``GET /systems``."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Vector3": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          }
+        },
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "title": "Vector3"
+      },
+      "VelocityOut": {
+        "properties": {
+          "km_s": {
+            "$ref": "#/components/schemas/Vector3"
+          },
+          "speed_km_s": {
+            "type": "number",
+            "title": "Speed Km S"
+          },
+          "fraction_c": {
+            "type": "number",
+            "title": "Fraction C"
+          }
+        },
+        "type": "object",
+        "required": [
+          "km_s",
+          "speed_km_s",
+          "fraction_c"
+        ],
+        "title": "VelocityOut"
+      },
+      "WormholeLinkOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "junction_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Junction Id"
+          },
+          "from_system_id": {
+            "type": "string",
+            "title": "From System Id"
+          },
+          "to_system_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To System Id"
+          },
+          "to_terminus_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Terminus Name"
+          },
+          "distance_ly": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance Ly"
+          },
+          "transit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transit"
+          },
+          "discovered_pd": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discovered Pd"
+          },
+          "canon": {
+            "type": "integer",
+            "title": "Canon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "junction_id",
+          "from_system_id",
+          "to_system_id",
+          "to_terminus_name",
+          "distance_ly",
+          "transit",
+          "discovered_pd",
+          "canon"
+        ],
+        "title": "WormholeLinkOut",
+        "description": "One route-graph edge (the artifact's ``wormhole_links`` row)."
+      }
+    }
+  }
+}

@@ -17,6 +17,7 @@ const e = (transponder: string, phase: Phase, ship?: string, filed_at?: string):
   phase,
   system: null,
   eta: null,
+  eta_as_of: null,
   percent_complete: null,
   queue_position: null,
   filed_at: filed_at ?? null,

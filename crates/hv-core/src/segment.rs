@@ -18,6 +18,7 @@ use crate::vec::{Galactic, Heliocentric, Vec3};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 pub enum SegmentKind {
     Transit,
     Layover,
@@ -52,6 +53,7 @@ impl SegmentKind {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 pub enum Phase {
     Predeparture,
     Transit,
@@ -72,6 +74,38 @@ impl Phase {
             Self::Queued => "queued",
             Self::WormholeTransit => "wormhole_transit",
             Self::Arrived => "arrived",
+        }
+    }
+}
+
+/// The frame a position is reported in (the API contract's `Frame` enum). The
+/// type-level frames of [`crate::vec`] are markers; this is their wire name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "serde", serde(rename_all = "snake_case"))]
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "schemars", schemars(rename = "Frame"))]
+pub enum FrameKind {
+    /// In a star system's frame.
+    Heliocentric,
+    /// In the galactic frame.
+    Galactic,
+}
+
+impl FrameKind {
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Heliocentric => "heliocentric",
+            Self::Galactic => "galactic",
+        }
+    }
+
+    /// The frame named `name` (the strings hv-sim's states carry).
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name {
+            "heliocentric" => Some(Self::Heliocentric),
+            "galactic" => Some(Self::Galactic),
+            _ => None,
         }
     }
 }

@@ -22,9 +22,9 @@
   import { bodyRows, placeRows, systemDetailRows, type Detail } from './detail';
   import { factionColor } from './nations.svelte';
   import { DEFAULT_LAYERS, type Layers } from './layers';
-  import type { LiveShip } from './live';
+  import type { LiveShip } from './fleet';
   import { kmToAu } from './units';
-  import { AT_BODY_PHASES, atBodyGroups } from './atbody';
+  import { atBodyGroups } from './atbody';
   import { drawScaleBar, labelHit } from './overlays';
   import { bodyColor, starColors, starWorld } from './stars';
 
@@ -49,7 +49,8 @@
     onexit,
     onsummary,
     onjunction,
-    onbodyships
+    onbodyships,
+    onframe
   }: {
     systemId: string;
     detail?: SystemDetail | null;
@@ -67,6 +68,7 @@
     onjunction?: (id: string) => void;
     // #78: parked-ships list; `current()` re-reads who is parked there now.
     onbodyships?: (bodyName: string, current: () => string[]) => void;
+    onframe?: (ms: number, drawn: number) => void; // the §12.2 frame meter
   } = $props();
 
   let wrap: HTMLDivElement;
@@ -320,37 +322,32 @@
       }
     });
 
-    if (layers.ships) drawShips(ctx);
+    drawn = layers.ships ? drawShips(ctx) : 0;
     drawScaleBar(ctx, width, height, cam.scale, 'au');
   }
+  let drawn = 0;
 
   // At-rest ships (arrived/layover/predeparture, in this system) grouped onto the
   // body they're parked at. Shared by the leader labels + the parked-ships panel (#78).
+  // The feed names the body, so this is a lookup, not a nearest-body search.
   function atRestGroups(): Map<string, string[]> {
-    const located = (ships?.() ?? [])
-      .filter(
-        (s) => s.system === systemId && s.frame === 'heliocentric' && AT_BODY_PHASES.has(s.phase)
-      )
-      .map((s) => ({ id: s.transponder, x: kmToAu(s.posKm.x), y: kmToAu(s.posKm.y) }));
-    return atBodyGroups(
-      located,
-      bodies.map((b) => ({ id: b.id, x: b.position.au.x, y: b.position.au.y }))
-    );
+    return atBodyGroups(ships?.() ?? [], systemId);
   }
 
   // Tracked ships in this system. Ships *at rest at a body* are listed on a leader
   // off the body's label (see drawAtBodyLabels) rather than as overlapping dots;
   // in-motion / queued ships keep their dot + heading vector.
-  function drawShips(ctx: CanvasRenderingContext2D) {
+  function drawShips(ctx: CanvasRenderingContext2D): number {
     const here = (ships?.() ?? []).filter(
       (s) => s.system === systemId && s.frame === 'heliocentric'
     );
     const groups = atRestGroups();
-    const grouped = new Set<string>();
-    for (const tps of groups.values()) for (const tp of tps) grouped.add(tp);
+    let shown = 0;
+    for (const tps of groups.values()) shown += tps.length;
 
     for (const sh of here) {
-      if (grouped.has(sh.transponder)) continue; // shown on the body's leader instead
+      if (sh.atBody) continue; // shown on the body's leader instead
+      shown++;
       // Host-system queues report their real nexus point (Sprint 037), so use it;
       // fall back to the nexus/terminus marker only when the engine reports the
       // star centre (a non-host queue whose in-system point isn't modelled, #77).
@@ -382,6 +379,7 @@
       }
     }
     if (layers.labels) drawAtBodyLabels(ctx, groups);
+    return shown;
   }
 
   // A leader off each occupied body's label: a short vertical line dropped from a
@@ -509,13 +507,18 @@
     ro.observe(wrap);
     resize();
     load();
-    // Bodies move slowly; a hidden tab skips the poll like LiveFleet does (#477).
+    // Body positions are the server's (the feed carries ships, not bodies), and
+    // bodies move slowly: re-read them every 5 s, skipped on a hidden tab (#477).
     const poll = setInterval(() => {
       if (!document.hidden) load();
     }, 5000);
     let raf = 0;
     const loop = () => {
-      if (!document.hidden) draw();
+      if (!document.hidden) {
+        const t0 = performance.now();
+        draw();
+        onframe?.(performance.now() - t0, drawn);
+      }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);

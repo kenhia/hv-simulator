@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { labelHit } from './overlays';
+import { LabelGrid, labelHit } from './overlays';
 
 // Minimal CanvasRenderingContext2D stand-in: labelHit only needs `font` + a
 // measureText width. ~7 px/char is close enough to the monospace metric.
@@ -27,5 +27,21 @@ describe('labelHit', () => {
 
   it('empty label never hits', () => {
     expect(labelHit({ x: 100, y: 50 }, anchor, '', ctx)).toBe(false);
+  });
+});
+
+describe('LabelGrid', () => {
+  it('refuses a label that would overprint one already drawn', () => {
+    const g = new LabelGrid();
+    expect(g.claim(100, 100, 60, 12)).toBe(true);
+    expect(g.claim(130, 104, 60, 12)).toBe(false);
+    expect(g.claim(100, 140, 60, 12)).toBe(true); // a line further down is free
+  });
+
+  it('claims nothing when it refuses', () => {
+    const g = new LabelGrid();
+    g.claim(0, 0, 10, 10);
+    expect(g.claim(-50, 0, 60, 10)).toBe(false); // overlaps the first at its right end
+    expect(g.claim(-50, 0, 30, 10)).toBe(true); // its left part was not taken
   });
 });

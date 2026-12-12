@@ -46,9 +46,29 @@ deploy-preflight:
         exit 1
     fi
 
+# Refuse to ship the PYTHON image to {{host}}:{{port}} until the cutover (korg:5355).
+# Since Sprint 056 the UI in this tree runs on the Rust engine's feed (/feed,
+# /ui/hv_core.wasm), which the Python service does not serve: a Python image built
+# from here would put a UI that cannot load ships on the live service. The cutover
+# slice repoints `deploy` at the hv-engine image and deletes this guard.
+# HVSIM_ALLOW_PYTHON_DEPLOY=1 overrides it, for a deliberate deploy you have checked.
+python-deploy-guard:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ "${HVSIM_ALLOW_PYTHON_DEPLOY:-}" != "1" ]; then
+        echo "!! refusing to deploy the Python image to {{host}}:{{port}}." >&2
+        echo "   This tree's UI needs the Rust engine's /feed and hv_core.wasm, which Python does not" >&2
+        echo "   serve; the live service would show no ships. The cutover is korg:5355." >&2
+        echo "   Shadow (Rust, :{{shadow_port}}): just deploy-shadow" >&2
+        echo "   Roll back the live service:     just rollback <pre-056 tag>   (just image-tags)" >&2
+        echo "   Deliberate override:            HVSIM_ALLOW_PYTHON_DEPLOY=1 just deploy" >&2
+        exit 1
+    fi
+    echo ">> HVSIM_ALLOW_PYTHON_DEPLOY=1: deploying the Python image despite the guard (korg:5355)." >&2
+
 # Build, push through the registry, and bring the stack up on {{host}} (real time).
 # Order: clean tree -> the full gate (incl. validate-data) -> build -> push -> up.
-deploy: deploy-preflight check build
+deploy: python-deploy-guard deploy-preflight check build
     #!/usr/bin/env bash
     set -euo pipefail
     # Replaces `docker save | ssh docker load` (kwi #58, #1018). The registry is the
@@ -91,6 +111,15 @@ rollback tag:
     tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
     if ! git show "{{tag}}:deploy/compose.yaml" > "$tmp/compose.yaml" 2>/dev/null; then
         echo "!! {{tag}} is not a commit this checkout knows (git fetch?); no compose.yaml for it." >&2
+        exit 1
+    fi
+    # A Python image built from Sprint 056 onward carries the feed UI, which the
+    # Python service cannot drive (see python-deploy-guard, korg:5355).
+    if git cat-file -e "{{tag}}:crates/hv-wasm/Cargo.toml" 2>/dev/null \
+        && [ "${HVSIM_ALLOW_PYTHON_DEPLOY:-}" != "1" ]; then
+        echo "!! {{tag}} is from Sprint 056 or later: its UI needs the Rust engine's feed, which the" >&2
+        echo "   Python service does not serve. Pick an earlier tag, or wait for the cutover (korg:5355)." >&2
+        echo "   Deliberate override: HVSIM_ALLOW_PYTHON_DEPLOY=1 just rollback {{tag}}" >&2
         exit 1
     fi
     git show "{{tag}}:deploy/remote-up.sh" > "$tmp/remote-up.sh"
@@ -190,37 +219,46 @@ rust:
     cargo fmt --all --check
     cargo clippy --workspace --all-targets --locked -- -D warnings
     cargo clippy -p hv-core --all-features --target wasm32-unknown-unknown --locked -- -D warnings
+    cargo clippy -p hv-wasm --target wasm32-unknown-unknown --locked -- -D warnings
     cargo test --workspace --locked
     cargo build -p hv-core --all-features --target wasm32-unknown-unknown --locked
 
+# hv-core for the browser (crates/hv-wasm -> ui/static/hv_core.wasm, gitignored):
+# the segment evaluator the UI's feed client calls. Every UI recipe builds it first.
+wasm:
+    mkdir -p ui/static
+    cargo build -q -p hv-wasm --profile wasm --target wasm32-unknown-unknown --locked
+    cp target/wasm32-unknown-unknown/wasm/hv_wasm.wasm ui/static/hv_core.wasm
+
 # UI dev server (Vite); proxies the API to {{base_url}}.
-ui-dev:
+ui-dev: wasm
     cd ui && HVSIM_API={{base_url}} npm run dev
 
 # Build the galaxy SPA to ui/build (consumed by the engine + the image).
-ui-build:
+ui-build: wasm
     cd ui && npm run build
 
 # UI gate: types (svelte-check) + format + unit tests.
-ui-check:
+ui-check: wasm
     cd ui && npm run check
     cd ui && npm run lint
     cd ui && npm test
 
-# Validate the boundary contracts: the OpenAPI file and the UI types generated from
-# it are current, the DDL builds, and the spec lints.
+# Validate the boundary contracts: the OpenAPI file (generated from the Rust service)
+# and the UI types generated from it are current, the DDL builds, and the spec lints.
+# The frozen Python engine is held to its own last contract (engine/openapi.json).
 contracts:
-    cd engine && uv run hvsim-openapi --check
+    cargo run -q -p hv-engine --locked -- contract --check
     cd ui && npm run --silent api:check
     uv run --with openapi-spec-validator python contracts/validate.py
-    cargo run -q -p hv-engine --locked -- contract --check
+    cd engine && uv run hvsim-openapi --check
 
-# Regenerate the API contract from the engine, then the UI types from the contract.
-# Run after changing an endpoint or a model in engine/src/hvsim/api; commit both.
+# Regenerate the API contract from the Rust service, then the UI types from it.
+# Run after changing a shape in crates/hv-engine (api.rs, wire.rs, feed.rs, dev.rs);
+# commit both.
 openapi:
-    cd engine && uv run hvsim-openapi
-    cd ui && npm run --silent api:gen
     cargo run -q -p hv-engine --locked -- contract
+    cd ui && npm run --silent api:gen
 
 # Fill fabricated orbits for planets that have none (fill-only). Commit the result.
 derive-orbits:
