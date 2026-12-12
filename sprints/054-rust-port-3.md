@@ -206,3 +206,18 @@ None filed. Two things are for the overseer to rule on, on korg:5316:
 
 - the readiness-aware forecast (§16.3);
 - the log-growth figure above, and whether either lever belongs in slice 10.
+
+## Deployed
+
+2026-12-11 ~16:47 PST, by `just deploy`, under the overseer's clearance on korg:5316 (comment 5553); there is no `.sprint-deploy`. The recipe re-ran `just check`, then built and pushed `kubsdb.encke-wahoo.ts.net:5000/hvsim:c035565ec3a4`. On kubsdb the `hvsim-route-check` gate passed ("active routes OK"). The container was recreated, came up healthy, and runs revision `c035565ec3a428df7818c72b6b078b168d474cc6`.
+
+What reached production is only a rebuild of the Python engine image, unchanged in behaviour. The Rust crates, including this sprint's live junction queue, are not deployed; slice 10 brings them up in shadow.
+
+Verified live on kubsdb:4667, against the pre-deploy readings:
+- `/health` returns ok;
+- the clock runs at rate 1.0 with dev controls off;
+- `/fleet` has 18 ships, as before;
+- `/ui/` returns 200;
+- `/systems` returns 177.
+
+PR #61 CI took 2m0s.
