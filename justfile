@@ -46,9 +46,29 @@ deploy-preflight:
         exit 1
     fi
 
+# Refuse to ship the PYTHON image to {{host}}:{{port}} until the cutover (korg:5355).
+# Since Sprint 056 the UI in this tree runs on the Rust engine's feed (/feed,
+# /ui/hv_core.wasm), which the Python service does not serve: a Python image built
+# from here would put a UI that cannot load ships on the live service. The cutover
+# slice repoints `deploy` at the hv-engine image and deletes this guard.
+# HVSIM_ALLOW_PYTHON_DEPLOY=1 overrides it, for a deliberate deploy you have checked.
+python-deploy-guard:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ "${HVSIM_ALLOW_PYTHON_DEPLOY:-}" != "1" ]; then
+        echo "!! refusing to deploy the Python image to {{host}}:{{port}}." >&2
+        echo "   This tree's UI needs the Rust engine's /feed and hv_core.wasm, which Python does not" >&2
+        echo "   serve; the live service would show no ships. The cutover is korg:5355." >&2
+        echo "   Shadow (Rust, :{{shadow_port}}): just deploy-shadow" >&2
+        echo "   Roll back the live service:     just rollback <pre-056 tag>   (just image-tags)" >&2
+        echo "   Deliberate override:            HVSIM_ALLOW_PYTHON_DEPLOY=1 just deploy" >&2
+        exit 1
+    fi
+    echo ">> HVSIM_ALLOW_PYTHON_DEPLOY=1: deploying the Python image despite the guard (korg:5355)." >&2
+
 # Build, push through the registry, and bring the stack up on {{host}} (real time).
 # Order: clean tree -> the full gate (incl. validate-data) -> build -> push -> up.
-deploy: deploy-preflight check build
+deploy: python-deploy-guard deploy-preflight check build
     #!/usr/bin/env bash
     set -euo pipefail
     # Replaces `docker save | ssh docker load` (kwi #58, #1018). The registry is the
@@ -91,6 +111,15 @@ rollback tag:
     tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
     if ! git show "{{tag}}:deploy/compose.yaml" > "$tmp/compose.yaml" 2>/dev/null; then
         echo "!! {{tag}} is not a commit this checkout knows (git fetch?); no compose.yaml for it." >&2
+        exit 1
+    fi
+    # A Python image built from Sprint 056 onward carries the feed UI, which the
+    # Python service cannot drive (see python-deploy-guard, korg:5355).
+    if git cat-file -e "{{tag}}:crates/hv-wasm/Cargo.toml" 2>/dev/null \
+        && [ "${HVSIM_ALLOW_PYTHON_DEPLOY:-}" != "1" ]; then
+        echo "!! {{tag}} is from Sprint 056 or later: its UI needs the Rust engine's feed, which the" >&2
+        echo "   Python service does not serve. Pick an earlier tag, or wait for the cutover (korg:5355)." >&2
+        echo "   Deliberate override: HVSIM_ALLOW_PYTHON_DEPLOY=1 just rollback {{tag}}" >&2
         exit 1
     fi
     git show "{{tag}}:deploy/remote-up.sh" > "$tmp/remote-up.sh"
