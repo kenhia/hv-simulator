@@ -66,8 +66,15 @@ in enum order.
 
 ## Follow-ups
 
-The seven proposals each need a decision and are filed in korg; the report
-gives the recommendation for each.
+The seven proposals each need a decision; the report gives a recommendation
+for each. They are filed in korg as three items:
+
+- **#5366**: K1, K2, K5 (the rounding rule, the layover draw, float order).
+- **#5367**: K3, K4 (a strict `v2` document reader; refusing zero ship stats).
+- **#5368**: K6, K7 (identifier newtypes and `BodyRef`; a sprint of its own).
+
+The work item also named "clones standing in for borrowed data". The review
+did not make a separate pass for that.
 
 ## Not deployed
 

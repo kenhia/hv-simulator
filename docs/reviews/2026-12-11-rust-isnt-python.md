@@ -105,7 +105,8 @@ event kinds in enum order, not alphabetical.
 
 ## Python-shaped, needs a decision (7): proposed, not landed
 
-Each is marked in the code with its K number.
+K1-K5 are marked in the code with their K number. Filed as korg #5366 (K1, K2,
+K5), #5367 (K3, K4) and #5368 (K6, K7).
 
 - **K1. CPython `timedelta` rounding in `SimDuration::from_secs_f64`**
   (`hv-core/src/time.rs`). Rust would state one rule (round half to even on the
