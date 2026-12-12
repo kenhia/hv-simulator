@@ -419,3 +419,13 @@ live Python service on 4667 was not touched.
     on the repeating ones.
 - The shadow runs without the dev clock, so `/dev/synthetic` is gated off there.
   The scale numbers above come from the local engine.
+
+## Deployed (merged main)
+
+At 2026-12-11 20:07 PST, `just deploy-shadow` deployed the squash-merged `main` to the shadow on kubsdb:4668. The merge was PR #63, merge commit `408252d`, and its CI run on `main` passed. Per the overseer's clearance (korg:5318 comment 5563), `just deploy` was not run. The guard refuses it in any case. The Python service on 4667 is unchanged.
+
+- **Image:** `hv-engine:408252d04d2f`. The running container's revision label matches the merge commit.
+- **Gate:** `route-check: active routes OK (18 against contract 0.10.0; snapshot at log_seq 1436 + 5 rows after)`.
+- **Restart:** the new container restored from its snapshot at log_seq 1441 and replayed 0 rows. A feed subscriber was connected at the time. This confirms live that the old container's SIGTERM ended its feed streams and took its final snapshot.
+- **`just shadow-health`:** returned `instance: "shadow"`, drain lag 0, 18 ships, 1 feed subscriber.
+- **Wasm:** `http://192.168.1.60:4668/ui/hv_core.wasm` serves 200, 49,333 bytes.
