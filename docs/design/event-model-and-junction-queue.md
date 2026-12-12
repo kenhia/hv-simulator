@@ -1068,3 +1068,54 @@ section wins.
    `hvsim_ui_*`. It is not dev-gated: meters are read-only to the engine.
 7. **`HVSIM_INSTANCE`.** A deployment label, reported as `HealthOut.instance`
    and shown by the UI as a badge. The shadow sets `shadow`.
+
+## 19. Restart after an artifact change (slice 11.5, Sprint 057, the cutover)
+
+Read with `sprints/057-cutover.md`. This amends §9.3 step 2.
+
+**The case.** A deploy swaps the universe artifact (new systems, a re-placed
+galaxy, moved orbits) without a contract bump. A clean swap is safe: SIGTERM
+writes a final snapshot, nothing replays, and the world carries on with its
+compiled routes (the deploy gate, `hv-engine route-check`, has already compiled
+every active route against the new artifact). But after a **crash**, the log
+rows after the newest snapshot were derived under the *old* artifact, and §9.3's
+verified replay re-derives them under the *new* one: a route filed in the tail
+compiles differently, the replay "diverges", and the engine would refuse to
+start — on exactly the deploy that was meant to fix something.
+
+**The choice: snapshot-as-migration, with the tail's commands re-applied.**
+(The alternative, replay-without-verify, was rejected: a scheduled event in the
+old tail need not exist in the re-derived queue at all — a moved planet moves
+every arrival — so replaying old rows unverified would apply events the new
+artifact never schedules.)
+
+1. The store records the artifact it is written under: `engine_meta`
+   `artifact_digest`, the SHA-256 of the artifact file (`Universe::digest`),
+   written by `Sim::new` and by every successful `Sim::open`.
+2. `Sim::open` first replays the tail **verified**, as before. A tail the new
+   artifact re-derives identically (most data changes touch nothing in flight)
+   restarts exactly as it always did.
+3. If verification fails **and** the recorded digest differs from the loaded
+   artifact's (or none is recorded: a store from before this section), the tail
+   is **migrated**: the newest snapshot is restored, every **command** in the
+   tail (`route_filed` from outside, `route_aborted`, `clock_set`,
+   `phantom_scale_set`) is re-scheduled at its logged sim time, and the world is
+   drained to the tail's last instant under the new artifact. Everything the
+   commands cause is re-derived; nothing an outside caller said is lost.
+4. The re-derivation is built in memory, then written in **one transaction**:
+   the old tail rows are deleted, the re-derived rows appended with `log_seq`
+   continuing from the snapshot, a snapshot taken after them. A crash during
+   the migration leaves the old tail untouched for the next attempt.
+5. If verification fails under the **same** artifact, it is still a
+   determinism break and the start is refused, leaving the log alone.
+
+What the migration gives up: the old tail's derived history (arrivals, queue
+crossings, phantom draws between the snapshot and the crash), which described a
+world whose artifact no longer exists. The startup log says how many rows were
+replaced and how many commands re-applied. Tests:
+`a_crash_tail_under_a_changed_artifact_is_migrated` and
+`a_mismatch_under_the_same_artifact_is_not_migrated`
+(`crates/hv-sim/tests/restart.rs`).
+
+A **contract** change is still refused at step 1 of §9.3 (no snapshot taken
+against this contract); that remains a migration decided when it happens.

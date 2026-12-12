@@ -144,6 +144,8 @@ pub enum Started {
     Restored {
         snapshot_log_seq: u64,
         replayed: u64,
+        /// The crash tail was written under another artifact and re-derived (§19).
+        migrated: Option<hv_sim::Migrated>,
     },
 }
 
@@ -182,6 +184,7 @@ impl Engine {
                 Started::Restored {
                     snapshot_log_seq: r.snapshot_log_seq,
                     replayed: r.replayed,
+                    migrated: r.migrated,
                 },
             )
         } else {

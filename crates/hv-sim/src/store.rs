@@ -139,6 +139,15 @@ impl Store {
         Ok(tx.execute("DELETE FROM event_log WHERE log_seq <= ?1", params![cut])? as u64)
     }
 
+    /// Delete every log row after `log_seq` — a crash tail being replaced by its
+    /// re-derivation under a new artifact (`Sim::open`, spec §19). Returns the count.
+    pub fn truncate_after(tx: &Transaction<'_>, log_seq: u64) -> rusqlite::Result<u64> {
+        Ok(tx.execute(
+            "DELETE FROM event_log WHERE log_seq > ?1",
+            params![log_seq as i64],
+        )? as u64)
+    }
+
     /// The log's extent and the database's size on disk.
     pub fn log_stats(&self) -> rusqlite::Result<LogStats> {
         let (first, last, first_t, last_t): (Option<i64>, Option<i64>, Option<i64>, Option<i64>) =

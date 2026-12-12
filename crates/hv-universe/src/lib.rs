@@ -23,6 +23,7 @@ use hv_core::time::SimTime;
 use hv_core::units::{Degrees, LMIN_M, LY_M};
 use hv_core::vec::{Galactic, Heliocentric, Vec3};
 use rusqlite::{Connection, OpenFlags, Row};
+use sha2::{Digest, Sha256};
 
 /// The universe-artifact contract this crate reads. Its one home is the first
 /// line of `contracts/universe-artifact/schema.sql`; a test pins the two together.
@@ -281,6 +282,11 @@ pub enum DistanceMethod {
 #[derive(Clone, Debug)]
 pub struct Universe {
     pub contract: String,
+    /// SHA-256 of the artifact file's bytes, hex, when loaded from a file
+    /// ([`Universe::load`]); `None` for one built from an open connection. The
+    /// event store records which artifact wrote its log, so a restart can tell an
+    /// artifact change from a determinism break (spec §9.3, §19).
+    pub digest: Option<String>,
     /// Ordered by nation code.
     pub nations: Vec<Nation>,
     systems: BTreeMap<String, System>,
@@ -320,7 +326,16 @@ impl Universe {
     pub fn load(path: impl AsRef<Path>) -> Result<Self, LoadError> {
         let path = path.as_ref();
         let con = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-        Self::from_connection(&con, &path.display().to_string())
+        let mut u = Self::from_connection(&con, &path.display().to_string())?;
+        let bytes = std::fs::read(path)
+            .map_err(|e| LoadError::Invalid(format!("reading {}: {e}", path.display())))?;
+        u.digest = Some(
+            Sha256::digest(&bytes)
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect(),
+        );
+        Ok(u)
     }
 
     /// Load from an open connection. `label` names the artifact in errors.
@@ -688,6 +703,7 @@ impl Universe {
 
         Ok(Universe {
             contract: CONTRACT_VERSION.to_string(),
+            digest: None,
             nations,
             systems,
             junctions,
