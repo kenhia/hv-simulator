@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 use hv_core::clock::SimClock;
 use hv_core::segment::Phase;
-use hv_core::time::SimTime;
+use hv_core::time::{SimDuration, SimTime};
 use hv_sim::iso;
 use hv_sim::junction::Service;
 use hv_sim::store::{LogRow, Store};
@@ -211,7 +211,7 @@ fn simultaneous_comm_arrivals_order_by_filing() {
     // The forecast was right: nothing else was in the queue.
     assert_eq!(
         s.world().ships[A1].route.as_ref().unwrap().transits,
-        [ready + interval]
+        [SimTime(ready + interval)]
     );
 }
 
@@ -549,8 +549,8 @@ fn an_abort_at_the_head_hands_the_junction_to_the_next() {
         .world()
         .pending()
         .find(|(_, b)| b.kind() == hv_sim::EventKind::CommArrival);
-    let comm_t = comm.unwrap().0.t_us;
-    run_to(&mut s, SimTime(comm_t));
+    let comm_t = comm.unwrap().0.t;
+    run_to(&mut s, comm_t);
     assert_eq!(s.queue_position(A1), Some(("manticore-junction", 1)));
     assert_eq!(s.queue_position(A2), Some(("manticore-junction", 2)));
 
@@ -625,19 +625,19 @@ fn a_queued_ship_holds_at_the_nexus_with_a_forecast_beyond_now() {
         assert_eq!(st.eta, None, "an open queue has no end yet");
         // Beyond now, the forecast transit answers.
         let f = &route.forecasts[0];
-        assert!(f.transit_us >= ready.0);
+        assert!(f.transit >= ready);
         assert!(
-            route.forecast_as_of_us > filed.forecast_as_of_us,
+            route.forecast_as_of > filed.forecast_as_of,
             "refreshed at comm arrival"
         );
         let past = s
-            .state_at(A1, SimTime(f.transit_us + 1_000_000), WALL)
+            .state_at(A1, f.transit + SimDuration::from_secs(1), WALL)
             .unwrap();
         assert!(past.forecast);
         assert_eq!(past.system.as_deref(), Some("basilisk"));
     } else {
         // Nobody ahead and the junction free: it transited on arrival.
-        assert_eq!(route.transits, [ready.0]);
+        assert_eq!(route.transits, [ready]);
     }
 }
 
@@ -653,8 +653,8 @@ fn a_ship_refiled_while_queued_gives_up_its_place() {
         .find(|(_, b)| b.kind() == hv_sim::EventKind::CommArrival)
         .unwrap()
         .0
-        .t_us;
-    run_to(&mut s, SimTime(comm));
+        .t;
+    run_to(&mut s, comm);
     assert_eq!(s.queue_position(A1), Some(("manticore-junction", 1)));
 
     // A1 is re-filed on the same trip, departing a day later: it leaves the queue

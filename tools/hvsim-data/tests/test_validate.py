@@ -61,6 +61,15 @@ def test_bad_spectral_type_fails(broken) -> None:
     _one(broken("systems/endicott-system.json", edit), "endicott-a", "no hyper limit")
 
 
+def test_unknown_star_role_fails(broken) -> None:
+    """The engine's `StarRole` knows two roles; any other must stop here, not at load."""
+
+    def edit(d: dict) -> None:
+        d["stars"][0]["role"] = "tertiary"
+
+    _one(broken("systems/basilisk-system.json", edit), "basilisk-system.json", "tertiary")
+
+
 def test_dangling_body_reference_fails(broken) -> None:
     def edit(d: dict) -> None:
         d["places"][0]["rides_on"] = "atlantis"

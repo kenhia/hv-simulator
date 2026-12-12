@@ -811,7 +811,12 @@
           "type": "string"
         },
         "role": {
-          "type": "string"
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary"
+          ],
+          "description": "The engine refuses an artifact with any other role (hv-universe StarRole)."
         },
         "spectral_type": {
           "type": "string"

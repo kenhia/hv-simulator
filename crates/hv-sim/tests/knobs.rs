@@ -11,7 +11,7 @@ use hv_sim::iso;
 use hv_sim::junction::Service;
 use hv_sim::store::Store;
 use hv_sim::world::DEFAULT_WORLD_SEED;
-use hv_sim::{Command, LogSink, Sim, SnapshotPolicy, synthetic};
+use hv_sim::{Command, EventKind, LogSink, Sim, SnapshotPolicy, synthetic};
 use hv_universe::Universe;
 use serde_json::json;
 
@@ -63,7 +63,7 @@ fn scratch(name: &str) -> PathBuf {
 fn phantoms(sim: &Sim) -> u64 {
     sim.stats()
         .by_kind
-        .get("phantom_arrival")
+        .get(&EventKind::PhantomArrival)
         .copied()
         .unwrap_or(0)
 }
@@ -96,7 +96,7 @@ fn phantom_scale_is_a_logged_command_that_replays() {
         sim.world()
             .junctions
             .values()
-            .all(|j| j.next_phantom_us.is_none())
+            .all(|j| j.next_phantom.is_none())
     );
     jump(&mut sim, SimTime(T0.0 + 2 * DAY));
     assert_eq!(phantoms(&sim), at_one, "no phantoms at scale 0");
@@ -240,7 +240,7 @@ fn the_observer_sees_every_applied_event_in_order() {
     let seen = seen.lock().unwrap();
     assert_eq!(seen.len() as u64, sim.stats().applied);
     assert!(seen.windows(2).all(|w| w[1] == w[0] + 1));
-    let h = &sim.stats().apply_seconds["phantom_arrival"];
-    assert_eq!(h.count, sim.stats().by_kind["phantom_arrival"]);
+    let h = &sim.stats().apply_seconds[&EventKind::PhantomArrival];
+    assert_eq!(h.count, sim.stats().by_kind[&EventKind::PhantomArrival]);
     assert_eq!(*h.buckets.last().unwrap(), h.count, "all under a second");
 }

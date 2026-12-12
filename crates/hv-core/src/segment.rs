@@ -99,15 +99,6 @@ impl FrameKind {
             Self::Galactic => "galactic",
         }
     }
-
-    /// The frame named `name` (the strings hv-sim's states carry).
-    pub fn from_name(name: &str) -> Option<Self> {
-        match name {
-            "heliocentric" => Some(Self::Heliocentric),
-            "galactic" => Some(Self::Galactic),
-            _ => None,
-        }
-    }
 }
 
 /// A hyperspace band as a hyper cruise flies it.

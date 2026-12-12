@@ -78,8 +78,12 @@ impl SimDuration {
     /// is scaled by 10^6 and split again, and only the final sub-microsecond
     /// leftover is rounded, half to even.
     ///
-    /// This is what makes an arrival time computed here equal, to the microsecond,
+    /// This is what made an arrival time computed here equal, to the microsecond,
     /// the one the Python engine wrote into the golden dump.
+    ///
+    /// Kept after the cutover: this is the rule every stored segment time was
+    /// rounded by, and a restart re-derives those times and compares. Changing it
+    /// needs a log migration (`docs/reviews/2026-12-11-rust-isnt-python.md`, K1).
     pub fn from_secs_f64(secs: f64) -> Self {
         assert!(secs.is_finite(), "duration must be finite, got {secs}");
         let int_s = secs.trunc();

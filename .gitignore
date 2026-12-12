@@ -32,6 +32,8 @@ htmlcov/
 
 # Database (SQLite, added in a later sprint)
 *.db
+# ...except test fixtures: databases written by an earlier engine build.
+!crates/*/tests/fixtures/*.db
 *.sqlite
 *.sqlite3
 

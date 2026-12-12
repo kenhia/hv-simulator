@@ -370,6 +370,15 @@ else re-apply the tail's commands under the new artifact). The golden file is
 `just golden`; exact cases still equal the Python values). `nav-planner` and
 `shakedown.py` are HTTP clients of `POST /plan`. Deploy + rollback (incl. back to
 Python): `docs/deploying.md`.
+Sprint 058 (korg #5353, slice 10.5) was the **"Rust isn't Python" review**
+(`docs/reviews/2026-12-11-rust-isnt-python.md`): what the port left as JSON,
+strings, tuples and bare integers is typed (event results in `hv_sim::result`,
+parsed routes held as `FiledRoute`/`RepeatingDoc`, error enums, `SimTime`
+fields, `FrameKind`, `StarRole`), with no stored format and no number changed.
+`crates/hv-sim/tests/compat.rs` restarts on a database written by the
+pre-review engine (`HVSIM_COMPAT_DB` points it at any other). Where Rust mirrors
+Python on purpose (rounding, the layover draw, float order, lenient documents)
+the code says so and the report lists the decision each needs (K1-K7).
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `place` (fan-map bearing guide + out-of-plane Y, fill-only) + `frame` (fabricated orbits

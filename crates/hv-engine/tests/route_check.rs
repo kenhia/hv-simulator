@@ -86,14 +86,20 @@ fn route_check_sees_routes_filed_after_the_snapshot() {
     let next = store.log_stats().unwrap().last_log_seq.unwrap() + 1;
     let tx = store.transaction().unwrap();
     let bad = json!({
-        "input": {"kind": "route_filed", "ship": "347.13.2", "doc": {
+        "input": {"kind": "route_filed", "ship": "347.13.2", "source": {"by": "command"}, "doc": {
             "schema": "hvsim.filed-route/v1",
             "ship": "347.13.2",
             "origin": {"system": "sol", "body": "earth"},
             "depart_at": hv_sim::iso::format(T0),
             "legs": [{"mode": "nspace", "to_system": "sol", "to_body": "no-such-body", "layover_s": 0.0}],
         }},
-        "result": {"route_gen": 1, "cycle": null, "depart_us": T0.0},
+        // A whole row, as the engine writes one: the gate reads typed payloads.
+        "result": {
+            "route_gen": 1, "cycle": null, "segments": 1, "committed": 1,
+            "open_junction": null, "depart_us": T0.0, "committed_end_us": T0.0,
+            "queue_at_us": null, "forecast_arrival_us": T0.0,
+        },
+        "children": [],
     });
     Store::append(
         &tx,

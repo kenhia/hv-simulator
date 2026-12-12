@@ -63,7 +63,7 @@ impl Mode {
             "nspace" => Ok(Self::NSpace),
             "hyper" => Ok(Self::Hyper),
             "wormhole" => Ok(Self::Wormhole),
-            other => Err(DocError(format!("unknown leg mode: {other:?}"))),
+            other => Err(DocError::UnknownMode(other.into())),
         }
     }
 }
@@ -89,6 +89,9 @@ pub struct ShipSpec {
     pub mass_tons: Option<f64>,
 }
 
+// Zero reads as "missing" here (`max_g`, the band, the cruise velocity), as
+// Python's `x or default` did. Kept: which routes compile, and at what speed,
+// depends on it; the fix is to refuse zeros in the data (review 2026-12-11, K4).
 impl ShipSpec {
     /// Python's `_ship_from_effective`: a missing (or zero) `max_g` is 200 g.
     pub fn from_effective(eff: &EffectiveShip) -> Self {
@@ -148,7 +151,12 @@ pub enum CompileError {
     NoHyperLimit(String),
     /// A system the route crosses by hyper has no galactic coordinates.
     Unplaced(String),
-    Band(String),
+    /// The ship's cruise band is not in the artifact.
+    NoBand(i64),
+    /// The band has no velocity multiplier.
+    NoBandMultiplier(i64),
+    /// The band needs the streak drive; the name is the band's.
+    BandUnattainable(String),
     NoWormholeLink {
         from: String,
         to: String,
@@ -171,7 +179,11 @@ impl core::fmt::Display for CompileError {
             ),
             Self::NoHyperLimit(s) => write!(f, "{s}: the primary star has no hyper limit"),
             Self::Unplaced(s) => write!(f, "system {s:?} has no galactic coordinates"),
-            Self::Band(msg) => f.write_str(msg),
+            Self::NoBand(order) => write!(f, "band {order} is not in the artifact"),
+            Self::NoBandMultiplier(order) => write!(f, "band {order} has no velocity multiplier"),
+            Self::BandUnattainable(name) => {
+                write!(f, "band {name} is unattainable (needs the streak drive)")
+            }
             Self::NoWormholeLink { from, to } => write!(f, "no wormhole link {from} -> {to}"),
             Self::NoTargetBody { leg } => write!(f, "nspace leg {leg} needs a target body"),
             Self::Kinematics(e) => write!(f, "{e}"),
@@ -312,18 +324,13 @@ pub fn comm_crossing(route: &CompiledRoute, mark: &QueueMark, range_m: f64) -> S
 /// The band a ship cruises in, as the segment carries it, plus its multiplier.
 pub fn cruise_band(u: &Universe, ship: &ShipSpec) -> Result<Band, CompileError> {
     let order = ship.band_order();
-    let band = u
-        .band(order)
-        .ok_or_else(|| CompileError::Band(format!("band {order} is not in the artifact")))?;
+    let band = u.band(order).ok_or(CompileError::NoBand(order))?;
     let mult = band
         .velocity_multiplier
         .filter(|m| *m != 0.0)
-        .ok_or_else(|| CompileError::Band(format!("band {order} has no velocity multiplier")))?;
+        .ok_or(CompileError::NoBandMultiplier(order))?;
     if band.unattainable {
-        return Err(CompileError::Band(format!(
-            "band {} is unattainable (needs the streak drive)",
-            band.name
-        )));
+        return Err(CompileError::BandUnattainable(band.name.clone()));
     }
     Ok(Band {
         band_order: order,

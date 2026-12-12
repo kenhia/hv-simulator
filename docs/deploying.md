@@ -59,6 +59,13 @@ just rollback <sha12>      # uses that commit's deploy/compose.yaml + remote-up.
 `rollback` refuses a commit from before the cutover. At that point
 `deploy/compose.yaml` ran the Python image, and hv-engine builds were the shadow's.
 
+The database goes back with it, as is. Sprint 058 retyped the engine's state
+without changing a stored byte, and that was tested in this direction: the
+build from `02a03f3` (the cutover, image `0e10572ccb20`) restores from a
+snapshot written by the 058 build, repeating routes included, and replays a
+tail the 058 build logged (2026-12-11, on a copy of the live database). A
+later release that does change a stored format must say so here.
+
 **Back to the Python engine.** The live Python image at the cutover was
 `kubsdb.encke-wahoo.ts.net:5000/hvsim:c035565ec3a4` (revision `c035565`). Its
 data, `hvsim.db`, is still in the volume. From a checkout of the tag:

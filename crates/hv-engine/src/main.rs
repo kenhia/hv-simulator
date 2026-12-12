@@ -24,6 +24,7 @@
 //! | `HVSIM_PHANTOM_SCALE` | a new world's phantom-traffic scale | `1` |
 
 use std::collections::BTreeMap;
+use std::error::Error;
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::path::PathBuf;
@@ -31,17 +32,20 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
-use hv_core::time::SimDuration;
+use hv_core::time::{SimDuration, SimTime};
 use hv_engine::{Config, Engine, Started};
-use hv_sim::Sim;
 use hv_sim::compile::compile_route;
 use hv_sim::doc::FiledDoc;
 use hv_sim::repeat;
 use hv_sim::runner::system_wall;
 use hv_sim::store::Store;
 use hv_sim::world::route_for;
+use hv_sim::{EventBody, EventResult, LogPayload, Sim};
 use hv_universe::Universe;
 use serde_json::Value;
+
+/// A command's outcome: any error is printed and becomes exit status 1.
+type CliResult<T = ()> = Result<T, Box<dyn Error>>;
 
 fn env(key: &str) -> Option<String> {
     std::env::var(key).ok().filter(|v| !v.trim().is_empty())
@@ -55,13 +59,13 @@ fn engine_db() -> PathBuf {
     PathBuf::from(env("HVSIM_ENGINE_DB").unwrap_or_else(|| "hv-engine.db".into()))
 }
 
-fn universe_db() -> Result<PathBuf, String> {
+fn universe_db() -> CliResult<PathBuf> {
     env("HVSIM_UNIVERSE_DB")
         .map(PathBuf::from)
         .ok_or_else(|| "HVSIM_UNIVERSE_DB is not set".into())
 }
 
-fn config() -> Result<Config, String> {
+fn config() -> CliResult<Config> {
     let mut c = Config::new(universe_db()?);
     c.engine_db = Some(engine_db());
     c.dev = env("HVSIM_DEV_CLOCK").is_some();
@@ -104,7 +108,7 @@ async fn shutdown_signal() {
     tokio::select! { () = ctrl_c => {}, () = term => {} }
 }
 
-fn serve() -> Result<(), String> {
+fn serve() -> CliResult {
     let config = config()?;
     let (engine, started) = Engine::start(&config, system_wall)?;
     match started {
@@ -138,8 +142,7 @@ fn serve() -> Result<(), String> {
         .filter(|p| p.join("index.html").is_file());
     let rt = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
-        .build()
-        .map_err(|e| e.to_string())?;
+        .build()?;
     rt.block_on(async {
         // Housekeeping, not physics: a catch-up's owed snapshot, the events/s meter.
         let tick = Arc::clone(&engine);
@@ -193,8 +196,8 @@ fn serve() -> Result<(), String> {
 /// artifact, read the LIVE database's newest snapshot, and recompile every
 /// active ship's current route against it. Also refuses a snapshot taken
 /// against another contract, which the new engine would refuse to start on.
-fn route_check() -> Result<(), String> {
-    let u = Universe::load(universe_db()?).map_err(|e| e.to_string())?;
+fn route_check() -> CliResult {
+    let u = Universe::load(universe_db()?)?;
     let db = engine_db();
     if !db.exists() {
         println!(
@@ -203,47 +206,54 @@ fn route_check() -> Result<(), String> {
         );
         return Ok(());
     }
-    let store = Store::open(&db).map_err(|e| e.to_string())?;
-    if store.snapshot_count().map_err(|e| e.to_string())? == 0 {
+    let store = Store::open(&db)?;
+    if store.snapshot_count()? == 0 {
         println!(
             "route-check: {} holds no world yet: nothing to check",
             db.display()
         );
         return Ok(());
     }
-    let world = Sim::latest_snapshot_world(&u, &store).map_err(|e| e.to_string())?;
+    let world = Sim::latest_snapshot_world(&u, &store)?;
     let snap = store
-        .latest_snapshot(&u.contract)
-        .map_err(|e| e.to_string())?
+        .latest_snapshot(&u.contract)?
         .ok_or("route-check: the snapshot vanished while reading it")?;
 
     // The active set at the snapshot: each ship's filed doc, cycle and departure.
-    let mut active: BTreeMap<String, (Value, u64, i64)> = BTreeMap::new();
+    let mut active: BTreeMap<String, Filed> = BTreeMap::new();
     for (tp, rec) in &world.ships {
         let (Some(route), Some(doc)) = (rec.route.as_ref().filter(|r| r.held.is_none()), &rec.doc)
         else {
             continue;
         };
-        let cycle = route.cycle.unwrap_or(0);
-        active.insert(tp.clone(), (doc.clone(), cycle, route.compiled.depart_at.0));
+        active.insert(
+            tp.clone(),
+            Filed {
+                doc: doc.clone(),
+                cycle: route.cycle.unwrap_or(0),
+                depart: route.compiled.depart_at,
+            },
+        );
     }
     // A snapshot can be old: overlay the route events logged since, so a route
     // filed after it is checked too, and one aborted since is not. An arrived
     // route stays filed, as it does in Python's gate (#5289), so it is checked.
-    let rows = store.rows_after(snap.log_seq).map_err(|e| e.to_string())?;
+    let rows = store.rows_after(snap.log_seq)?;
     for row in &rows {
-        let Some(ship) = row.ship.clone() else {
-            continue;
-        };
-        let payload: Value = serde_json::from_str(&row.payload).map_err(|e| e.to_string())?;
-        let result = &payload["result"];
-        match row.kind.as_str() {
-            "route_filed" if result.get("route_gen").is_some() => {
-                let cycle = result["cycle"].as_u64().unwrap_or(0);
-                let depart = result["depart_us"].as_i64().unwrap_or(row.t_us);
-                active.insert(ship, (payload["input"]["doc"].clone(), cycle, depart));
+        let payload = LogPayload::parse(&row.payload)?;
+        match (payload.input, payload.result) {
+            (EventBody::RouteFiled { ship, doc, .. }, EventResult::RouteFiled(filed)) => {
+                active.insert(
+                    ship,
+                    Filed {
+                        doc,
+                        cycle: filed.cycle.unwrap_or(0),
+                        depart: filed.depart,
+                    },
+                );
             }
-            "route_filed" | "route_aborted" => {
+            // A refused filing, or an abort: the ship has no active route.
+            (EventBody::RouteFiled { ship, .. } | EventBody::RouteAborted { ship }, _) => {
                 active.remove(&ship);
             }
             _ => {}
@@ -251,20 +261,8 @@ fn route_check() -> Result<(), String> {
     }
 
     let (mut ok, mut bad) = (0, Vec::new());
-    for (tp, (doc, cycle, depart)) in &active {
-        let result = FiledDoc::from_json(doc)
-            .map_err(|e| e.to_string())
-            .and_then(|d| {
-                let first = match d {
-                    FiledDoc::OneShot(r) => r,
-                    FiledDoc::Repeating(rep) => {
-                        repeat::cycle_route(&rep, *cycle, hv_core::time::SimTime(*depart))
-                    }
-                };
-                let r = route_for(&u, &first).map_err(|e| e.to_string())?;
-                compile_route(&r, &u).map(|_| ()).map_err(|e| e.to_string())
-            });
-        match result {
+    for (tp, filed) in &active {
+        match filed.compiles(&u) {
             Ok(()) => ok += 1,
             Err(e) => bad.push(format!("{tp}: {e}")),
         }
@@ -282,26 +280,45 @@ fn route_check() -> Result<(), String> {
             "route-check: {} route(s) no longer compile:\n  {}",
             bad.len(),
             bad.join("\n  ")
-        ))
+        )
+        .into())
     }
 }
 
-fn healthcheck() -> Result<(), String> {
+/// One ship's active route as the gate re-checks it: the document it filed, and
+/// which cycle of it is flying.
+struct Filed {
+    doc: Value,
+    cycle: u64,
+    depart: SimTime,
+}
+
+impl Filed {
+    /// Whether the route still compiles against `u`.
+    fn compiles(&self, u: &Universe) -> CliResult {
+        let first = match FiledDoc::from_json(&self.doc)? {
+            FiledDoc::OneShot(r) => r,
+            FiledDoc::Repeating(rep) => repeat::cycle_route(&rep, self.cycle, self.depart),
+        };
+        compile_route(&route_for(u, &first)?, u)?;
+        Ok(())
+    }
+}
+
+fn healthcheck() -> CliResult {
     let port = bind().rsplit(':').next().unwrap_or("8000").to_string();
-    let mut s = TcpStream::connect(format!("127.0.0.1:{port}")).map_err(|e| e.to_string())?;
-    s.set_read_timeout(Some(Duration::from_secs(3)))
-        .map_err(|e| e.to_string())?;
-    s.write_all(b"GET /health HTTP/1.0\r\nHost: localhost\r\n\r\n")
-        .map_err(|e| e.to_string())?;
+    let mut s = TcpStream::connect(format!("127.0.0.1:{port}"))?;
+    s.set_read_timeout(Some(Duration::from_secs(3)))?;
+    s.write_all(b"GET /health HTTP/1.0\r\nHost: localhost\r\n\r\n")?;
     let mut buf = String::new();
     let _ = s.read_to_string(&mut buf);
     match buf.lines().next() {
         Some(line) if line.contains(" 200 ") => Ok(()),
-        other => Err(format!("unhealthy: {other:?}")),
+        other => Err(format!("unhealthy: {other:?}").into()),
     }
 }
 
-fn contract(args: &[String]) -> Result<(), String> {
+fn contract(args: &[String]) -> CliResult {
     let path =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contracts/engine-openapi.json");
     let text = hv_engine::openapi::render();
@@ -311,12 +328,13 @@ fn contract(args: &[String]) -> Result<(), String> {
             return Err(format!(
                 "{} is stale: run `just openapi` and commit the result",
                 path.display()
-            ));
+            )
+            .into());
         }
         println!("  engine contract: {} matches the engine", path.display());
         return Ok(());
     }
-    std::fs::write(&path, text).map_err(|e| e.to_string())?;
+    std::fs::write(&path, text)?;
     println!("wrote {}", path.display());
     Ok(())
 }
@@ -330,7 +348,8 @@ fn main() -> ExitCode {
         Some("contract") => contract(&args[1..]),
         Some(other) => Err(format!(
             "unknown command {other:?} (serve | route-check | healthcheck | contract)"
-        )),
+        )
+        .into()),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
