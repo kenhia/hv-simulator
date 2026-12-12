@@ -212,4 +212,42 @@ The Python engine can come back at any time. Its image and data are kept:
 
 ## Follow-ups
 
-None filed yet.
+- **k-homelab #5363**: the grafana-backup passenger still names `hvsim.db`,
+  but the engine's database in the `hvsim-data` volume is now `hv-engine.db`
+  (plus its WAL). The decision for Ken is whether to back up the event log
+  and snapshots at all, and the item gives the exact change. The fix lives in
+  k-homelab's backup recipe, not here.
+- **No Grafana panel for `hvsim_ui_*`**, by choice. These are per-browser
+  diagnostics, posted only while a map tab is visible, and the `p` overlay
+  already shows them live. The dashboard source is in k-homelab. A panel can
+  be added there later if the series prove useful over time.
+
+## Deployed
+
+Deployed from the branch, before the ship, as the proposal's steps required.
+Probes ran from kai.
+
+- **2026-12-12 ~04:28 UTC** (20:28 PST 12-11): `hv-engine:66e825460d6e` went
+  live on kubsdb:4667.
+  - The shadow's world was carried over: the shadow was stopped (final
+    snapshot), its `hv-engine.db` copied into `hvsim_hvsim-data` (sha256
+    matched), then `just deploy`.
+  - Route-check: 18 routes against contract 0.10.0.
+  - The Python container was replaced in the same compose project. Rollback
+    is in `docs/deploying.md`.
+- **2026-12-12 04:31 UTC**: `hv-engine:0e10572ccb20`, which carries the
+  `catching_up` fix.
+  - This was a Rust-to-Rust swap with a live `/feed` client connected. The
+    client ended cleanly.
+  - The new container restored from the snapshot at log_seq 1542 and replayed
+    0 rows. That is SIGTERM verified on live.
+- **Verified live:**
+  - `/health` reads `ok`, `catching_up: false`, `backlog: 0`, `instance: null`.
+  - `/fleet` has 18 ships, the same as Python's 18 active routes.
+  - `/`, `/ui/`, the wasm, `/metrics` and `/junctions` answer over the tailnet
+    and the LAN.
+  - The Prometheus target `hvsim:8000` is up and `sum(hvsim_ships)` = 18.
+  - Every Python metric name is present.
+  - kdeskdash does not read hvsim.
+- **Shadow retired:** compose down, `~/hv-engine` removed, and 4668 refuses
+  connections. The `python:3-slim` image pulled for one probe was removed.
