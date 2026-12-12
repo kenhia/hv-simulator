@@ -155,6 +155,7 @@ fn main() {
     let policy = SnapshotPolicy {
         every_events: a.snapshot_every,
         every_wall: SimDuration::from_secs(3600),
+        retain: None,
     };
     // The clock is frozen: the backlog is drained by explicit sim instants, so the
     // run is independent of how fast the host is.

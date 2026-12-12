@@ -95,6 +95,8 @@ pub struct Binary {
     pub eccentricity: Option<f64>,
     pub barycenter_a_lmin: Option<f64>,
     pub barycenter_b_lmin: Option<f64>,
+    pub separation_periastron_lmin: Option<f64>,
+    pub separation_apastron_lmin: Option<f64>,
     pub orbital_period_days: Option<f64>,
     pub canon: bool,
 }
@@ -174,6 +176,7 @@ pub struct Link {
     /// `"instant"` for a true junction link; the table also carries hyper-leg and
     /// transfer annotations (`None`), which are not wormholes.
     pub transit: Option<String>,
+    pub discovered_pd: Option<i64>,
     pub canon: bool,
 }
 
@@ -406,7 +409,8 @@ impl Universe {
         for (sys, binary) in rows(
             con,
             "SELECT system_id, eccentricity, barycenter_a_lmin, barycenter_b_lmin, \
-             orbital_period_days, canon FROM binaries",
+             separation_periastron_lmin, separation_apastron_lmin, orbital_period_days, canon \
+             FROM binaries",
             |r| {
                 Ok((
                     r.get::<_, String>(0)?,
@@ -414,8 +418,10 @@ impl Universe {
                         eccentricity: r.get(1)?,
                         barycenter_a_lmin: r.get(2)?,
                         barycenter_b_lmin: r.get(3)?,
-                        orbital_period_days: r.get(4)?,
-                        canon: b(r.get(5)?),
+                        separation_periastron_lmin: r.get(4)?,
+                        separation_apastron_lmin: r.get(5)?,
+                        orbital_period_days: r.get(6)?,
+                        canon: b(r.get(7)?),
                     },
                 ))
             },
@@ -526,7 +532,7 @@ impl Universe {
         let links = rows(
             con,
             "SELECT id, junction_id, from_system_id, to_system_id, to_terminus_name, \
-             distance_ly, transit, canon FROM wormhole_links ORDER BY id",
+             distance_ly, transit, discovered_pd, canon FROM wormhole_links ORDER BY id",
             |r| {
                 Ok(Link {
                     id: r.get(0)?,
@@ -536,7 +542,8 @@ impl Universe {
                     to_terminus_name: r.get(4)?,
                     distance_ly: r.get(5)?,
                     transit: r.get(6)?,
-                    canon: b(r.get(7)?),
+                    discovered_pd: r.get(7)?,
+                    canon: b(r.get(8)?),
                 })
             },
         )?;

@@ -189,6 +189,10 @@ pub struct ShipRecord {
     /// nothing draws yet.
     pub rng_draws: u64,
     pub policy: Option<Policy>,
+    /// Sim time of the latest *command* filing (`/fleet`'s `filed_at`, the
+    /// board's sort). Absent in snapshots older than slice 10.
+    #[serde(default)]
+    pub filed_us: Option<i64>,
 }
 
 /// A compiled route and the forecasts its uncleared junctions assumed.
@@ -468,6 +472,21 @@ impl World {
         Some((key, body))
     }
 
+    /// Remove every pending event `drop` selects; returns how many.
+    fn unschedule(&mut self, mut drop: impl FnMut(&EventBody) -> bool) -> usize {
+        let keys: Vec<SortKey> = self
+            .pending
+            .iter()
+            .filter(|(_, b)| drop(b))
+            .map(|(k, _)| k.clone())
+            .collect();
+        for k in &keys {
+            self.pending.remove(k);
+            self.by_seq.remove(&k.seq);
+        }
+        keys.len()
+    }
+
     /// Remove a pending event by its seq (replay).
     pub(crate) fn take_by_seq(&mut self, seq: u64) -> Option<(SortKey, EventBody)> {
         let key = self.by_seq.remove(&seq)?;
@@ -511,6 +530,7 @@ impl World {
                 junction_gen,
             } => junction(id, *junction_gen).is_none_or(|j| j.pending_transit != Some(key.seq)),
             EventBody::ClockSet { .. }
+            | EventBody::PhantomScaleSet { .. }
             | EventBody::RouteFiled { .. }
             | EventBody::RouteAborted { .. } => false,
         }
@@ -537,6 +557,7 @@ impl World {
                 };
                 json!({"rate": rate, "sim_epoch_us": self.clock.sim_epoch.0, "wall_epoch_us": wall_us})
             }
+            EventBody::PhantomScaleSet { factor } => self.apply_phantom_scale(u, t, *factor),
             EventBody::RouteFiled { ship, doc, source } => {
                 self.apply_route_filed(u, t, log_seq, ship, doc, source)
             }
@@ -635,6 +656,7 @@ impl World {
             route: None,
             rng_draws: 0,
             policy: None,
+            filed_us: None,
         });
         let (built, route_doc, cycle, cycles, policy) = match compiled {
             Ok(c) => c,
@@ -649,6 +671,7 @@ impl World {
         rec.route_gen += 1;
         if *source == Source::Command {
             rec.doc = Some(doc.clone());
+            rec.filed_us = Some(t.0);
         }
         rec.route_filed_log_seq = log_seq;
         rec.policy = policy;
@@ -781,8 +804,7 @@ impl World {
             return json!({"noop": "not bound for this junction"});
         };
         let ready = route.compiled.segments[mark.segment].t_start;
-        let mass_t = u
-            .effective_ship_by_transponder(ship)
+        let mass_t = crate::synthetic::effective_ship(u, ship)
             .and_then(|e| e.mass_tons)
             .filter(|m| *m > 0.0)
             .unwrap_or(DEFAULT_SHIP_MASS_T);
@@ -865,6 +887,47 @@ impl World {
             "draw": draw,
             "next_us": next.map(|n| n.0),
         })
+    }
+
+    /// §12.1's knob at run time: every junction's phantom process restarts at
+    /// the new rate. The pending arrival (drawn at the old rate) is withdrawn and
+    /// the next is drawn from `t` — the gaps are exponential, so a fresh draw from
+    /// the change is the same process from here on. Queues are untouched.
+    fn apply_phantom_scale(&mut self, u: &Universe, t: SimTime, factor: f64) -> Value {
+        self.phantom_scale = factor;
+        let svc = Service::of(u);
+        let seed = self.world_seed;
+        let mut next = serde_json::Map::new();
+        for spec in &u.junctions {
+            let id = spec.id.as_str();
+            self.unschedule(
+                |b| matches!(b, EventBody::PhantomArrival { junction, .. } if junction == id),
+            );
+            let lambda = svc.phantom_rate(spec.traffic_intensity.unwrap_or(0.0) * factor);
+            let Some(j) = self.junctions.get_mut(id) else {
+                continue;
+            };
+            let at = (lambda > 0.0).then(|| {
+                let mut stream = junction::stream(seed, id, j.rng_draws);
+                let at = t + junction::phantom_gap(&mut stream, lambda);
+                j.rng_draws = stream.n;
+                at
+            });
+            j.next_phantom_us = at.map(|a| a.0);
+            let (gen_, n) = (j.junction_gen, j.phantoms);
+            if let Some(at) = at {
+                self.schedule(
+                    at,
+                    EventBody::PhantomArrival {
+                        junction: id.to_string(),
+                        junction_gen: gen_,
+                        n,
+                    },
+                );
+            }
+            next.insert(id.to_string(), json!(at.map(|a| a.0)));
+        }
+        json!({"factor": factor, "next_phantom_us": next})
     }
 
     fn apply_transit_start(&mut self, u: &Universe, t: SimTime, id: &str) -> Value {

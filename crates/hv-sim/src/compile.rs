@@ -649,7 +649,7 @@ pub fn compile_route_with(
 
 /// Build a [`Route`] for the ship squawking `transponder`.
 pub fn ship_spec(u: &Universe, transponder: &str) -> Result<ShipSpec, CompileError> {
-    u.effective_ship_by_transponder(transponder)
+    crate::synthetic::effective_ship(u, transponder)
         .map(ShipSpec::from_effective)
         .ok_or_else(|| CompileError::UnknownShip(transponder.into()))
 }

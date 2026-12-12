@@ -67,23 +67,93 @@ pub struct SnapshotRow {
 /// The engine database.
 pub struct Store {
     con: Connection,
+    path: Option<std::path::PathBuf>,
+}
+
+/// What the log holds now (the persistence meters).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct LogStats {
+    pub rows: u64,
+    pub first_log_seq: Option<u64>,
+    pub last_log_seq: Option<u64>,
+    pub first_t_us: Option<i64>,
+    pub last_t_us: Option<i64>,
+    /// The database file plus its WAL, bytes.
+    pub db_bytes: u64,
+    /// Bytes SQLite has allocated and not yet reused (pruned pages).
+    pub free_bytes: u64,
 }
 
 impl Store {
     /// Open (creating if needed) the database at `path`, in WAL mode.
     pub fn open(path: impl AsRef<Path>) -> rusqlite::Result<Self> {
-        let con = Connection::open(path)?;
+        let con = Connection::open(path.as_ref())?;
         con.pragma_update(None, "journal_mode", "WAL")?;
         con.pragma_update(None, "synchronous", "NORMAL")?;
         con.execute_batch(SCHEMA)?;
-        Ok(Self { con })
+        Ok(Self {
+            con,
+            path: Some(path.as_ref().to_path_buf()),
+        })
     }
 
     /// An in-memory database (tests).
     pub fn in_memory() -> rusqlite::Result<Self> {
         let con = Connection::open_in_memory()?;
         con.execute_batch(SCHEMA)?;
-        Ok(Self { con })
+        Ok(Self { con, path: None })
+    }
+
+    /// Drop the log rows a restart cannot need and the retention window does
+    /// not keep (§9.2): those at or below the oldest retained snapshot's
+    /// `log_seq` **and** with `t_us` before `before_us`. Returns rows deleted.
+    pub fn prune(tx: &Transaction<'_>, before_us: i64) -> rusqlite::Result<u64> {
+        let oldest: Option<i64> =
+            tx.query_row("SELECT MIN(log_seq) FROM snapshot", [], |r| r.get(0))?;
+        let aged: Option<i64> = tx.query_row(
+            "SELECT MAX(log_seq) FROM event_log WHERE t_us < ?1",
+            params![before_us],
+            |r| r.get(0),
+        )?;
+        let Some(cut) = oldest.zip(aged).map(|(a, b)| a.min(b)) else {
+            return Ok(0);
+        };
+        Ok(tx.execute("DELETE FROM event_log WHERE log_seq <= ?1", params![cut])? as u64)
+    }
+
+    /// The log's extent and the database's size on disk.
+    pub fn log_stats(&self) -> rusqlite::Result<LogStats> {
+        let (first, last, first_t, last_t): (Option<i64>, Option<i64>, Option<i64>, Option<i64>) =
+            self.con.query_row(
+                "SELECT MIN(log_seq), MAX(log_seq), \
+                 (SELECT t_us FROM event_log ORDER BY log_seq ASC LIMIT 1), \
+                 (SELECT t_us FROM event_log ORDER BY log_seq DESC LIMIT 1) FROM event_log",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )?;
+        let pragma = |name: &str| -> rusqlite::Result<u64> {
+            self.con
+                .query_row(&format!("PRAGMA {name}"), [], |r| r.get::<_, i64>(0))
+                .map(|v| v as u64)
+        };
+        let page = pragma("page_size")?;
+        let mut db_bytes = pragma("page_count")? * page;
+        if let Some(p) = &self.path {
+            let mut wal = p.clone().into_os_string();
+            wal.push("-wal");
+            db_bytes = std::fs::metadata(p).map_or(db_bytes, |m| m.len())
+                + std::fs::metadata(wal).map_or(0, |m| m.len());
+        }
+        Ok(LogStats {
+            // log_seq is dense above the pruned prefix, so the span is the count.
+            rows: first.zip(last).map_or(0, |(a, b)| (b - a + 1) as u64),
+            first_log_seq: first.map(|v| v as u64),
+            last_log_seq: last.map(|v| v as u64),
+            first_t_us: first_t,
+            last_t_us: last_t,
+            db_bytes,
+            free_bytes: pragma("freelist_count")? * page,
+        })
     }
 
     pub fn transaction(&mut self) -> rusqlite::Result<Transaction<'_>> {

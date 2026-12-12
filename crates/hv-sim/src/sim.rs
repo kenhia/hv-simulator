@@ -32,6 +32,8 @@ pub enum Command {
     AbortRoute { ship: String },
     /// Change the clock rate and/or jump forward (§11). Never backward.
     SetClock { rate: f64, jump_to: Option<SimTime> },
+    /// Multiply every junction's phantom intensity (§12.1); 0 turns it off.
+    SetPhantomScale { factor: f64 },
     /// A command kind reserved by the spec (§7) — refused, the API's 501.
     Reserved(EventKind),
 }
@@ -97,22 +99,64 @@ impl From<ApplyError> for SimError {
     }
 }
 
-/// When to snapshot (§9.2).
+/// When to snapshot (§9.2), and how much log to keep.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SnapshotPolicy {
     pub every_events: u64,
     pub every_wall: SimDuration,
+    /// Log pruning (§9.2, slice 10): after each snapshot, drop the log rows that
+    /// are both covered by the oldest retained snapshot **and** older than this
+    /// much sim time before the last applied event. `None` never prunes. A
+    /// restart only ever needs the rows after the newest snapshot, so pruning
+    /// gives up history (a feed reconnect's catch-up window, a future replay
+    /// UI), never restartability.
+    pub retain: Option<SimDuration>,
 }
 
 impl Default for SnapshotPolicy {
-    /// Every 10 000 applied events or one hour of wall time, whichever first.
+    /// Every 10 000 applied events or one hour of wall time, whichever first;
+    /// the log is never pruned.
     fn default() -> Self {
         Self {
             every_events: 10_000,
             every_wall: SimDuration::from_secs(3600),
+            retain: None,
         }
     }
 }
+
+/// A fixed-bucket histogram of seconds (Prometheus `le` buckets).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Histogram {
+    /// Cumulative counts per [`APPLY_BUCKETS`] bound, `+Inf` excluded.
+    pub buckets: Vec<u64>,
+    pub sum: f64,
+    pub count: u64,
+}
+
+/// Upper bounds (seconds) of the per-event apply-cost histogram.
+pub const APPLY_BUCKETS: [f64; 10] = [
+    1e-6, 5e-6, 2.5e-5, 1e-4, 5e-4, 2.5e-3, 1e-2, 5e-2, 0.25, 1.0,
+];
+
+impl Histogram {
+    pub fn observe(&mut self, secs: f64) {
+        if self.buckets.is_empty() {
+            self.buckets = vec![0; APPLY_BUCKETS.len()];
+        }
+        for (b, le) in self.buckets.iter_mut().zip(APPLY_BUCKETS) {
+            if secs <= le {
+                *b += 1;
+            }
+        }
+        self.sum += secs;
+        self.count += 1;
+    }
+}
+
+/// Watches every applied event, after it is applied (the feed, §10.3). Runs on
+/// the drain, under the simulation's lock, so it must be quick.
+pub type Observer = Box<dyn FnMut(&Applied, &World, &Universe) + Send>;
 
 /// Where applied events go.
 pub enum LogSink {
@@ -132,6 +176,13 @@ pub struct Stats {
     pub snapshots: u64,
     /// Applied events per kind (`hvsim_events_applied_total{kind}`).
     pub by_kind: std::collections::BTreeMap<&'static str, u64>,
+    /// Wall cost of applying each event, per kind (`hvsim_event_apply_seconds`).
+    pub apply_seconds: std::collections::BTreeMap<&'static str, Histogram>,
+    /// The last snapshot's wall cost and compressed size.
+    pub last_snapshot_seconds: f64,
+    pub last_snapshot_bytes: u64,
+    /// Log rows pruned so far (§9.2).
+    pub pruned_rows: u64,
 }
 
 /// What a restart did (§9.3).
@@ -153,6 +204,7 @@ pub struct Sim {
     since_snapshot: u64,
     last_snapshot_wall: SimTime,
     stats: Stats,
+    observer: Option<Observer>,
 }
 
 fn row_of(a: &Applied, wall: SimTime) -> LogRow {
@@ -195,6 +247,7 @@ impl Sim {
             since_snapshot: 0,
             last_snapshot_wall: wall,
             stats: Stats::default(),
+            observer: None,
         };
         let snap = sim.snapshot_row()?;
         if let LogSink::Store(store) = &mut sim.sink {
@@ -290,6 +343,7 @@ impl Sim {
             since_snapshot: replayed,
             last_snapshot_wall: wall,
             stats: Stats::default(),
+            observer: None,
         };
         Ok((
             sim,
@@ -298,6 +352,31 @@ impl Sim {
                 replayed,
             },
         ))
+    }
+
+    /// The world as the newest snapshot taken against `u`'s contract holds it,
+    /// **without** replaying the log after it — what a deploy gate inspects
+    /// before a new artifact is swapped in (the old engine is still writing; the
+    /// new one starts from the snapshot its predecessor takes on shutdown).
+    pub fn latest_snapshot_world(u: &Universe, store: &Store) -> Result<World, SimError> {
+        let snap =
+            store
+                .latest_snapshot(&u.contract)?
+                .ok_or_else(|| SimError::ArtifactMismatch {
+                    artifact: u.contract.clone(),
+                })?;
+        if snap.format != SNAPSHOT_FORMAT {
+            return Err(SimError::Snapshot(format!(
+                "snapshot format {} (this engine reads {SNAPSHOT_FORMAT})",
+                snap.format
+            )));
+        }
+        let json = zstd::decode_all(snap.state.as_slice())
+            .map_err(|e| SimError::Snapshot(e.to_string()))?;
+        let mut world: World =
+            serde_json::from_slice(&json).map_err(|e| SimError::Snapshot(e.to_string()))?;
+        world.reindex();
+        Ok(world)
     }
 
     pub fn universe(&self) -> &Universe {
@@ -310,6 +389,19 @@ impl Sim {
 
     pub fn stats(&self) -> &Stats {
         &self.stats
+    }
+
+    /// Watch every event applied from now on (the feed). Replaces any observer.
+    pub fn set_observer(&mut self, observer: Observer) {
+        self.observer = Some(observer);
+    }
+
+    pub fn snapshot_policy(&self) -> &SnapshotPolicy {
+        &self.policy
+    }
+
+    pub fn set_snapshot_policy(&mut self, policy: SnapshotPolicy) {
+        self.policy = policy;
     }
 
     /// Sim time at the wall instant `wall`.
@@ -377,12 +469,20 @@ impl Sim {
                 }
             }
             Command::AbortRoute { ship } => {
-                if self.u.ship_by_transponder(&ship).is_none() {
+                if crate::synthetic::effective_ship(&self.u, &ship).is_none() {
                     return Err(SimError::Rejected(format!(
                         "no ship with transponder {ship:?}"
                     )));
                 }
                 EventBody::RouteAborted { ship }
+            }
+            Command::SetPhantomScale { factor } => {
+                if !factor.is_finite() || factor < 0.0 {
+                    return Err(SimError::Rejected(format!(
+                        "phantom scale must be >= 0, got {factor}"
+                    )));
+                }
+                EventBody::PhantomScaleSet { factor }
             }
             Command::SetClock { rate, jump_to } => {
                 if !rate.is_finite() || rate < 0.0 {
@@ -434,7 +534,18 @@ impl Sim {
                 continue;
             }
             let seq = key.seq;
+            let started = std::time::Instant::now();
             let a = self.world.apply(&self.u, key, body);
+            let cost = started.elapsed().as_secs_f64();
+            let kind = a.body.kind().as_str();
+            self.stats
+                .apply_seconds
+                .entry(kind)
+                .or_default()
+                .observe(cost);
+            if let Some(observe) = self.observer.as_mut() {
+                observe(&a, &self.world, &self.u);
+            }
             if let Some((want, out)) = watch.as_mut()
                 && *want == seq
             {
@@ -442,11 +553,7 @@ impl Sim {
             }
             applied += 1;
             self.stats.applied += 1;
-            *self
-                .stats
-                .by_kind
-                .entry(a.body.kind().as_str())
-                .or_insert(0) += 1;
+            *self.stats.by_kind.entry(kind).or_insert(0) += 1;
             self.since_snapshot += 1;
             match &mut self.sink {
                 LogSink::Discard => {}
@@ -472,11 +579,17 @@ impl Sim {
         wall: SimTime,
         snapshot: bool,
     ) -> Result<(), SimError> {
+        let started = std::time::Instant::now();
         let snap = if snapshot && matches!(self.sink, LogSink::Store(_)) {
             Some(self.snapshot_row()?)
         } else {
             None
         };
+        let prune_before = self
+            .policy
+            .retain
+            .zip(self.world.last_applied_us)
+            .map(|(keep, last)| last - keep.0);
         if snapshot {
             self.since_snapshot = 0;
             self.last_snapshot_wall = wall;
@@ -491,14 +604,21 @@ impl Sim {
         for row in rows.iter() {
             Store::append(&tx, row)?;
         }
+        let mut pruned = 0;
         if let Some(snap) = &snap {
             Store::put_snapshot(&tx, snap, &iso::format(wall))?;
+            if let Some(before) = prune_before {
+                pruned = Store::prune(&tx, before)?;
+            }
         }
         Store::set_meta(&tx, "last_wall_seen", &iso::format(wall))?;
         tx.commit()?;
         rows.clear();
-        if snap.is_some() {
+        if let Some(snap) = &snap {
             self.stats.snapshots += 1;
+            self.stats.last_snapshot_bytes = snap.state.len() as u64;
+            self.stats.last_snapshot_seconds = started.elapsed().as_secs_f64();
+            self.stats.pruned_rows += pruned;
         }
         Ok(())
     }
