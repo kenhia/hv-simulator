@@ -285,3 +285,29 @@ and the first two are DOM work better judged at the fleet sizes automation
   measured where the name would have been). Click targets are now the drawn
   names.
 - `LabelGrid`, `labelHit` and their tests removed: nothing calls them.
+
+## Deployed
+
+2026-12-12 12:28 PST, by `just deploy` from merged `main` (`befb9d1`, PR #67),
+on the overseer's clearance (korg:5359 comment 5588).
+
+- **What:** `hv-engine:befb9d1d27a1` to the live service on kubsdb:4667 (compose
+  project `~/hvsim`, container `hvsim`, volume `hvsim-data` unchanged). The
+  previous image was `hv-engine:a94108e03ef5`, which is the rollback target
+  (`just rollback a94108e03ef5`).
+- **Gates:** the full `just check`, the build, and `hv-engine route-check` on the
+  host against the live database: 18 active routes OK against contract 0.10.0
+  (snapshot at log_seq 5709 + 255 rows after). `compose up --wait` came back
+  healthy.
+- **Verified live:** `/health` `{"status":"ok","catching_up":false,"backlog":0}`;
+  `/fleet` lists 18 ships and `hvsim_world_ships` is 18; the clock runs at rate
+  1.0 with dev controls off. A headless browser on `http://192.168.1.60:4667/ui/`
+  shows the zones (Silesia, the Manticore/Haven region, the west), the pinned
+  junction hosts ringed and named, no ships drawn on the galaxy map, the Systems
+  panel, and Ajax spotted in green on the map, in the panel and in the legend,
+  with no page errors and no instance badge
+  (`.scratch/s060/live-after-deploy.png`).
+- **Preview removed:** `just preview-down` stopped and removed `hvsim-preview`
+  and its network on kubsdb:4668 and deleted `~/hvsim-preview` with its copy of
+  the database. Port 4668 no longer answers. The preview's image tags stay in
+  the registry.
