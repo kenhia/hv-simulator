@@ -54,6 +54,7 @@ oversight. The binding input is the overseer's comment **5560** on korg:5318:
     the way `tests/contract.rs` held Rust in slice 10.
   - Holding Python to the Rust contract would mean editing a frozen engine
     (`as_of`, `catching_up`, `instance`) only for it to be deleted at korg:5355.
+  - The overseer accepted this in the review of korg:5358.
 - **The wasm is a C ABI over one `f64` buffer, with no wasm-bindgen.**
   `crates/hv-wasm`:
   - exports `hv_abi`, `hv_buffer(n)`, `hv_eval(n)` and `hv_clock_now`;
@@ -188,6 +189,8 @@ Two periodic reads remain:
 - the open ship panel's 5 s `GET /fleet/{tp}/state`, for from/to distances;
 - the system map's 5 s body positions. Bodies are not on the feed.
 
+The overseer accepted both for now, in the review of korg:5358.
+
 ## Tests
 
 - `just check` is green: artifact, Rust (fmt, clippy native + wasm32, tests),
@@ -282,12 +285,17 @@ Deployed. Files are in `.scratch/s056/` (gitignored).
 - **The UI needs the Rust engine.** It needs `GET /feed`,
   `/hv_core.wasm` beside the SPA, and `POST /dev/ui-metrics`. Python serves none
   of these.
-  - **Do not run `just deploy` (the Python image) from this tree before
-    cutover.** It still builds, because the Python Dockerfile runs
-    `npm run build` and does not need the wasm at build time. But the UI it
-    ships cannot load ships at runtime.
-  - The cutover must point `just deploy` at the hv-engine image (and its wasm
-    stage).
+  - **`just deploy` (the Python image) is gated until cutover.** It would still
+    build: the Python Dockerfile runs `npm run build`, which does not need the
+    wasm at build time. But the UI it ships could not load ships. So
+    `python-deploy-guard`, the first dependency of `deploy`, refuses before
+    anything is built. `just rollback <tag>` likewise refuses a tag whose commit
+    carries `crates/hv-wasm`, i.e. Sprint 056 or later. Pre-056 tags still roll
+    back. `HVSIM_ALLOW_PYTHON_DEPLOY=1` overrides both, for a deliberate deploy.
+  - **The cutover repoints `just deploy` at the hv-engine image (and its wasm
+    stage) and deletes `python-deploy-guard` and the rollback check in the same
+    change.** After that, `rollback` must also pick the right image name
+    (`hv-engine`, not `hvsim`).
 - **Fields the UI reads that only Rust serves:**
   - `HealthOut.instance`;
   - the `WireRoute` board fields;
@@ -329,14 +337,33 @@ Deployed. Files are in `.scratch/s056/` (gitignored).
   was "resumed" with nothing and kept stale ships. `FeedHub::since` now takes
   the world's head and returns `None` past it, which means a fresh snapshot.
   Proved by `a_resume_from_ahead_of_the_world_gets_a_snapshot`.
+- **`just deploy` would have broken the live service.** This was found by the
+  overseer's review of the wrap-up (korg:5358). On this tree, `just deploy`
+  builds the Python image with the feed UI, and nothing stopped it. Once merged,
+  main would have carried that trap to 4667. It now refuses before building:
+
+  ```
+  $ just deploy
+  !! refusing to deploy the Python image to kubsdb:4667.
+     This tree's UI needs the Rust engine's /feed and hv_core.wasm, which Python does not
+     serve; the live service would show no ships. The cutover is korg:5355.
+     Shadow (Rust, :4668): just deploy-shadow
+     Roll back the live service:     just rollback <pre-056 tag>   (just image-tags)
+     Deliberate override:            HVSIM_ALLOW_PYTHON_DEPLOY=1 just deploy
+  error: Recipe `python-deploy-guard` failed with exit code 1
+  ```
+
+  `just rollback 0d55596d38a2` (a 056 build) refuses the same way. A 055 commit
+  (`e587649`) passes the check. `deploy-shadow` is unaffected.
 - **The favicon 404.** Every page load logged a console error for
   `/favicon.ico`. It is fixed with an empty icon link in `app.html`, and the
   headless console is clean.
 
 ## Follow-ups
 
-- **#5357: the structural half of #5294**, filed for the overseer's second
-  slice. The decision it needs is which slice takes it, and when. It covers:
+- **#5357: the structural half of #5294.** The overseer ruled that it gets its
+  own slice after the cutover, placed by the overseer, and stays open until
+  then. It covers:
   - a dirty-flag rAF;
   - FleetBoard virtualisation;
   - a planner combobox;
