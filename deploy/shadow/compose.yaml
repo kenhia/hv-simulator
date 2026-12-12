@@ -1,0 +1,41 @@
+# The Rust engine's SHADOW stack on kubsdb (Sprint 055, korg #5303): hv-engine
+# beside the live Python hvsim, on its own port and in its own compose project
+# (~/hv-engine), so nothing about the Python stack changes. Nothing reads it but
+# people comparing; cutover is slice 11.
+#
+# HV_ENGINE_IMAGE is pinned by deploy/shadow/remote-up.sh, which writes it to
+# the .env beside this file.
+services:
+  hv-engine:
+    image: ${HV_ENGINE_IMAGE:-kubsdb.encke-wahoo.ts.net:5000/hv-engine:latest}
+    container_name: hv-engine
+    user: "1000:1000"          # the host's ken, so ./data stays ken-owned
+    ports:
+      # host 4668 -> container 8000. Loopback + LAN only, like hvsim on 4667; no
+      # tailscale serve entry for the shadow (that is host config, not this repo).
+      - "127.0.0.1:4668:8000"
+      - "${HVSIM_LAN_IP:-192.168.1.60}:4668:8000"
+    volumes:
+      # A bind mount, not a named volume, so the event log's growth is visible
+      # on the host: ~/hv-engine/data/hv-engine.db (+ -wal).
+      - ./data:/data
+    environment:
+      - HVSIM_ENGINE_DB=/data/hv-engine.db
+      - HVSIM_UNIVERSE_DB=/app/universe.db
+      # Spec §9.2 pruning: keep a week of event log behind the newest snapshot.
+      - HVSIM_LOG_RETAIN_DAYS=${HVSIM_LOG_RETAIN_DAYS:-7}
+    restart: unless-stopped
+    stop_grace_period: 30s     # SIGTERM -> the engine writes a final snapshot
+    networks:
+      - kubsdb-net             # Prometheus can scrape hv-engine:8000/metrics by name
+    healthcheck:
+      test: ["CMD", "/hv-engine", "healthcheck"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+
+networks:
+  kubsdb-net:
+    external: true

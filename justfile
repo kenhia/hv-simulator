@@ -19,6 +19,9 @@ remote_dir := "hvsim"     # ~/hvsim on the host holds the deploy compose
 registry := env_var_or_default("HVSIM_REGISTRY", "kubsdb.encke-wahoo.ts.net:5000")
 # The host's LAN address the container also publishes on (deploy/compose.yaml).
 lan_ip := env_var_or_default("HVSIM_LAN_IP", "192.168.1.60")
+# The Rust engine's shadow (Sprint 055): its own port and compose project on {{host}}.
+shadow_port := env_var_or_default("HV_ENGINE_PORT", "4668")
+shadow_dir := "hv-engine"
 
 # Show available recipes.
 default:
@@ -95,6 +98,39 @@ rollback tag:
     scp "$tmp/compose.yaml" "$tmp/remote-up.sh" {{host}}:{{remote_dir}}/
     ssh {{host}} env HVSIM_LAN_IP={{lan_ip}} bash {{remote_dir}}/remote-up.sh "$ref"
     just health
+
+# --- The Rust engine's shadow (Sprint 055) ---------------------------------------
+# hv-engine runs beside the live Python service on {{shadow_port}}, in its own compose
+# project (~/{{shadow_dir}}), until slice 11's cutover. Nothing switches to it.
+
+# Build the hv-engine image (static musl binary + artifact + SPA; context = repo root).
+build-shadow:
+    just compile-data
+    docker build -f crates/hv-engine/Dockerfile -t hv-engine:latest \
+        --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" .
+
+# Gated like `deploy`: clean tree, the full gate, then `hv-engine route-check` on the host.
+# Build, push and bring the shadow up on {{host}}:{{shadow_port}}.
+deploy-shadow: deploy-preflight check build-shadow
+    #!/usr/bin/env bash
+    set -euo pipefail
+    rev=$(git rev-parse HEAD)
+    just deploy-preflight
+    ref="{{registry}}/hv-engine:${rev:0:12}"
+    docker tag hv-engine:latest "$ref"
+    docker tag hv-engine:latest "{{registry}}/hv-engine:latest"
+    docker push "$ref"
+    docker push "{{registry}}/hv-engine:latest"
+    ssh {{host}} mkdir -p {{shadow_dir}}
+    scp deploy/shadow/compose.yaml deploy/shadow/remote-up.sh {{host}}:{{shadow_dir}}/
+    ssh {{host}} env HVSIM_LAN_IP={{lan_ip}} bash {{shadow_dir}}/remote-up.sh "$ref" "$rev"
+    just shadow-health
+
+# The shadow's health, clock and growth meters (from this machine, over the LAN name).
+shadow-health:
+    @printf 'health: '; curl -fsS http://{{host}}:{{shadow_port}}/health; echo
+    @printf 'clock:  '; curl -fsS http://{{host}}:{{shadow_port}}/clock; echo
+    @curl -fsS http://{{host}}:{{shadow_port}}/metrics | grep -E '^hvsim_(world_ships|events_applied_per_second|event_log_(bytes|rows|sim_days|bytes_per_sim_day)|feed_subscribers|drain_lag_seconds) '
 
 # List the builds in the registry — the rollback candidates.
 image-tags:
@@ -177,12 +213,14 @@ contracts:
     cd engine && uv run hvsim-openapi --check
     cd ui && npm run --silent api:check
     uv run --with openapi-spec-validator python contracts/validate.py
+    cargo run -q -p hv-engine --locked -- contract --check
 
 # Regenerate the API contract from the engine, then the UI types from the contract.
 # Run after changing an endpoint or a model in engine/src/hvsim/api; commit both.
 openapi:
     cd engine && uv run hvsim-openapi
     cd ui && npm run --silent api:gen
+    cargo run -q -p hv-engine --locked -- contract
 
 # Fill fabricated orbits for planets that have none (fill-only). Commit the result.
 derive-orbits:

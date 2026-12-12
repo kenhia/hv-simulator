@@ -17,6 +17,8 @@ use serde_json::Value;
 #[serde(rename_all = "snake_case")]
 pub enum EventKind {
     ClockSet,
+    /// Slice 10 (§12.1): the phantom-intensity knob, as a logged command.
+    PhantomScaleSet,
     RouteFiled,
     RouteAborted,
     /// Reserved (§7.3): pause / resume / clear / posture at a junction.
@@ -39,8 +41,9 @@ pub enum EventKind {
 }
 
 impl EventKind {
-    pub const ALL: [EventKind; 12] = [
+    pub const ALL: [EventKind; 13] = [
         Self::ClockSet,
+        Self::PhantomScaleSet,
         Self::RouteFiled,
         Self::RouteAborted,
         Self::JunctionOrder,
@@ -58,7 +61,7 @@ impl EventKind {
     /// commands, then what frees capacity, then what consumes it, then bookkeeping.
     pub const fn rank(self) -> u8 {
         match self {
-            Self::ClockSet => 0,
+            Self::ClockSet | Self::PhantomScaleSet => 0,
             Self::RouteFiled | Self::RouteAborted => 1,
             Self::JunctionOrder | Self::PriorityClaim | Self::Engaged | Self::EngagementOutcome => {
                 2
@@ -74,6 +77,7 @@ impl EventKind {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::ClockSet => "clock_set",
+            Self::PhantomScaleSet => "phantom_scale_set",
             Self::RouteFiled => "route_filed",
             Self::RouteAborted => "route_aborted",
             Self::JunctionOrder => "junction_order",
@@ -149,6 +153,10 @@ pub enum EventBody {
         jump_to_us: Option<i64>,
         wall_us: i64,
     },
+    /// Multiply every junction's `traffic_intensity` by `factor` from here on
+    /// (§12.1); 0 stops phantom traffic. Each junction's pending phantom arrival
+    /// is redrawn at the new rate.
+    PhantomScaleSet { factor: f64 },
     /// File a route (`doc` is the filed document, either schema).
     RouteFiled {
         ship: String,
@@ -183,6 +191,7 @@ impl EventBody {
     pub fn kind(&self) -> EventKind {
         match self {
             Self::ClockSet { .. } => EventKind::ClockSet,
+            Self::PhantomScaleSet { .. } => EventKind::PhantomScaleSet,
             Self::RouteFiled { .. } => EventKind::RouteFiled,
             Self::RouteAborted { .. } => EventKind::RouteAborted,
             Self::RouteComplete { .. } => EventKind::RouteComplete,
@@ -201,6 +210,7 @@ impl EventBody {
             | Self::RouteComplete { ship, .. }
             | Self::CommArrival { ship, .. } => Some(ship),
             Self::ClockSet { .. }
+            | Self::PhantomScaleSet { .. }
             | Self::PhantomArrival { .. }
             | Self::TransitStart { .. }
             | Self::JunctionFree { .. } => None,
@@ -215,6 +225,7 @@ impl EventBody {
             | Self::TransitStart { junction, .. }
             | Self::JunctionFree { junction, .. } => Some(junction),
             Self::ClockSet { .. }
+            | Self::PhantomScaleSet { .. }
             | Self::RouteFiled { .. }
             | Self::RouteAborted { .. }
             | Self::RouteComplete { .. } => None,
@@ -226,7 +237,9 @@ impl EventBody {
     /// is scheduled — replay finds it in the pending queue, not in the payload.)
     pub fn is_command(&self) -> bool {
         match self {
-            Self::ClockSet { .. } | Self::RouteAborted { .. } => true,
+            Self::ClockSet { .. } | Self::PhantomScaleSet { .. } | Self::RouteAborted { .. } => {
+                true
+            }
             Self::RouteFiled { source, .. } => *source == Source::Command,
             Self::RouteComplete { .. }
             | Self::CommArrival { .. }
@@ -249,9 +262,10 @@ impl EventBody {
             Self::TransitStart { junction, .. } | Self::JunctionFree { junction, .. } => {
                 TieKey(0, junction.clone(), 0)
             }
-            Self::ClockSet { .. } | Self::RouteFiled { .. } | Self::RouteAborted { .. } => {
-                TieKey::receipt(seq)
-            }
+            Self::ClockSet { .. }
+            | Self::PhantomScaleSet { .. }
+            | Self::RouteFiled { .. }
+            | Self::RouteAborted { .. } => TieKey::receipt(seq),
         }
     }
 }
@@ -263,7 +277,7 @@ mod tests {
     #[test]
     fn ranks_follow_the_spec_table() {
         let ranks: Vec<_> = EventKind::ALL.iter().map(|k| k.rank()).collect();
-        assert_eq!(ranks, [0, 1, 1, 2, 2, 2, 2, 3, 4, 5, 5, 6]);
+        assert_eq!(ranks, [0, 0, 1, 1, 2, 2, 2, 2, 3, 4, 5, 5, 6]);
         assert!(
             EventKind::ALL
                 .windows(2)

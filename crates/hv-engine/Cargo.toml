@@ -1,0 +1,32 @@
+[package]
+name = "hv-engine"
+description = "The Honorverse simulator's engine service: the HTTP API, the push feed, the stress knobs and meters."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+hv-core = { workspace = true, features = ["serde"] }
+hv-universe.workspace = true
+hv-sim = { path = "../hv-sim" }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio", "tracing"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
+tower-http = { version = "0.6", features = ["fs"] }
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+schemars = "1"
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+jsonschema = { version = "0.61", default-features = false }
+
+[[bin]]
+name = "hv-engine"
+path = "src/main.rs"
+
+[lints]
+workspace = true

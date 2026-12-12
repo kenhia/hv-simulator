@@ -1,0 +1,19 @@
+# Ignore file for crates/hv-engine/Dockerfile only (context = repo root). Ships
+# the Rust workspace, contracts/, ui/ source and build/universe.db.
+**/node_modules
+**/.venv
+**/__pycache__
+.git
+.github
+.scratch
+target
+ui/build
+ui/.svelte-kit
+ui/dist
+engine
+tools
+docs
+grafana
+deploy
+sprints
+data

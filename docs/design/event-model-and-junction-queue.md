@@ -949,3 +949,81 @@ Each is reversible; the overseer's rulings are on korg:5316.
     compiler refuses an unplaceable origin.
 11. **Non-host terminus side** (§6.1, korg #77 deferred): `comm_arrival` =
     `ready` = the queue's start, and the ship holds at the system centre.
+
+## 17. As built in slice 10 (Sprint 055, `crates/hv-engine`)
+
+§10 and §12 are built; the engine is an HTTP service (`hv-engine`, axum) and
+runs in **shadow** beside the Python service until slice 11. Where the build
+chose something this spec left open, or chose differently. The overseer's
+rulings are on korg:5317 (comments 5507, 5554).
+
+1. **The HTTP contract stays Python's until cutover.** `contracts/engine-openapi.json`
+   is still generated from `engine/src/hvsim/api/schemas.py`, the single source.
+   The Rust structs (`hv-engine/src/api.rs`) mirror it field for field, and
+   `tests/contract.rs` validates **every** endpoint's live response against the
+   committed contract's JSON Schemas, so a drifted shape fails the Rust gate.
+   The Rust-only surface (§10.2–10.3 messages, the §12.1 dev requests) is
+   generated from Rust (`schemars`) into `contracts/engine-feed.json` by
+   `hv-engine contract`, and drift-gated in `just contracts`. At slice 11 the
+   HTTP generator moves to Rust and both files come from one place.
+2. **§10.4.** The contract has no `QueuePosition` type: `StateOut.queue_position`
+   is an integer, now the live queue's index (§6.5), and a queued ship's `eta`
+   (and its route's open segment end) is the forecast transit. Every
+   `JunctionQueue.entries` row is the live queue with a forecast `transit_eta`.
+   The HTTP shapes have no `as_of` yet; it lives on the feed's forecast
+   segments (§10.1). Adding it over HTTP is a contract change for slice 11,
+   where the generator moves. `GET /junctions/{id}/queue?at=` only labels
+   `when`; the queue is the live one.
+3. **The feed** (`GET /feed`, SSE). One message per applied event, with the SSE
+   `id:` (the event's `log_seq`) on the **last** message of an event's group, so
+   a resume never splits one. `Last-Event-ID` resumes from a ring of the last
+   10 000 messages; older, or a client that lagged the broadcast channel, gets
+   the stream closed and reconnects to a fresh snapshot. Mapping:
+   `clock_set` → `clock`; `phantom_scale_set` → `phantom_scale`; `route_filed`,
+   `route_aborted`, `route_complete` → `route_changed`; `comm_arrival` →
+   `queue_joined` + `route_changed`; `phantom_arrival` → `queue_joined`;
+   `transit_start` → `queue_changed` (+ `route_changed` for a real ship);
+   `junction_free` → `junction_state`. Snapshot ships carry
+   `state` (idle/underway/queued/engaged/held), 1-based `cycle`, and segments
+   with `status` and `forecast {as_of, basis_junction, assumed_wait_s}`.
+4. **Catch-up** (§9.3.4). When the drain is more than 5 wall seconds behind,
+   per-event messages are suppressed and one snapshot is broadcast once it has
+   caught up (`hvsim_feed_messages_produced_total` counts what would have been
+   sent). `GET /health` carries `catching_up` and `backlog`.
+5. **Phantom scale is a logged command** (`phantom_scale_set`, rank 0 with the
+   other commands). It withdraws each junction's pending arrival and redraws the
+   next gap from the junction's stream at the new λ, so it replays. Because the
+   M/D/1 calibration saturates, ×4 does not mean four times the arrivals; the
+   test compares against the calibrated rates.
+6. **Synthetic ships** are `9999.<k>.<n>`: nation 9999 is reserved, `k` is the
+   index of an artifact ship whose effective stats the synthetic hull flies, `n`
+   a hull number. They file round-trip repeating routes (forever) between
+   planets of placed systems, from the `synthetic:<seed>` stream.
+   `DELETE /dev/synthetic` aborts them.
+7. **Meters.** Everything in §12.2 except the UI's (slice 11), plus the
+   overseer's log-growth meters: `hvsim_event_log_bytes` (file + WAL),
+   `_free_bytes`, `_rows`, `_sim_days`, `_bytes_per_sim_day`,
+   `hvsim_events_applied_per_second`, `hvsim_event_log_pruned_rows_total`, and
+   `hvsim_world_ships`. Python's metric names are kept, so the Grafana dashboards
+   read either engine.
+8. **§9.2 pruning is built**, against the "never truncated" above (overseer,
+   comment 5554). At each snapshot the log's **prefix** is deleted up to
+   the older of (a) the oldest retained snapshot and (b) the first row inside the
+   retention window. `HVSIM_LOG_RETAIN_DAYS` is in sim days. The default is
+   **7**; `off` keeps everything. Pruning gives up replay of history older than
+   the window, and any later "rewind" UI (§11) beyond it. Restart never needs
+   it: it reads the newest snapshot and the rows after it.
+9. **Apply order is not time order.** §16.7 holds within one cause, but a
+   repeating route filed with a past start has the policy log every past cycle's
+   boundary at its own past `t_us`, after the command row that filed it. So
+   the prune cut is "before the first row in the window", never "the last row
+   before it", and the span meter measures to `MAX(t_us)`.
+10. **The deploy gate** (`hv-engine route-check`, the twin of
+    `hvsim-route-check`, #5289) loads the new artifact. It reads the newest
+    snapshot's routes, and overlays the route commands logged after it.
+    Then it recompiles every filed route (arrived ones too, as Python's gate
+    does). It does **not** replay the log. A replay against a changed artifact
+    can fail verification (§9.3.2) even when every route still compiles. Its
+    output names the snapshot and the rows read.
+11. **Missing artifact is fatal.** `HVSIM_UNIVERSE_DB` unset or unreadable stops
+    the process (review E8).

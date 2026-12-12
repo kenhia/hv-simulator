@@ -325,6 +325,21 @@ depth is `traffic_intensity`; over 10 sim-years every junction is within 2.6 %.
 events, and the log grows about 1 GB per sim-year. The as-built choices are in
 spec §16; the shadow comparison's expectations are in
 `docs/design/rust-port-intended-differences.md`.
+Sprint 055 (korg #5317, slice 10) put the Rust engine behind HTTP: **hv-engine**
+(`crates/hv-engine`, axum, one static musl binary on `scratch`, 12.9 MB) serves
+every Phase 2 endpoint of `contracts/engine-openapi.json` (still Python-generated
+until cutover; `tests/contract.rs` validates every Rust response against it), the
+**SSE feed** `GET /feed` (snapshot on connect, then one message per change, forecasts
+flagged, `Last-Event-ID` resume; its shapes in the Rust-generated
+`contracts/engine-feed.json`, drift-gated in `just contracts`), the §12 knobs
+(`phantom_scale_set` is a logged command; dev-gated `/dev/synthetic` files
+`9999.k.n` ships) and meters, including event-log growth, on `/metrics` with
+Python's metric names kept. §9.2 **pruning** is built (`HVSIM_LOG_RETAIN_DAYS`,
+default 7 sim days). It runs in **shadow** on kubsdb:4668 (`just deploy-shadow`,
+own compose project `~/hv-engine`, DB at `~/hv-engine/data/`, gated by
+`hv-engine route-check`) beside the live Python service on 4667; nothing switched.
+Junction-free routes match Python exactly; the comparison, the feed and resource
+numbers are in `sprints/055-rust-port-4.md`, as-built notes in spec §17.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `place` (fan-map bearing guide + out-of-plane Y, fill-only) + `frame` (fabricated orbits
@@ -406,7 +421,8 @@ without running the service.
 ```
 engine/      the hvsim engine — Python package + FastAPI service (MIT)
 crates/      the Rust engine (port in progress): hv-core (pure maths), hv-universe (artifact),
-             hv-sim (route compiler + finder, event queue + log, live junction queue)
+             hv-sim (route compiler + finder, event queue + log, live junction queue),
+             hv-engine (the axum service + SSE feed; in shadow on kubsdb:4668)
 tools/       hvsim-data (one package: validate/orbits/frame/compile/summary), nav-planner, scribe helpers
 data/        Honorverse dataset, JSON source of truth — SEPARATE license (CC BY-SA)
 contracts/   the language-agnostic seam: universe-artifact SQL DDL + engine OpenAPI

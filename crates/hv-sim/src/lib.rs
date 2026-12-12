@@ -34,6 +34,7 @@ pub mod repeat;
 pub mod runner;
 pub mod sim;
 pub mod store;
+pub mod synthetic;
 pub mod world;
 
 pub use compile::{
@@ -43,5 +44,5 @@ pub use compile::{
 pub use event::{EventBody, EventKind, SortKey, Source, TieKey};
 pub use find::{RouteGraph, plan_route, plan_route_multi};
 pub use junction::{Entrant, JunctionState, QueueEntry};
-pub use sim::{Command, LogSink, Sim, SimError, SnapshotPolicy};
+pub use sim::{Command, LogSink, Observer, Sim, SimError, SnapshotPolicy, Stats};
 pub use world::{ShipState, ShipStatus, World, WorldConfig};

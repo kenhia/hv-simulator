@@ -67,23 +67,114 @@ pub struct SnapshotRow {
 /// The engine database.
 pub struct Store {
     con: Connection,
+    path: Option<std::path::PathBuf>,
+}
+
+/// What the log holds now (the persistence meters).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct LogStats {
+    pub rows: u64,
+    pub first_log_seq: Option<u64>,
+    pub last_log_seq: Option<u64>,
+    /// `t_us` of the first retained row (apply order).
+    pub first_t_us: Option<i64>,
+    /// The newest `t_us` in the log. Not the last row's: apply order is not
+    /// always time order (see [`Store::prune`]).
+    pub last_t_us: Option<i64>,
+    /// The database file plus its WAL, bytes: what the disk holds.
+    pub db_bytes: u64,
+    /// Pages in use in the main file (not free, not WAL), bytes: what the
+    /// content takes once checkpointed. The WAL is bounded scratch (SQLite
+    /// recycles it at each checkpoint), so growth is measured on this.
+    pub used_bytes: u64,
+    /// Bytes SQLite has allocated and not yet reused (pruned pages).
+    pub free_bytes: u64,
 }
 
 impl Store {
     /// Open (creating if needed) the database at `path`, in WAL mode.
     pub fn open(path: impl AsRef<Path>) -> rusqlite::Result<Self> {
-        let con = Connection::open(path)?;
+        let con = Connection::open(path.as_ref())?;
         con.pragma_update(None, "journal_mode", "WAL")?;
         con.pragma_update(None, "synchronous", "NORMAL")?;
         con.execute_batch(SCHEMA)?;
-        Ok(Self { con })
+        Ok(Self {
+            con,
+            path: Some(path.as_ref().to_path_buf()),
+        })
     }
 
     /// An in-memory database (tests).
     pub fn in_memory() -> rusqlite::Result<Self> {
         let con = Connection::open_in_memory()?;
         con.execute_batch(SCHEMA)?;
-        Ok(Self { con })
+        Ok(Self { con, path: None })
+    }
+
+    /// Drop the log rows a restart cannot need and the retention window does
+    /// not keep (§9.2): the log's **prefix** up to the oldest retained
+    /// snapshot's `log_seq`, cut before the first row whose `t_us` is inside the
+    /// window (`>= before_us`). Returns rows deleted.
+    ///
+    /// The log is in apply order, which is not always time order: a repeating
+    /// route filed with a past start logs its past cycle boundaries after the
+    /// command that filed it. So the cut is "everything before the first row in
+    /// the window", never "the last row before it" — the latter would delete
+    /// in-window rows that sit ahead of a later, older-stamped one.
+    pub fn prune(tx: &Transaction<'_>, before_us: i64) -> rusqlite::Result<u64> {
+        let oldest: Option<i64> =
+            tx.query_row("SELECT MIN(log_seq) FROM snapshot", [], |r| r.get(0))?;
+        let first_kept: Option<i64> = tx.query_row(
+            "SELECT MIN(log_seq) FROM event_log WHERE t_us >= ?1",
+            params![before_us],
+            |r| r.get(0),
+        )?;
+        let aged = match first_kept {
+            Some(k) => Some(k - 1),
+            None => tx.query_row("SELECT MAX(log_seq) FROM event_log", [], |r| r.get(0))?,
+        };
+        let Some(cut) = oldest.zip(aged).map(|(a, b)| a.min(b)) else {
+            return Ok(0);
+        };
+        Ok(tx.execute("DELETE FROM event_log WHERE log_seq <= ?1", params![cut])? as u64)
+    }
+
+    /// The log's extent and the database's size on disk.
+    pub fn log_stats(&self) -> rusqlite::Result<LogStats> {
+        let (first, last, first_t, last_t): (Option<i64>, Option<i64>, Option<i64>, Option<i64>) =
+            self.con.query_row(
+                "SELECT MIN(log_seq), MAX(log_seq), \
+                 (SELECT t_us FROM event_log ORDER BY log_seq ASC LIMIT 1), \
+                 MAX(t_us) FROM event_log",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+            )?;
+        let pragma = |name: &str| -> rusqlite::Result<u64> {
+            self.con
+                .query_row(&format!("PRAGMA {name}"), [], |r| r.get::<_, i64>(0))
+                .map(|v| v as u64)
+        };
+        let page = pragma("page_size")?;
+        let free_bytes = pragma("freelist_count")? * page;
+        let mut db_bytes = pragma("page_count")? * page;
+        let used_bytes = db_bytes.saturating_sub(free_bytes);
+        if let Some(p) = &self.path {
+            let mut wal = p.clone().into_os_string();
+            wal.push("-wal");
+            db_bytes = std::fs::metadata(p).map_or(db_bytes, |m| m.len())
+                + std::fs::metadata(wal).map_or(0, |m| m.len());
+        }
+        Ok(LogStats {
+            // log_seq is dense above the pruned prefix, so the span is the count.
+            rows: first.zip(last).map_or(0, |(a, b)| (b - a + 1) as u64),
+            first_log_seq: first.map(|v| v as u64),
+            last_log_seq: last.map(|v| v as u64),
+            first_t_us: first_t,
+            last_t_us: last_t,
+            db_bytes,
+            used_bytes,
+            free_bytes,
+        })
     }
 
     pub fn transaction(&mut self) -> rusqlite::Result<Transaction<'_>> {
@@ -202,5 +293,49 @@ impl Store {
         self.con
             .query_row("SELECT count(*) FROM event_log", [], |r| r.get::<_, i64>(0))
             .map(|n| n as u64)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(log_seq: u64, t_us: i64) -> LogRow {
+        LogRow {
+            log_seq,
+            seq: log_seq,
+            t_us,
+            kind: "route_complete".into(),
+            ship: None,
+            junction: None,
+            payload: "{}".into(),
+            wall_applied: "w".into(),
+        }
+    }
+
+    /// Apply order is not time order: rows 4-5 are a backdated filing's past
+    /// cycle boundaries, logged after in-window rows 2-3. The cut keeps every
+    /// row from the first in-window one on, however old the rows behind it.
+    #[test]
+    fn prune_cuts_before_the_first_row_in_the_window() {
+        let mut s = Store::in_memory().unwrap();
+        let tx = s.transaction().unwrap();
+        for (seq, t) in [(1, 10), (2, 100), (3, 110), (4, 20), (5, 30), (6, 120)] {
+            Store::append(&tx, &row(seq, t)).unwrap();
+        }
+        let snap = SnapshotRow {
+            log_seq: 6,
+            t_us: 120,
+            format: 1,
+            artifact_version: "v".into(),
+            world_seed: 1,
+            state: vec![],
+        };
+        Store::put_snapshot(&tx, &snap, "w").unwrap();
+        assert_eq!(Store::prune(&tx, 50).unwrap(), 1, "only row 1 is outside");
+        tx.commit().unwrap();
+        let st = s.log_stats().unwrap();
+        assert_eq!((st.first_log_seq, st.last_log_seq), (Some(2), Some(6)));
+        assert_eq!((st.first_t_us, st.last_t_us), (Some(100), Some(120)));
     }
 }
