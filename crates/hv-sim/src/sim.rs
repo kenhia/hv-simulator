@@ -18,9 +18,10 @@ use crate::compile::compile_route;
 use crate::doc::FiledDoc;
 use crate::event::{EventBody, EventKind, SortKey, Source};
 use crate::iso;
+use crate::junction::JunctionState;
 use crate::repeat;
 use crate::store::{LogRow, SNAPSHOT_FORMAT, SnapshotRow, Store};
-use crate::world::{Applied, ApplyError, ShipState, World, evaluate_route, route_for};
+use crate::world::{Applied, ApplyError, ShipState, World, WorldConfig, evaluate_route, route_for};
 
 /// An input from outside the simulation (§2.2), stamped `t = now` at receipt.
 #[derive(Clone, Debug, PartialEq)]
@@ -124,11 +125,13 @@ pub enum LogSink {
 }
 
 /// Counters for the meters (§12.2).
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Stats {
     pub applied: u64,
     pub dropped_stale: u64,
     pub snapshots: u64,
+    /// Applied events per kind (`hvsim_events_applied_total{kind}`).
+    pub by_kind: std::collections::BTreeMap<&'static str, u64>,
 }
 
 /// What a restart did (§9.3).
@@ -159,7 +162,7 @@ fn row_of(a: &Applied, wall: SimTime) -> LogRow {
         t_us: a.key.t_us,
         kind: a.body.kind().as_str().to_string(),
         ship: a.body.ship().map(String::from),
-        junction: None,
+        junction: a.body.junction().map(String::from),
         payload: a.payload.to_string(),
         wall_applied: iso::format(wall),
     }
@@ -169,17 +172,24 @@ impl Sim {
     /// A fresh world. With a [`LogSink::Store`], the store must be empty: it gets
     /// `engine_meta` and an initial snapshot (`log_seq` 0), so a restart always
     /// has a base to replay onto.
+    ///
+    /// `config` is a world seed (phantom traffic at the artifact's intensities)
+    /// or a [`WorldConfig`]. Every junction's phantom process starts at sim-now.
     pub fn new(
         u: Arc<Universe>,
-        world_seed: u64,
+        config: impl Into<WorldConfig>,
         clock: SimClock,
         sink: LogSink,
         policy: SnapshotPolicy,
         wall: SimTime,
     ) -> Result<Self, SimError> {
+        let config = config.into();
+        let world_seed = config.world_seed;
+        let mut world = World::new(config, clock);
+        world.start_junctions(&u, clock.now(wall));
         let mut sim = Self {
             u,
-            world: World::new(world_seed, clock),
+            world,
             sink,
             policy,
             since_snapshot: 0,
@@ -298,8 +308,8 @@ impl Sim {
         &self.world
     }
 
-    pub fn stats(&self) -> Stats {
-        self.stats
+    pub fn stats(&self) -> &Stats {
+        &self.stats
     }
 
     /// Sim time at the wall instant `wall`.
@@ -325,6 +335,15 @@ impl Sim {
         match &self.sink {
             LogSink::Memory(rows) => rows,
             _ => &[],
+        }
+    }
+
+    /// Take the in-memory log so far, leaving it empty ([`LogSink::Memory`] only)
+    /// — for a long run that consumes rows as it goes.
+    pub fn take_memory_log(&mut self) -> Vec<LogRow> {
+        match &mut self.sink {
+            LogSink::Memory(rows) => std::mem::take(rows),
+            _ => Vec::new(),
         }
     }
 
@@ -410,7 +429,7 @@ impl Sim {
         let mut rows: Vec<LogRow> = Vec::new();
         let mut applied = 0;
         while let Some((key, body)) = self.world.pop_due(now) {
-            if self.world.is_stale(&body) {
+            if self.world.is_stale(&key, &body) {
                 self.stats.dropped_stale += 1;
                 continue;
             }
@@ -423,6 +442,11 @@ impl Sim {
             }
             applied += 1;
             self.stats.applied += 1;
+            *self
+                .stats
+                .by_kind
+                .entry(a.body.kind().as_str())
+                .or_insert(0) += 1;
             self.since_snapshot += 1;
             match &mut self.sink {
                 LogSink::Discard => {}
@@ -497,6 +521,16 @@ impl Sim {
     /// Take a snapshot now (clean shutdown, §9.2).
     pub fn snapshot(&mut self, wall: SimTime) -> Result<(), SimError> {
         self.flush(&mut Vec::new(), wall, true)
+    }
+
+    /// The junction `ship` is queued at and its 1-based position, now (§6.5).
+    pub fn queue_position(&self, ship: &str) -> Option<(&str, usize)> {
+        self.world.queue_position(ship)
+    }
+
+    /// A junction's live state.
+    pub fn junction(&self, id: &str) -> Option<&JunctionState> {
+        self.world.junctions.get(id)
     }
 
     /// Where `ship` is at `when`, with sim-now taken from the clock at `wall`.

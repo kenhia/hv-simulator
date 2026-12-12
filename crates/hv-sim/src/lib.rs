@@ -10,14 +10,17 @@
 //!   time-ordered queue, drained up to sim-now; commands applied through it; a
 //!   route committed up to its first uncleared junction with the rest forecast;
 //!   repeating routes as the first policy;
+//! - [`junction`] is the live junction queue of §6 (slice 9): a ship takes its
+//!   place at comm-range arrival (closed form on its run-out), the junction serves
+//!   strict FIFO one transit per `interval(M)`, each transit recompiles the ship's
+//!   route from the far side, and every junction runs its own seeded phantom
+//!   arrival process (M/D/1 calibrated to `traffic_intensity`) into the same queue;
 //! - [`store`] is the SQLite event log + snapshots, and [`Sim::open`] the
 //!   restart that replays the log, verifying every result;
 //! - [`runner`] is the background task that drains to now.
 //!
-//! What this slice does **not** build: the live junction queue (`comm_arrival`,
-//! `transit_start`, `junction_free`, phantom traffic — slice 9) and the reserved
-//! military/combat kinds (§7). A ship that reaches a junction waits in its open
-//! queue segment.
+//! What is **not** built: the reserved military/combat kinds (§7 —
+//! `junction_order`, `priority_claim`, `engaged`), refused as the API's 501.
 
 #![forbid(unsafe_code)]
 
@@ -26,14 +29,19 @@ pub mod doc;
 pub mod event;
 pub mod find;
 pub mod iso;
+pub mod junction;
 pub mod repeat;
 pub mod runner;
 pub mod sim;
 pub mod store;
 pub mod world;
 
-pub use compile::{CompileError, CompiledRoute, Mode, Route, RouteLeg, ShipSpec, compile_route};
+pub use compile::{
+    CompileError, CompiledRoute, Mode, QueueAt, QueueEnd, QueueMark, Route, RouteLeg, ShipSpec,
+    comm_crossing, compile_route, compile_route_with,
+};
 pub use event::{EventBody, EventKind, SortKey, Source, TieKey};
 pub use find::{RouteGraph, plan_route, plan_route_multi};
+pub use junction::{Entrant, JunctionState, QueueEntry};
 pub use sim::{Command, LogSink, Sim, SimError, SnapshotPolicy};
-pub use world::{ShipState, ShipStatus, World};
+pub use world::{ShipState, ShipStatus, World, WorldConfig};

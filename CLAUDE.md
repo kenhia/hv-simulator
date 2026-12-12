@@ -312,6 +312,19 @@ non-canon fitting choice is recorded in **`docs/placement-source-of-truth.md`** 
 the hv source of truth; read it before placing anything. `place`/`author` now
 measure from the reference's framed position to the scaled map. The PD anchor
 moved to **1905 PD** (#5347). The golden dump came out byte-identical.
+Sprint 054 (korg #5316, slice 9) made the **wormhole junction a live queue** in
+hv-sim (`crates/hv-sim/src/junction.rs`). A ship joins at **comm range**, 2
+light-seconds from the nexus, solved in closed form on its run-out. The
+junction serves **strict FIFO**, one transit per `interval(M)`. Simultaneous
+crossings go in filing order. Each `transit_start` **recompiles** the ship's
+later legs from the far side (`compile_route_with`) and commits them to the next
+junction. Forecasts are refreshed at the ship's own events. Every junction runs
+its own **phantom traffic** on `junction:<id>`, calibrated by M/D/1 so the mean
+depth is `traffic_intensity`; over 10 sim-years every junction is within 2.6 %.
+`WorldConfig::quiet` turns phantoms off for tests. Phantom traffic is 93 % of
+events, and the log grows about 1 GB per sim-year. The as-built choices are in
+spec §16; the shadow comparison's expectations are in
+`docs/design/rust-port-intended-differences.md`.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `place` (fan-map bearing guide + out-of-plane Y, fill-only) + `frame` (fabricated orbits
@@ -393,7 +406,7 @@ without running the service.
 ```
 engine/      the hvsim engine — Python package + FastAPI service (MIT)
 crates/      the Rust engine (port in progress): hv-core (pure maths), hv-universe (artifact),
-             hv-sim (route compiler + finder, event queue + log)
+             hv-sim (route compiler + finder, event queue + log, live junction queue)
 tools/       hvsim-data (one package: validate/orbits/frame/compile/summary), nav-planner, scribe helpers
 data/        Honorverse dataset, JSON source of truth — SEPARATE license (CC BY-SA)
 contracts/   the language-agnostic seam: universe-artifact SQL DDL + engine OpenAPI

@@ -12,7 +12,7 @@ use hv_core::time::SimTime;
 use hv_sim::event::EventKind;
 use hv_sim::iso;
 use hv_sim::store::LogRow;
-use hv_sim::world::{DEFAULT_WORLD_SEED, ShipStatus};
+use hv_sim::world::{DEFAULT_WORLD_SEED, ShipStatus, WorldConfig};
 use hv_sim::{Command, LogSink, Sim, SimError, SnapshotPolicy};
 use hv_universe::Universe;
 use serde_json::{Value, json};
@@ -38,7 +38,7 @@ fn sim(u: &Arc<Universe>) -> Sim {
     };
     Sim::new(
         Arc::clone(u),
-        DEFAULT_WORLD_SEED,
+        WorldConfig::quiet(DEFAULT_WORLD_SEED),
         clock,
         LogSink::Memory(Vec::new()),
         SnapshotPolicy::default(),
@@ -233,16 +233,26 @@ fn a_wormhole_route_commits_up_to_the_queue_and_forecasts_the_rest() {
     let r = payload(&log[0]);
     assert_eq!(r["result"]["open_junction"], "manticore-junction");
     assert_eq!(r["result"]["committed"], 1, "the run-out to the nexus");
-    assert_eq!(
-        r["children"],
-        json!([]),
-        "no route_complete: slice 9 resolves the queue"
-    );
+    // The next decision is the comm-range arrival, not a completion (§5.2).
+    let children = r["children"].as_array().unwrap();
+    assert_eq!(children.len(), 1);
+    assert_eq!(children[0]["kind"], "comm_arrival");
     let route = s.world().ships["555.1.4"].route.clone().unwrap();
     let queue_at = route.open_segment().unwrap().t_start;
+    assert!(children[0]["t_us"].as_i64().unwrap() < queue_at.0);
     assert_eq!(route.forecast_segments().len(), 2);
+    assert_eq!(route.forecasts.len(), 1);
+    assert_eq!(route.forecasts[0].wait_s(), 0.0, "an empty, quiet junction");
 
-    // At or before now, the ship waits in the open queue at the nexus.
+    // Before the arrival, beyond now: the forecast suffix answers, and says so.
+    let ahead = s
+        .state_at("555.1.4", SimTime(queue_at.0 + 1_000_000), WALL)
+        .unwrap();
+    assert!(ahead.forecast);
+    assert_eq!(ahead.system.as_deref(), Some("basilisk"));
+
+    // Run the clock past the whole trip: the ship arrives at comm range, transits
+    // at its run-out's end (nobody ahead), then flies on and completes.
     let later = SimTime(queue_at.0 + DAY);
     s.submit(
         Command::SetClock {
@@ -252,18 +262,30 @@ fn a_wormhole_route_commits_up_to_the_queue_and_forecasts_the_rest() {
         WALL,
     )
     .unwrap();
+    assert_eq!(
+        kinds(s.memory_log()),
+        [
+            "route_filed",
+            "clock_set",
+            "comm_arrival",
+            "transit_start",
+            "junction_free",
+            "route_complete",
+        ]
+    );
+    let rec = &s.world().ships["555.1.4"];
+    assert_eq!(rec.status, ShipStatus::Idle);
+    let route = rec.route.clone().unwrap();
+    assert_eq!(
+        route.transits,
+        [queue_at.0],
+        "transited the moment it was ready"
+    );
+    assert!(route.open.is_none() && route.forecasts.is_empty());
     let st = s.state_at("555.1.4", later, WALL).unwrap();
-    assert_eq!(st.phase, Phase::Queued);
-    assert_eq!(st.eta, None);
-    let nexus = u.junction_nexus_position("manticore-junction").unwrap();
-    assert_eq!(st.position, nexus.to_array());
+    assert_eq!(st.phase, Phase::Arrived);
+    assert_eq!(st.system.as_deref(), Some("basilisk"));
     assert!(!st.forecast);
-    // Beyond now, the forecast suffix answers, and says so.
-    let ahead = s
-        .state_at("555.1.4", SimTime(later.0 + 1_000_000), WALL)
-        .unwrap();
-    assert!(ahead.forecast);
-    assert_eq!(ahead.system.as_deref(), Some("basilisk"));
 }
 
 #[test]

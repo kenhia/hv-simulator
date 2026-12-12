@@ -3,7 +3,9 @@
 //!
 //! Files one repeating route per ship (the first `--ships` hulls of the artifact,
 //! three route shapes: an n-space Earth<->Mars shuttle, an n-space Sphinx<->Gryphon
-//! shuttle, and a hyper Manticore<->Grayson loop), then drains the simulation
+//! shuttle, and a hyper Manticore<->Grayson loop; with `--junction-every K`, every
+//! K-th ship instead loops Sphinx -> Basilisk -> Sphinx through the Manticore
+//! Junction's live queue, both ways), then drains the simulation
 //! forward in `--step-hours` steps until `--days` of sim time have passed. With
 //! `--db`, events go to the SQLite log and a rerun on the same file restarts
 //! from it (snapshot + replay) and carries on. Prints one `progress` line per
@@ -12,7 +14,12 @@
 //! ```text
 //! hv-sim-backlog --db .scratch/backlog.db --ships 300 --days 365
 //! hv-sim-backlog --ships 300 --days 365 --sink discard
+//! hv-sim-backlog --ships 300 --days 30 --sink discard --junction-every 10 --phantom-scale 1
 //! ```
+//!
+//! `--phantom-scale` multiplies every junction's phantom traffic (default 1: the
+//! artifact's intensities; 0 turns it off). The last line also reports the
+//! applied events by kind, and per junction.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -22,7 +29,7 @@ use hv_core::clock::SimClock;
 use hv_core::time::{SimDuration, SimTime};
 use hv_sim::iso;
 use hv_sim::store::Store;
-use hv_sim::world::DEFAULT_WORLD_SEED;
+use hv_sim::world::{DEFAULT_WORLD_SEED, WorldConfig};
 use hv_sim::{Command, LogSink, Sim, SnapshotPolicy};
 use hv_universe::Universe;
 use serde_json::{Value, json};
@@ -39,6 +46,8 @@ struct Args {
     snapshot_every: u64,
     throttle_ms: u64,
     sink: String,
+    phantom_scale: f64,
+    junction_every: usize,
 }
 
 fn args() -> Args {
@@ -54,6 +63,8 @@ fn args() -> Args {
         snapshot_every: 10_000,
         throttle_ms: 0,
         sink: "store".into(),
+        phantom_scale: 1.0,
+        junction_every: 0,
     };
     let mut it = std::env::args().skip(1);
     while let Some(flag) = it.next() {
@@ -67,6 +78,8 @@ fn args() -> Args {
             "--snapshot-every" => a.snapshot_every = val().parse().unwrap(),
             "--throttle-ms" => a.throttle_ms = val().parse().unwrap(),
             "--sink" => a.sink = val(),
+            "--phantom-scale" => a.phantom_scale = val().parse().unwrap(),
+            "--junction-every" => a.junction_every = val().parse().unwrap(),
             other => panic!("unknown flag {other}"),
         }
     }
@@ -74,7 +87,32 @@ fn args() -> Args {
 }
 
 /// One repeating route for ship `i`.
-fn doc(transponder: &str, i: usize) -> Value {
+fn doc(transponder: &str, i: usize, junction_every: usize) -> Value {
+    if junction_every > 0 && i % junction_every == 0 {
+        return json!({
+            "schema": "hvsim.repeating-route/v1",
+            "ship": transponder,
+            "origin": {"system": "manticore", "body": "manticore:sphinx"},
+            "start_at": iso::format(T0 + SimDuration::from_secs((i as i64 * 997) % 86_400)),
+            "legs": [
+                {"mode": "wormhole", "to_system": "basilisk", "to_body": null},
+                {"mode": "nspace", "to_system": "basilisk", "to_body": "basilisk:medusa"},
+                {"mode": "wormhole", "to_system": "manticore", "to_body": null},
+                {"mode": "nspace", "to_system": "manticore", "to_body": "manticore:sphinx"},
+            ],
+            "repeat": {
+                "layovers": [
+                    {"min_s": 0.0, "max_s": 0.0},
+                    {"min_s": 3600.0, "max_s": 14400.0},
+                    {"min_s": 0.0, "max_s": 0.0},
+                    {"min_s": 3600.0, "max_s": 14400.0},
+                ],
+                "cycles": null,
+                "seed": i,
+                "rules": [],
+            },
+        });
+    }
     let (origin, legs) = match i % 3 {
         0 => (
             ("sol", "earth"),
@@ -143,7 +181,10 @@ fn main() {
         };
         let mut sim = Sim::new(
             Arc::clone(&u),
-            DEFAULT_WORLD_SEED,
+            WorldConfig {
+                world_seed: DEFAULT_WORLD_SEED,
+                phantom_scale: a.phantom_scale,
+            },
             clock,
             sink,
             policy,
@@ -157,8 +198,13 @@ fn main() {
             .take(a.ships)
             .collect();
         for (i, tp) in ships.iter().enumerate() {
-            sim.submit(Command::FileRoute { doc: doc(tp, i) }, wall)
-                .expect("file a route");
+            sim.submit(
+                Command::FileRoute {
+                    doc: doc(tp, i, a.junction_every),
+                },
+                wall,
+            )
+            .expect("file a route");
         }
         println!("ready ships={}", ships.len());
         sim
@@ -188,6 +234,21 @@ fn main() {
     let secs = started.elapsed().as_secs_f64();
     let applied = sim.stats().applied - applied0;
     println!("done log_seq={}", sim.world().last_log_seq());
+    let by_kind: Vec<String> = sim
+        .stats()
+        .by_kind
+        .iter()
+        .map(|(k, n)| format!("{k}={n}"))
+        .collect();
+    println!("kinds {}", by_kind.join(" "));
+    let by_junction: Vec<String> = sim
+        .world()
+        .junctions
+        .iter()
+        .filter(|(_, j)| j.transits > 0)
+        .map(|(id, j)| format!("{id}={}", j.transits))
+        .collect();
+    println!("transits {}", by_junction.join(" "));
     println!(
         "throughput applied={applied} seconds={secs:.3} events_per_s={:.0} sink={} snapshots={}",
         applied as f64 / secs,
