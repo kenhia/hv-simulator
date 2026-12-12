@@ -700,19 +700,17 @@ impl Engine {
     /// Where a ship at rest can file from (`navigable_location`): its origin
     /// before departure, its layover body, or its destination once arrived; none
     /// while it is moving.
-    fn navigable(route: &ActiveRoute, st: &ShipState) -> Option<(String, Option<String>)> {
+    fn navigable<'a>(route: &'a ActiveRoute, st: &ShipState) -> Option<(&'a str, Option<&'a str>)> {
         let c = &route.compiled;
         match st.phase {
-            Phase::Predeparture => Some((c.origin_system.clone(), Some(c.origin_body.clone()))),
-            Phase::Arrived => Some((c.final_system.clone(), c.final_body.clone())),
+            Phase::Predeparture => Some((&c.origin_system, Some(&c.origin_body))),
+            Phase::Arrived => Some((&c.final_system, c.final_body.as_deref())),
             Phase::Layover => match st
                 .segment_seq
                 .and_then(|i| c.segments.get(i as usize))
                 .map(|s| &s.data)
             {
-                Some(SegmentData::Layover { system, body }) => {
-                    Some((system.clone(), Some(body.clone())))
-                }
+                Some(SegmentData::Layover { system, body }) => Some((system, Some(body))),
                 _ => None,
             },
             _ => None,
@@ -740,8 +738,8 @@ impl Engine {
                     ship_class: class.map(|c| c.name.clone()),
                     military: class.is_some_and(|c| c.warship),
                     under_way: active.is_some() && loc.is_none(),
-                    location_system: loc.as_ref().map(|l| l.0.clone()),
-                    location_body: loc.and_then(|l| l.1),
+                    location_system: loc.map(|l| l.0.to_string()),
+                    location_body: loc.and_then(|l| l.1).map(str::to_string),
                 })
             })
             .collect()
@@ -971,8 +969,8 @@ impl Engine {
             if let Ok(route) = Self::active(&sim, &body.ship) {
                 let st = evaluate_route(&self.u, route, now, now);
                 let loc = Self::navigable(route, &st);
-                let origin = (body.origin.system.clone(), Some(body.origin.body.clone()));
-                if loc.as_ref() != Some(&origin) {
+                let origin = (body.origin.system.as_str(), Some(body.origin.body.as_str()));
+                if loc != Some(origin) {
                     let at = match loc {
                         Some((s, b)) => format!("{s}/{}", b.unwrap_or_default()),
                         None => "under way".into(),

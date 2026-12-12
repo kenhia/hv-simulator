@@ -79,20 +79,17 @@ pub struct Hop {
 
 /// A Dijkstra frontier entry, min-ordered by `(cost, node)` like Python's heapq.
 #[derive(PartialEq)]
-struct Entry(f64, String);
+struct Entry<'a>(f64, &'a str);
 
-impl Eq for Entry {}
+impl Eq for Entry<'_> {}
 
-impl Ord for Entry {
+impl Ord for Entry<'_> {
     fn cmp(&self, other: &Self) -> Ordering {
-        other
-            .0
-            .total_cmp(&self.0)
-            .then_with(|| other.1.cmp(&self.1))
+        other.0.total_cmp(&self.0).then_with(|| other.1.cmp(self.1))
     }
 }
 
-impl PartialOrd for Entry {
+impl PartialOrd for Entry<'_> {
     fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
         Some(self.cmp(other))
     }
@@ -144,31 +141,39 @@ impl RouteGraph {
     }
 
     /// Min-time hops `origin -> dest` for speed class `k`.
-    pub fn hops(&self, k: f64, origin: &str, dest: &str) -> Result<Vec<Hop>, FindError> {
+    ///
+    /// The search borrows every node name from the graph (or the two
+    /// arguments); only the returned hops own their strings.
+    pub fn hops<'a>(
+        &'a self,
+        k: f64,
+        origin: &'a str,
+        dest: &'a str,
+    ) -> Result<Vec<Hop>, FindError> {
         for s in [origin, dest] {
             if !self.is_placed(s) {
                 return Err(FindError::NotPlaced(s.into()));
             }
         }
-        let mut dist: BTreeMap<String, f64> = BTreeMap::from([(origin.to_string(), 0.0)]);
-        let mut prev: BTreeMap<String, (String, Mode)> = BTreeMap::new();
-        let mut pq = BinaryHeap::from([Entry(0.0, origin.to_string())]);
+        let mut dist: BTreeMap<&str, f64> = BTreeMap::from([(origin, 0.0)]);
+        let mut prev: BTreeMap<&str, (&str, Mode)> = BTreeMap::new();
+        let mut pq = BinaryHeap::from([Entry(0.0, origin)]);
         while let Some(Entry(d, node)) = pq.pop() {
-            if d > dist.get(&node).copied().unwrap_or(f64::INFINITY) {
+            if d > dist.get(node).copied().unwrap_or(f64::INFINITY) {
                 continue;
             }
             if node == dest {
                 break;
             }
             let mut edges: Vec<(&str, Mode, f64)> = Vec::new();
-            for nb in self.wormhole_adj.get(&node).into_iter().flatten() {
+            for nb in self.wormhole_adj.get(node).into_iter().flatten() {
                 edges.push((nb, Mode::Wormhole, self.buffer_s));
             }
-            if self.is_placed(&node) {
+            if self.is_placed(node) {
                 let targets = self.portals.iter().map(String::as_str).chain([dest]);
                 for nb in targets {
                     if nb != node
-                        && let Some(d_ly) = self.distance_ly(&node, nb)
+                        && let Some(d_ly) = self.distance_ly(node, nb)
                     {
                         edges.push((nb, Mode::Hyper, d_ly * k + HYPER_LEG_OVERHEAD_S));
                     }
@@ -177,9 +182,9 @@ impl RouteGraph {
             for (nb, mode, w) in edges {
                 let nd = d + w;
                 if nd < dist.get(nb).copied().unwrap_or(f64::INFINITY) {
-                    dist.insert(nb.to_string(), nd);
-                    prev.insert(nb.to_string(), (node.clone(), mode));
-                    pq.push(Entry(nd, nb.to_string()));
+                    dist.insert(nb, nd);
+                    prev.insert(nb, (node, mode));
+                    pq.push(Entry(nd, nb));
                 }
             }
         }
@@ -190,12 +195,12 @@ impl RouteGraph {
             });
         }
         let mut out = Vec::new();
-        let mut node = dest.to_string();
+        let mut node = dest;
         while node != origin {
-            let (from, mode) = prev[&node].clone();
+            let (from, mode) = prev[node];
             out.push(Hop {
                 mode,
-                to_system: node,
+                to_system: node.to_string(),
             });
             node = from;
         }

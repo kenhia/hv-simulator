@@ -18,6 +18,9 @@ contract, the feed and the artifact contract do not change either.
 | Python-shaped, harmless | 13 | left, each with its reason below |
 | Python-shaped, needs a decision | 7 | left, proposed below (K1-K7), filed in korg |
 
+Clones were sorted separately ([below](#clones-standing-in-for-borrowed-data)):
+6 constructs fixed, 4 harmless and left, 8 kinds of honest ownership.
+
 No number moved: the golden file is unchanged. No stored format changed (see
 [Proof](#proof-the-live-database-still-opens)).
 
@@ -72,7 +75,10 @@ Each names the Python-shaped construct it removes.
 Three visible side effects, none a behaviour change for a running engine:
 `route-check` now refuses a malformed log row instead of skipping its missing
 keys; an artifact with an unknown star role fails to load; `/metrics` lists
-event kinds in enum order, not alphabetical.
+event kinds in enum order, not alphabetical. The star role is also refused
+earlier now: the star-system schema allows only `primary` and `secondary`, so
+`hvsim-data validate` stops it before an artifact is built (it accepted any
+string before).
 
 ## Python-shaped but harmless (13): left
 
@@ -102,6 +108,61 @@ event kinds in enum order, not alphabetical.
     files. It also matches who owns what, so a move would be for its own sake.
 13. `serde_json`'s `float_roundtrip` feature was added for Python parity. It is
     now what makes a logged f64 parse back to the same bits on replay.
+
+## Clones standing in for borrowed data
+
+A pass over every `.clone()`, `.to_owned()`, `.to_string()`, `.cloned()` and
+`String::from` in the five crates: 285 sites before, 270 after. hv-wasm has
+none. The question at each was whether the copy is there because something
+owns the data, or because Python passed objects around freely.
+
+**Fixed (6 constructs, 15 sites).** No result, stored format or number changes.
+
+1. `World::pop_due` cloned the head's sort key (it holds a `String`) to look
+   at it, then removed it by key: one clone per event. It peeks, then
+   `pop_first`.
+2. `World::unschedule` collected a `Vec` of cloned keys to remove afterwards.
+   It is one `retain`.
+3. Writing a snapshot cloned every pending key and event body into a `Vec` to
+   serialise it. It serialises from borrows; the bytes are the same.
+4. The route finder's Dijkstra built three `String`s for every relaxed edge
+   (`dist`, `prev`, the heap). The search borrows node names from the graph;
+   only the returned hops own theirs. Tie order is unchanged (`&str` orders as
+   `String` does).
+5. `Sim::submit` cloned the whole filed route to validate it. It borrows.
+6. The at-origin guard built two `String`s to compare with the ship's
+   location, and `navigable` returned owned strings for it. Both borrow.
+
+**Python-shaped but harmless (4), left.**
+
+1. `route_for` copies a document's origin and legs into a `Route` on every
+   compile. `Route` could borrow, but it is once per compile and K6/K7 would
+   rewrite the same lines.
+2. `route-check` clones each ship's filed document out of the snapshot world.
+   A gate that runs once per deploy.
+3. The golden generator and the dev traffic generator clone freely. Neither
+   runs in the service's event path.
+4. `map_err(|e| X(e.to_string()))` into `SimError::Rejected` and
+   `ApiError::Unprocessable` (27 sites). A source error would be the Rust
+   shape, but the string is the thing logged or served.
+
+**Honest ownership (8 kinds), left.**
+
+1. Segments and compiled routes own their system and body names; they are
+   serialised and outlive the document they came from.
+2. Event bodies, tie keys and results own their strings; they go to the log.
+3. Wire types own their strings (about 70 sites in `engine.rs`); a response is
+   built under the lock and serialised after it.
+4. Feed messages are owned; they are broadcast to every subscriber.
+5. hv-universe's indexes key by an owned id beside the record.
+6. `by_seq` keeps its own copy of a sort key; it is a second index.
+7. Replay clones a row's input (`apply` consumes it and the row is compared
+   afterwards) and the base world (a failed verified replay falls back to
+   migration from it).
+8. Config and contract strings copied once at start.
+
+K6 would change the picture for 1, 2 and 5: an id newtype over `Arc<str>` makes
+those copies a reference count.
 
 ## Python-shaped, needs a decision (7): proposed, not landed
 
@@ -178,6 +239,10 @@ otherwise with the cost in view.
 - The golden file and `contracts/` are byte-identical; hv-wasm's parity test
   passes.
 
-Going back is safe too: a snapshot written by the new code stores a repeating
-template in canonical form, which the previous binary's reader accepts. That
-direction was reasoned from the reader, not tested.
+**Going back was tested too.** On a copy of the live database, the new binary
+ran, stopped on SIGTERM (writing a snapshot at log_seq 1777 that holds the
+three live repeating templates in canonical form), ran again and was killed
+with a 3-row tail. The binary built from `02a03f3` then started on that
+database: restored from snapshot 1777, replayed the 3 rows verified, `/health`
+ok, 18 ships; and restarted again from its own snapshot. So a rollback to the
+pre-058 build needs nothing special (`docs/deploying.md`).

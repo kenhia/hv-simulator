@@ -432,14 +432,13 @@ mod pending_serde {
         m: &BTreeMap<SortKey, EventBody>,
         s: S,
     ) -> Result<S::Ok, S::Error> {
-        let v: Vec<Pending> = m
-            .iter()
-            .map(|(k, b)| Pending {
-                key: k.clone(),
-                body: b.clone(),
-            })
-            .collect();
-        v.serialize(s)
+        // The same `{key, body}` shape `Pending` reads, written from borrows.
+        #[derive(Serialize)]
+        struct PendingRef<'a> {
+            key: &'a SortKey,
+            body: &'a EventBody,
+        }
+        s.collect_seq(m.iter().map(|(key, body)| PendingRef { key, body }))
     }
 
     pub fn deserialize<'de, D: Deserializer<'de>>(
@@ -573,28 +572,26 @@ impl World {
 
     /// Pop the head if it is due at `now`.
     pub fn pop_due(&mut self, now: SimTime) -> Option<(SortKey, EventBody)> {
-        let key = self.pending.keys().next()?.clone();
-        if key.t > now {
+        if self.pending.first_key_value()?.0.t > now {
             return None;
         }
+        let (key, body) = self.pending.pop_first()?;
         self.by_seq.remove(&key.seq);
-        let body = self.pending.remove(&key)?;
         Some((key, body))
     }
 
     /// Remove every pending event `drop` selects; returns how many.
     fn unschedule(&mut self, mut drop: impl FnMut(&EventBody) -> bool) -> usize {
-        let keys: Vec<SortKey> = self
-            .pending
-            .iter()
-            .filter(|(_, b)| drop(b))
-            .map(|(k, _)| k.clone())
-            .collect();
-        for k in &keys {
-            self.pending.remove(k);
-            self.by_seq.remove(&k.seq);
-        }
-        keys.len()
+        let before = self.pending.len();
+        let by_seq = &mut self.by_seq;
+        self.pending.retain(|k, b| {
+            let gone = drop(b);
+            if gone {
+                by_seq.remove(&k.seq);
+            }
+            !gone
+        });
+        before - self.pending.len()
     }
 
     /// Remove a pending event by its seq (replay).

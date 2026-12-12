@@ -568,12 +568,16 @@ impl Sim {
             Command::FileRoute { doc } => {
                 let parsed =
                     FiledDoc::from_json(&doc).map_err(|e| SimError::Rejected(e.to_string()))?;
+                let cycle_0;
                 let first = match &parsed {
-                    FiledDoc::OneShot(r) => r.clone(),
-                    FiledDoc::Repeating(rep) => repeat::cycle_route(rep, 0, rep.start_at),
+                    FiledDoc::OneShot(r) => r,
+                    FiledDoc::Repeating(rep) => {
+                        cycle_0 = repeat::cycle_route(rep, 0, rep.start_at);
+                        &cycle_0
+                    }
                 };
                 let route =
-                    route_for(&self.u, &first).map_err(|e| SimError::Rejected(e.to_string()))?;
+                    route_for(&self.u, first).map_err(|e| SimError::Rejected(e.to_string()))?;
                 compile_route(&route, &self.u).map_err(|e| SimError::Rejected(e.to_string()))?;
                 EventBody::RouteFiled {
                     ship: parsed.ship().to_string(),

@@ -73,10 +73,25 @@ for each. They are filed in korg as three items:
 - **#5367**: K3, K4 (a strict `v2` document reader; refusing zero ship stats).
 - **#5368**: K6, K7 (identifier newtypes and `BodyRef`; a sprint of its own).
 
-The work item also named "clones standing in for borrowed data". The review
-did not make a separate pass for that.
+## Overseer round 2
 
-## Not deployed
+The overseer's review of handoff korg:5369 asked for three things in this
+change.
 
-Behaviour is unchanged, so this sprint did not deploy. The next deploy carries
-it; the restart proof above is what makes that safe.
+- **The clone pass**, which the first round skipped. 285 sites read; 6
+  constructs fixed (a key clone per event in `pop_due`, the cloned key list in
+  `unschedule`, the whole pending queue cloned for a snapshot, three `String`s
+  per relaxed edge in the finder, a cloned route in `submit`, `String`s built
+  to compare in the at-origin guard); 4 harmless and 8 kinds of honest
+  ownership left, listed in the report.
+- **The rollback test**, which the first round only reasoned. Run on a copy of
+  the live database: the `02a03f3` binary restores from a snapshot the new code
+  wrote (three repeating templates in it) and replays a new-written tail,
+  18 ships. Recorded in `docs/deploying.md`.
+- **The star role in `validate-data`.** It did not refuse an unknown role (the
+  schema took any string). The star-system schema now allows `primary` and
+  `secondary` only, with a test that failed first.
+
+Deploy is now planned at ship, from `main`, so the service runs this refactor
+on its own.
+
