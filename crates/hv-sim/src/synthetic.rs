@@ -11,24 +11,27 @@
 //! The nation code is reserved: real nation codes are below 1000 (the data's
 //! codes are in `[0, 999]`), so no artifact ship can collide with one.
 
-use hv_universe::{EffectiveShip, Universe, parse_transponder};
+use hv_core::id::Transponder;
+use hv_universe::{EffectiveShip, Universe};
 
 /// The transponder nation code reserved for synthetic ships.
 pub const SYNTHETIC_NATION: i64 = 9999;
 
 /// `9999.<template>.<hull>`.
-pub fn transponder(template: usize, hull: u64) -> String {
-    format!("{SYNTHETIC_NATION}.{template}.{hull}")
+pub fn transponder(template: usize, hull: u64) -> Transponder {
+    Transponder::from(format!("{SYNTHETIC_NATION}.{template}.{hull}"))
 }
 
 /// True for a transponder in the synthetic nation.
-pub fn is_synthetic(transponder: &str) -> bool {
-    parse_transponder(transponder).is_some_and(|(nation, _, _)| nation == SYNTHETIC_NATION)
+pub fn is_synthetic(transponder: &Transponder) -> bool {
+    transponder
+        .parts()
+        .is_some_and(|(nation, _, _)| nation == SYNTHETIC_NATION)
 }
 
 /// The template a synthetic transponder flies with, if it names one.
-pub fn template<'a>(u: &'a Universe, transponder: &str) -> Option<&'a EffectiveShip> {
-    let (nation, k, _) = parse_transponder(transponder)?;
+pub fn template<'a>(u: &'a Universe, transponder: &Transponder) -> Option<&'a EffectiveShip> {
+    let (nation, k, _) = transponder.parts()?;
     if nation != SYNTHETIC_NATION {
         return None;
     }
@@ -38,7 +41,7 @@ pub fn template<'a>(u: &'a Universe, transponder: &str) -> Option<&'a EffectiveS
 
 /// A ship's effective stats by transponder: an artifact hull, or a synthetic
 /// one's template.
-pub fn effective_ship<'a>(u: &'a Universe, transponder: &str) -> Option<&'a EffectiveShip> {
+pub fn effective_ship<'a>(u: &'a Universe, transponder: &Transponder) -> Option<&'a EffectiveShip> {
     u.effective_ship_by_transponder(transponder)
         .or_else(|| template(u, transponder))
 }
@@ -52,7 +55,7 @@ mod tests {
         let tp = transponder(12, 345);
         assert_eq!(tp, "9999.12.345");
         assert!(is_synthetic(&tp));
-        assert!(!is_synthetic("42.1.1"));
-        assert!(!is_synthetic("not-a-transponder"));
+        assert!(!is_synthetic(&"42.1.1".into()));
+        assert!(!is_synthetic(&"not-a-transponder".into()));
     }
 }

@@ -13,6 +13,7 @@
 
 use std::collections::BTreeMap;
 
+use hv_core::id::JunctionId;
 use hv_core::time::SimTime;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -54,7 +55,7 @@ pub struct ClockSet {
 pub struct PhantomScaleSet {
     pub factor: f64,
     #[serde(rename = "next_phantom_us")]
-    pub next_phantom: BTreeMap<String, Option<SimTime>>,
+    pub next_phantom: BTreeMap<JunctionId, Option<SimTime>>,
 }
 
 /// `route_filed`, accepted: the route the ship now flies.
@@ -68,7 +69,7 @@ pub struct RouteFiled {
     pub segments: usize,
     pub committed: usize,
     /// The first uncleared junction, where the committed route stops.
-    pub open_junction: Option<String>,
+    pub open_junction: Option<JunctionId>,
     #[serde(rename = "depart_us")]
     pub depart: SimTime,
     #[serde(rename = "committed_end_us")]
@@ -80,7 +81,7 @@ pub struct RouteFiled {
     pub forecast_arrival: SimTime,
     /// The queue the ship gave up by re-filing. Absent, not null, when none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub left_queue: Option<String>,
+    pub left_queue: Option<JunctionId>,
 }
 
 /// `route_filed`, refused: a policy's filing the artifact no longer supports.
@@ -97,7 +98,7 @@ pub struct RouteRejected {
 pub struct RouteAborted {
     pub route_gen: u64,
     pub hold: Hold,
-    pub left_queue: Option<String>,
+    pub left_queue: Option<JunctionId>,
 }
 
 /// `route_complete`: the cycle its policy files next, if any.
@@ -138,7 +139,7 @@ pub struct PhantomArrival {
 /// What a real ship's transit did to its route (§5.2).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ShipTransit {
-    pub next_junction: Option<String>,
+    pub next_junction: Option<JunctionId>,
     pub committed_end: Option<SimTime>,
     /// Why the route could not be recompiled from the far side (as logged).
     pub refresh_error: Option<String>,
@@ -173,7 +174,7 @@ struct TransitStartRepr {
         skip_serializing_if = "Option::is_none",
         deserialize_with = "present"
     )]
-    next_junction: Option<Option<String>>,
+    next_junction: Option<Option<JunctionId>>,
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",

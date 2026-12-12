@@ -4,6 +4,7 @@
 
 use std::path::PathBuf;
 
+use hv_core::id::BodyRef;
 use hv_core::time::SimTime;
 use hv_universe::{CONTRACT_VERSION, DistanceMethod, Universe};
 use rusqlite::Connection;
@@ -40,31 +41,36 @@ fn loads_the_whole_galaxy() {
             .any(|l| l.transit.as_deref() == Some("instant"))
     );
     // Bridges are junction rows and load like any junction.
-    assert!(u.junction("congo-bridge").is_some());
+    assert!(u.junction(&"congo-bridge".into()).is_some());
 }
 
 #[test]
 fn junction_nexus_matches_python() {
     let u = artifact();
-    let m = u.junction_nexus_position("manticore-junction").unwrap();
+    let m = u
+        .junction_nexus_position(&"manticore-junction".into())
+        .unwrap();
     assert_eq!(m.to_array(), [-5098287558354.511, -5575124468819.55, 0.0]);
-    let c = u.junction_nexus_position("congo-bridge").unwrap();
+    let c = u.junction_nexus_position(&"congo-bridge".into()).unwrap();
     assert_eq!(c.to_array(), [6282953134954.11, -4195122021404.524, 0.0]);
-    assert!(u.junction_nexus_position("no-such-junction").is_none());
+    assert!(
+        u.junction_nexus_position(&"no-such-junction".into())
+            .is_none()
+    );
 }
 
 #[test]
 fn hyper_limits_and_distances_match_python() {
     let u = artifact();
-    assert_eq!(u.hyper_limit_lmin("manticore"), Some(22.0));
-    assert_eq!(u.hyper_limit_lmin("sol"), Some(21.12));
-    assert_eq!(u.hyper_limit_lmin("gregor"), Some(22.44));
+    assert_eq!(u.hyper_limit_lmin(&"manticore".into()), Some(22.0));
+    assert_eq!(u.hyper_limit_lmin(&"sol".into()), Some(21.12));
+    assert_eq!(u.hyper_limit_lmin(&"gregor".into()), Some(22.44));
     assert_eq!(
-        u.inter_system_distance("manticore", "basilisk"),
+        u.inter_system_distance(&"manticore".into(), &"basilisk".into()),
         Some((210.0, DistanceMethod::WormholeCanon))
     );
     assert_eq!(
-        u.inter_system_distance("sol", "haven"),
+        u.inter_system_distance(&"sol".into(), &"haven".into()),
         Some((727.7595539791971, DistanceMethod::Frame))
     );
 }
@@ -73,7 +79,10 @@ fn hyper_limits_and_distances_match_python() {
 fn effective_ships_match_python() {
     let u = artifact();
     let nike = u.effective_ship("hms-nike-bc-562").unwrap();
-    assert_eq!(nike.transponder.as_deref(), Some("347.5.3"));
+    assert_eq!(
+        nike.transponder.as_ref().map(|t| t.as_str()),
+        Some("347.5.3")
+    );
     assert_eq!(
         (
             nike.max_g,
@@ -84,7 +93,7 @@ fn effective_ships_match_python() {
         (Some(674.3), Some(539.4), Some(7), Some(0.6))
     );
     assert_eq!(nike.mass_tons, Some(2519750.0));
-    let hauler = u.effective_ship_by_transponder("555.1.1").unwrap();
+    let hauler = u.effective_ship_by_transponder(&"555.1.1".into()).unwrap();
     assert_eq!(hauler.id, "cms-starhauler");
     assert_eq!(
         (hauler.max_g, hauler.max_hyper_band),
@@ -97,10 +106,13 @@ fn a_station_resolves_to_its_body() {
     let u = artifact();
     let when = SimTime(1_796_083_200_000_000);
     assert_eq!(
-        u.resolve_position("sol", "titan-station", when),
-        u.resolve_position("sol", "titan", when)
+        u.resolve_position(&BodyRef::new("sol", "titan-station"), when),
+        u.resolve_position(&BodyRef::new("sol", "titan"), when)
     );
-    assert!(u.resolve_position("sol", "no-such-body", when).is_none());
+    assert!(
+        u.resolve_position(&BodyRef::new("sol", "no-such-body"), when)
+            .is_none()
+    );
 }
 
 /// A synthetic artifact: the contract DDL plus a handful of rows.
@@ -136,7 +148,7 @@ fn ship_overrides_shadow_the_class() {
     );
     assert!(a.modified);
     assert_eq!(u.effective_ship("b").unwrap().max_g, Some(400.0));
-    assert_eq!(u.ship_by_transponder("9.1.2").unwrap().id, "b");
+    assert_eq!(u.ship_by_transponder(&"9.1.2".into()).unwrap().id, "b");
 }
 
 #[test]
@@ -154,10 +166,13 @@ fn a_moon_is_placed_by_its_parent_chain_whatever_the_row_order() {
          VALUES ('x:lost', 'x', 'x:s', 'Lost', 'planet', 0, NULL);",
     );
     let when = SimTime(0);
-    let p = u.body_position("x", "x:p", when).unwrap();
-    let moon = u.body_position("x", "x:moon", when).unwrap();
+    let p = u.body_position(&BodyRef::new("x", "x:p"), when).unwrap();
+    let moon = u.body_position(&BodyRef::new("x", "x:moon"), when).unwrap();
     assert!(((moon - p).norm() - 0.01 * hv_core::units::AU_M).abs() < 1.0);
-    let all = u.body_positions("x", when);
+    let all = u.body_positions(&"x".into(), when);
     assert_eq!(all.keys().collect::<Vec<_>>(), ["x:moon", "x:p"]);
-    assert!(u.resolve_position("x", "lost", when).is_none());
+    assert!(
+        u.resolve_position(&BodyRef::new("x", "lost"), when)
+            .is_none()
+    );
 }

@@ -26,6 +26,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use hv_core::clock::SimClock;
+use hv_core::id::Transponder;
 use hv_core::time::{SimDuration, SimTime};
 use hv_sim::iso;
 use hv_sim::store::Store;
@@ -192,7 +193,7 @@ fn main() {
             wall,
         )
         .expect("a new world");
-        let ships: Vec<String> = u
+        let ships: Vec<Transponder> = u
             .ships
             .iter()
             .filter_map(|s| s.transponder.clone())
@@ -201,7 +202,7 @@ fn main() {
         for (i, tp) in ships.iter().enumerate() {
             sim.submit(
                 Command::FileRoute {
-                    doc: doc(tp, i, a.junction_every),
+                    doc: doc(tp.as_str(), i, a.junction_every),
                 },
                 wall,
             )

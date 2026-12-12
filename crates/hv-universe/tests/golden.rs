@@ -27,6 +27,7 @@
 
 use std::path::PathBuf;
 
+use hv_core::id::{BodyId, BodyRef, SystemId, Transponder};
 use hv_core::kinematics::{INTERCEPT_MAX_ITER, INTERCEPT_TOL_S, Trajectory, solve_intercept};
 use hv_core::segment::{Band, Evaluated, Placed, Segment, SegmentData};
 use hv_core::time::SimTime;
@@ -154,7 +155,7 @@ fn ephemeris_matches_the_python_engine() {
         if system == "sol" {
             // The golden lists named Sol bodies resolved through resolve_position.
             for (body, pos) in expected {
-                let got = u.resolve_position("sol", body, when);
+                let got = u.resolve_position(&BodyRef::new("sol", body.as_str()), when);
                 match (pos.is_null(), got) {
                     (true, None) => {}
                     (false, Some(p)) => {
@@ -166,12 +167,12 @@ fn ephemeris_matches_the_python_engine() {
                 }
             }
         } else {
-            let got = u.body_positions(system, when);
-            let want: Vec<&String> = expected.keys().collect();
-            let have: Vec<&String> = got.keys().collect();
+            let got = u.body_positions(&system.into(), when);
+            let want: Vec<&str> = expected.keys().map(String::as_str).collect();
+            let have: Vec<&str> = got.keys().map(BodyId::as_str).collect();
             tally.exact(&format!("{system} placed bodies"), want, have);
             for (body, pos) in expected {
-                if let Some(p) = got.get(body) {
+                if let Some(p) = got.get(body.as_str()) {
                     tally.vec(&format!("{system}/{body}@{}", when.0), pos, p.to_array());
                 }
             }
@@ -191,7 +192,7 @@ struct ShipStats {
 
 fn ship_stats(u: &Universe, transponder: &str) -> ShipStats {
     let eff = u
-        .effective_ship_by_transponder(transponder)
+        .effective_ship_by_transponder(&Transponder::from(transponder))
         .unwrap_or_else(|| panic!("no ship {transponder}"));
     let accel = Gs(eff.max_g.filter(|g| *g != 0.0).unwrap_or(DEFAULT_MAX_G)).to_m_s2();
     let band_order = eff
@@ -244,16 +245,16 @@ fn rebuild(
         let what = format!("{label} seg {seq}");
         match s(&seg["kind"]).unwrap() {
             "transit" if all_nspace => {
-                let system = s(&seg["system"]).unwrap();
+                let system = SystemId::from(s(&seg["system"]).unwrap());
                 let leg = &legs[transit_n % legs.len()];
                 transit_n += 1;
-                let target = s(&leg["to_body"]).unwrap().to_string();
+                let target = BodyRef::new(system.clone(), s(&leg["to_body"]).unwrap());
                 let start = u
-                    .resolve_position(system, &at_body, t_start)
+                    .resolve_position(&BodyRef::new(system.clone(), at_body.as_str()), t_start)
                     .unwrap_or_else(|| panic!("{what}: {at_body} unplaced"));
                 let ic = solve_intercept(
                     start,
-                    |w| u.resolve_position(system, &target, w).unwrap_or(Vec3::ZERO),
+                    |w| u.resolve_position(&target, w).unwrap_or(Vec3::ZERO),
                     t_start,
                     ship.accel,
                     ship.v_cap,
@@ -262,7 +263,7 @@ fn rebuild(
                 )
                 .expect("intercept converges");
                 tally.exact(&format!("{what} t_end_us"), t_end, ic.arrival);
-                at_body = target;
+                at_body = target.body.to_string();
                 out.push((
                     seq,
                     Segment {
@@ -270,23 +271,23 @@ fn rebuild(
                         t_start,
                         t_end: Some(ic.arrival),
                         data: SegmentData::Transit {
-                            system: system.to_string(),
+                            system,
                             trajectory: ic.trajectory,
                         },
                     },
                 ));
             }
             "hyper_cruise" => {
-                let from = s(&seg["from_system"]).unwrap();
-                let to = s(&seg["to_system"]).unwrap();
+                let from = SystemId::from(s(&seg["from_system"]).unwrap());
+                let to = SystemId::from(s(&seg["to_system"]).unwrap());
                 tally.exact(
                     &format!("{what} band"),
                     s(&seg["band"]),
                     Some(ship.band.name.as_str()),
                 );
                 let traj = Trajectory::between(
-                    u.galactic_position(from).expect("placed origin"),
-                    u.galactic_position(to).expect("placed destination"),
+                    u.galactic_position(&from).expect("placed origin"),
+                    u.galactic_position(&to).expect("placed destination"),
                     ship.hyper_accel,
                     ship.hyper_vcap,
                 )
@@ -303,8 +304,8 @@ fn rebuild(
                         t_start,
                         t_end: Some(t_end),
                         data: SegmentData::HyperCruise {
-                            from_system: from.to_string(),
-                            to_system: to.to_string(),
+                            from_system: from,
+                            to_system: to,
                             trajectory: traj,
                             band: ship.band.clone(),
                         },
@@ -318,8 +319,8 @@ fn rebuild(
                     t_start,
                     t_end: Some(t_end),
                     data: SegmentData::Layover {
-                        system: s(&seg["system"]).unwrap().to_string(),
-                        body: s(&seg["body"]).unwrap().to_string(),
+                        system: s(&seg["system"]).unwrap().into(),
+                        body: s(&seg["body"]).unwrap().into(),
                     },
                 },
             )),
@@ -404,7 +405,9 @@ fn exact_routes_match_the_python_engine() {
                             s(&route["final_body"]).unwrap(),
                         )
                     };
-                    let p = u.resolve_position(sys, body, when).expect("placed body");
+                    let p = u
+                        .resolve_position(&BodyRef::new(sys, body), when)
+                        .expect("placed body");
                     check_placed::<Heliocentric>(&mut tally, &what, state, p, Vec3::ZERO);
                     tally.float(
                         &format!("{what} accel"),
@@ -429,7 +432,8 @@ fn exact_routes_match_the_python_engine() {
                         phase: got_phase,
                         acceleration_m_s2,
                     } = seg.evaluate(when, |sys, body, w| {
-                        u.resolve_position(sys, body, w).unwrap_or(Vec3::ZERO)
+                        u.resolve_position(&BodyRef::new(sys.clone(), body.clone()), w)
+                            .unwrap_or(Vec3::ZERO)
                     });
                     tally.exact(&format!("{what} phase"), phase, got_phase.as_str());
                     tally.exact(

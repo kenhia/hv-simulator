@@ -10,6 +10,7 @@
 use std::sync::Arc;
 
 use hv_core::clock::SimClock;
+use hv_core::id::{JunctionId, Transponder};
 use hv_core::time::{SimDuration, SimTime};
 use hv_universe::Universe;
 use serde_json::Value;
@@ -30,7 +31,7 @@ pub enum Command {
     /// File a route: a `hvsim.filed-route/v1` or `hvsim.repeating-route/v1` document.
     FileRoute { doc: Value },
     /// Abort a ship's route; it holds where it is (§5.4).
-    AbortRoute { ship: String },
+    AbortRoute { ship: Transponder },
     /// Change the clock rate and/or jump forward (§11). Never backward.
     SetClock { rate: f64, jump_to: Option<SimTime> },
     /// Multiply every junction's phantom intensity (§12.1); 0 turns it off.
@@ -298,8 +299,8 @@ fn row_of(a: &Applied, wall: SimTime) -> LogRow {
         seq: a.key.seq,
         t_us: a.key.t.micros(),
         kind: a.body().kind().as_str().to_string(),
-        ship: a.body().ship().map(String::from),
-        junction: a.body().junction().map(String::from),
+        ship: a.body().ship().map(ToString::to_string),
+        junction: a.body().junction().map(ToString::to_string),
         payload: a.payload.to_text(),
         wall_applied: iso::format(wall),
     }
@@ -580,7 +581,7 @@ impl Sim {
                     route_for(&self.u, first).map_err(|e| SimError::Rejected(e.to_string()))?;
                 compile_route(&route, &self.u).map_err(|e| SimError::Rejected(e.to_string()))?;
                 EventBody::RouteFiled {
-                    ship: parsed.ship().to_string(),
+                    ship: parsed.ship().clone(),
                     doc,
                     source: Source::Command,
                 }
@@ -761,18 +762,18 @@ impl Sim {
     }
 
     /// The junction `ship` is queued at and its 1-based position, now (§6.5).
-    pub fn queue_position(&self, ship: &str) -> Option<(&str, usize)> {
+    pub fn queue_position(&self, ship: &Transponder) -> Option<(&JunctionId, usize)> {
         self.world.queue_position(ship)
     }
 
     /// A junction's live state.
-    pub fn junction(&self, id: &str) -> Option<&JunctionState> {
+    pub fn junction(&self, id: &JunctionId) -> Option<&JunctionState> {
         self.world.junctions.get(id)
     }
 
     /// Where `ship` is at `when`, with sim-now taken from the clock at `wall`.
     /// `None` for a ship that has never had a route (no known location).
-    pub fn state_at(&self, ship: &str, when: SimTime, wall: SimTime) -> Option<ShipState> {
+    pub fn state_at(&self, ship: &Transponder, when: SimTime, wall: SimTime) -> Option<ShipState> {
         let route = self.world.ships.get(ship)?.route.as_ref()?;
         Some(evaluate_route(&self.u, route, when, self.now(wall)))
     }

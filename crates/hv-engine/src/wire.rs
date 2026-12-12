@@ -5,6 +5,7 @@
 //! (m, s); this module is the one place that converts to km/AU, km/s + c and g,
 //! and formats instants the way the Python API does.
 
+use hv_core::id::{BodyId, SystemId, Transponder};
 use hv_core::segment::{FrameKind, Segment, SegmentData, SegmentKind};
 use hv_core::time::{SimTime, US_PER_S, round_half_even};
 use hv_core::units::{AU_M, KM_M, SPEED_OF_LIGHT, STANDARD_GRAVITY};
@@ -168,7 +169,7 @@ pub struct WireSegment {
 }
 
 /// The frame and system a segment reports in.
-pub fn segment_frame(seg: &Segment) -> (FrameKind, Option<&str>) {
+pub fn segment_frame(seg: &Segment) -> (FrameKind, Option<&SystemId>) {
     use FrameKind::{Galactic, Heliocentric};
     match &seg.data {
         SegmentData::Transit { system, .. } | SegmentData::Layover { system, .. } => {
@@ -193,7 +194,7 @@ pub fn segments(route: &ActiveRoute) -> Vec<WireSegment> {
     let basis = route.forecasts.first().map(|f| WireForecast {
         as_of: time(route.forecast_as_of),
         as_of_us: route.forecast_as_of.micros(),
-        basis_junction: f.junction.clone(),
+        basis_junction: f.junction.to_string(),
         assumed_wait_s: f.wait_s(),
     });
     route
@@ -217,7 +218,7 @@ pub fn segments(route: &ActiveRoute) -> Vec<WireSegment> {
                 t_end: seg.t_end.map(time),
                 t_end_us: seg.t_end.map(|t| t.0),
                 frame,
-                system: system.map(String::from),
+                system: system.map(SystemId::to_string),
                 motion: motion(&seg.data),
                 forecast: (status == SegmentStatus::Forecast)
                     .then(|| basis.clone())
@@ -269,7 +270,7 @@ pub struct WireRoute {
     pub segments: Vec<WireSegment>,
 }
 
-pub fn route_payload(u: &Universe, transponder: &str, rec: &ShipRecord) -> WireRoute {
+pub fn route_payload(u: &Universe, transponder: &Transponder, rec: &ShipRecord) -> WireRoute {
     let route = rec.route.as_ref();
     let compiled = route.map(|r| &r.compiled);
     let held = route.and_then(|r| r.held.as_ref()).map(|h| h.since);
@@ -287,11 +288,15 @@ pub fn route_payload(u: &Universe, transponder: &str, rec: &ShipRecord) -> WireR
         route_gen: rec.route_gen,
         state,
         origin_system: compiled
-            .map(|c| c.origin_system.clone())
+            .map(|c| c.origin_system.to_string())
             .unwrap_or_default(),
-        origin_body: compiled.map(|c| c.origin_body.clone()).unwrap_or_default(),
-        final_system: compiled.map(|c| c.final_system.clone()).unwrap_or_default(),
-        final_body: compiled.and_then(|c| c.final_body.clone()),
+        origin_body: compiled
+            .map(|c| c.origin_body.to_string())
+            .unwrap_or_default(),
+        final_system: compiled
+            .map(|c| c.final_system.to_string())
+            .unwrap_or_default(),
+        final_body: compiled.and_then(|c| c.final_body.as_ref().map(BodyId::to_string)),
         depart_us: compiled.map_or(0, |c| c.depart_at.0),
         arrival_us: compiled.map_or(0, |c| c.arrival().0),
         filed_us: rec.filed.map(SimTime::micros),

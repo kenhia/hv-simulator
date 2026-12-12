@@ -16,6 +16,7 @@ use axum::response::{IntoResponse, Redirect, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use futures_util::Stream;
+use hv_core::id::{JunctionId, SystemId, Transponder};
 use serde::{Deserialize, Serialize};
 use tokio::sync::broadcast;
 
@@ -69,7 +70,7 @@ pub fn router(engine: Shared, ui: Option<PathBuf>) -> Router {
         .route(
             "/systems/{id}",
             get(
-                |State(e): State<Shared>, Path(id): Path<String>, Query(q): Query<At>| async move {
+                |State(e): State<Shared>, Path(id): Path<SystemId>, Query(q): Query<At>| async move {
                     blocking(e, move |e| ok(e.system_detail(&id, q.at.as_deref())?)).await
                 },
             ),
@@ -77,7 +78,7 @@ pub fn router(engine: Shared, ui: Option<PathBuf>) -> Router {
         .route(
             "/systems/{id}/places",
             get(
-                |State(e): State<Shared>, Path(id): Path<String>, Query(q): Query<At>| async move {
+                |State(e): State<Shared>, Path(id): Path<SystemId>, Query(q): Query<At>| async move {
                     blocking(e, move |e| ok(e.places(&id, q.at.as_deref())?)).await
                 },
             ),
@@ -85,7 +86,7 @@ pub fn router(engine: Shared, ui: Option<PathBuf>) -> Router {
         .route(
             "/systems/{id}/bodies",
             get(
-                |State(e): State<Shared>, Path(id): Path<String>, Query(q): Query<At>| async move {
+                |State(e): State<Shared>, Path(id): Path<SystemId>, Query(q): Query<At>| async move {
                     blocking(e, move |e| ok(e.bodies(&id, q.at.as_deref())?)).await
                 },
             ),
@@ -93,7 +94,7 @@ pub fn router(engine: Shared, ui: Option<PathBuf>) -> Router {
         .route(
             "/systems/{a}/distance/{b}",
             get(
-                |State(e): State<Shared>, Path((a, b)): Path<(String, String)>| async move {
+                |State(e): State<Shared>, Path((a, b)): Path<(SystemId, SystemId)>| async move {
                     blocking(e, move |e| ok(e.distance(&a, &b))).await
                 },
             ),
@@ -105,7 +106,7 @@ pub fn router(engine: Shared, ui: Option<PathBuf>) -> Router {
         .route(
             "/junctions/{id}/queue",
             get(
-                |State(e): State<Shared>, Path(id): Path<String>, Query(q): Query<At>| async move {
+                |State(e): State<Shared>, Path(id): Path<JunctionId>, Query(q): Query<At>| async move {
                     blocking(e, move |e| ok(e.junction_queue(&id, q.at.as_deref())?)).await
                 },
             ),
@@ -160,17 +161,17 @@ pub fn router(engine: Shared, ui: Option<PathBuf>) -> Router {
         .route(
             "/fleet/{tp}/state",
             get(
-                |State(e): State<Shared>, Path(tp): Path<String>, Query(q): Query<At>| async move {
+                |State(e): State<Shared>, Path(tp): Path<Transponder>, Query(q): Query<At>| async move {
                     blocking(e, move |e| ok(e.ship_state(&tp, q.at.as_deref())?)).await
                 },
             ),
         )
         .route(
             "/fleet/{tp}/route",
-            get(|State(e): State<Shared>, Path(tp): Path<String>| async move {
+            get(|State(e): State<Shared>, Path(tp): Path<Transponder>| async move {
                 blocking(e, move |e| ok(e.ship_route(&tp)?)).await
             })
-            .delete(|State(e): State<Shared>, Path(tp): Path<String>| async move {
+            .delete(|State(e): State<Shared>, Path(tp): Path<Transponder>| async move {
                 blocking(e, move |e| ok(e.abort_route(&tp)?)).await
             }),
         )

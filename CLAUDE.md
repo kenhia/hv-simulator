@@ -379,6 +379,13 @@ fields, `FrameKind`, `StarRole`), with no stored format and no number changed.
 pre-review engine (`HVSIM_COMPAT_DB` points it at any other). Where Rust mirrors
 Python on purpose (rounding, the layover draw, float order, lenient documents)
 the code says so and the report lists the decision each needs (K1-K7).
+Sprint 059 (korg #5372, K6 and K7) typed the **identifiers**: `hv_core::id` holds
+`SystemId`, `BodyId`, `JunctionId` and `Transponder` (each an `Arc<str>`,
+serialised as the bare string, with no `Deref` to `&str`). They are used across all
+five crates and in the HTTP path parameters, and an internal `BodyRef { system,
+body }` replaces the `(system, body)` pairs. The stored, wire and feed shapes keep
+their flat string fields, and no stored byte changed. Construction refuses nothing:
+a name is validated by its lookup, which keeps its frozen refusal wording.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `place` (fan-map bearing guide + out-of-plane Y, fill-only) + `frame` (fabricated orbits

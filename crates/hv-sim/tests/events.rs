@@ -152,11 +152,11 @@ fn a_policy_files_the_next_cycle_after_completion_and_stops_when_done() {
     assert!(rec.policy.is_none());
     // Held at the origin after the last cycle, reporting cycle 2 of 2.
     let st = s
-        .state_at("555.1.2", SimTime(T0.0 + 59 * DAY), WALL)
+        .state_at(&"555.1.2".into(), SimTime(T0.0 + 59 * DAY), WALL)
         .unwrap();
     assert_eq!(st.phase, Phase::Arrived);
     assert_eq!(st.cycle, Some(2));
-    assert_eq!(st.system.as_deref(), Some("sol"));
+    assert_eq!(st.system.as_ref().map(|s| s.as_str()), Some("sol"));
 }
 
 #[test]
@@ -187,7 +187,7 @@ fn an_abort_holds_the_ship_and_voids_its_completion() {
         WALL,
     )
     .unwrap();
-    let before = s.state_at("555.1.3", mid, WALL).unwrap();
+    let before = s.state_at(&"555.1.3".into(), mid, WALL).unwrap();
     assert_eq!(before.phase, Phase::Transit);
     s.submit(
         Command::AbortRoute {
@@ -207,7 +207,7 @@ fn an_abort_holds_the_ship_and_voids_its_completion() {
         "the voided route_complete is dropped, unlogged"
     );
     let later = s
-        .state_at("555.1.3", SimTime(T0.0 + 10 * DAY), WALL)
+        .state_at(&"555.1.3".into(), SimTime(T0.0 + 10 * DAY), WALL)
         .unwrap();
     assert_eq!(later.phase, Phase::Arrived);
     assert_eq!(later.position, before.position, "holds where it was");
@@ -246,10 +246,10 @@ fn a_wormhole_route_commits_up_to_the_queue_and_forecasts_the_rest() {
 
     // Before the arrival, beyond now: the forecast suffix answers, and says so.
     let ahead = s
-        .state_at("555.1.4", SimTime(queue_at.0 + 1_000_000), WALL)
+        .state_at(&"555.1.4".into(), SimTime(queue_at.0 + 1_000_000), WALL)
         .unwrap();
     assert!(ahead.forecast);
-    assert_eq!(ahead.system.as_deref(), Some("basilisk"));
+    assert_eq!(ahead.system.as_ref().map(|s| s.as_str()), Some("basilisk"));
 
     // Run the clock past the whole trip: the ship arrives at comm range, transits
     // at its run-out's end (nobody ahead), then flies on and completes.
@@ -282,9 +282,9 @@ fn a_wormhole_route_commits_up_to_the_queue_and_forecasts_the_rest() {
         "transited the moment it was ready"
     );
     assert!(route.open.is_none() && route.forecasts.is_empty());
-    let st = s.state_at("555.1.4", later, WALL).unwrap();
+    let st = s.state_at(&"555.1.4".into(), later, WALL).unwrap();
     assert_eq!(st.phase, Phase::Arrived);
-    assert_eq!(st.system.as_deref(), Some("basilisk"));
+    assert_eq!(st.system.as_ref().map(|s| s.as_str()), Some("basilisk"));
     assert!(!st.forecast);
 }
 
@@ -385,7 +385,7 @@ fn reserved_and_invalid_commands_are_refused_and_not_logged() {
     }
     assert!(s.memory_log().is_empty());
     // A ship that never had a route has no known location (as Python).
-    assert!(s.state_at("347.5.1", T0, WALL).is_none());
+    assert!(s.state_at(&"347.5.1".into(), T0, WALL).is_none());
 }
 
 /// The same commands give the same log whether the drain runs in one call or in
@@ -468,7 +468,7 @@ fn a_bridge_is_a_junction_and_gets_a_queue() {
     // has placeable bodies at both ends yet, so this files the leg by hand.)
     let u = artifact();
     let origin = u
-        .body_positions("mannerheim", T0)
+        .body_positions(&"mannerheim".into(), T0)
         .keys()
         .next()
         .unwrap()
@@ -476,7 +476,7 @@ fn a_bridge_is_a_junction_and_gets_a_queue() {
     let doc = one_shot(
         "555.1.1",
         T0,
-        ("mannerheim", &origin),
+        ("mannerheim", origin.as_str()),
         json!([{"mode": "wormhole", "to_system": "warner", "to_body": null, "layover_s": 0.0}]),
     );
     let mut s = sim(&u);
@@ -488,7 +488,7 @@ fn a_bridge_is_a_junction_and_gets_a_queue() {
         hv_core::segment::SegmentData::WormholeQueue { nexus, .. } => {
             assert_eq!(
                 *nexus,
-                u.junction_nexus_position("mannerheim-warner-bridge")
+                u.junction_nexus_position(&"mannerheim-warner-bridge".into())
             );
         }
         other => panic!("not a queue: {other:?}"),

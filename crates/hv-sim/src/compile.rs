@@ -21,6 +21,7 @@
 //! hyper limit given a zero-length run-out — this compiler refuses the route with
 //! a [`CompileError`] naming what is missing.
 
+use hv_core::id::{BodyId, BodyRef, JunctionId, SystemId, Transponder};
 use hv_core::kinematics::{
     INTERCEPT_MAX_ITER, INTERCEPT_TOL_S, KinematicsError, Trajectory, solve_intercept,
 };
@@ -72,9 +73,9 @@ impl Mode {
 #[derive(Clone, Debug, PartialEq)]
 pub struct RouteLeg {
     pub mode: Mode,
-    pub to_system: String,
+    pub to_system: SystemId,
     /// `None` -> stop at the hyper limit / the junction.
-    pub to_body: Option<String>,
+    pub to_body: Option<BodyId>,
     pub layover: SimDuration,
 }
 
@@ -132,8 +133,7 @@ impl ShipSpec {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Route {
     pub ship: ShipSpec,
-    pub origin_system: String,
-    pub origin_body: String,
+    pub origin: BodyRef,
     pub legs: Vec<RouteLeg>,
     pub depart_at: SimTime,
 }
@@ -141,16 +141,13 @@ pub struct Route {
 /// Why a route could not be compiled.
 #[derive(Clone, Debug, PartialEq)]
 pub enum CompileError {
-    UnknownShip(String),
+    UnknownShip(Transponder),
     /// A body (or place) with no placeable position.
-    Unplaceable {
-        system: String,
-        body: String,
-    },
+    Unplaceable(BodyRef),
     /// A system the route enters or leaves by hyper has no hyper limit.
-    NoHyperLimit(String),
+    NoHyperLimit(SystemId),
     /// A system the route crosses by hyper has no galactic coordinates.
-    Unplaced(String),
+    Unplaced(SystemId),
     /// The ship's cruise band is not in the artifact.
     NoBand(i64),
     /// The band has no velocity multiplier.
@@ -158,8 +155,8 @@ pub enum CompileError {
     /// The band needs the streak drive; the name is the band's.
     BandUnattainable(String),
     NoWormholeLink {
-        from: String,
-        to: String,
+        from: SystemId,
+        to: SystemId,
     },
     /// An n-space leg with no target body.
     NoTargetBody {
@@ -173,7 +170,7 @@ impl core::fmt::Display for CompileError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
             Self::UnknownShip(t) => write!(f, "no ship with transponder {t:?}"),
-            Self::Unplaceable { system, body } => write!(
+            Self::Unplaceable(BodyRef { system, body }) => write!(
                 f,
                 "{system}/{body}: no placeable position (unknown body or no determined orbit)"
             ),
@@ -210,13 +207,13 @@ impl From<DocError> for CompileError {
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct CompiledRoute {
     pub depart_at: SimTime,
-    pub origin_system: String,
-    pub origin_body: String,
+    pub origin_system: SystemId,
+    pub origin_body: BodyId,
     pub segments: Vec<Segment>,
-    pub final_system: String,
+    pub final_system: SystemId,
     /// The last leg's body; `None` when the route ends at a hyper limit or a
     /// terminus (the ship then holds where its last segment leaves it).
-    pub final_body: Option<String>,
+    pub final_body: Option<BodyId>,
     /// Every queue at a **live** junction (one the artifact knows), in route
     /// order — the stopping points of spec §5.1. A link with no junction is
     /// crossed at zero wait and is not listed.
@@ -229,7 +226,7 @@ pub struct CompiledRoute {
 pub struct QueueMark {
     /// Index of the `wormhole_queue` segment.
     pub segment: usize,
-    pub junction: String,
+    pub junction: JunctionId,
     /// Index of the run-out to the nexus that ends where the queue starts, when
     /// the ship flies one (host side, not already at the nexus). Spec §6.1
     /// computes the comm-range crossing from it in closed form.
@@ -254,11 +251,22 @@ pub struct QueueEnd {
 #[derive(Clone, Copy, Debug)]
 pub struct QueueAt<'a> {
     pub ordinal: usize,
-    pub junction: &'a str,
+    pub junction: &'a JunctionId,
     pub ready: SimTime,
 }
 
 impl CompiledRoute {
+    /// Where the route starts. The stored shape keeps the flat fields (K7).
+    pub fn origin(&self) -> BodyRef {
+        BodyRef::new(self.origin_system.clone(), self.origin_body.clone())
+    }
+
+    /// Where the route ends, when it ends at a body.
+    pub fn final_ref(&self) -> Option<BodyRef> {
+        let body = self.final_body.clone()?;
+        Some(BodyRef::new(self.final_system.clone(), body))
+    }
+
     /// Index of the first `wormhole_queue` segment — where the committed prefix ends
     /// (spec §5.1). `None` for a junction-free route, which is committed whole.
     pub fn first_queue(&self) -> Option<usize> {
@@ -339,28 +347,20 @@ pub fn cruise_band(u: &Universe, ship: &ShipSpec) -> Result<Band, CompileError> 
     })
 }
 
-fn place(
-    u: &Universe,
-    system: &str,
-    body: &str,
-    when: SimTime,
-) -> Result<Vec3<Heliocentric>, CompileError> {
-    u.resolve_position(system, body, when)
-        .ok_or_else(|| CompileError::Unplaceable {
-            system: system.into(),
-            body: body.into(),
-        })
+fn place(u: &Universe, at: &BodyRef, when: SimTime) -> Result<Vec3<Heliocentric>, CompileError> {
+    u.resolve_position(at, when)
+        .ok_or_else(|| CompileError::Unplaceable(at.clone()))
 }
 
-fn limit_m(u: &Universe, system: &str) -> Result<f64, CompileError> {
+fn limit_m(u: &Universe, system: &SystemId) -> Result<f64, CompileError> {
     u.hyper_limit_lmin(system)
         .map(|l| l * LMIN_M)
-        .ok_or_else(|| CompileError::NoHyperLimit(system.into()))
+        .ok_or_else(|| CompileError::NoHyperLimit(system.clone()))
 }
 
-fn galactic(u: &Universe, system: &str) -> Result<Vec3<Galactic>, CompileError> {
+fn galactic(u: &Universe, system: &SystemId) -> Result<Vec3<Galactic>, CompileError> {
     u.galactic_position(system)
-        .ok_or_else(|| CompileError::Unplaced(system.into()))
+        .ok_or_else(|| CompileError::Unplaced(system.clone()))
 }
 
 const ZAXIS: Vec3<Heliocentric> = Vec3::new(0.0, 0.0, 1.0);
@@ -405,23 +405,25 @@ pub fn compile_route_with(
 
     // Every body the route names must be placeable (Python warned and flew to the
     // star centre; that is now an error).
-    place(u, &route.origin_system, &route.origin_body, route.depart_at)?;
+    place(u, &route.origin, route.depart_at)?;
     for (i, leg) in route.legs.iter().enumerate() {
         if let Some(body) = &leg.to_body {
-            place(u, &leg.to_system, body, route.depart_at)?;
+            place(
+                u,
+                &BodyRef::new(leg.to_system.clone(), body.clone()),
+                route.depart_at,
+            )?;
         } else if leg.mode == Mode::NSpace {
             return Err(CompileError::NoTargetBody { leg: i });
         }
     }
     // The body resolver for intercepts: every body was checked above, and an
     // orbit placeable at departure is placeable at any instant.
-    let at = |system: &str, body: &str, t: SimTime| {
-        u.resolve_position(system, body, t).unwrap_or(Vec3::ZERO)
-    };
+    let at = |target: &BodyRef, t: SimTime| u.resolve_position(target, t).unwrap_or(Vec3::ZERO);
 
     let mut when = route.depart_at;
-    let mut system = route.origin_system.clone();
-    let mut pos = at(&system, &route.origin_body, when);
+    let mut system = route.origin.system.clone();
+    let mut pos = at(&route.origin, when);
     let mut segments: Vec<Segment> = Vec::new();
     let mut queues: Vec<QueueMark> = Vec::new();
     let push = |segments: &mut Vec<Segment>, t_start, t_end, data| {
@@ -437,10 +439,12 @@ pub fn compile_route_with(
     for leg in &route.legs {
         match leg.mode {
             Mode::NSpace => {
-                let body = leg.to_body.as_deref().unwrap_or_default();
+                // Checked above: an n-space leg has a target body.
+                let body = leg.to_body.clone().unwrap_or_else(BodyId::empty);
+                let target = BodyRef::new(system.clone(), body);
                 let ic = solve_intercept(
                     pos,
-                    |t| at(&system, body, t),
+                    |t| at(&target, t),
                     when,
                     accel,
                     v_cap,
@@ -457,7 +461,7 @@ pub fn compile_route_with(
                     },
                 );
                 when = ic.arrival;
-                pos = at(&system, body, when);
+                pos = at(&target, when);
             }
             Mode::Hyper => {
                 // 1. Run out past the origin star's hyper limit (an n-space leg).
@@ -499,10 +503,11 @@ pub fn compile_route_with(
                 let limit = limit_m(u, &system)?;
                 match &leg.to_body {
                     Some(body) => {
-                        let entry = unit_or_z(at(&system, body, when)) * limit;
+                        let target = BodyRef::new(system.clone(), body.clone());
+                        let entry = unit_or_z(at(&target, when)) * limit;
                         let ic = solve_intercept(
                             entry,
-                            |t| at(&system, body, t),
+                            |t| at(&target, t),
                             when,
                             accel,
                             v_cap,
@@ -519,7 +524,7 @@ pub fn compile_route_with(
                             },
                         );
                         when = ic.arrival;
-                        pos = at(&system, body, when);
+                        pos = at(&target, when);
                     }
                     None => pos = ZAXIS * limit,
                 }
@@ -533,18 +538,16 @@ pub fn compile_route_with(
                 })?;
                 let junction = link.junction_id.clone();
                 let host = junction
-                    .as_deref()
+                    .as_ref()
                     .and_then(|j| u.junction(j))
                     .and_then(|j| j.host_system_id.clone());
-                let nexus = junction
-                    .as_deref()
-                    .and_then(|j| u.junction_nexus_position(j));
+                let nexus = junction.as_ref().and_then(|j| u.junction_nexus_position(j));
 
                 // Run out to the nexus before queuing (Sprint 037), only from the
                 // host system; skip when already there.
                 let mut hold = None;
                 let mut run_out = None;
-                if let Some(nx) = nexus.filter(|_| host.as_deref() == Some(system.as_str())) {
+                if let Some(nx) = nexus.filter(|_| host.as_ref() == Some(&system)) {
                     hold = Some(nx);
                     if (pos - nx).norm() > NEXUS_EPS_M {
                         run_out = Some(segments.len());
@@ -565,7 +568,7 @@ pub fn compile_route_with(
                 // The queue (spec §5.1): open until the ship transits; how it ends
                 // is the resolver's answer. A link with no live junction has no
                 // queue to wait in and is crossed at once.
-                let live = junction.as_deref().filter(|j| u.junction(j).is_some());
+                let live = junction.as_ref().filter(|j| u.junction(j).is_some());
                 let end = match live {
                     Some(j) => {
                         let end = resolve(QueueAt {
@@ -575,7 +578,7 @@ pub fn compile_route_with(
                         });
                         queues.push(QueueMark {
                             segment: segments.len(),
-                            junction: j.to_string(),
+                            junction: j.clone(),
                             run_out,
                         });
                         QueueEnd {
@@ -611,7 +614,7 @@ pub fn compile_route_with(
                         to_system: leg.to_system.clone(),
                     },
                 );
-                let at_host = nexus.is_some() && host.as_deref() == Some(leg.to_system.as_str());
+                let at_host = nexus.is_some() && host.as_ref() == Some(&leg.to_system);
                 system = leg.to_system.clone();
                 pos = match nexus {
                     Some(nx) if at_host => nx,
@@ -634,7 +637,7 @@ pub fn compile_route_with(
                 },
             );
             when = end;
-            pos = at(&system, body, end);
+            pos = at(&BodyRef::new(system.clone(), body.clone()), end);
         }
     }
 
@@ -642,11 +645,11 @@ pub fn compile_route_with(
         .legs
         .last()
         .and_then(|l| l.to_body.clone())
-        .or_else(|| route.legs.is_empty().then(|| route.origin_body.clone()));
+        .or_else(|| route.legs.is_empty().then(|| route.origin.body.clone()));
     Ok(CompiledRoute {
         depart_at: route.depart_at,
-        origin_system: route.origin_system.clone(),
-        origin_body: route.origin_body.clone(),
+        origin_system: route.origin.system.clone(),
+        origin_body: route.origin.body.clone(),
         segments,
         final_system: system,
         final_body,
@@ -655,10 +658,10 @@ pub fn compile_route_with(
 }
 
 /// Build a [`Route`] for the ship squawking `transponder`.
-pub fn ship_spec(u: &Universe, transponder: &str) -> Result<ShipSpec, CompileError> {
+pub fn ship_spec(u: &Universe, transponder: &Transponder) -> Result<ShipSpec, CompileError> {
     crate::synthetic::effective_ship(u, transponder)
         .map(ShipSpec::from_effective)
-        .ok_or_else(|| CompileError::UnknownShip(transponder.into()))
+        .ok_or_else(|| CompileError::UnknownShip(transponder.clone()))
 }
 
 #[cfg(test)]

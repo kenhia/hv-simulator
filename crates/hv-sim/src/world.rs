@@ -11,6 +11,7 @@
 use std::collections::BTreeMap;
 
 use hv_core::clock::SimClock;
+use hv_core::id::{BodyId, BodyRef, JunctionId, SystemId, Transponder};
 use hv_core::segment::{FrameKind, Phase, Placed, Segment, SegmentData};
 use hv_core::time::SimTime;
 use hv_core::vec::{Galactic, Heliocentric, Vec3};
@@ -58,10 +59,10 @@ pub enum Policy {
 pub enum Hold {
     /// At rest at a (moving) body: aborted before departure, during a layover or
     /// after arrival.
-    Body { system: String, body: String },
+    Body { system: SystemId, body: BodyId },
     /// At rest at a point in a system's frame.
     Heliocentric {
-        system: String,
+        system: SystemId,
         position: Vec3<Heliocentric>,
     },
     /// At rest in the galactic frame (aborted mid hyper cruise).
@@ -92,7 +93,7 @@ impl From<Held> for (SimTime, Hold) {
 /// The forecast at one uncleared junction (§5.3, §10.1).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct QueueForecast {
-    pub junction: String,
+    pub junction: JunctionId,
     /// When the ship is at the head's position, ready (its queue segment's start).
     #[serde(rename = "ready_us")]
     pub ready: SimTime,
@@ -307,8 +308,8 @@ pub struct Built {
 /// queues as they stand at `as_of`.
 pub fn build_route(
     u: &Universe,
-    junctions: &BTreeMap<String, JunctionState>,
-    ship: &str,
+    junctions: &BTreeMap<JunctionId, JunctionState>,
+    ship: &Transponder,
     doc: &FiledRoute,
     transits: &[SimTime],
     as_of: SimTime,
@@ -327,7 +328,7 @@ pub fn build_route(
         let j = junctions.get(q.junction).unwrap_or(&empty);
         let at = junction::forecast_transit(j, &svc, ship, q.ready, as_of);
         forecasts.push(QueueForecast {
-            junction: q.junction.to_string(),
+            junction: q.junction.clone(),
             ready: q.ready,
             transit: at,
         });
@@ -405,8 +406,8 @@ impl Applied {
 pub struct World {
     pub world_seed: u64,
     pub clock: SimClock,
-    pub ships: BTreeMap<String, ShipRecord>,
-    pub junctions: BTreeMap<String, JunctionState>,
+    pub ships: BTreeMap<Transponder, ShipRecord>,
+    pub junctions: BTreeMap<JunctionId, JunctionState>,
     /// See [`WorldConfig::phantom_scale`].
     #[serde(default = "one")]
     pub phantom_scale: f64,
@@ -515,13 +516,13 @@ impl World {
     }
 
     /// The junction `ship` is queued at, and its 1-based position (§6.5).
-    pub fn queue_position(&self, ship: &str) -> Option<(&str, usize)> {
+    pub fn queue_position(&self, ship: &Transponder) -> Option<(&JunctionId, usize)> {
         if self.ships.get(ship)?.status != ShipStatus::Queued {
             return None;
         }
         self.junctions
             .iter()
-            .find_map(|(id, j)| j.position_of(ship).map(|p| (id.as_str(), p)))
+            .find_map(|(id, j)| j.position_of(ship).map(|p| (id, p)))
     }
 
     /// Rebuild the derived seq index after deserialising.
@@ -614,10 +615,11 @@ impl World {
     /// stale and is dropped, unlogged. So is a `transit_start` that is no longer
     /// the junction's pending one (its head left the queue).
     pub fn is_stale(&self, key: &SortKey, body: &EventBody) -> bool {
-        let ship_gen =
-            |ship: &str, gen_: u64| self.ships.get(ship).is_none_or(|s| s.route_gen != gen_);
+        let ship_gen = |ship: &Transponder, gen_: u64| {
+            self.ships.get(ship).is_none_or(|s| s.route_gen != gen_)
+        };
         let junction =
-            |id: &str, gen_: u64| self.junctions.get(id).filter(|j| j.junction_gen == gen_);
+            |id: &JunctionId, gen_: u64| self.junctions.get(id).filter(|j| j.junction_gen == gen_);
         match body {
             EventBody::RouteComplete { ship, route_gen }
             | EventBody::CommArrival {
@@ -707,7 +709,7 @@ impl World {
     /// the template the ship already carries.
     fn resolve_filing(
         &self,
-        ship: &str,
+        ship: &Transponder,
         doc: &Value,
         source: &Source,
     ) -> Result<Filing, RouteError> {
@@ -754,7 +756,7 @@ impl World {
         u: &Universe,
         t: SimTime,
         log_seq: u64,
-        ship: &str,
+        ship: &Transponder,
         doc: &Value,
         source: &Source,
     ) -> EventResult {
@@ -768,7 +770,7 @@ impl World {
 
         let rec = self
             .ships
-            .entry(ship.to_string())
+            .entry(ship.clone())
             .or_insert_with(ShipRecord::new);
         let (filing, built) = match compiled {
             Ok(c) => c,
@@ -817,7 +819,7 @@ impl World {
 
     /// Schedule a ship's next decision event (§5.2 step 3): its arrival at the
     /// first uncleared junction, or the end of its committed route.
-    fn schedule_next(&mut self, u: &Universe, t: SimTime, ship: &str) {
+    fn schedule_next(&mut self, u: &Universe, t: SimTime, ship: &Transponder) {
         let Some(rec) = self.ships.get(ship) else {
             return;
         };
@@ -828,7 +830,7 @@ impl World {
         if let Some(mark) = route.open_mark() {
             let at = comm_crossing(&route.compiled, mark, Service::of(u).comm_range_m).max(t);
             let body = EventBody::CommArrival {
-                ship: ship.to_string(),
+                ship: ship.clone(),
                 route_gen: gen_,
                 junction: mark.junction.clone(),
                 filed_log_seq: rec.route_filed_log_seq,
@@ -838,7 +840,7 @@ impl World {
             self.schedule(
                 end,
                 EventBody::RouteComplete {
-                    ship: ship.to_string(),
+                    ship: ship.clone(),
                     route_gen: gen_,
                 },
             );
@@ -848,7 +850,12 @@ impl World {
     /// Recompile `ship`'s route against the queues as they stand at `t` (its
     /// cleared transits unchanged), keeping its cycle. The committed prefix is
     /// the same by purity; the forecast moves.
-    fn refresh_route(&mut self, u: &Universe, t: SimTime, ship: &str) -> Result<(), RouteError> {
+    fn refresh_route(
+        &mut self,
+        u: &Universe,
+        t: SimTime,
+        ship: &Transponder,
+    ) -> Result<(), RouteError> {
         let rec = self.ships.get_mut(ship).ok_or(RouteError::NoRoute)?;
         let route = rec.route.as_ref().ok_or(RouteError::NoRoute)?;
         let doc = route.doc.as_ref().ok_or(RouteError::NoDocument)?;
@@ -868,7 +875,7 @@ impl World {
 
     /// Remove `ship` from any queue it holds a place in (abort, re-filing); if it
     /// was the head, the junction serves the next (§6.4). Returns the junction.
-    fn leave_queues(&mut self, t: SimTime, ship: &str) -> Option<String> {
+    fn leave_queues(&mut self, t: SimTime, ship: &Transponder) -> Option<JunctionId> {
         let id = self
             .junctions
             .iter()
@@ -890,7 +897,7 @@ impl World {
     /// The serve check (§6.4): if the junction has a head and no pending
     /// transit for it, schedule one when the junction is free and the head ready
     /// — never before `t`.
-    fn serve(&mut self, t: SimTime, id: &str) {
+    fn serve(&mut self, t: SimTime, id: &JunctionId) {
         let Some(j) = self.junctions.get(id) else {
             return;
         };
@@ -904,7 +911,7 @@ impl World {
         let seq = self.schedule(
             at.max(t),
             EventBody::TransitStart {
-                junction: id.to_string(),
+                junction: id.clone(),
                 junction_gen: gen_,
             },
         );
@@ -917,13 +924,13 @@ impl World {
         &mut self,
         u: &Universe,
         t: SimTime,
-        ship: &str,
-        id: &str,
+        ship: &Transponder,
+        id: &JunctionId,
     ) -> EventResult {
         let Some(route) = self.ships.get(ship).and_then(|r| r.route.as_ref()) else {
             return Noop::NoRoute.into();
         };
-        let Some(mark) = route.open_mark().filter(|m| m.junction == id) else {
+        let Some(mark) = route.open_mark().filter(|m| m.junction == *id) else {
             return Noop::NotBound.into();
         };
         let ready = route.compiled.segments[mark.segment].t_start;
@@ -936,7 +943,7 @@ impl World {
         };
         j.queue.push(QueueEntry {
             entrant: Entrant::Ship {
-                transponder: ship.to_string(),
+                transponder: ship.clone(),
             },
             mass_t,
             arrived: t,
@@ -966,7 +973,13 @@ impl World {
         })
     }
 
-    fn apply_phantom_arrival(&mut self, u: &Universe, t: SimTime, id: &str, n: u64) -> EventResult {
+    fn apply_phantom_arrival(
+        &mut self,
+        u: &Universe,
+        t: SimTime,
+        id: &JunctionId,
+        n: u64,
+    ) -> EventResult {
         let svc = Service::of(u);
         let intensity = u
             .junction(id)
@@ -997,7 +1010,7 @@ impl World {
             self.schedule(
                 next,
                 EventBody::PhantomArrival {
-                    junction: id.to_string(),
+                    junction: id.clone(),
                     junction_gen: gen_,
                     n: n + 1,
                 },
@@ -1022,7 +1035,7 @@ impl World {
         let seed = self.world_seed;
         let mut next_phantom = BTreeMap::new();
         for spec in &u.junctions {
-            let id = spec.id.as_str();
+            let id = &spec.id;
             self.unschedule(
                 |b| matches!(b, EventBody::PhantomArrival { junction, .. } if junction == id),
             );
@@ -1042,13 +1055,13 @@ impl World {
                 self.schedule(
                     at,
                     EventBody::PhantomArrival {
-                        junction: id.to_string(),
+                        junction: id.clone(),
                         junction_gen: gen_,
                         n,
                     },
                 );
             }
-            next_phantom.insert(id.to_string(), at);
+            next_phantom.insert(id.clone(), at);
         }
         EventResult::PhantomScaleSet(result::PhantomScaleSet {
             factor,
@@ -1056,7 +1069,7 @@ impl World {
         })
     }
 
-    fn apply_transit_start(&mut self, u: &Universe, t: SimTime, id: &str) -> EventResult {
+    fn apply_transit_start(&mut self, u: &Universe, t: SimTime, id: &JunctionId) -> EventResult {
         let svc = Service::of(u);
         let Some(j) = self.junctions.get_mut(id) else {
             return Noop::UnknownJunction.into();
@@ -1074,7 +1087,7 @@ impl World {
         self.schedule(
             busy,
             EventBody::JunctionFree {
-                junction: id.to_string(),
+                junction: id.clone(),
                 junction_gen: gen_,
             },
         );
@@ -1111,7 +1124,7 @@ impl World {
         })
     }
 
-    fn apply_junction_free(&mut self, t: SimTime, id: &str) -> EventResult {
+    fn apply_junction_free(&mut self, t: SimTime, id: &JunctionId) -> EventResult {
         let Some(j) = self.junctions.get(id) else {
             return Noop::UnknownJunction.into();
         };
@@ -1125,7 +1138,7 @@ impl World {
         EventResult::JunctionFree(out)
     }
 
-    fn apply_route_aborted(&mut self, u: &Universe, t: SimTime, ship: &str) -> EventResult {
+    fn apply_route_aborted(&mut self, u: &Universe, t: SimTime, ship: &Transponder) -> EventResult {
         let left_queue = self.leave_queues(t, ship);
         let Some(rec) = self.ships.get_mut(ship) else {
             return Noop::UnknownShip.into();
@@ -1160,7 +1173,7 @@ impl World {
         })
     }
 
-    fn apply_route_complete(&mut self, t: SimTime, ship: &str) -> EventResult {
+    fn apply_route_complete(&mut self, t: SimTime, ship: &Transponder) -> EventResult {
         let Some(rec) = self.ships.get_mut(ship) else {
             return Noop::UnknownShip.into();
         };
@@ -1180,7 +1193,7 @@ impl World {
         self.schedule(
             t,
             EventBody::RouteFiled {
-                ship: ship.to_string(),
+                ship: ship.clone(),
                 doc: route.to_json(),
                 source: Source::Policy { cycle },
             },
@@ -1195,8 +1208,7 @@ impl World {
 pub fn route_for(u: &Universe, doc: &FiledRoute) -> Result<Route, crate::compile::CompileError> {
     Ok(Route {
         ship: ship_spec(u, &doc.ship)?,
-        origin_system: doc.origin_system.clone(),
-        origin_body: doc.origin_body.clone(),
+        origin: doc.origin.clone(),
         legs: doc.legs.clone(),
         depart_at: doc.depart_at,
     })
@@ -1220,7 +1232,7 @@ fn hold_at(u: &Universe, route: &ActiveRoute, t: SimTime) -> Hold {
                 body: body.clone(),
             },
             _ => Hold::Heliocentric {
-                system: st.system.clone().unwrap_or_default(),
+                system: st.system.clone().unwrap_or_else(SystemId::empty),
                 position: Vec3::from_array(st.position),
             },
         },
@@ -1239,7 +1251,7 @@ fn hold_at(u: &Universe, route: &ActiveRoute, t: SimTime) -> Hold {
                 position: Vec3::from_array(st.position),
             },
             FrameKind::Heliocentric => Hold::Heliocentric {
-                system: st.system.clone().unwrap_or_default(),
+                system: st.system.clone().unwrap_or_else(SystemId::empty),
                 position: Vec3::from_array(st.position),
             },
         },
@@ -1255,7 +1267,7 @@ pub struct ShipState {
     /// End of the current segment; departure while pre-departure; none once
     /// arrived or while waiting in an open queue.
     pub eta: Option<SimTime>,
-    pub system: Option<String>,
+    pub system: Option<SystemId>,
     /// Heliocentric (in `system`'s frame) or galactic.
     pub frame: FrameKind,
     pub position: [f64; 3],
@@ -1267,7 +1279,7 @@ pub struct ShipState {
     pub forecast: bool,
 }
 
-fn placed_parts(p: Placed) -> (Option<String>, FrameKind, [f64; 3], [f64; 3]) {
+fn placed_parts(p: Placed) -> (Option<SystemId>, FrameKind, [f64; 3], [f64; 3]) {
     match p {
         Placed::Heliocentric {
             system,
@@ -1297,8 +1309,9 @@ fn placed_parts(p: Placed) -> (Option<String>, FrameKind, [f64; 3], [f64; 3]) {
 /// its end the ship has arrived.
 pub fn evaluate_route(u: &Universe, route: &ActiveRoute, when: SimTime, now: SimTime) -> ShipState {
     let c = &route.compiled;
-    let body_at = |system: &str, body: &str, t: SimTime| {
-        u.resolve_position(system, body, t).unwrap_or(Vec3::ZERO)
+    let body_at = |system: &SystemId, body: &BodyId, t: SimTime| {
+        u.resolve_position(&BodyRef::new(system.clone(), body.clone()), t)
+            .unwrap_or(Vec3::ZERO)
     };
     let cycle = route.cycle.map(|c| c + 1);
     let state = |phase, seq, eta, placed: Placed, accel, forecast| {

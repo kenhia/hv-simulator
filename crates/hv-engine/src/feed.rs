@@ -20,6 +20,7 @@ use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
+use hv_core::id::{JunctionId, Transponder};
 use hv_core::time::SimTime;
 use hv_sim::EventResult;
 use hv_sim::event::EventBody;
@@ -332,7 +333,7 @@ pub fn queue_entries(j: &JunctionState, svc: &Service, now: SimTime) -> Vec<Wire
         .collect()
 }
 
-fn junction(id: &str, j: &JunctionState, svc: &Service, now: SimTime) -> WireJunction {
+fn junction(id: &JunctionId, j: &JunctionState, svc: &Service, now: SimTime) -> WireJunction {
     WireJunction {
         id: id.to_string(),
         paused: j.paused,
@@ -341,7 +342,7 @@ fn junction(id: &str, j: &JunctionState, svc: &Service, now: SimTime) -> WireJun
     }
 }
 
-fn route_changed(world: &World, u: &Universe, ship: &str) -> Option<FeedMessage> {
+fn route_changed(world: &World, u: &Universe, ship: &Transponder) -> Option<FeedMessage> {
     let rec = world.ships.get(ship)?;
     Some(FeedMessage::RouteChanged(wire::route_payload(u, ship, rec)))
 }
@@ -369,8 +370,8 @@ pub fn messages(a: &Applied, world: &World, u: &Universe) -> Vec<FeedMessage> {
                 return Vec::new();
             };
             let mut out = vec![FeedMessage::QueueJoined(QueueJoined {
-                junction: id.clone(),
-                entrant: ship.clone(),
+                junction: id.to_string(),
+                entrant: ship.to_string(),
                 position: joined.position,
                 forecast_transit_us: joined.forecast_transit.map(SimTime::micros),
             })];
@@ -394,7 +395,7 @@ pub fn messages(a: &Applied, world: &World, u: &Universe) -> Vec<FeedMessage> {
                 })
                 .map(|e| e.forecast_transit_us);
             vec![FeedMessage::QueueJoined(QueueJoined {
-                junction: id.clone(),
+                junction: id.to_string(),
                 entrant: format!("phantom:{n}"),
                 position,
                 forecast_transit_us: forecast,
@@ -405,7 +406,7 @@ pub fn messages(a: &Applied, world: &World, u: &Universe) -> Vec<FeedMessage> {
                 return Vec::new();
             };
             let mut out = vec![FeedMessage::QueueChanged(QueueChanged {
-                junction: id.clone(),
+                junction: id.to_string(),
                 busy_until_us: j.busy_until.map(SimTime::micros),
                 queue: queue_entries(j, &svc, at),
             })];
@@ -421,7 +422,7 @@ pub fn messages(a: &Applied, world: &World, u: &Universe) -> Vec<FeedMessage> {
             .get(id)
             .map(|j| {
                 FeedMessage::JunctionState(JunctionStateMsg {
-                    junction: id.clone(),
+                    junction: id.to_string(),
                     busy_until_us: j.busy_until.map(SimTime::micros),
                     paused: j.paused,
                 })

@@ -21,6 +21,7 @@
 use std::sync::Arc;
 
 use hv_core::clock::SimClock;
+use hv_core::id::{BodyRef, SystemId, Transponder};
 use hv_core::segment::{Segment, SegmentData};
 use hv_core::time::SimTime;
 use hv_universe::Universe;
@@ -324,7 +325,7 @@ fn fraction(span: i64, i: i64, n: i64) -> i64 {
     (q + i128::from(up)) as i64
 }
 
-fn transponder(u: &Universe, ship_id: &str) -> String {
+fn transponder(u: &Universe, ship_id: &str) -> Transponder {
     u.ship(ship_id)
         .and_then(|s| s.transponder.clone())
         .unwrap_or_else(|| panic!("golden: no ship {ship_id:?} in the artifact"))
@@ -356,7 +357,7 @@ fn file(sim: &mut Sim, doc: &Value) {
 fn route_case(u: &Arc<Universe>, case: &Case) -> Value {
     let tp = transponder(u, case.ship);
     let mut doc = case.doc.clone();
-    doc["ship"] = Value::from(tp.clone());
+    doc["ship"] = Value::from(tp.as_str());
     let parsed = FiledDoc::from_json(&doc).expect("a matrix document parses");
     let (start, first_route) = match &parsed {
         FiledDoc::OneShot(r) => (r.depart_at, r.clone()),
@@ -480,7 +481,8 @@ fn plans(u: &Arc<Universe>) -> Vec<Value> {
         .map(|(ship, osys, obody, dsys, dbody)| {
             let tp = transponder(u, ship);
             let spec = ship_spec(u, &tp).unwrap();
-            let route = plan_route(u, &graph, &spec, (osys, obody), (dsys, dbody), EPOCH)
+            let (from, to) = (BodyRef::new(*osys, *obody), BodyRef::new(*dsys, *dbody));
+            let route = plan_route(u, &graph, &spec, &from, &to, EPOCH)
                 .unwrap_or_else(|e| panic!("golden: plan {osys}->{dsys}: {e}"));
             // Every plan must compile: a finder that routes through an unplaced
             // system produces a plan the compiler then rejects.
@@ -488,8 +490,7 @@ fn plans(u: &Arc<Universe>) -> Vec<Value> {
             let crosses = compiled.first_queue().is_some();
             let filed = FiledRoute {
                 ship: tp.clone(),
-                origin_system: route.origin_system.clone(),
-                origin_body: route.origin_body.clone(),
+                origin: route.origin.clone(),
                 depart_at: route.depart_at,
                 legs: route.legs.clone(),
             }
@@ -520,14 +521,14 @@ fn ephemeris(u: &Universe) -> Vec<Value> {
                 SOL_BODIES
                     .iter()
                     .map(|b| {
-                        let p = u.resolve_position("sol", b, when);
+                        let p = u.resolve_position(&BodyRef::new("sol", *b), when);
                         ((*b).to_string(), json!(p.map(|p| p.to_array())))
                     })
                     .collect()
             } else {
-                u.body_positions(system, when)
+                u.body_positions(&SystemId::from(system), when)
                     .into_iter()
-                    .map(|(k, p)| (k, json!(p.to_array())))
+                    .map(|(k, p)| (k.to_string(), json!(p.to_array())))
                     .collect()
             };
             out.push(json!({

@@ -10,6 +10,7 @@
 //! event queue that replays these segments is hv-sim's (slice 8); this module is
 //! the per-segment maths.
 
+use crate::id::{BodyId, JunctionId, SystemId};
 use crate::kinematics::Trajectory;
 use crate::time::SimTime;
 use crate::vec::{Galactic, Heliocentric, Vec3};
@@ -118,15 +119,15 @@ pub struct Band {
 pub enum SegmentData {
     /// A closed-form n-space run in `system`'s frame.
     Transit {
-        system: String,
+        system: SystemId,
         trajectory: Trajectory<Heliocentric>,
     },
     /// Holding station at a (moving) body.
-    Layover { system: String, body: String },
+    Layover { system: SystemId, body: BodyId },
     /// An interstellar accel/coast/decel in the galactic frame, in apparent units.
     HyperCruise {
-        from_system: String,
-        to_system: String,
+        from_system: SystemId,
+        to_system: SystemId,
         trajectory: Trajectory<Galactic>,
         band: Band,
     },
@@ -134,16 +135,16 @@ pub enum SegmentData {
     /// frame (the star centre when `None`). `queue_ahead` is the sorted transit-open
     /// instants of everything ahead, once a resolver has fixed the queue.
     WormholeQueue {
-        from_system: String,
-        to_system: String,
-        junction: Option<String>,
+        from_system: SystemId,
+        to_system: SystemId,
+        junction: Option<JunctionId>,
         nexus: Option<Vec3<Heliocentric>>,
         queue_ahead: Option<Vec<SimTime>>,
     },
     /// The near-instant junction translation, reported at `to_system`'s centre.
     WormholeTransit {
-        from_system: String,
-        to_system: String,
+        from_system: SystemId,
+        to_system: SystemId,
     },
 }
 
@@ -191,7 +192,7 @@ impl std::error::Error for OpenEndedSegment {}
 pub enum Placed {
     /// In a star system's frame.
     Heliocentric {
-        system: String,
+        system: SystemId,
         position: Vec3<Heliocentric>,
         velocity: Vec3<Heliocentric>,
     },
@@ -233,7 +234,7 @@ impl Segment {
     pub fn evaluate(
         &self,
         when: SimTime,
-        mut body_at: impl FnMut(&str, &str, SimTime) -> Vec3<Heliocentric>,
+        mut body_at: impl FnMut(&SystemId, &BodyId, SimTime) -> Vec3<Heliocentric>,
     ) -> Evaluated {
         match &self.data {
             SegmentData::Transit { system, trajectory } => {

@@ -9,6 +9,7 @@
 use std::fmt::Write as _;
 use std::sync::atomic::Ordering;
 
+use hv_core::id::BodyId;
 use hv_core::segment::{FrameKind, Phase, SegmentData};
 use hv_sim::junction::Service;
 use hv_sim::sim::APPLY_BUCKETS;
@@ -118,9 +119,9 @@ pub fn render(engine: &Engine) -> String {
         } else {
             0.0
         };
-        let dist_km = match (&c.final_body, st.frame, st.system.as_deref()) {
-            (Some(b), FrameKind::Heliocentric, Some(sys)) if sys == c.final_system => u
-                .resolve_position(sys, b, now)
+        let dist_km = match (c.final_ref(), st.frame, st.system.as_ref()) {
+            (Some(at), FrameKind::Heliocentric, Some(sys)) if *sys == at.system => u
+                .resolve_position(&at, now)
                 .map(|p| {
                     let p = p.to_array();
                     let d = [
@@ -134,10 +135,14 @@ pub fn render(engine: &Engine) -> String {
             _ => 0.0,
         };
         rows.push(Row {
-            id: tp.clone(),
-            name: synthetic::effective_ship(u, tp).map_or_else(|| tp.clone(), |e| e.name.clone()),
+            id: tp.to_string(),
+            name: synthetic::effective_ship(u, tp)
+                .map_or_else(|| tp.to_string(), |e| e.name.clone()),
             phase: st.phase,
-            dest: c.final_body.clone().unwrap_or_else(|| "none".into()),
+            dest: c
+                .final_body
+                .as_ref()
+                .map_or_else(|| "none".into(), BodyId::to_string),
             speed_c: speed / hv_core::units::SPEED_OF_LIGHT,
             speed_kms: speed / 1000.0,
             pct,
@@ -237,7 +242,7 @@ pub fn render(engine: &Engine) -> String {
             .iter()
             .map(|(_, w)| (w.forecast_transit_us - now.0) as f64 / 1e6)
             .fold(0.0, f64::max);
-        depth.push((id.clone(), reals.len(), j.queue.len(), wait, j.transits));
+        depth.push((id.to_string(), reals.len(), j.queue.len(), wait, j.transits));
     }
     let jgauge = |o: &mut Out, name: &str, kind: &str, help: &str, f: &dyn Fn(&Depth) -> f64| {
         o.head(name, kind, help);

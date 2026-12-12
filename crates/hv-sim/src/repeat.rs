@@ -49,8 +49,7 @@ pub fn layover_for(rep: &RepeatingDoc, cycle: u64, stop: usize) -> SimDuration {
 pub fn cycle_route(rep: &RepeatingDoc, cycle: u64, depart_at: SimTime) -> FiledRoute {
     FiledRoute {
         ship: rep.ship.clone(),
-        origin_system: rep.origin_system.clone(),
-        origin_body: rep.origin_body.clone(),
+        origin: rep.origin.clone(),
         depart_at,
         legs: rep
             .legs
@@ -78,8 +77,7 @@ mod tests {
     fn rep() -> RepeatingDoc {
         RepeatingDoc {
             ship: "1.1.1".into(),
-            origin_system: "sol".into(),
-            origin_body: "earth".into(),
+            origin: hv_core::id::BodyRef::new("sol", "earth"),
             start_at: SimTime(0),
             legs: vec![
                 RouteLeg {

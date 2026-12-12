@@ -188,12 +188,15 @@ fn synthetic_ships_fly_as_their_template() {
     let k = u
         .ships
         .iter()
-        .position(|s| s.transponder.as_deref() == Some("347.13.1"))
+        .position(|s| s.transponder.as_ref().map(|s| s.as_str()) == Some("347.13.1"))
         .unwrap();
     let tp = synthetic::transponder(k, 7);
     let eff = synthetic::effective_ship(&u, &tp).unwrap();
-    assert_eq!(eff.transponder.as_deref(), Some("347.13.1"));
-    assert!(synthetic::effective_ship(&u, "9999.999999.1").is_none());
+    assert_eq!(
+        eff.transponder.as_ref().map(|s| s.as_str()),
+        Some("347.13.1")
+    );
+    assert!(synthetic::effective_ship(&u, &"9999.999999.1".into()).is_none());
 
     let mut sim = Sim::new(
         Arc::clone(&u),

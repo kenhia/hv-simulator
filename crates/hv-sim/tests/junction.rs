@@ -330,7 +330,7 @@ fn phantom_depth_matches_traffic_intensity_with_no_real_ships() {
     let mut table = Vec::new();
     for j in &u.junctions {
         let l = j.traffic_intensity.unwrap_or(0.0);
-        let (mean, se) = meter.result(&j.id);
+        let (mean, se) = meter.result(j.id.as_str());
         let rel = (mean - l) / l;
         table.push(format!(
             "{:<26} L={l:<4} measured={mean:.3} se={se:.3} rel={:+.1}%",
@@ -341,7 +341,7 @@ fn phantom_depth_matches_traffic_intensity_with_no_real_ships() {
     eprintln!("phantom depth over {days} days:\n{}", table.join("\n"));
     for j in &u.junctions {
         let l = j.traffic_intensity.unwrap_or(0.0);
-        let (mean, se) = meter.result(&j.id);
+        let (mean, se) = meter.result(j.id.as_str());
         // Within four batch standard errors (plus the ~0.5 % the buffer-only
         // service model leaves, §6.6); and for the moderate intensities (L <= 3)
         // never more than 15 % off. The heavy L = 6 junction mixes slowly, so it
@@ -439,7 +439,7 @@ fn a_restart_mid_queue_gives_the_same_log() {
     s.drain_until(crash, WALL).unwrap();
     let queued: Vec<_> = [A1, A2, A3]
         .iter()
-        .filter(|tp| s.queue_position(tp).is_some())
+        .filter(|tp| s.queue_position(&(**tp).into()).is_some())
         .collect();
     assert!(!queued.is_empty(), "a real ship is queued at the crash");
     assert_eq!(s.world().ships[*queued[0]].status, ShipStatus::Queued);
@@ -459,7 +459,7 @@ fn a_restart_mid_queue_gives_the_same_log() {
     assert!(r.replayed > 0);
     assert_eq!(s.world().last_log_seq(), crashed_at);
     assert!(
-        s.queue_position(queued[0]).is_some(),
+        s.queue_position(&(*queued[0]).into()).is_some(),
         "still queued after replay"
     );
     s.drain_until(end, WALL).unwrap();
@@ -518,9 +518,11 @@ fn chained_junctions_arrive_at_the_second_when_the_first_clears() {
         assert!(transits[1].t_us >= comms[1].t_us);
         let rec = &s.world().ships[A1];
         assert_eq!(rec.status, ShipStatus::Idle, "flew on and completed");
-        let st = s.state_at(A1, SimTime(T0.0 + 3 * DAY), WALL).unwrap();
+        let st = s
+            .state_at(&A1.into(), SimTime(T0.0 + 3 * DAY), WALL)
+            .unwrap();
         assert_eq!(st.phase, Phase::Arrived);
-        assert_eq!(st.system.as_deref(), Some("erewhon"));
+        assert_eq!(st.system.as_ref().map(|s| s.as_str()), Some("erewhon"));
         out.push((transits[0].t_us, comms[1].t_us, transits[1].t_us));
     }
     let (quiet_run, busy_run) = (out[0], out[1]);
@@ -551,13 +553,22 @@ fn an_abort_at_the_head_hands_the_junction_to_the_next() {
         .find(|(_, b)| b.kind() == hv_sim::EventKind::CommArrival);
     let comm_t = comm.unwrap().0.t;
     run_to(&mut s, comm_t);
-    assert_eq!(s.queue_position(A1), Some(("manticore-junction", 1)));
-    assert_eq!(s.queue_position(A2), Some(("manticore-junction", 2)));
+    assert_eq!(
+        s.queue_position(&A1.into()).map(|(j, p)| (j.as_str(), p)),
+        Some(("manticore-junction", 1))
+    );
+    assert_eq!(
+        s.queue_position(&A2.into()).map(|(j, p)| (j.as_str(), p)),
+        Some(("manticore-junction", 2))
+    );
 
     s.submit(Command::AbortRoute { ship: A1.into() }, WALL)
         .unwrap();
-    assert_eq!(s.queue_position(A1), None);
-    assert_eq!(s.queue_position(A2), Some(("manticore-junction", 1)));
+    assert_eq!(s.queue_position(&A1.into()), None);
+    assert_eq!(
+        s.queue_position(&A2.into()).map(|(j, p)| (j.as_str(), p)),
+        Some(("manticore-junction", 1))
+    );
     assert_eq!(s.world().ships[A1].status, ShipStatus::Idle);
     run_to(&mut s, SimTime(T0.0 + DAY));
 
@@ -571,7 +582,7 @@ fn an_abort_at_the_head_hands_the_junction_to_the_next() {
     assert_eq!(t2.t_us, ready);
     assert!(s.stats().dropped_stale >= 1);
     // A1 holds where it was cut (on its run-out), at rest.
-    let st = s.state_at(A1, SimTime(T0.0 + DAY), WALL).unwrap();
+    let st = s.state_at(&A1.into(), SimTime(T0.0 + DAY), WALL).unwrap();
     assert_eq!(st.phase, Phase::Arrived);
     assert_eq!(st.velocity, [0.0; 3]);
 }
@@ -582,7 +593,7 @@ fn a_stub_terminus_does_not_stop_the_queue() {
     // queues at the bridge, transits, and holds at Warner's (unknown) centre.
     let u = artifact();
     let origin = u
-        .body_positions("mannerheim", T0)
+        .body_positions(&"mannerheim".into(), T0)
         .keys()
         .next()
         .unwrap()
@@ -593,16 +604,18 @@ fn a_stub_terminus_does_not_stop_the_queue() {
         one_shot(
             A1,
             T0,
-            ("mannerheim", &origin),
+            ("mannerheim", origin.as_str()),
             json!([{"mode": "wormhole", "to_system": "warner", "to_body": null, "layover_s": 0.0}]),
         ),
     );
     run_to(&mut s, SimTime(T0.0 + 3 * DAY));
     assert_eq!(transits_of(&s, A1).len(), 1);
     assert_eq!(rows(&s, "route_complete", A1).len(), 1);
-    let st = s.state_at(A1, SimTime(T0.0 + 3 * DAY), WALL).unwrap();
+    let st = s
+        .state_at(&A1.into(), SimTime(T0.0 + 3 * DAY), WALL)
+        .unwrap();
     assert_eq!(st.phase, Phase::Arrived);
-    assert_eq!(st.system.as_deref(), Some("warner"));
+    assert_eq!(st.system.as_ref().map(|s| s.as_str()), Some("warner"));
     assert_eq!(st.position, [0.0; 3], "a stub has no position: its centre");
 }
 
@@ -618,8 +631,10 @@ fn a_queued_ship_holds_at_the_nexus_with_a_forecast_beyond_now() {
     let route = s.world().ships[A1].route.clone().unwrap();
     let rec = &s.world().ships[A1];
     if rec.status == ShipStatus::Queued {
-        let nexus = u.junction_nexus_position("manticore-junction").unwrap();
-        let st = s.state_at(A1, ready, WALL).unwrap();
+        let nexus = u
+            .junction_nexus_position(&"manticore-junction".into())
+            .unwrap();
+        let st = s.state_at(&A1.into(), ready, WALL).unwrap();
         assert_eq!(st.phase, Phase::Queued);
         assert_eq!(st.position, nexus.to_array());
         assert_eq!(st.eta, None, "an open queue has no end yet");
@@ -631,10 +646,10 @@ fn a_queued_ship_holds_at_the_nexus_with_a_forecast_beyond_now() {
             "refreshed at comm arrival"
         );
         let past = s
-            .state_at(A1, f.transit + SimDuration::from_secs(1), WALL)
+            .state_at(&A1.into(), f.transit + SimDuration::from_secs(1), WALL)
             .unwrap();
         assert!(past.forecast);
-        assert_eq!(past.system.as_deref(), Some("basilisk"));
+        assert_eq!(past.system.as_ref().map(|s| s.as_str()), Some("basilisk"));
     } else {
         // Nobody ahead and the junction free: it transited on arrival.
         assert_eq!(route.transits, [ready]);
@@ -655,7 +670,10 @@ fn a_ship_refiled_while_queued_gives_up_its_place() {
         .0
         .t;
     run_to(&mut s, comm);
-    assert_eq!(s.queue_position(A1), Some(("manticore-junction", 1)));
+    assert_eq!(
+        s.queue_position(&A1.into()).map(|(j, p)| (j.as_str(), p)),
+        Some(("manticore-junction", 1))
+    );
 
     // A1 is re-filed on the same trip, departing a day later: it leaves the queue
     // at once, and A2 is the head.
@@ -663,8 +681,11 @@ fn a_ship_refiled_while_queued_gives_up_its_place() {
     let filed = s.memory_log().last().unwrap();
     assert_eq!(filed.kind, "route_filed");
     assert_eq!(payload(filed)["result"]["left_queue"], "manticore-junction");
-    assert_eq!(s.queue_position(A1), None);
-    assert_eq!(s.queue_position(A2), Some(("manticore-junction", 1)));
+    assert_eq!(s.queue_position(&A1.into()), None);
+    assert_eq!(
+        s.queue_position(&A2.into()).map(|(j, p)| (j.as_str(), p)),
+        Some(("manticore-junction", 1))
+    );
     assert_eq!(s.world().ships[A1].status, ShipStatus::Underway);
     // Its new route forecasts against the queue without its old entry.
     assert_eq!(
