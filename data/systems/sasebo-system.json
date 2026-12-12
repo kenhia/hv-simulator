@@ -73,9 +73,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": 76.631,
+    "x_ly": 186.39,
     "y_ly": -56.65,
-    "z_ly": -399.642,
+    "z_ly": -435.093,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to erewhon; Sol origin, +Z galactic north, +X galactic east."
   }
 }

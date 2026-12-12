@@ -191,31 +191,32 @@ def test_segment_end_resolves_closed_and_rejects_open_ended() -> None:
 # --- PD calendar ----------------------------------------------------------------
 
 
-def test_pd_anchor_reads_1890() -> None:
+def test_pd_anchor_reads_1905() -> None:
+    # 2026-01-01 = 1905 PD (Ken, 2026-12-11, korg #5347; 1890 PD before Sprint 053).
     clock = SimClock()
-    assert clock.to_pd(PD_ANCHOR) == pytest.approx(1890.0)
+    assert clock.to_pd(PD_ANCHOR) == pytest.approx(1905.0)
 
 
 def test_pd_calendar_survives_restart_and_jump() -> None:
     # Regression (Sprint 044, E7): the PD date was anchored to process start, so
-    # every restart -- and every dev jump -- read 1890.0 again.
+    # every restart -- and every dev jump -- read the epoch year again.
     when = PD_ANCHOR + 3 * T_YEAR
     a = SimClock(sim_epoch=when)
     b = SimClock(sim_epoch=when + timedelta(days=40))
     b.jump_to(when)
-    assert a.pd_now() == pytest.approx(1893.0, abs=1e-6)
-    assert b.to_pd(when) == a.to_pd(when) == pytest.approx(1893.0)
+    assert a.pd_now() == pytest.approx(1908.0, abs=1e-6)
+    assert b.to_pd(when) == a.to_pd(when) == pytest.approx(1908.0)
 
 
 def test_pd_year_advances_one_per_terran_year() -> None:
     clock = SimClock()
-    assert clock.to_pd(PD_ANCHOR + T_YEAR) == pytest.approx(1891.0)
-    assert clock.to_pd(PD_ANCHOR + 10 * T_YEAR) == pytest.approx(1900.0)
+    assert clock.to_pd(PD_ANCHOR + T_YEAR) == pytest.approx(1906.0)
+    assert clock.to_pd(PD_ANCHOR + 10 * T_YEAR) == pytest.approx(1915.0)
 
 
 def test_pd_round_trips() -> None:
     clock = SimClock()
-    for pd in (1890.0, 1900.5, 1851.25, 2003.75):
+    for pd in (1905.0, 1900.5, 1851.25, 2003.75):
         assert clock.to_pd(clock.from_pd(pd)) == pytest.approx(pd)
 
 

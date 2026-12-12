@@ -18,13 +18,13 @@
   "location": {
     "canon": false,
     "reference": "gregor",
-    "distance_ly": 60,
-    "direction": "galactic west",
-    "bearing_offset_deg": 15.1,
+    "distance_ly": 106.2,
+    "direction": "galactic east",
+    "bearing_offset_deg": 17.8,
     "galactic_coordinates": null,
     "source": "HH3, HH4",
-    "notes": "Canon places Durandel in the Andermani Empire (332 ly from Asgard, holding the Durandel Terminus of the Asgard Junction) but gives no distance to Manticore/Gregor. Placed near the Andermani cluster (~60 ly from Gregor); distance and bearing are fabricated (canon:false) to keep the cluster to the galactic west/left of Manticore per the reference fan map.",
-    "bearing_source": "fan-map",
+    "notes": "Canon places Durandel in the Andermani Empire, 332 ly from Asgard, holding the Durandel Terminus of the Asgard Junction (HH3, HH4); it gives no distance to Manticore or Gregor. The position is ours (canon:false). Re-fit (Sprint 053, hv-simulator source of truth; see docs/placement-source-of-truth.md): Durandel's position is ours: moved so Asgard, canon 332 ly from it, sits on its scaled-map dot.",
+    "bearing_source": "refit",
     "y_offset_ly": -2.64
   },
   "stars": [
@@ -152,9 +152,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -186.788,
+    "x_ly": -28.839,
     "y_ly": -2.64,
-    "z_ly": 549.242,
+    "z_ly": 597.022,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to gregor; Sol origin, +Z galactic north, +X galactic east."
   }
 }

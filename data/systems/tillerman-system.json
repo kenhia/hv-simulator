@@ -23,9 +23,9 @@
     "direction": "galactic south-west",
     "galactic_coordinates": null,
     "source": "SI1",
-    "notes": "The separation is canon: 400 ly from Celebrant (SI1), which outranks the fan map's ~213 ly. The position is derived, not canon: Tillerman was placed from the fan map off Monica (canon: on the Cluster's galactic 'south', physically closest to Monica), then moved alone along the Celebrant->Tillerman line until it sits exactly 400 ly from Celebrant, which keeps its map position (overseer ruling on handoff korg:5338). Hand-set (canon:false).",
-    "bearing_offset_deg": 18.37,
-    "bearing_source": "hand",
+    "notes": "The separation is canon: 400 ly from Celebrant (SI1), which outranks the fan map's ~213 ly. The position is derived, not canon: Tillerman was placed from the fan map off Monica (canon: on the Cluster's galactic 'south', physically closest to Monica), then moved alone along the Celebrant->Tillerman line until it sits exactly 400 ly from Celebrant, which keeps its map position (overseer ruling on handoff korg:5338). Hand-set (canon:false). Re-fit (Sprint 053, hv-simulator source of truth; see docs/placement-source-of-truth.md): canon 400 ly from Celebrant, along the line from Celebrant through Tillerman's map spot off Monica (048 method), re-aimed after Celebrant moved.",
+    "bearing_offset_deg": 5.0,
+    "bearing_source": "refit",
     "y_offset_ly": 25.68
   },
   "stars": [
@@ -56,9 +56,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -582.36,
+    "x_ly": -616.193,
     "y_ly": 25.68,
-    "z_ly": -79.419,
+    "z_ly": -66.431,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to celebrant; Sol origin, +Z galactic north, +X galactic east."
   }
 }

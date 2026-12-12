@@ -25,9 +25,9 @@
     "direction": "galactic south-west",
     "galactic_coordinates": null,
     "source": "HH3",
-    "notes": "Distance canon: 332 ly from Durandel (HH3), which holds the junction's Durandel Terminus. Direction not given: compass word from the fan map's bearing (canon:false). Canon borders (Asgard page): Manticore to the east, the Andermani to the north-east, Midgard to the north, Matapan to the north-west.",
-    "bearing_offset_deg": 9.0,
-    "bearing_source": "fan-map",
+    "notes": "Distance canon: 332 ly from Durandel (HH3), which holds the junction's Durandel Terminus. Direction not given: compass word from the fan map's bearing (canon:false). Canon borders (Asgard page): Manticore to the east, the Andermani to the north-east, Midgard to the north, Matapan to the north-west. Re-fit (Sprint 053, hv-simulator source of truth; see docs/placement-source-of-truth.md): canon 332 ly from Durandel kept; bearing aimed at the scaled map.",
+    "bearing_offset_deg": -3.0,
+    "bearing_source": "refit",
     "y_offset_ly": -5.22
   },
   "stars": [
@@ -74,9 +74,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -381.927,
+    "x_ly": -275.556,
     "y_ly": -5.22,
-    "z_ly": 280.657,
+    "z_ly": 374.877,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to durandel; Sol origin, +Z galactic north, +X galactic east."
   }
 }

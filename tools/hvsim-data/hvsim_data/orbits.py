@@ -23,6 +23,8 @@ import json
 import math
 import pathlib
 
+from hvsim_data.dataset import write_json_like
+
 AU_M = 1.495978707e11
 LMIN_M = 1.798754748e10
 
@@ -172,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.check:
             print(f"  {path.name}: no determined orbit for {', '.join(ids)}")
         else:
-            path.write_text(json.dumps(doc, indent=2) + "\n")
+            write_json_like(path, doc)
             print(f"  {path.name}: filled {', '.join(ids)}")
     if args.check:
         if total:

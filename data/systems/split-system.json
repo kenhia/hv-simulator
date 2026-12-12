@@ -82,9 +82,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -420.328,
+    "x_ly": -303.484,
     "y_ly": 23.07,
-    "z_ly": 89.385,
+    "z_ly": 128.874,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to spindle; Sol origin, +Z galactic north, +X galactic east."
   }
 }

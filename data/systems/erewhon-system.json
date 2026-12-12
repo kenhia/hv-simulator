@@ -17,15 +17,15 @@
   "retrieved": "2026-06-18",
   "license": "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA.",
   "location": {
-    "canon": true,
+    "canon": false,
     "reference": "manticore",
-    "distance_ly": 250,
+    "distance_ly": 365.3,
     "direction": "galactic east",
     "bearing_offset_deg": -17.9,
     "galactic_coordinates": null,
     "source": "HH1, HH3",
-    "notes": "Canon: Erewhon lies to the galactic east of Manticore and south of Haven (HH1, HH3); no precise distance is given. Distance (250 ly), bearing, and bearing_offset_deg are fabricated (canon:false), placed east of Manticore and below Haven (which is north-east) to match the relative description.",
-    "bearing_source": "fan-map",
+    "notes": "Canon: Erewhon lies to the galactic east of Manticore and south of Haven (HH1, HH3); no distance is given. Direction east is canon; the distance and offset are ours (canon:false). Re-fit (Sprint 053, hv-simulator source of truth; see docs/placement-source-of-truth.md): Erewhon's 250 ly was ours (canon gives only 'east of Manticore, south of Haven'): distance and offset to the scaled map; canon direction east kept.",
+    "bearing_source": "refit",
     "y_offset_ly": -6.17
   },
   "stars": [
@@ -102,9 +102,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": 279.723,
+    "x_ly": 389.482,
     "y_ly": -6.17,
-    "z_ly": 433.476,
+    "z_ly": 398.025,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to manticore; Sol origin, +Z galactic north, +X galactic east."
   }
 }

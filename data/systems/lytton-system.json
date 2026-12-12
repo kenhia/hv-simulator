@@ -53,9 +53,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": 75.066,
+    "x_ly": 184.825,
     "y_ly": -54.65,
-    "z_ly": -396.552,
+    "z_ly": -432.003,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to sasebo; Sol origin, +Z galactic north, +X galactic east."
   }
 }

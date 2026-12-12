@@ -23,6 +23,8 @@ import math
 import pathlib
 from statistics import NormalDist
 
+from hvsim_data.dataset import write_json_like
+
 # Galactic compass -> unit axis. +Z north, +X east; Y is out of plane (no compass word).
 _AXIS = {
     "north": (0.0, 0.0, 1.0),
@@ -251,7 +253,7 @@ def main(argv: list[str] | None = None) -> int:
         stale.append(doc["id"])
         if not args.check:
             doc["coordinates"] = coords
-            path.write_text(json.dumps(doc, indent=2) + "\n")
+            write_json_like(path, doc)
             print(f"  {doc['id']:24} ({pos[0]:+.1f}, {pos[1]:+.1f}, {pos[2]:+.1f}) ly")
     if args.check:
         if stale:

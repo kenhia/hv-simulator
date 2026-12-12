@@ -22,12 +22,12 @@
     "canon": false,
     "reference": "monica",
     "distance_ly": 60,
-    "direction": "galactic south-west",
+    "direction": "galactic south",
     "galactic_coordinates": null,
     "source": "SI1",
-    "notes": "Distance canon: about 60 ly from Monica (SI1); also ~360 from New Tuscany and ~50 from McIntosh. Compass word from the fan map's bearing (canon:false).",
-    "bearing_offset_deg": 16.3,
-    "bearing_source": "fan-map",
+    "notes": "Distance canon: about 60 ly from Monica (SI1); also ~360 from New Tuscany and ~50 from McIntosh. Compass word from the fan map's bearing (canon:false). Re-fit (Sprint 053, hv-simulator source of truth; see docs/placement-source-of-truth.md): canon distance kept; compass word and offset re-aimed at the scaled map from the framed reference.",
+    "bearing_offset_deg": 12.9,
+    "bearing_source": "refit",
     "y_offset_ly": -9.41
   },
   "stars": [
@@ -169,9 +169,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -587.708,
+    "x_ly": -548.043,
     "y_ly": -9.41,
-    "z_ly": -100.12,
+    "z_ly": -97.522,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to monica; Sol origin, +Z galactic north, +X galactic east."
   }
 }

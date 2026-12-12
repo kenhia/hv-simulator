@@ -22,12 +22,12 @@
     "canon": false,
     "reference": "montana",
     "distance_ly": 82.5,
-    "direction": "galactic north",
+    "direction": "galactic north-east",
     "galactic_coordinates": null,
     "source": "SI1",
-    "notes": "Distance canon: 82.5 ly from Montana (Montana page; Spindle's says 'over 83'); also 60.6 from Split. Compass word from the fan map's bearing (canon:false).",
-    "bearing_offset_deg": -22.0,
-    "bearing_source": "fan-map",
+    "notes": "Distance canon: 82.5 ly from Montana (Montana page; Spindle's says 'over 83'); also 60.6 from Split. Compass word from the fan map's bearing (canon:false). Re-fit (Sprint 053, hv-simulator source of truth; see docs/placement-source-of-truth.md): canon distance kept; compass word and offset re-aimed at the scaled map from the framed reference.",
+    "bearing_offset_deg": -18.9,
+    "bearing_source": "refit",
     "y_offset_ly": 10.89
   },
   "stars": [
@@ -127,9 +127,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -478.394,
+    "x_ly": -361.55,
     "y_ly": 10.89,
-    "z_ly": 77.042,
+    "z_ly": 116.531,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to montana; Sol origin, +Z galactic north, +X galactic east."
   }
 }

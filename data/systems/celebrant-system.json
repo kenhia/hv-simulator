@@ -18,13 +18,13 @@
   "location": {
     "canon": false,
     "reference": "new-tuscany",
-    "distance_ly": 112.1,
-    "direction": "galactic north-east",
+    "distance_ly": 103.0,
+    "direction": "galactic east",
     "galactic_coordinates": null,
     "source": "SI1",
-    "notes": "Canon: 400 ly from Tillerman and 75 from Nuncio (SI1); no direction. Distance and compass word from the fan map, measured from New Tuscany (canon:false). Celebrant keeps its map position; the canon 400 ly separation is taken up by moving Tillerman (overseer ruling on handoff korg:5338).",
-    "bearing_offset_deg": -17.3,
-    "bearing_source": "fan-map",
+    "notes": "Canon: 400 ly from Tillerman and 75 from Nuncio (SI1); no direction. Distance and compass word from the fan map, measured from New Tuscany (canon:false). Celebrant keeps its map position; the canon 400 ly separation is taken up by moving Tillerman (overseer ruling on handoff korg:5338). Re-fit (Sprint 053, hv-simulator source of truth; see docs/placement-source-of-truth.md): the 048 ruling keeps Celebrant on its fan-map position; New Tuscany (canon 360 ly from Meyers) sits ~70 ly north of its dot, so Celebrant is now fitted to its scaled dot, held at least 345 ly from Monica so that Tillerman (canon 400 ly from Celebrant) stays the Cluster system nearest Monica.",
+    "bearing_offset_deg": 3.0,
+    "bearing_source": "refit",
     "y_offset_ly": -1.92
   },
   "stars": [
@@ -89,9 +89,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -403.075,
-    "y_ly": 28.81,
-    "z_ly": 278.138,
+    "x_ly": -359.125,
+    "y_ly": 33.36,
+    "z_ly": 239.93,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to new-tuscany; Sol origin, +Z galactic north, +X galactic east."
   }
 }

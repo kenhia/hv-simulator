@@ -310,9 +310,11 @@ def test_distance_ly_is_from_sol(tmp_path) -> None:
     assert rows
     for sid, d, x, y, z in rows:
         assert d == pytest.approx(math.sqrt(x * x + y * y + z * z), abs=1e-2), sid
-    # Erewhon is authored 250 ly from Manticore; from Sol it is much further.
+    # Erewhon is authored ~365 ly from Manticore (the Sprint 053 re-fit); the
+    # artifact's distance_ly is from Sol, a different number.
     erewhon = dict((r[0], r[1]) for r in rows)["erewhon"]
     authored = json.loads((DATA / "systems" / "erewhon-system.json").read_text())
-    assert authored["location"]["distance_ly"] == 250
-    assert erewhon > 400  # ~460 ly: Manticore is 512 ly out, Erewhon 250 ly east of it
+    assert authored["location"]["reference"] == "manticore"
+    assert erewhon == pytest.approx(math.dist((0, 0, 0), (389.4, -6.2, 398.2)), abs=1.0)
+    assert abs(erewhon - authored["location"]["distance_ly"]) > 100
     con.close()

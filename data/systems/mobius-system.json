@@ -99,9 +99,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -587.679,
+    "x_ly": -510.38,
     "y_ly": -12.25,
-    "z_ly": 169.394,
+    "z_ly": 245.695,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to montana; Sol origin, +Z galactic north, +X galactic east."
   }
 }
