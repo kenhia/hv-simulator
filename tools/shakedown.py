@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Galaxy shakedown over HTTP: plan + file a fleet, watch the board advance.
 
-Plans a few multi-leg routes with the nav-planner, files them at the running
-service (`POST /fleet/routes`), sets an accelerated dev clock, then prints the
-fleet board across a sweep of sim times (`GET /fleet?at=`). Works against a local
-instance or the deployed `kubsdb`.
+Asks a running engine to plan a few multi-leg routes (`POST /plan`), files each
+plan it returns (`POST /fleet/routes`), then prints the fleet board across a
+sweep of sim times (`GET /fleet?at=`). A pure HTTP client: the engine plans,
+times and flies everything. Works against a local instance or the deployed host.
 
-    cd tools/nav-planner && uv run python ../../tools/shakedown.py [base_url] [db]
+    python3 tools/shakedown.py [base_url]
 
-Requires the service running with the universe artifact + dev clock
-(HVSIM_UNIVERSE_DB set, HVSIM_DEV_CLOCK=1).
+Re-filing clears each ship's existing route first. With the dev clock
+(HVSIM_DEV_CLOCK=1) it also speeds the clock up; in production that is refused
+and the board sweep looks ahead with `?at=` instead.
 """
 
 from __future__ import annotations
@@ -18,28 +19,19 @@ import json
 import sys
 import urllib.error
 import urllib.request
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 from urllib.parse import quote
 
-from nav_planner import plan_route
-
-from hvsim.route import to_filed
-from hvsim.universe import Universe
-
-T0 = datetime(1890, 1, 1, tzinfo=UTC)
-# (ship_id, from_system, from_body, to_system, to_body)
+# (transponder, from_system, from_body, to_system, to_body)
 FLEET = [
-    ("hms-nike-bc-562", "sol", "earth", "yeltsins-star", "yeltsins-star:grayson"),
-    ("cms-starhauler", "sol", "earth", "manticore", "manticore:manticore"),
-    (
-        "gns-raoul-courvosier-ii-bc-44",
-        "yeltsins-star",
-        "yeltsins-star:grayson",
-        "basilisk",
-        "basilisk:medusa",
-    ),
-    ("hms-reliant", "manticore", "manticore:manticore", "trevors-star", "trevors-star:san-martin"),
-    ("rmms-athena", "manticore", "manticore:manticore", "sigma-draconis", "sigma-draconis:beowulf"),
+    ("347.5.3", "sol", "earth", "yeltsins-star", "yeltsins-star:grayson"),  # HMS Nike
+    ("555.1.1", "sol", "earth", "manticore", "manticore:manticore"),  # CMS Starhauler
+    # GNS Raoul Courvosier II
+    ("213.2.1", "yeltsins-star", "yeltsins-star:grayson", "basilisk", "basilisk:medusa"),
+    # HMS Reliant
+    ("347.6.3", "manticore", "manticore:manticore", "trevors-star", "trevors-star:san-martin"),
+    # RMMS Athena
+    ("347.1.2", "manticore", "manticore:manticore", "sigma-draconis", "sigma-draconis:beowulf"),
 ]
 
 
@@ -47,44 +39,47 @@ def _req(method: str, url: str, body: dict | None = None) -> dict:
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method)
     req.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(req) as resp:  # noqa: S310 - local/trusted base_url
+    with urllib.request.urlopen(req) as resp:  # noqa: S310 - operator-supplied base_url
         return json.loads(resp.read())
 
 
 def main(argv: list[str] | None = None) -> int:
     args = argv if argv is not None else sys.argv[1:]
     base = args[0].rstrip("/") if args else "http://localhost:4667"
-    db = args[1] if len(args) > 1 else "build/universe.db"
-    u = Universe.open(db)
 
     print(f"== Filing {len(FLEET)} routes at {base} ==")
-    for ship_id, fs, fb, ts, tb in FLEET:
-        route = plan_route(u, ship_id, fs, fb, ts, tb, T0)
-        doc = to_filed(route, u.transponder(ship_id))
+    for tp, fs, fb, ts, tb in FLEET:
         # Clear any prior route first so a re-run isn't blocked by the at-origin
-        # guard (a mid-flight ship is not at the new route's origin -> 409). An
-        # idle ship is accepted. 404 = nothing to clear.
+        # guard (a mid-flight ship is not at the new route's origin -> 409).
         try:
-            _req("DELETE", f"{base}/fleet/{doc['ship']}/route")
+            _req("DELETE", f"{base}/fleet/{tp}/route")
         except urllib.error.HTTPError as e:
             if e.code != 404:
                 raise
-        out = _req("POST", f"{base}/fleet/routes", doc)
+        planned = _req(
+            "POST",
+            f"{base}/plan",
+            {
+                "ship": tp,
+                "origin": {"system": fs, "body": fb},
+                "waypoints": [{"system": ts, "body": tb, "layover_s": 0.0}],
+            },
+        )
+        out = _req("POST", f"{base}/fleet/routes", planned["filed"])
         legs = " -> ".join(s["kind"] for s in out["segments"])
-        total = out["total_duration_human"]
-        print(f"  {out['transponder']:>10s}  {ship_id:30s} {total:>10s}  [{legs}]")
+        print(f"  {out['transponder']:>10s}  {out['total_duration_human']:>10s}  [{legs}]")
 
-    # Best-effort: in dev mode, anchor + accelerate the clock so a plain GET /fleet
-    # advances in real time. In production (PUT /clock 403s) the board sweep below
-    # time-travels via ?at= instead, so this is optional.
+    # Best-effort: in dev mode, speed the clock up so a plain GET /fleet advances
+    # visibly. In production PUT /clock is refused and the sweep below uses ?at=.
     try:
-        _req("PUT", f"{base}/clock", {"jump_to": T0.isoformat(), "rate": 2000})
+        _req("PUT", f"{base}/clock", {"rate": 2000})
     except urllib.error.HTTPError as e:
         print(f"  (clock control unavailable: {e.code} — using ?at= sweep)")
 
+    now = datetime.fromisoformat(_req("GET", f"{base}/clock")["now"].replace("Z", "+00:00"))
     print("\n== Fleet board (sim-time sweep) ==")
     for days in (0, 2, 6, 15, 40):
-        when = (T0 + timedelta(days=days)).isoformat()
+        when = (now + timedelta(days=days)).isoformat()
         fleet = _req("GET", f"{base}/fleet?at={quote(when)}")
         print(f"\n  T+{days:>3}d:")
         for s in fleet["ships"]:

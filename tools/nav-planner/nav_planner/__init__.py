@@ -1,21 +1,60 @@
-"""nav-plan — a thin CLI over the engine's route-finder.
+"""nav-plan — a command-line client of the engine's route-finder.
 
-The finder itself now lives in the engine (`hvsim.route.plan_route`, Sprint 026)
-so the API can plan over HTTP; this tool is the command-line front-end (`nav-plan`
-/ `just plan`) that searches the graph and writes a filed-route JSON. `plan_route`
-is re-exported for backward compatibility (and the tool's test).
+The finder lives in the engine (`hv-sim`'s `find`, served as `POST /plan`); this
+tool asks a running service for a plan and prints it, optionally writing the
+filed-route JSON (`hvsim.filed-route/v1`) to commit later with `POST
+/fleet/routes`. It holds no routing logic and reads no artifact: the engine is
+the only place a route is found or timed.
+
+    nav-plan --url http://localhost:4667 --ship 347.5.3 \\
+        --from-system sol --from-body earth \\
+        --to-system yeltsins-star --to-body yeltsins-star:grayson
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-from datetime import UTC, datetime
+import os
+import sys
+import urllib.error
+import urllib.request
 
-from hvsim.route import compile_route, plan_route, to_filed
-from hvsim.universe import Universe
+__all__ = ["main", "plan", "plan_request"]
 
-__all__ = ["plan_route", "main"]
+DEFAULT_URL = "http://localhost:4667"
+
+
+def plan_request(
+    ship: str,
+    origin: tuple[str, str],
+    destination: tuple[str, str],
+    depart_at: str | None = None,
+) -> dict:
+    """The `POST /plan` body (`PlanRequest` in contracts/engine-openapi.json)."""
+    return {
+        "ship": ship,
+        "origin": {"system": origin[0], "body": origin[1]},
+        "waypoints": [{"system": destination[0], "body": destination[1], "layover_s": 0.0}],
+        "depart_at": depart_at,
+    }
+
+
+def plan(base: str, body: dict, timeout: float = 30.0) -> dict:
+    """`POST {base}/plan`; returns `{filed, route}`. Raises `SystemExit` with the
+    engine's message on a 4xx/5xx."""
+    req = urllib.request.Request(
+        base.rstrip("/") + "/plan",
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 - operator-supplied URL
+            return json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode(errors="replace")[:500]
+        raise SystemExit(f"nav-plan: the engine refused the plan ({e.code}): {detail}") from e
 
 
 def _fmt_dur(seconds: float) -> str:
@@ -24,37 +63,37 @@ def _fmt_dur(seconds: float) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(prog="nav-plan", description="Plan a multi-mode route.")
-    p.add_argument("--db", default="build/universe.db", help="universe artifact path")
-    p.add_argument("--ship", required=True, help="artifact ship id")
+    p = argparse.ArgumentParser(prog="nav-plan", description="Plan a route with a running engine.")
+    p.add_argument(
+        "--url",
+        default=os.environ.get("HVSIM_URL", DEFAULT_URL),
+        help=f"engine base URL (default $HVSIM_URL or {DEFAULT_URL})",
+    )
+    p.add_argument("--ship", required=True, help="the ship's transponder, e.g. 347.5.3")
     p.add_argument("--from-system", required=True)
     p.add_argument("--from-body", required=True)
     p.add_argument("--to-system", required=True)
     p.add_argument("--to-body", required=True)
+    p.add_argument("--depart", help="ISO-8601 departure (default: the engine's now)")
     p.add_argument("--out", help="write the filed-route JSON here")
-    p.add_argument("--depart", help="ISO-8601 departure (default 1890-01-01)")
     args = p.parse_args(argv)
 
-    u = Universe.open(args.db)
-    depart = (
-        datetime.fromisoformat(args.depart) if args.depart else datetime(1890, 1, 1, tzinfo=UTC)
+    body = plan_request(
+        args.ship,
+        (args.from_system, args.from_body),
+        (args.to_system, args.to_body),
+        args.depart,
     )
-    route = plan_route(
-        u, args.ship, args.from_system, args.from_body, args.to_system, args.to_body, depart
-    )
-    transponder = u.transponder(args.ship)
-    if transponder is None:
-        raise SystemExit(f"ship {args.ship!r} has no transponder")
-    filed = to_filed(route, transponder)
-
-    compiled = compile_route(route, u)  # the engine's authoritative clock
-    eta_s = (compiled.arrival - compiled.depart_at).total_seconds()
-    print(f"Plan for {route.ship.name}: {args.from_system} -> {args.to_system}")
-    for leg in route.legs:
-        target = leg.to_body or leg.to_system  # body id already includes its system
-        print(f"  {leg.mode:9s} -> {target}")
-    arrive = f"{compiled.arrival:%Y-%m-%d %H:%M}"
-    print(f"  legs: {len(route.legs)}  ETA: {_fmt_dur(eta_s)}  (arrive {arrive})")
+    out = plan(args.url, body)
+    filed, route = out["filed"], out["route"]
+    print(f"Plan for {args.ship}: {args.from_system} -> {args.to_system}")
+    for leg in filed["legs"]:
+        target = leg.get("to_body") or leg["to_system"]
+        print(f"  {leg['mode']:9s} -> {target}")
+    eta = _fmt_dur(route["total_duration_seconds"])
+    print(f"  legs: {len(filed['legs'])}  ETA: {eta}  (arrive {route['arrival']})")
+    for w in route.get("warnings") or []:
+        print(f"  warning: {w}")
     if args.out:
         with open(args.out, "w") as fh:
             json.dump(filed, fh, indent=2)
@@ -63,4 +102,4 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
