@@ -538,7 +538,7 @@
  ],
  "fleet": [
   {
-   "intended_break": "junction queue depth (spec \u00a76.6) and filing-order fairness (spec \u00a76.2)",
+   "intended_break": "junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
    "name": "fleet-fairness-manticore-junction",
    "parity": "intended-break",
    "ships": [
@@ -564,7 +564,7 @@
        "kind": "wormhole_queue",
        "seq": 1,
        "system": null,
-       "t_end_us": 1796133053519742,
+       "t_end_us": 1796134847791056,
        "t_start_us": 1796131253519742,
        "to_system": "basilisk"
       },
@@ -576,8 +576,8 @@
        "kind": "wormhole_transit",
        "seq": 2,
        "system": null,
-       "t_end_us": 1796133053519742,
-       "t_start_us": 1796133053519742,
+       "t_end_us": 1796134847791056,
+       "t_start_us": 1796134847791056,
        "to_system": "basilisk"
       }
      ],
@@ -605,7 +605,7 @@
        "kind": "wormhole_queue",
        "seq": 1,
        "system": null,
-       "t_end_us": 1796170580620620,
+       "t_end_us": 1796170547791056,
        "t_start_us": 1796168480620620,
        "to_system": "basilisk"
       },
@@ -617,8 +617,8 @@
        "kind": "wormhole_transit",
        "seq": 2,
        "system": null,
-       "t_end_us": 1796170580620620,
-       "t_start_us": 1796170580620620,
+       "t_end_us": 1796170547791056,
+       "t_start_us": 1796170547791056,
        "to_system": "basilisk"
       }
      ],
@@ -627,11 +627,11 @@
    ]
   }
  ],
- "intended_breaks": "junction queue depth (spec \u00a76.6) and filing-order fairness (spec \u00a76.2)",
+ "intended_breaks": "junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
  "length_unit": "metres; velocity m/s; acceleration m/s^2",
  "plans": [
   {
-   "arrival_us": 1797031584848259,
+   "arrival_us": 1797029784848259,
    "filed": {
     "depart_at": "2026-12-01T00:00:00+00:00",
     "legs": [
@@ -665,7 +665,7 @@
     "sol",
     "earth"
    ],
-   "intended_break": "arrival_us only: junction queue depth (spec \u00a76.6) and filing-order fairness (spec \u00a76.2)",
+   "intended_break": "arrival_us only: junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
    "parity": "intended-break",
    "ship": "347.5.3",
    "to": [
@@ -674,7 +674,7 @@
    ]
   },
   {
-   "arrival_us": 1797354297384226,
+   "arrival_us": 1797349797384226,
    "filed": {
     "depart_at": "2026-12-01T00:00:00+00:00",
     "legs": [
@@ -714,7 +714,7 @@
     "sol",
     "earth"
    ],
-   "intended_break": "arrival_us only: junction queue depth (spec \u00a76.6) and filing-order fairness (spec \u00a76.2)",
+   "intended_break": "arrival_us only: junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
    "parity": "intended-break",
    "ship": "555.1.1",
    "to": [
@@ -723,7 +723,7 @@
    ]
   },
   {
-   "arrival_us": 1797965711779140,
+   "arrival_us": 1797961811779140,
    "filed": {
     "depart_at": "2026-12-01T00:00:00+00:00",
     "legs": [
@@ -763,7 +763,7 @@
     "haven",
     "haven:haven"
    ],
-   "intended_break": "arrival_us only: junction queue depth (spec \u00a76.6) and filing-order fairness (spec \u00a76.2)",
+   "intended_break": "arrival_us only: junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
    "parity": "intended-break",
    "ship": "347.5.3",
    "to": [
@@ -772,7 +772,7 @@
    ]
   },
   {
-   "arrival_us": 1797044928448006,
+   "arrival_us": 1797039828448006,
    "filed": {
     "depart_at": "2026-12-01T00:00:00+00:00",
     "legs": [
@@ -818,7 +818,7 @@
     "erewhon",
     "erewhon:erewhon"
    ],
-   "intended_break": "arrival_us only: junction queue depth (spec \u00a76.6) and filing-order fairness (spec \u00a76.2)",
+   "intended_break": "arrival_us only: junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
    "parity": "intended-break",
    "ship": "555.1.1",
    "to": [
@@ -2321,7 +2321,7 @@
    ]
   },
   {
-   "arrival_us": 1797031584848259,
+   "arrival_us": 1797029845865542,
    "depart_us": 1796083200000000,
    "filed": {
     "depart_at": "2026-12-01T00:00:00+00:00",
@@ -2354,7 +2354,7 @@
    },
    "final_body": "yeltsins-star:grayson",
    "final_system": "yeltsins-star",
-   "intended_break": "junction queue depth (spec \u00a76.6) and filing-order fairness (spec \u00a76.2)",
+   "intended_break": "junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
    "name": "wormhole-canonical-sol-beowulf-manticore-grayson",
    "parity": "intended-break",
    "segments": [
@@ -2390,7 +2390,7 @@
      "kind": "wormhole_queue",
      "seq": 2,
      "system": null,
-     "t_end_us": 1796614002329244,
+     "t_end_us": 1796612263346524,
      "t_start_us": 1796612202329244,
      "to_system": "manticore"
     },
@@ -2402,8 +2402,8 @@
      "kind": "wormhole_transit",
      "seq": 3,
      "system": null,
-     "t_end_us": 1796614002329244,
-     "t_start_us": 1796614002329244,
+     "t_end_us": 1796612263346524,
+     "t_start_us": 1796612263346524,
      "to_system": "manticore"
     },
     {
@@ -2414,8 +2414,8 @@
      "kind": "transit",
      "seq": 4,
      "system": "manticore",
-     "t_end_us": 1796614002329244,
-     "t_start_us": 1796614002329244,
+     "t_end_us": 1796612263346524,
+     "t_start_us": 1796612263346524,
      "to_system": null
     },
     {
@@ -2426,8 +2426,8 @@
      "kind": "hyper_cruise",
      "seq": 5,
      "system": null,
-     "t_end_us": 1797020915271307,
-     "t_start_us": 1796614002329244,
+     "t_end_us": 1797019176288587,
+     "t_start_us": 1796612263346524,
      "to_system": "yeltsins-star"
     },
     {
@@ -2438,8 +2438,8 @@
      "kind": "transit",
      "seq": 6,
      "system": "yeltsins-star",
-     "t_end_us": 1797031584848259,
-     "t_start_us": 1797020915271307,
+     "t_end_us": 1797029845865542,
+     "t_start_us": 1797019176288587,
      "to_system": null
     }
    ],
@@ -2493,14 +2493,14 @@
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      8795535837451616.0,
-      1.5656880675291966e+16,
-      6.962368568489188e+16
+      8774997839361803.0,
+      1.5620321107876828e+16,
+      6.946111103906833e+16
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796201748106032,
+     "t_us": 1796201530733193,
      "velocity_m_s": [
       94482816640.26654,
       168188296124.40665,
@@ -2514,14 +2514,14 @@
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      1.9996294802818428e+16,
-      3.559528463775772e+16,
-      1.5828663198503235e+17
+      1.9955218806544324e+16,
+      3.5522165502759268e+16,
+      1.5796148269263738e+17
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796320296212065,
+     "t_us": 1796319861466386,
      "velocity_m_s": [
       94482816640.26654,
       168188296124.40665,
@@ -2535,14 +2535,14 @@
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      3.1197053768090756e+16,
-      5.553368860005529e+16,
-      2.4694957828442493e+17
+      3.113543977363236e+16,
+      5.542400989747351e+16,
+      2.464618543454585e+17
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796438844318097,
+     "t_us": 1796438192199578,
      "velocity_m_s": [
       94482816640.26654,
       168188296124.40665,
@@ -2556,14 +2556,14 @@
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      4.2397812733457576e+16,
-      7.547209256252106e+16,
-      3.3561252458456544e+17
+      4.231566074081488e+16,
+      7.532585429235595e+16,
+      3.349622259990276e+17
      ],
      "queue_position": null,
      "segment_seq": 1,
      "system": null,
-     "t_us": 1796557392424130,
+     "t_us": 1796556522932771,
      "velocity_m_s": [
       94482816640.26654,
       168188296124.40665,
@@ -2573,18 +2573,18 @@
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1797020915271307,
+     "eta_us": 1797019176288587,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      4.30719600961849e+17,
-      1.1693604927321988e+16,
-      4.841575014032702e+18
+      4.3117590768002054e+17,
+      1.159481754495185e+16,
+      4.841764026141108e+18
      ],
      "queue_position": null,
      "segment_seq": 5,
      "system": null,
-     "t_us": 1796675940530162,
+     "t_us": 1796674853665964,
      "velocity_m_s": [
       699729731294.973,
       -151486852523.6233,
@@ -2594,18 +2594,18 @@
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1797020915271307,
+     "eta_us": 1797019176288587,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      5.1367123534114835e+17,
-      -6264874528102452.0,
-      4.875935374477596e+18
+      5.139754398203959e+17,
+      -6330732783116872.0,
+      4.87606138255006e+18
      ],
      "queue_position": null,
      "segment_seq": 5,
      "system": null,
-     "t_us": 1796794488636194,
+     "t_us": 1796793184399156,
      "velocity_m_s": [
       699729731294.973,
       -151486852523.6233,
@@ -2615,18 +2615,18 @@
     {
      "acceleration_m_s2": 0.0,
      "cycle": null,
-     "eta_us": 1797020915271307,
+     "eta_us": 1797019176288587,
      "frame": "galactic",
      "phase": "hyper_cruise",
      "position_m": [
-      5.966228697211474e+17,
-      -2.4223353983678372e+16,
-      4.91029573492278e+18
+      5.96774971961471e+17,
+      -2.4256283111337076e+16,
+      4.910358738959302e+18
      ],
      "queue_position": null,
      "segment_seq": 5,
      "system": null,
-     "t_us": 1796913036742227,
+     "t_us": 1796911515132349,
      "velocity_m_s": [
       699729731294.973,
       -151486852523.6233,
@@ -2640,14 +2640,14 @@
      "frame": "heliocentric",
      "phase": "arrived",
      "position_m": [
-      -136420311337.58293,
-      196471605406.3932,
+      -136381660201.6924,
+      196498440656.7797,
       0.0
      ],
      "queue_position": null,
      "segment_seq": null,
      "system": "yeltsins-star",
-     "t_us": 1797031584848259,
+     "t_us": 1797029845865542,
      "velocity_m_s": [
       0.0,
       0.0,
@@ -2661,14 +2661,14 @@
      "frame": "heliocentric",
      "phase": "arrived",
      "position_m": [
-      -136460313182.33739,
-      196443820673.65308,
+      -136421667431.20393,
+      196470663677.16574,
       0.0
      ],
      "queue_position": null,
      "segment_seq": null,
      "system": "yeltsins-star",
-     "t_us": 1797033384848259,
+     "t_us": 1797031645865542,
      "velocity_m_s": [
       0.0,
       0.0,
@@ -2678,7 +2678,7 @@
    ]
   },
   {
-   "arrival_us": 1796186775452977,
+   "arrival_us": 1796186322489465,
    "depart_us": 1796084220000000,
    "filed": {
     "depart_at": "2026-12-01T00:17:00+00:00",
@@ -2705,7 +2705,7 @@
    },
    "final_body": "basilisk:medusa",
    "final_system": "basilisk",
-   "intended_break": "junction queue depth (spec \u00a76.6) and filing-order fairness (spec \u00a76.2)",
+   "intended_break": "junction queue depth (spec §6.6) and filing-order fairness (spec §6.2)",
    "name": "wormhole-host-originating-manticore-basilisk",
    "parity": "intended-break",
    "segments": [
@@ -2729,7 +2729,7 @@
      "kind": "wormhole_queue",
      "seq": 1,
      "system": null,
-     "t_end_us": 1796171420779536,
+     "t_end_us": 1796170967791056,
      "t_start_us": 1796169320779536,
      "to_system": "basilisk"
     },
@@ -2741,8 +2741,8 @@
      "kind": "wormhole_transit",
      "seq": 2,
      "system": null,
-     "t_end_us": 1796171420779536,
-     "t_start_us": 1796171420779536,
+     "t_end_us": 1796170967791056,
+     "t_start_us": 1796170967791056,
      "to_system": "basilisk"
     },
     {
@@ -2753,8 +2753,8 @@
      "kind": "transit",
      "seq": 3,
      "system": "basilisk",
-     "t_end_us": 1796186775452977,
-     "t_start_us": 1796171420779536,
+     "t_end_us": 1796186322489465,
+     "t_start_us": 1796170967791056,
      "to_system": null
     }
    ],
@@ -2808,18 +2808,18 @@
      "frame": "heliocentric",
      "phase": "transit",
      "position_m": [
-      -4795798000611.599,
-      -1943562749952.7869,
-      -3881407914.0271945
+      -4795671248169.402,
+      -1942041013730.5852,
+      -3883034343.501112
      ],
      "queue_position": null,
      "segment_seq": 0,
      "system": "manticore",
-     "t_us": 1796097039431622,
+     "t_us": 1796096982811183,
      "velocity_m_s": [
-      -2243588.745676967,
-      -26935577.75176356,
-      28788.706553282627
+      -2233679.3375642323,
+      -26816609.588276014,
+      28661.553552170495
      ]
     },
     {
@@ -2829,18 +2829,18 @@
      "frame": "heliocentric",
      "phase": "transit",
      "position_m": [
-      -4838940299381.241,
-      -2461510945734.483,
-      -3327825631.3087497
+      -4838433289612.453,
+      -2455424000845.6763,
+      -3334331349.2044196
      ],
      "queue_position": null,
      "segment_seq": 0,
      "system": "manticore",
-     "t_us": 1796109858863244,
+     "t_us": 1796109745622366,
      "velocity_m_s": [
-      -4487177.491353934,
-      -53871155.50352712,
-      57577.413106565255
+      -4467358.675128465,
+      -53633219.17655203,
+      57323.10710434099
      ]
     },
     {
@@ -2850,18 +2850,18 @@
      "frame": "heliocentric",
      "phase": "transit",
      "position_m": [
-      -4910844130663.978,
-      -3324757938703.9766,
-      -2405188493.4446754
+      -4909703358684.205,
+      -3311062312704.162,
+      -2419826358.709932
      ],
      "queue_position": null,
      "segment_seq": 0,
      "system": "manticore",
-     "t_us": 1796122678294866,
+     "t_us": 1796122508433549,
      "velocity_m_s": [
-      -6730766.2370309,
-      -80806733.25529067,
-      86366.11965984787
+      -6701038.012692698,
+      -80449828.76482804,
+      85984.66065651149
      ]
     },
     {
@@ -2871,18 +2871,18 @@
      "frame": "heliocentric",
      "phase": "transit",
      "position_m": [
-      -4998179255113.935,
-      -4373266512128.8135,
-      -1284544046.2709994
+      -4996834100768.541,
+      -4357117157872.9155,
+      -1301804452.7483625
      ],
      "queue_position": null,
      "segment_seq": 0,
      "system": "manticore",
-     "t_us": 1796135497726488,
+     "t_us": 1796135271244732,
      "velocity_m_s": [
-      -5919530.865406438,
-      -71067384.42432731,
-      75956.71771203546
+      -5959168.497857374,
+      -71543257.07827748,
+      76465.32971648398
      ]
     },
     {
@@ -2892,18 +2892,18 @@
      "frame": "heliocentric",
      "phase": "transit",
      "position_m": [
-      -5059683510024.46,
-      -5111660588761.099,
-      -495349524.8556514
+      -5058635829303.752,
+      -5099082577052.829,
+      -508792885.58213234
      ],
      "queue_position": null,
      "segment_seq": 0,
      "system": "manticore",
-     "t_us": 1796148317158111,
+     "t_us": 1796148034055916,
      "velocity_m_s": [
-      -3675942.1195544563,
-      -44131806.6704626,
-      47168.01115650713
+      -3725489.160118128,
+      -44726647.487900324,
+      47803.77616206778
      ]
     },
     {
@@ -2913,39 +2913,39 @@
      "frame": "heliocentric",
      "phase": "transit",
      "position_m": [
-      -5092426232415.971,
-      -5504755868134.52,
-      -75209858.66188955
+      -5091929530204.302,
+      -5498792671417.805,
+      -81583314.69016266
      ],
      "queue_position": null,
      "segment_seq": 0,
      "system": "manticore",
-     "t_us": 1796161136589733,
+     "t_us": 1796160796867099,
      "velocity_m_s": [
-      -1432353.3738774895,
-      -17196228.918699045,
-      18379.3046032245
+      -1491809.8225538959,
+      -17910037.899624318,
+      19142.22260989729
      ]
     },
     {
      "acceleration_m_s2": 2108.42975,
      "cycle": null,
-     "eta_us": 1796186775452977,
+     "eta_us": 1796186322489465,
      "frame": "heliocentric",
      "phase": "transit",
      "position_m": [
-      -4100359046.967741,
-      5394256285.788088,
-      45526164.82631706
+      -4288093524.782221,
+      5636130327.855479,
+      47589141.58279896
      ],
      "queue_position": null,
      "segment_seq": 3,
      "system": "basilisk",
-     "t_us": 1796173956021355,
+     "t_us": 1796173559678282,
      "velocity_m_s": [
-      -3234688.7119313027,
-      4255417.566373055,
-      35914.652783910286
+      -3308858.1029043742,
+      4349055.214530757,
+      36721.61435529908
      ]
     },
     {
@@ -2955,14 +2955,14 @@
      "frame": "heliocentric",
      "phase": "arrived",
      "position_m": [
-      -75258133531.9772,
-      98892232479.76912,
-      835109276.4479887
+      -75246210275.0269,
+      98901165596.38431,
+      835080329.6738216
      ],
      "queue_position": null,
      "segment_seq": null,
      "system": "basilisk",
-     "t_us": 1796186775452977,
+     "t_us": 1796186322489465,
      "velocity_m_s": [
       0.0,
       0.0,
@@ -2976,14 +2976,14 @@
      "frame": "heliocentric",
      "phase": "arrived",
      "position_m": [
-      -75305503975.82687,
-      98856719927.7363,
-      835224188.9166937
+      -75293584962.82297,
+      98865658619.00648,
+      835195289.2272302
      ],
      "queue_position": null,
      "segment_seq": null,
      "system": "basilisk",
-     "t_us": 1796188575452977,
+     "t_us": 1796188122489465,
      "velocity_m_s": [
       0.0,
       0.0,
@@ -4460,5 +4460,5 @@
   }
  ],
  "schema": "hvsim.golden-state/v1",
- "time_unit": "microseconds since 1970-01-01T00:00:00Z (spec \u00a72.1)"
+ "time_unit": "microseconds since 1970-01-01T00:00:00Z (spec §2.1)"
 }

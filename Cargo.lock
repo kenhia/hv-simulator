@@ -506,6 +506,7 @@ dependencies = [
  "hv-core",
  "rusqlite",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]

@@ -17,8 +17,9 @@ author the dataset; they are **not** part of the engine.
 
   `orbits` and `frame` take `--check` (write nothing, exit 1 if anything is
   missing or stale); `just check` runs both.
-- [`nav-planner/`](nav-planner) — route-finder CLI (`just plan`); a thin wrapper
-  over the engine's `hvsim.route.find`.
+- [`nav-planner/`](nav-planner) — `nav-plan` (`just plan`): asks a running engine
+  for a route (`POST /plan`) and prints it or writes the filed-route JSON. The
+  finder itself is hv-sim's.
 - [`scribe/`](scribe) — `fetch_wikitext.py` and `list_category.py`, the
   stdlib-only Honorverse Wiki helpers every `honorverse-*-scribe` skill uses.
 - `seed-routes.py`, `shakedown.py` — HTTP clients for a running service

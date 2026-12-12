@@ -117,10 +117,20 @@ fn serve() -> Result<(), String> {
         Started::Restored {
             snapshot_log_seq,
             replayed,
-        } => eprintln!(
-            "hv-engine: restored {} from snapshot at log_seq {snapshot_log_seq}, replayed {replayed}",
-            engine_db().display()
-        ),
+            migrated,
+        } => {
+            eprintln!(
+                "hv-engine: restored {} from snapshot at log_seq {snapshot_log_seq}, replayed {replayed}",
+                engine_db().display()
+            );
+            if let Some(m) = migrated {
+                eprintln!(
+                    "hv-engine: the artifact changed under a crash tail: {} rows written by the \
+                     previous artifact were re-derived as {} ({} commands re-applied, spec §19)",
+                    m.superseded, m.rederived, m.commands
+                );
+            }
+        }
     }
     let engine = Arc::new(engine);
     let ui = env("HVSIM_UI_DIST")
@@ -179,7 +189,7 @@ fn serve() -> Result<(), String> {
     Ok(())
 }
 
-/// The deploy gate (the Python `hvsim-route-check`'s equivalent): load the NEW
+/// The deploy gate (it replaced the Python `hvsim-route-check`, #5289): load the NEW
 /// artifact, read the LIVE database's newest snapshot, and recompile every
 /// active ship's current route against it. Also refuses a snapshot taken
 /// against another contract, which the new engine would refuse to start on.

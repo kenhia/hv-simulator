@@ -1,13 +1,21 @@
-# Deploy stack for kubsdb. Uses the image `just deploy` pushed to the homelab
-# registry (image:, not build:). Real-time clock — no HVSIM_DEV_CLOCK, so PUT
-# /clock 403s.
+# The hv-simulator service on kubsdb: hv-engine (the Rust engine, one static
+# binary with the galaxy artifact and the UI bundled), since the Sprint 057
+# cutover. Uses the image `just deploy` pushed to the homelab registry. Real-time
+# clock: no HVSIM_DEV_CLOCK, so PUT /clock 403s. No HVSIM_INSTANCE, so the UI
+# shows no badge.
 #
 # HVSIM_IMAGE is pinned to an exact build by deploy/remote-up.sh, which writes it
 # to the .env beside this file; the default is the fallback for a hand-run
 # `docker compose up -d` on the host.
+#
+# Names kept from the Python service on purpose: the compose project (~/hvsim),
+# the service and container name `hvsim` (Prometheus scrapes hvsim:8000 on
+# kubsdb-net), and the named volume hvsim-data (k-homelab's nightly backup reads
+# it). The Python engine's own hvsim.db is left in that volume, untouched, so
+# `just rollback` from the python-engine-final tag can bring it back.
 services:
   hvsim:
-    image: ${HVSIM_IMAGE:-kubsdb.encke-wahoo.ts.net:5000/hvsim:latest}
+    image: ${HVSIM_IMAGE:-kubsdb.encke-wahoo.ts.net:5000/hv-engine:latest}
     container_name: hvsim
     ports:
       # host 4667 ("HONR") -> container 8000. Loopback (tailscale serve
@@ -16,15 +24,19 @@ services:
       - "127.0.0.1:4667:8000"
       - "${HVSIM_LAN_IP:-192.168.1.60}:4667:8000"   # remote-up.sh writes HVSIM_LAN_IP
     volumes:
-      - hvsim-data:/data       # persistent SQLite across restarts/redeploys
+      - hvsim-data:/data       # the event log + snapshots, across restarts/redeploys
     environment:
-      - HVSIM_DB=sqlite:////data/hvsim.db
+      - HVSIM_ENGINE_DB=/data/hv-engine.db
       - HVSIM_UNIVERSE_DB=/app/universe.db   # galaxy artifact bundled in the image
+      # Spec §9.2 pruning: keep a week of event log behind the newest snapshot
+      # (bounded at ~18 MB at any clock rate).
+      - HVSIM_LOG_RETAIN_DAYS=${HVSIM_LOG_RETAIN_DAYS:-7}
     restart: unless-stopped    # comes back after a host reboot
+    stop_grace_period: 30s     # SIGTERM -> the engine writes a final snapshot
     networks:
       - kubsdb-net             # shared bridge: Prometheus scrapes hvsim:8000/metrics by name
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      test: ["CMD", "/hv-engine", "healthcheck"]
       interval: 30s
       timeout: 3s
       retries: 3
@@ -36,4 +48,4 @@ volumes:
 
 networks:
   kubsdb-net:
-    external: true            # created by ansible-k; shared with prometheus/grafana
+    external: true            # created by k-homelab; shared with prometheus/grafana

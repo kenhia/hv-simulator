@@ -1,9 +1,11 @@
-//! Golden-state parity: hv-core + hv-universe against the Python engine's dump.
+//! Golden-state regression: hv-core + hv-universe against
+//! `crates/hv-sim/tests/golden/parity.json`.
 //!
-//! Reads `engine/tests/golden/parity.json` (written by `just golden` from the
-//! Python engine) and the real compiled artifact (`build/universe.db`, from
+//! The file was the Python engine's dump until the cutover (Sprint 057) and is
+//! now written by hv-sim (`just golden`); its `exact` cases are still the Python
+//! engine's values. Reads the real compiled artifact (`build/universe.db`, from
 //! `just artifact`). **Never regenerate the golden file to make this pass**: a
-//! difference here is a port bug until shown otherwise.
+//! difference here is a regression until shown otherwise.
 //!
 //! What this slice can reproduce, and checks:
 //!
@@ -66,8 +68,8 @@ fn artifact() -> Universe {
 }
 
 fn golden() -> Value {
-    let text = std::fs::read_to_string(root().join("engine/tests/golden/parity.json"))
-        .expect("read engine/tests/golden/parity.json");
+    let text = std::fs::read_to_string(root().join("crates/hv-sim/tests/golden/parity.json"))
+        .expect("read crates/hv-sim/tests/golden/parity.json");
     serde_json::from_str(&text).expect("parse the golden file")
 }
 

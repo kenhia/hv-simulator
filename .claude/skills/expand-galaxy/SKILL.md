@@ -185,26 +185,23 @@ Distance to the reference never changes (rotation in the plane, Y gap capped).
 just galaxy-summary  # confirm built-count rose, stubs fell, classes/ships rose
 ```
 
-Then prove the engine *resolves* the new content (not just that rows exist):
+Then prove the engine *resolves* the new content (not just that rows exist) by
+asking a local hv-engine loaded with the new artifact:
 
 ```sh
-cd engine && uv run python - <<'PY'
-from hvsim.universe import Universe, star_positions, body_positions, inter_system_distance
-import datetime as dt
-u = Universe.open("../build/universe.db")
-t = dt.datetime(2026, 6, 15, tzinfo=dt.timezone.utc)
-for sid in ("<new-system-id>",):
-    print(sid, "coords:", u.system(sid).get("coord_z_ly"))
-    print("  stars:", list(star_positions(u, sid, t)))
-    print("  bodies:", list(body_positions(u, sid, t)))
-print(inter_system_distance(u, "manticore", "<new-system-id>"))
-PY
+HVSIM_UNIVERSE_DB=build/universe.db HVSIM_ENGINE_DB=.scratch/verify.db \
+  HVSIM_BIND=127.0.0.1:4767 cargo run -q --release -p hv-engine -- serve &
+sleep 2
+curl -s localhost:4767/systems/<new-system-id> | jq '{coord_x_ly, coord_y_ly, coord_z_ly, stars}'
+curl -s localhost:4767/systems/<new-system-id>/bodies | jq 'keys? // .'
+curl -s localhost:4767/systems/manticore/distance/<new-system-id> | jq
+curl -s localhost:4767/wormholes | jq 'length'
+kill %1; rm -f .scratch/verify.db*
 ```
 
 Expected: coordinates set, stars/bodies place with system-namespaced ids
-(`<system>:<body>`), wormhole links present, `inter_system_distance` returns a
-`frame` or `wormhole-canon` method. (Optionally hit the running API:
-`/systems`, `/systems/{id}/bodies`, `/wormholes`.)
+(`<system>:<body>`), wormhole links present, the distance returns a `frame` or
+`wormhole-canon` method. (The golden test, `just rust`, also loads the artifact.)
 
 ### 5. Append a changelog entry
 
@@ -217,7 +214,7 @@ the step-1 snapshot vs. the step-4 `galaxy-summary`. Paste the post-expansion
 ### 6. Gate + commit
 
 ```sh
-just check           # engine tests + lint + format, and all tools' tests
+just check           # the Rust engine (incl. golden), the tools, data, contracts, UI
 ```
 
 Commit `data/`, `build/`-adjacent code if any, and `docs/galaxy-changelog.md`

@@ -28,6 +28,7 @@ pub mod compile;
 pub mod doc;
 pub mod event;
 pub mod find;
+pub mod golden;
 pub mod iso;
 pub mod junction;
 pub mod repeat;
@@ -44,5 +45,8 @@ pub use compile::{
 pub use event::{EventBody, EventKind, SortKey, Source, TieKey};
 pub use find::{RouteGraph, plan_route, plan_route_multi};
 pub use junction::{Entrant, JunctionState, QueueEntry};
-pub use sim::{Command, LogSink, Observer, Sim, SimError, SnapshotPolicy, Stats};
+pub use sim::{
+    ARTIFACT_DIGEST, Command, LogSink, Migrated, Observer, Restored, Sim, SimError, SnapshotPolicy,
+    Stats,
+};
 pub use world::{ShipState, ShipStatus, World, WorldConfig};

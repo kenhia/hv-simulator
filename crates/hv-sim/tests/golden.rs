@@ -1,8 +1,11 @@
-//! Golden-state parity: hv-sim against the Python engine's dump.
+//! Golden-state regression: hv-sim against `crates/hv-sim/tests/golden/parity.json`.
 //!
-//! Reads `engine/tests/golden/parity.json` (`just golden`) and the compiled
-//! artifact (`build/universe.db`). **Never regenerate the golden file to make
-//! this pass.**
+//! The file was the Python engine's dump until the cutover (Sprint 057); it is
+//! now written by hv-sim itself (`hv_sim::golden`, `just golden`), and its
+//! `exact` cases are still the values the Python engine produced, bit for bit.
+//! Reads the compiled artifact (`build/universe.db`). **Never regenerate the
+//! golden file to make a test pass** — regenerate it when an engine or data
+//! change is meant to move an output, and review the diff.
 //!
 //! - **every planner case**: the finder's filed document (legs, origin, depart)
 //!   must equal the Python planner's, field for field; a junction-free plan's
@@ -52,8 +55,24 @@ fn artifact() -> Arc<Universe> {
 }
 
 fn golden() -> Value {
-    let text = std::fs::read_to_string(root().join("engine/tests/golden/parity.json")).unwrap();
+    let text =
+        std::fs::read_to_string(root().join("crates/hv-sim/tests/golden/parity.json")).unwrap();
     serde_json::from_str(&text).unwrap()
+}
+
+/// The committed file is exactly what `hv_sim::golden::build` writes today, so a
+/// change to any engine output — exact or intended-break — shows up as a diff to
+/// review, not a silent drift.
+#[test]
+fn the_golden_file_is_current() {
+    let u = artifact();
+    let diffs = hv_sim::golden::compare(&golden(), &hv_sim::golden::build(&u));
+    assert!(
+        diffs.is_empty(),
+        "the golden file is stale ({} differences; `just golden` and review):\n{}",
+        diffs.len(),
+        diffs[..diffs.len().min(40)].join("\n")
+    );
 }
 
 #[derive(Default)]

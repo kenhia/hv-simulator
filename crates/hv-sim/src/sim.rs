@@ -189,7 +189,93 @@ pub struct Stats {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Restored {
     pub snapshot_log_seq: u64,
+    /// Tail rows replayed and verified (0 when the tail was migrated).
     pub replayed: u64,
+    /// Set when the tail was written under another artifact and re-derived.
+    pub migrated: Option<Migrated>,
+}
+
+/// What a restart across an artifact change did to the crash tail (§19).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Migrated {
+    /// Old tail rows replaced.
+    pub superseded: u64,
+    /// Commands from that tail re-applied at their logged times.
+    pub commands: u64,
+    /// Rows the re-derivation wrote in their place.
+    pub rederived: u64,
+}
+
+/// `engine_meta` key: the digest of the artifact the log is being written under.
+pub const ARTIFACT_DIGEST: &str = "artifact_digest";
+
+/// Whether the store's recorded artifact differs from the loaded one. A store
+/// from before the digest was recorded counts as changed (it is unknown which
+/// artifact wrote it); an artifact with no digest (built in memory) never does.
+fn artifact_changed(wrote: Option<&str>, loaded: Option<&str>) -> bool {
+    match (wrote, loaded) {
+        (_, None) => false,
+        (None, Some(_)) => true,
+        (Some(a), Some(b)) => a != b,
+    }
+}
+
+fn decode_snapshot(snap: &SnapshotRow) -> Result<World, SimError> {
+    if snap.format != SNAPSHOT_FORMAT {
+        return Err(SimError::Snapshot(format!(
+            "snapshot format {} (this engine reads {SNAPSHOT_FORMAT})",
+            snap.format
+        )));
+    }
+    let json =
+        zstd::decode_all(snap.state.as_slice()).map_err(|e| SimError::Snapshot(e.to_string()))?;
+    let mut world: World =
+        serde_json::from_slice(&json).map_err(|e| SimError::Snapshot(e.to_string()))?;
+    world.reindex();
+    Ok(world)
+}
+
+/// §9.3.2: replay `rows` onto `world`, verifying each re-derived result.
+fn replay_verified(u: &Universe, mut world: World, rows: &[LogRow]) -> Result<World, SimError> {
+    let mut max_seq = 0;
+    for row in rows {
+        let bad = |why: &str| SimError::ReplayMismatch {
+            log_seq: row.log_seq,
+            expected: row.payload.clone(),
+            got: why.to_string(),
+        };
+        let logged: Value = serde_json::from_str(&row.payload).map_err(|e| bad(&e.to_string()))?;
+        let input: EventBody =
+            serde_json::from_value(logged["input"].clone()).map_err(|e| bad(&e.to_string()))?;
+        if row.log_seq != world.next_log_seq() {
+            return Err(bad("a gap in log_seq"));
+        }
+        let key = match world.take_by_seq(row.seq) {
+            Some((key, body)) if body == input => key,
+            Some(_) => return Err(bad("the pending event with this seq differs")),
+            None if input.is_command() => SortKey {
+                t_us: row.t_us,
+                rank: input.kind().rank(),
+                tie: input.tie(row.seq),
+                seq: row.seq,
+            },
+            None => return Err(bad("a scheduled event that is not pending")),
+        };
+        let children = logged["children"].as_array().cloned().unwrap_or_default();
+        if let Some(first) = children.first().and_then(|c| c["seq"].as_u64()) {
+            world.set_next_seq(first);
+        }
+        let applied = world.apply(u, key, input);
+        if applied.payload != logged {
+            return Err(bad(&applied.payload.to_string()));
+        }
+        max_seq = children
+            .iter()
+            .filter_map(|c| c["seq"].as_u64())
+            .fold(max_seq.max(row.seq), u64::max);
+    }
+    world.bump_next_seq_past(max_seq);
+    Ok(world)
 }
 
 /// Rows written per transaction during a long drain.
@@ -259,6 +345,9 @@ impl Sim {
             let tx = store.transaction()?;
             Store::set_meta(&tx, "world_seed", &world_seed.to_string())?;
             Store::set_meta(&tx, "created_wall", &iso::format(wall))?;
+            if let Some(digest) = &sim.u.digest {
+                Store::set_meta(&tx, ARTIFACT_DIGEST, digest)?;
+            }
             Store::set_meta(&tx, "last_wall_seen", &iso::format(wall))?;
             Store::put_snapshot(&tx, &snap, &iso::format(wall))?;
             tx.commit()?;
@@ -270,6 +359,17 @@ impl Sim {
     /// artifact, replay the log after it in `log_seq` order — verifying every
     /// re-derived result against the logged one — and leave the backlog pending
     /// for the next drain.
+    ///
+    /// **An artifact change under a crash tail** (§19): the rows after the
+    /// snapshot were written by the previous artifact, so re-deriving them with a
+    /// new one may legitimately differ. When verified replay fails *and* the
+    /// store's `artifact_digest` names a different artifact than `u`, the tail is
+    /// migrated instead of refused: the snapshot is restored, the tail's
+    /// **commands** are re-applied at their logged times, everything they cause
+    /// is re-derived under the new artifact, and the old tail rows are replaced by
+    /// the re-derived ones in one transaction, with a snapshot after them. With
+    /// the same artifact a mismatch is still a determinism break and stops the
+    /// start, as before.
     pub fn open(
         u: Arc<Universe>,
         store: Store,
@@ -282,60 +382,21 @@ impl Sim {
                 .ok_or_else(|| SimError::ArtifactMismatch {
                     artifact: u.contract.clone(),
                 })?;
-        if snap.format != SNAPSHOT_FORMAT {
-            return Err(SimError::Snapshot(format!(
-                "snapshot format {} (this engine reads {SNAPSHOT_FORMAT})",
-                snap.format
-            )));
-        }
-        let json = zstd::decode_all(snap.state.as_slice())
-            .map_err(|e| SimError::Snapshot(e.to_string()))?;
-        let mut world: World =
-            serde_json::from_slice(&json).map_err(|e| SimError::Snapshot(e.to_string()))?;
-        world.reindex();
-
+        let base = decode_snapshot(&snap)?;
         let rows = store.rows_after(snap.log_seq)?;
         let replayed = rows.len() as u64;
-        let mut max_seq = 0;
-        for row in rows {
-            let bad = |why: &str| SimError::ReplayMismatch {
-                log_seq: row.log_seq,
-                expected: row.payload.clone(),
-                got: why.to_string(),
-            };
-            let logged: Value =
-                serde_json::from_str(&row.payload).map_err(|e| bad(&e.to_string()))?;
-            let input: EventBody =
-                serde_json::from_value(logged["input"].clone()).map_err(|e| bad(&e.to_string()))?;
-            if row.log_seq != world.next_log_seq() {
-                return Err(bad("a gap in log_seq"));
+        let (world, migrated) = match replay_verified(&u, base.clone(), &rows) {
+            Ok(world) => (world, None),
+            Err(e @ SimError::ReplayMismatch { .. }) => {
+                let wrote = store.meta(ARTIFACT_DIGEST)?;
+                if !artifact_changed(wrote.as_deref(), u.digest.as_deref()) {
+                    return Err(e);
+                }
+                (base, Some(rows))
             }
-            let key = match world.take_by_seq(row.seq) {
-                Some((key, body)) if body == input => key,
-                Some(_) => return Err(bad("the pending event with this seq differs")),
-                None if input.is_command() => SortKey {
-                    t_us: row.t_us,
-                    rank: input.kind().rank(),
-                    tie: input.tie(row.seq),
-                    seq: row.seq,
-                },
-                None => return Err(bad("a scheduled event that is not pending")),
-            };
-            let children = logged["children"].as_array().cloned().unwrap_or_default();
-            if let Some(first) = children.first().and_then(|c| c["seq"].as_u64()) {
-                world.set_next_seq(first);
-            }
-            let applied = world.apply(&u, key, input);
-            if applied.payload != logged {
-                return Err(bad(&applied.payload.to_string()));
-            }
-            max_seq = children
-                .iter()
-                .filter_map(|c| c["seq"].as_u64())
-                .fold(max_seq.max(row.seq), u64::max);
-        }
-        world.bump_next_seq_past(max_seq);
-        let sim = Self {
+            Err(e) => return Err(e),
+        };
+        let mut sim = Self {
             u,
             world,
             sink: LogSink::Store(Box::new(store)),
@@ -345,13 +406,79 @@ impl Sim {
             stats: Stats::default(),
             observer: None,
         };
-        Ok((
-            sim,
-            Restored {
-                snapshot_log_seq: snap.log_seq,
-                replayed,
-            },
-        ))
+        let mut restored = Restored {
+            snapshot_log_seq: snap.log_seq,
+            replayed,
+            migrated: None,
+        };
+        if let Some(tail) = migrated {
+            restored.replayed = 0;
+            restored.migrated = Some(sim.migrate_tail(snap.log_seq, &tail, wall)?);
+        }
+        sim.record_artifact()?;
+        Ok((sim, restored))
+    }
+
+    /// Replace a tail written under another artifact (see [`Sim::open`]): re-apply
+    /// its commands at their logged times onto the restored snapshot, drain to the
+    /// tail's last instant under this artifact, and swap the rows atomically.
+    fn migrate_tail(
+        &mut self,
+        snapshot_log_seq: u64,
+        tail: &[LogRow],
+        wall: SimTime,
+    ) -> Result<Migrated, SimError> {
+        let mut commands = 0;
+        let mut until = self.world.last_applied_us.unwrap_or(i64::MIN);
+        for row in tail {
+            until = until.max(row.t_us);
+            let logged: Value = serde_json::from_str(&row.payload)
+                .map_err(|e| SimError::Snapshot(format!("tail log_seq {}: {e}", row.log_seq)))?;
+            let input: EventBody = serde_json::from_value(logged["input"].clone())
+                .map_err(|e| SimError::Snapshot(format!("tail log_seq {}: {e}", row.log_seq)))?;
+            if input.is_command() {
+                self.world.schedule(SimTime(row.t_us), input);
+                commands += 1;
+            }
+        }
+        // Re-derive into memory first, so the store never holds a half-swapped log.
+        let store = std::mem::replace(&mut self.sink, LogSink::Memory(Vec::new()));
+        let drained = self.drain_until(SimTime(until), wall);
+        let LogSink::Memory(fresh) = std::mem::replace(&mut self.sink, store) else {
+            unreachable!("the sink was memory for the re-derivation");
+        };
+        drained?;
+        let snap = self.snapshot_row()?;
+        let LogSink::Store(store) = &mut self.sink else {
+            unreachable!("Sim::open always has a store");
+        };
+        let tx = store.transaction()?;
+        let superseded = Store::truncate_after(&tx, snapshot_log_seq)?;
+        for row in &fresh {
+            Store::append(&tx, row)?;
+        }
+        Store::put_snapshot(&tx, &snap, &iso::format(wall))?;
+        tx.commit()?;
+        self.since_snapshot = 0;
+        self.last_snapshot_wall = wall;
+        Ok(Migrated {
+            superseded,
+            commands,
+            rederived: fresh.len() as u64,
+        })
+    }
+
+    /// Record which artifact this world now runs on (`engine_meta.artifact_digest`).
+    fn record_artifact(&mut self) -> Result<(), SimError> {
+        let Some(digest) = self.u.digest.clone() else {
+            return Ok(());
+        };
+        if let LogSink::Store(store) = &mut self.sink {
+            let tx = store.transaction()?;
+            Store::set_meta(&tx, ARTIFACT_DIGEST, &digest)?;
+            tx.commit()?;
+        }
+        Ok(())
     }
 
     /// The world as the newest snapshot taken against `u`'s contract holds it,
@@ -365,18 +492,7 @@ impl Sim {
                 .ok_or_else(|| SimError::ArtifactMismatch {
                     artifact: u.contract.clone(),
                 })?;
-        if snap.format != SNAPSHOT_FORMAT {
-            return Err(SimError::Snapshot(format!(
-                "snapshot format {} (this engine reads {SNAPSHOT_FORMAT})",
-                snap.format
-            )));
-        }
-        let json = zstd::decode_all(snap.state.as_slice())
-            .map_err(|e| SimError::Snapshot(e.to_string()))?;
-        let mut world: World =
-            serde_json::from_slice(&json).map_err(|e| SimError::Snapshot(e.to_string()))?;
-        world.reindex();
-        Ok(world)
+        decode_snapshot(&snap)
     }
 
     pub fn universe(&self) -> &Universe {

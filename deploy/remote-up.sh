@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bring the hvsim stack up on the deploy host from a registry image.
+# Bring the hvsim stack (hv-engine) up on the deploy host from a registry image.
 #
 # Runs *on the host* — the justfile scps it next to compose.yaml and invokes it
 # over ssh with bash explicitly, because the host's login shell is fish, which
@@ -21,15 +21,18 @@ cd "$(dirname "$0")"
 printf 'HVSIM_IMAGE=%s\nHVSIM_LAN_IP=%s\n' "$ref" "${HVSIM_LAN_IP:-192.168.1.60}" > .env
 docker compose pull
 
-# Before swapping containers: every active route must still compile against the
-# artifact inside the NEW image, read from the LIVE database volume (#5289). A
-# route that broke stops the deploy here, with the old container still serving.
-if ! docker compose run --rm --no-deps -T hvsim uv run -q --no-dev hvsim-route-check; then
+# Before swapping containers (#5289): load the NEW image's artifact, read the
+# newest snapshot in the LIVE database, and recompile every active ship's route
+# against it. A route that broke stops the deploy here, with the old container
+# still serving. No database yet (first deploy) passes.
+if ! docker compose run --rm --no-deps -T hvsim route-check; then
     echo "ROUTE CHECK FAILED: not swapping; the running container is untouched." >&2
     exit 1
 fi
 
 # --wait: block until the healthcheck passes (start_interval 2s), not a sleep.
+# The old container gets SIGTERM and 30 s: it writes a final snapshot, so the new
+# one replays nothing (spec §9.2, §19).
 docker compose up -d --wait
 
 # `docker compose pull` prints the same thing whether it fetched a new image or

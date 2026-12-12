@@ -1,134 +1,130 @@
-"""nav-planner: graph search picks the time-optimal multi-mode route."""
+"""nav-planner: an HTTP client of the engine's POST /plan.
+
+The route-finder's behaviour (wormhole vs hyper, speed classes, unreachable
+targets) is tested where it lives, in hv-sim (`crates/hv-sim`). Here: the
+request matches the contract, and the CLI prints and writes what the engine said.
+"""
 
 from __future__ import annotations
 
+import json
 import pathlib
-import sqlite3
-from datetime import UTC, datetime
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
-from hvsim.route import compile_route, from_filed, to_filed
-from hvsim.universe import Universe
 
-from nav_planner import plan_route
+from nav_planner import main, plan_request
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-DDL = ROOT / "contracts" / "universe-artifact" / "schema.sql"
-DEPART = datetime(1890, 1, 1, tzinfo=UTC)
+CONTRACT = json.loads((ROOT / "contracts" / "engine-openapi.json").read_text())
+
+FILED = {
+    "schema": "hvsim.filed-route/v1",
+    "ship": "347.5.3",
+    "origin": {"system": "sol", "body": "earth"},
+    "depart_at": "2026-12-12T00:00:00+00:00",
+    "legs": [
+        {"mode": "hyper", "to_system": "sigma-draconis", "to_body": None, "layover_s": 0.0},
+        {"mode": "wormhole", "to_system": "manticore", "to_body": None, "layover_s": 0.0},
+    ],
+}
+ROUTE = {
+    "arrival": "2026-12-20T00:00:00+00:00",
+    "total_duration_seconds": 8 * 86400.0,
+    "warnings": [],
+}
 
 
 @pytest.fixture
-def artifact_path(tmp_path) -> str:
-    db = tmp_path / "u.db"
-    con = sqlite3.connect(db)
-    con.executescript(DDL.read_text())
-    con.execute("INSERT INTO schema_meta (version) VALUES ('test')")
+def engine():
+    """A stand-in engine that records each request and answers /plan."""
+    seen: list[dict] = []
 
-    def system(sid, z):
-        con.execute(
-            "INSERT INTO star_systems (id,name,canon,is_binary,coord_x_ly,coord_y_ly,coord_z_ly) "
-            "VALUES (?,?,1,0,0,0,?)",
-            (sid, sid, z),
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:  # noqa: N802 - http.server's name
+            n = int(self.headers["Content-Length"])
+            seen.append({"path": self.path, "body": json.loads(self.rfile.read(n))})
+            if seen[-1]["body"]["ship"] == "9.9.9":
+                self.send_response(404)
+                self.end_headers()
+                self.wfile.write(b'{"detail":"no ship with transponder \\"9.9.9\\""}')
+                return
+            payload = json.dumps({"filed": FILED, "route": ROUTE}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def log_message(self, *args) -> None:
+            pass
+
+    srv = HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_port}", seen
+    srv.shutdown()
+
+
+def test_request_matches_the_contract() -> None:
+    schemas = CONTRACT["components"]["schemas"]
+    want = schemas["PlanRequest"]
+    body = plan_request("347.5.3", ("sol", "earth"), ("manticore", "manticore:manticore"))
+    assert set(want["required"]) <= set(body)
+    assert set(body) <= set(want["properties"])
+    wp = schemas["PlanWaypoint"]
+    assert set(wp["required"]) <= set(body["waypoints"][0]) <= set(wp["properties"])
+    assert "/plan" in CONTRACT["paths"]
+
+
+def test_cli_prints_and_writes_the_engines_plan(engine, tmp_path, capsys) -> None:
+    url, seen = engine
+    out = tmp_path / "filed.json"
+    rc = main(
+        [
+            "--url",
+            url,
+            "--ship",
+            "347.5.3",
+            "--from-system",
+            "sol",
+            "--from-body",
+            "earth",
+            "--to-system",
+            "manticore",
+            "--to-body",
+            "manticore:manticore",
+            "--out",
+            str(out),
+        ]
+    )
+    assert rc == 0
+    assert seen[0]["path"] == "/plan"
+    assert seen[0]["body"]["waypoints"] == [
+        {"system": "manticore", "body": "manticore:manticore", "layover_s": 0.0}
+    ]
+    assert seen[0]["body"]["depart_at"] is None  # the engine's now
+    printed = capsys.readouterr().out
+    assert "wormhole  -> manticore" in printed
+    assert "ETA: 8.00 d" in printed
+    assert json.loads(out.read_text()) == FILED
+
+
+def test_an_engine_refusal_is_reported(engine) -> None:
+    url, _ = engine
+    with pytest.raises(SystemExit, match="404"):
+        main(
+            [
+                "--url",
+                url,
+                "--ship",
+                "9.9.9",
+                "--from-system",
+                "sol",
+                "--from-body",
+                "earth",
+                "--to-system",
+                "sol",
+                "--to-body",
+                "mars",
+            ]
         )
-        con.execute(
-            "INSERT INTO stars (id,system_id,name,role,mass_solar,hyper_limit_lmin,canon) "
-            "VALUES (?,?,?,'primary',1.0,20.0,1)",
-            (f"{sid}:s", sid, sid),
-        )
-        con.execute(
-            "INSERT INTO bodies (id,system_id,parent_star_id,name,type,orbit_index,canon,"
-            "orbit_determined,a_au,e,i_deg,l_deg,long_peri_deg,long_node_deg,period_days) "
-            "VALUES (?,?,?,?,'planet',3,1,1,1.0,0,0,0,0,0,365.25)",
-            (f"{sid}:p", sid, f"{sid}:s", sid),
-        )
-
-    # home --(wormhole)--> far (500 ly away; the hop beats a long hyper run).
-    # mid is 5 ly from home with no wormhole.
-    system("home", 0.0)
-    system("mid", 5.0)
-    system("far", 500.0)
-    for order, name, mult in [(4, "Delta", 2178), (7, "Eta", 4294)]:
-        con.execute(
-            "INSERT INTO hyperspace_bands (band_order,name,velocity_multiplier,multiplier_canon,"
-            "translation_bleed_off_pct,bleed_off_canon,unattainable,canon) "
-            "VALUES (?,?,?,1,60,1,0,1)",
-            (order, name, mult),
-        )
-    con.execute(
-        "INSERT INTO hyperspace_model (id,warship_real_velocity_c,merchant_real_velocity_c,"
-        "non_crash_translation_c,alpha_entry_max_velocity_c,canon) VALUES (1,0.6,0.5,0.2,0.3,1)"
-    )
-    con.execute(
-        "INSERT INTO ship_classes (id,name,navy,hull_classification,max_g,max_hyper_band,"
-        "real_cruise_velocity_c,singleton,canon) VALUES "
-        "('warbird','Warbird','TSN','BC',600,7,0.6,0,1),('hauler','Hauler',NULL,NULL,200,4,0.5,0,1)"
-    )
-    con.execute(
-        "INSERT INTO ships (id,name,class_id,transponder,canon) "
-        "VALUES ('war','War','warbird','1.1.1',1)"
-    )
-    con.execute(
-        "INSERT INTO ships (id,name,class_id,transponder,canon) "
-        "VALUES ('haul','Haul','hauler','1.2.1',1)"
-    )
-    con.execute(
-        "INSERT INTO transit_model (id,formula,coeff_a,coeff_b,buffer_normal_s,buffer_emergency_s,"
-        "comm_range_ls,canon) VALUES (1,'A',0.0,0.0,300,120,2.0,0)"
-    )
-    con.execute(
-        "INSERT INTO wormhole_junctions (id,name,host_system_id,canon) VALUES ('j','J','home',1)"
-    )
-    con.execute(
-        "INSERT INTO wormhole_links (id,junction_id,from_system_id,to_system_id,distance_ly,"
-        "transit,canon) VALUES ('wl','j','home','far',500,'instant',1)"
-    )
-    # A non-wormhole annotation in the same table must NOT be used as a hop.
-    con.execute(
-        "INSERT INTO wormhole_links (id,from_system_id,to_system_id,transit,canon) "
-        "VALUES ('hl','home','mid',NULL,1)"
-    )
-    con.commit()
-    con.close()
-    return str(db)
-
-
-@pytest.fixture
-def u(artifact_path: str) -> Universe:
-    return Universe.open(artifact_path)
-
-
-def test_picks_wormhole_when_faster(u: Universe) -> None:
-    route = plan_route(u, "war", "home", "home:p", "far", "far:p", DEPART)
-    assert any(leg.mode == "wormhole" for leg in route.legs)
-    # The final body is reached (trailing n-space hop after the wormhole).
-    assert route.legs[-1].to_body == "far:p"
-
-
-def test_pure_hyper_when_no_wormhole(u: Universe) -> None:
-    route = plan_route(u, "war", "home", "home:p", "mid", "mid:p", DEPART)
-    assert [leg.mode for leg in route.legs] == ["hyper"]
-    assert route.legs[-1].to_body == "mid:p"  # the hyper approach targets the body
-
-
-def test_non_instant_link_is_not_a_wormhole_hop(u: Universe) -> None:
-    # home->mid has only a hyper_leg annotation (transit NULL), not a wormhole.
-    route = plan_route(u, "war", "home", "home:p", "mid", "mid:p", DEPART)
-    assert all(leg.mode != "wormhole" for leg in route.legs)
-
-
-def test_faster_ship_plans_faster(u: Universe) -> None:
-    fast = compile_route(plan_route(u, "war", "home", "home:p", "mid", "mid:p", DEPART), u)
-    slow = compile_route(plan_route(u, "haul", "home", "home:p", "mid", "mid:p", DEPART), u)
-    assert fast.arrival < slow.arrival
-
-
-def test_plan_round_trips_and_flies(u: Universe) -> None:
-    route = plan_route(u, "war", "home", "home:p", "far", "far:p", DEPART)
-    doc = to_filed(route, "1.1.1")  # war's transponder
-    reloaded = from_filed(doc, u)
-    assert compile_route(reloaded, u).arrival == compile_route(route, u).arrival
-
-
-def test_unreachable_raises(u: Universe) -> None:
-    with pytest.raises(ValueError):
-        plan_route(u, "war", "home", "home:p", "nowhere", "nowhere:p", DEPART)

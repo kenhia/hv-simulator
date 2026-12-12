@@ -1,9 +1,8 @@
 # hv-engine (the Rust engine) as one static binary on an empty image, with the
 # galaxy artifact and the built SPA beside it. Build context is the REPO ROOT:
-#   docker build -f crates/hv-engine/Dockerfile -t hv-engine .   (see `just build-shadow`)
+#   docker build -f crates/hv-engine/Dockerfile -t hv-engine .   (see `just build`)
 # Its ignore file is crates/hv-engine/Dockerfile.dockerignore (BuildKit reads the
-# one named after the Dockerfile in preference to the root .dockerignore, which
-# keeps the Rust workspace out of the Python image).
+# one named after the Dockerfile).
 
 # --- Stage 0: hv-core for the browser (crates/hv-wasm -> /hv_core.wasm) ---------
 # The UI evaluates the feed's segments with the same Rust maths (Sprint 056).

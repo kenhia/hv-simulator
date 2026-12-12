@@ -169,6 +169,138 @@ fn replay_refuses_a_log_that_does_not_re_derive() {
     }
 }
 
+/// A copy of the artifact with Mars moved out 10 %: same contract, different
+/// digest, and every Earth-Mars shuttle compiles to a different route.
+fn changed_artifact(dir: &Path) -> Arc<Universe> {
+    let path = dir.join("changed-universe.db");
+    std::fs::copy(artifact_path(), &path).unwrap();
+    let con = rusqlite::Connection::open(&path).unwrap();
+    let n = con
+        .execute(
+            "UPDATE bodies SET a_au = a_au * 1.1 WHERE system_id = 'sol' AND id LIKE '%mars'",
+            [],
+        )
+        .unwrap();
+    assert_eq!(n, 1, "moved Mars");
+    drop(con);
+    Arc::new(Universe::load(&path).unwrap())
+}
+
+/// Spec §19: a crash leaves a tail after the last snapshot, and the next start
+/// brings a new artifact. Verified replay cannot re-derive that tail; the restart
+/// migrates it instead — the tail's commands re-applied at their logged times,
+/// everything else re-derived under the new artifact — and the store then
+/// restarts cleanly and verifies under the new artifact from there on.
+#[test]
+fn a_crash_tail_under_a_changed_artifact_is_migrated() {
+    let u = artifact();
+    let dir = tmp("migrate");
+    let db = dir.join("m.db");
+    let changed = changed_artifact(&dir);
+    assert_ne!(u.digest, changed.digest);
+
+    // Crash with a tail: no snapshot after the initial one, eight filings in it.
+    let mut s = seeded(&u, &db, 1_000_000);
+    s.drain_until(SimTime(T0.0 + 20 * DAY), WALL).unwrap();
+    let tail = s.world().last_log_seq();
+    drop(s);
+    assert_eq!(
+        Store::open(&db)
+            .unwrap()
+            .meta(hv_sim::ARTIFACT_DIGEST)
+            .unwrap(),
+        u.digest,
+        "a new world records the artifact it is written under"
+    );
+
+    // The same artifact still replays it, verified.
+    let copy = dir.join("copy.db");
+    std::fs::copy(&db, &copy).unwrap();
+    let (_, r) = Sim::open(
+        Arc::clone(&u),
+        Store::open(&copy).unwrap(),
+        policy(1_000_000),
+        WALL,
+    )
+    .unwrap();
+    assert_eq!((r.replayed, r.migrated), (tail, None));
+
+    // The changed artifact migrates it.
+    let (mut s, r) = Sim::open(
+        Arc::clone(&changed),
+        Store::open(&db).unwrap(),
+        policy(1_000_000),
+        WALL,
+    )
+    .unwrap();
+    let m = r.migrated.expect("the tail was migrated");
+    assert_eq!(m.superseded, tail);
+    assert_eq!(m.commands, 8, "every filing in the tail was re-applied");
+    assert!(m.rederived >= 8);
+    assert_eq!(s.world().last_log_seq(), r.snapshot_log_seq + m.rederived);
+    assert_eq!(
+        s.world().ships.values().filter(|r| r.doc.is_some()).count(),
+        8
+    );
+    // The shuttles now fly to the moved Mars: the re-derived log differs.
+    let after = log(&db);
+    assert!(after.iter().any(|row| row.3 == "route_complete"));
+
+    // Run on under the new artifact, crash again, restart: verified, no migration.
+    s.drain_until(SimTime(T0.0 + 40 * DAY), WALL).unwrap();
+    let crashed_at = s.world().last_log_seq();
+    drop(s);
+    assert_eq!(
+        Store::open(&db)
+            .unwrap()
+            .meta(hv_sim::ARTIFACT_DIGEST)
+            .unwrap(),
+        changed.digest
+    );
+    let (s, r) = Sim::open(
+        Arc::clone(&changed),
+        Store::open(&db).unwrap(),
+        policy(1_000_000),
+        WALL,
+    )
+    .unwrap();
+    assert!(r.replayed > 0);
+    assert_eq!(r.migrated, None);
+    assert_eq!(s.world().last_log_seq(), crashed_at);
+}
+
+/// The migration is only for an artifact change: under the same artifact a log
+/// that does not re-derive is still a determinism break, refused without
+/// touching the log.
+#[test]
+fn a_mismatch_under_the_same_artifact_is_not_migrated() {
+    let u = artifact();
+    let dir = tmp("nomigrate");
+    let db = dir.join("n.db");
+    let mut s = seeded(&u, &db, 1_000_000);
+    s.drain_until(SimTime(T0.0 + 20 * DAY), WALL).unwrap();
+    drop(s);
+    let con = rusqlite::Connection::open(&db).unwrap();
+    con.execute(
+        "UPDATE event_log SET payload = replace(payload, '\"next_cycle\":1', '\"next_cycle\":7') \
+         WHERE log_seq = (SELECT min(log_seq) FROM event_log WHERE kind = 'route_complete')",
+        [],
+    )
+    .unwrap();
+    drop(con);
+    let before = log(&db);
+    assert!(matches!(
+        Sim::open(
+            Arc::clone(&u),
+            Store::open(&db).unwrap(),
+            policy(1_000_000),
+            WALL
+        ),
+        Err(SimError::ReplayMismatch { .. })
+    ));
+    assert_eq!(log(&db), before, "a refused start leaves the log alone");
+}
+
 #[test]
 fn a_snapshot_from_another_contract_is_refused() {
     let u = artifact();

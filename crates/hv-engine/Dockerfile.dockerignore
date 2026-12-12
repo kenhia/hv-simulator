@@ -10,7 +10,6 @@ target
 ui/build
 ui/.svelte-kit
 ui/dist
-engine
 tools
 docs
 grafana
