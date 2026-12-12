@@ -205,7 +205,7 @@ fn planner_matches_the_python_engine() {
             breaks += 1;
             eprintln!(
                 "intended break: plan {from:?}->{to:?} arrival_us python {} (queue resolved), \
-                 rust provisional {} (zero wait; the queue is slice 9's)",
+                 rust provisional {} (zero wait: a planner preview; the live queue resolves it in flight)",
                 plan["arrival_us"],
                 compiled.arrival().0
             );
@@ -213,6 +213,10 @@ fn planner_matches_the_python_engine() {
     }
     eprintln!("plans: {exact} exact, {breaks} intended-break (legs asserted, arrival reported)");
     t.finish("plans");
+}
+
+fn u_ref(u: &Arc<Universe>) -> &Arc<Universe> {
+    u
 }
 
 /// File `doc` on a frozen-clock Sim a day before it departs.
@@ -369,17 +373,33 @@ fn intended_break_routes_share_the_committed_prefix() {
             expected[q]["t_start_us"].as_i64(),
             Some(compiled.segments[q].t_start.0),
         );
+        // Fly it through the live queue (phantom traffic on, no other real ship)
+        // and report — not assert — the arrival against Python's (§13, slice 10
+        // compares the same way).
+        let (mut sim, ship) = sim_with(u_ref(&u), &route["filed"]);
+        let horizon = SimTime(compiled.arrival().0 + 30 * 86_400_000_000);
+        sim.drain_until(horizon, SimTime(0)).unwrap();
+        let active = sim.world().ships[&ship].route.clone().unwrap();
+        let rust = active.committed_end().map(|e| e.0);
+        let py = route["arrival_us"].as_i64();
+        let waits: Vec<f64> = active
+            .transits
+            .iter()
+            .zip(&active.compiled.queues)
+            .map(|(t, m)| (*t - active.compiled.segments[m.segment].t_start.0) as f64 / 1e6)
+            .collect();
         eprintln!(
             "intended break: {name}: committed prefix ({q} segments + queue start) matches; \
-             python arrival {} (queue resolved by the per-ship phantom draw), rust provisional \
-             {} (zero forecast wait)",
-            route["arrival_us"],
-            compiled.arrival().0
+             python arrival {py:?} (per-ship phantom draw), rust provisional {} (zero wait), \
+             rust live {rust:?} (waits {waits:?} s); live - python = {:?} s",
+            compiled.arrival().0,
+            rust.zip(py).map(|(r, p)| (r - p) as f64 / 1e6)
         );
+        t.exact(&format!("{name} flies to completion"), true, rust.is_some());
     }
     for case in g["fleet"].as_array().unwrap() {
         eprintln!(
-            "intended break: {} — the filing-order calendar is not ported (spec §6.2); slice 9",
+            "intended break: {} — the filing-order calendar is not ported; the live queue serves in comm-range arrival order (spec §6.2)",
             case["name"]
         );
     }

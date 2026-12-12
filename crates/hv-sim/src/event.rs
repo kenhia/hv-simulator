@@ -88,11 +88,11 @@ impl EventKind {
         }
     }
 
-    /// Built in this slice (the rest are reserved or slice 9's).
+    /// Built (slices 8 and 9). The rest are reserved (§7).
     pub const fn is_built(self) -> bool {
-        matches!(
+        !matches!(
             self,
-            Self::ClockSet | Self::RouteFiled | Self::RouteAborted | Self::RouteComplete
+            Self::JunctionOrder | Self::PriorityClaim | Self::Engaged | Self::EngagementOutcome
         )
     }
 }
@@ -101,9 +101,9 @@ impl EventKind {
 ///
 /// - commands (and a policy's filing): `(seq, "", 0)` — receipt order;
 /// - `route_complete`: `(0, transponder, 0)`;
-/// - `comm_arrival` (slice 9): `(route_filed_log_seq, transponder, 0)`;
-/// - `phantom_arrival` (slice 9): `(u64::MAX, junction_id, n)` — after every real ship;
-/// - `junction_free` / `transit_start` (slice 9): `(0, junction_id, 0)`.
+/// - `comm_arrival`: `(route_filed_log_seq, transponder, 0)` — earlier filing first;
+/// - `phantom_arrival`: `(u64::MAX, junction_id, n)` — after every real ship;
+/// - `junction_free` / `transit_start`: `(0, junction_id, 0)`.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct TieKey(pub u64, pub String, pub u64);
 
@@ -159,6 +159,24 @@ pub enum EventBody {
     RouteAborted { ship: String },
     /// The last committed segment of generation `route_gen` has ended.
     RouteComplete { ship: String, route_gen: u64 },
+    /// The ship crosses comm range of `junction`'s nexus and takes its place in
+    /// the queue (§6.1). `filed_log_seq` is its route's filing (the tie-break).
+    CommArrival {
+        ship: String,
+        route_gen: u64,
+        junction: String,
+        filed_log_seq: u64,
+    },
+    /// The junction's `n`-th background ship arrives (§6.6).
+    PhantomArrival {
+        junction: String,
+        junction_gen: u64,
+        n: u64,
+    },
+    /// The head transits (§6.4).
+    TransitStart { junction: String, junction_gen: u64 },
+    /// The interval after the last transit has elapsed (§6.4).
+    JunctionFree { junction: String, junction_gen: u64 },
 }
 
 impl EventBody {
@@ -168,15 +186,38 @@ impl EventBody {
             Self::RouteFiled { .. } => EventKind::RouteFiled,
             Self::RouteAborted { .. } => EventKind::RouteAborted,
             Self::RouteComplete { .. } => EventKind::RouteComplete,
+            Self::CommArrival { .. } => EventKind::CommArrival,
+            Self::PhantomArrival { .. } => EventKind::PhantomArrival,
+            Self::TransitStart { .. } => EventKind::TransitStart,
+            Self::JunctionFree { .. } => EventKind::JunctionFree,
         }
     }
 
+    /// The log's `ship` column.
     pub fn ship(&self) -> Option<&str> {
         match self {
-            Self::ClockSet { .. } => None,
             Self::RouteFiled { ship, .. }
             | Self::RouteAborted { ship }
-            | Self::RouteComplete { ship, .. } => Some(ship),
+            | Self::RouteComplete { ship, .. }
+            | Self::CommArrival { ship, .. } => Some(ship),
+            Self::ClockSet { .. }
+            | Self::PhantomArrival { .. }
+            | Self::TransitStart { .. }
+            | Self::JunctionFree { .. } => None,
+        }
+    }
+
+    /// The log's `junction` column.
+    pub fn junction(&self) -> Option<&str> {
+        match self {
+            Self::CommArrival { junction, .. }
+            | Self::PhantomArrival { junction, .. }
+            | Self::TransitStart { junction, .. }
+            | Self::JunctionFree { junction, .. } => Some(junction),
+            Self::ClockSet { .. }
+            | Self::RouteFiled { .. }
+            | Self::RouteAborted { .. }
+            | Self::RouteComplete { .. } => None,
         }
     }
 
@@ -187,7 +228,11 @@ impl EventBody {
         match self {
             Self::ClockSet { .. } | Self::RouteAborted { .. } => true,
             Self::RouteFiled { source, .. } => *source == Source::Command,
-            Self::RouteComplete { .. } => false,
+            Self::RouteComplete { .. }
+            | Self::CommArrival { .. }
+            | Self::PhantomArrival { .. }
+            | Self::TransitStart { .. }
+            | Self::JunctionFree { .. } => false,
         }
     }
 
@@ -195,7 +240,18 @@ impl EventBody {
     pub fn tie(&self, seq: u64) -> TieKey {
         match self {
             Self::RouteComplete { ship, .. } => TieKey::ship(ship),
-            _ => TieKey::receipt(seq),
+            Self::CommArrival {
+                ship,
+                filed_log_seq,
+                ..
+            } => TieKey(*filed_log_seq, ship.clone(), 0),
+            Self::PhantomArrival { junction, n, .. } => TieKey(u64::MAX, junction.clone(), *n),
+            Self::TransitStart { junction, .. } | Self::JunctionFree { junction, .. } => {
+                TieKey(0, junction.clone(), 0)
+            }
+            Self::ClockSet { .. } | Self::RouteFiled { .. } | Self::RouteAborted { .. } => {
+                TieKey::receipt(seq)
+            }
         }
     }
 }

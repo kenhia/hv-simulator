@@ -205,6 +205,45 @@ pub struct CompiledRoute {
     /// The last leg's body; `None` when the route ends at a hyper limit or a
     /// terminus (the ship then holds where its last segment leaves it).
     pub final_body: Option<String>,
+    /// Every queue at a **live** junction (one the artifact knows), in route
+    /// order — the stopping points of spec §5.1. A link with no junction is
+    /// crossed at zero wait and is not listed.
+    #[serde(default)]
+    pub queues: Vec<QueueMark>,
+}
+
+/// One live junction queue on a compiled route.
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct QueueMark {
+    /// Index of the `wormhole_queue` segment.
+    pub segment: usize,
+    pub junction: String,
+    /// Index of the run-out to the nexus that ends where the queue starts, when
+    /// the ship flies one (host side, not already at the nexus). Spec §6.1
+    /// computes the comm-range crossing from it in closed form.
+    pub run_out: Option<usize>,
+}
+
+/// How a queue ends, as the caller of [`compile_route_with`] decides it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct QueueEnd {
+    /// The instant the ship transits (the queue segment's end, and the
+    /// translation's start).
+    pub transit_at: SimTime,
+    /// `true` -> the queue segment is left open (`t_end` none): the first
+    /// uncleared junction. The translation is still placed at `transit_at` — the
+    /// forecast (§5.3).
+    pub open: bool,
+}
+
+/// What a queue resolver is told about one live queue: its ordinal among the
+/// route's live queues, its junction, and when the ship is ready at the head
+/// (the queue segment's start).
+#[derive(Clone, Copy, Debug)]
+pub struct QueueAt<'a> {
+    pub ordinal: usize,
+    pub junction: &'a str,
+    pub ready: SimTime,
 }
 
 impl CompiledRoute {
@@ -216,12 +255,58 @@ impl CompiledRoute {
             .position(|s| s.kind() == SegmentKind::WormholeQueue)
     }
 
+    /// The first queue whose segment is still open (no `t_end`).
+    pub fn open_queue(&self) -> Option<usize> {
+        self.segments
+            .iter()
+            .position(|s| s.kind() == SegmentKind::WormholeQueue && s.t_end.is_none())
+    }
+
     /// When the route ends, provisionally (a queue counts as zero wait).
     pub fn arrival(&self) -> SimTime {
         self.segments
             .last()
             .map_or(self.depart_at, |s| s.t_end.unwrap_or(s.t_start))
     }
+}
+
+/// When a ship crosses `range_m` of the nexus on its way to `mark`'s queue —
+/// the `comm_arrival` instant (spec §6.1), in closed form.
+///
+/// The run-out is a straight accel/[coast]/decel line ending at rest at the
+/// nexus, so the distance left falls monotonically and the crossing is one of
+/// three closed forms:
+///
+/// - inside the decel phase (`N <= d_dec`): `t_end - sqrt(2N / a)`;
+/// - inside the coast: `t_coast_end - (N - d_dec) / v_peak`;
+/// - inside the accel phase: the accel quadratic, `sqrt(2 (D - N) / a)` from the
+///   start; the run-out's start when it begins within `N`.
+///
+/// With no run-out — a non-host terminus (korg #77), or a ship already at the
+/// nexus from a previous transit through it — the crossing is the queue's start.
+pub fn comm_crossing(route: &CompiledRoute, mark: &QueueMark, range_m: f64) -> SimTime {
+    let queue_start = route.segments[mark.segment].t_start;
+    let Some(seg) = mark.run_out.map(|i| &route.segments[i]) else {
+        return queue_start;
+    };
+    let SegmentData::Transit { trajectory, .. } = &seg.data else {
+        return queue_start;
+    };
+    let p = &trajectory.profile;
+    let (a, total) = (p.accel, p.distance);
+    if total <= range_m || a <= 0.0 {
+        return seg.t_start;
+    }
+    let d_dec = 0.5 * a * p.t_accel * p.t_accel;
+    let elapsed = if range_m <= d_dec {
+        p.t_total() - (2.0 * range_m / a).sqrt()
+    } else if p.coasts() && range_m <= d_dec + p.v_peak * p.t_coast {
+        p.t_accel + p.t_coast - (range_m - d_dec) / p.v_peak
+    } else {
+        (2.0 * (total - range_m) / a).sqrt()
+    };
+    let end = seg.t_end.unwrap_or(queue_start);
+    (seg.t_start + SimDuration::from_secs_f64(elapsed.max(0.0))).min(end)
 }
 
 /// The band a ship cruises in, as the segment carries it, plus its multiplier.
@@ -282,7 +367,29 @@ fn unit_or_z(v: Vec3<Heliocentric>) -> Vec3<Heliocentric> {
 }
 
 /// Compile a route into segments. Pure: same route, same artifact, same answer.
+///
+/// Every queue is left open at zero wait — the slice-8 shape, and the provisional
+/// answer a planner previews.
 pub fn compile_route(route: &Route, u: &Universe) -> Result<CompiledRoute, CompileError> {
+    compile_route_with(route, u, |q| QueueEnd {
+        transit_at: q.ready,
+        open: true,
+    })
+}
+
+/// Compile a route, asking `resolve` how each live junction's queue ends (spec
+/// §5.1–§5.3): a cleared junction at its actual transit, the first uncleared one
+/// open with a forecast transit, later ones closed at their forecast. Every leg
+/// after a queue is compiled from the transit instant — so a wait moves the
+/// downstream intercepts, not just their times. A link with no junction is
+/// crossed at zero wait without asking.
+///
+/// Pure for a pure `resolve`.
+pub fn compile_route_with(
+    route: &Route,
+    u: &Universe,
+    mut resolve: impl FnMut(QueueAt<'_>) -> QueueEnd,
+) -> Result<CompiledRoute, CompileError> {
     let ship = &route.ship;
     let (accel, v_cap) = (ship.accel(), ship.v_cap());
     let band = cruise_band(u, ship)?;
@@ -309,6 +416,7 @@ pub fn compile_route(route: &Route, u: &Universe) -> Result<CompiledRoute, Compi
     let mut system = route.origin_system.clone();
     let mut pos = at(&system, &route.origin_body, when);
     let mut segments: Vec<Segment> = Vec::new();
+    let mut queues: Vec<QueueMark> = Vec::new();
     let push = |segments: &mut Vec<Segment>, t_start, t_end, data| {
         let seq = segments.len() as u32;
         segments.push(Segment {
@@ -428,9 +536,11 @@ pub fn compile_route(route: &Route, u: &Universe) -> Result<CompiledRoute, Compi
                 // Run out to the nexus before queuing (Sprint 037), only from the
                 // host system; skip when already there.
                 let mut hold = None;
+                let mut run_out = None;
                 if let Some(nx) = nexus.filter(|_| host.as_deref() == Some(system.as_str())) {
                     hold = Some(nx);
                     if (pos - nx).norm() > NEXUS_EPS_M {
+                        run_out = Some(segments.len());
                         let run = Trajectory::between(pos, nx, accel, v_cap)?;
                         let run_end = when + run.sim_duration();
                         push(
@@ -445,11 +555,36 @@ pub fn compile_route(route: &Route, u: &Universe) -> Result<CompiledRoute, Compi
                         when = run_end;
                     }
                 }
-                // The queue: open-ended until the ship transits (spec §5.1).
+                // The queue (spec §5.1): open until the ship transits; how it ends
+                // is the resolver's answer. A link with no live junction has no
+                // queue to wait in and is crossed at once.
+                let live = junction.as_deref().filter(|j| u.junction(j).is_some());
+                let end = match live {
+                    Some(j) => {
+                        let end = resolve(QueueAt {
+                            ordinal: queues.len(),
+                            junction: j,
+                            ready: when,
+                        });
+                        queues.push(QueueMark {
+                            segment: segments.len(),
+                            junction: j.to_string(),
+                            run_out,
+                        });
+                        QueueEnd {
+                            transit_at: end.transit_at.max(when),
+                            open: end.open,
+                        }
+                    }
+                    None => QueueEnd {
+                        transit_at: when,
+                        open: false,
+                    },
+                };
                 push(
                     &mut segments,
                     when,
-                    None,
+                    (!end.open).then_some(end.transit_at),
                     SegmentData::WormholeQueue {
                         from_system: system.clone(),
                         to_system: leg.to_system.clone(),
@@ -458,7 +593,8 @@ pub fn compile_route(route: &Route, u: &Universe) -> Result<CompiledRoute, Compi
                         queue_ahead: None,
                     },
                 );
-                // The translation, provisionally at zero wait (a forecast).
+                when = end.transit_at;
+                // The translation, instantaneous at the transit.
                 push(
                     &mut segments,
                     when,
@@ -507,6 +643,7 @@ pub fn compile_route(route: &Route, u: &Universe) -> Result<CompiledRoute, Compi
         segments,
         final_system: system,
         final_body,
+        queues,
     })
 }
 

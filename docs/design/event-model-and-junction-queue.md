@@ -879,3 +879,73 @@ differently. Each is reversible; the overseer's rulings are on korg:5315.
    The position at elapsed `t` of a trajectory is `origin + direction *
    d(t)`, with `d` the flip-and-burn profile; slice 10 may rename fields on the
    wire but not drop any.
+
+---
+
+## 16. As built in slice 9 (Sprint 054, `crates/hv-sim/src/junction.rs`)
+
+§6 is built in full; §7 stays reserved (its kinds are refused, the API's 501).
+Where the build chose something this spec left open, or chose differently.
+Each is reversible; the overseer's rulings are on korg:5316.
+
+1. **§15.6 is retired.** A ship that reaches a junction no longer waits there
+   forever. Filing (and each transit) schedules its `comm_arrival` (§6.1); the
+   queue serves it; `transit_start` recompiles what follows (§5.2).
+2. **Recompile, not shift** (§5.2). The route is recompiled from its filed
+   one-shot document with the cleared junctions' actual transit instants and
+   forecasts for the rest (`compile_route_with`, a resolver per live queue). So a
+   wait moves the downstream *intercepts* (the planet has moved on), not just
+   their times. The committed prefix is unchanged by purity. Python shifted every
+   later segment by the wait (`route/plan.py` `_shift`).
+3. **The forecast honours readiness** (§5.3). The spec writes `max(0,
+   busy_until - at) + Σ interval(M_i)`. As built, each entry ahead transits at
+   `max(junction free, its ready_us)` and then holds the junction for its
+   interval, and the ship transits at the next free instant or its own ready
+   time, whichever is later. A real ship ahead that is still on its run-out
+   holds the junction idle (§6.4). Without this, two ships arriving together
+   forecast the second one interval early. That was measured, and
+   `simultaneous_comm_arrivals_order_by_filing` pins it. "Entries ahead" means
+   every entry for a ship not yet in the queue, and only those ahead of it for
+   a queued ship. `as_of` is the event that produced the forecast.
+4. **Live junctions only.** A queue exists for a link whose junction the
+   artifact knows. A link with no junction (`sol`–`sigma-draconis`,
+   `terra-haute`–`hennesy`) is crossed at zero wait without stopping, as Python
+   does. A junction with `traffic_intensity` null still queues real ships, with
+   no phantoms. Python made such a junction instant, but none exists in the
+   artifact (0.10.0).
+5. **Phantoms start with the world.** `Sim::new` gives every junction its state
+   and schedules each process's first arrival one exponential gap after sim-now.
+   Those pending arrivals are in snapshot 0, not the log. Queues start empty:
+   the depth test skips a 10-day warm-up. `WorldConfig.phantom_scale`
+   (snapshotted, default 1) multiplies every `L`. It is §12.1's knob, set at
+   creation; slice 10 makes it a logged command. Draw order per phantom on the
+   `junction:<id>` stream: mass (normal, 2 draws), then the next gap
+   (exponential, 1 draw). The first gap is draw 0.
+6. **One pending `transit_start` per junction.** `JunctionState.pending_transit`
+   holds its `seq`. If the head leaves (abort, re-file), the field clears and
+   the next head is scheduled. The superseded event is stale (§2.5) and is
+   dropped unlogged. `junction_free` re-runs the serve check, which is
+   idempotent because the head's transit is scheduled when it becomes the head.
+   It costs one event per transit, which the feed's `junction_state` (§10.3)
+   wants anyway.
+7. **Never in the past.** A `comm_arrival` or `transit_start` that the closed
+   form would place before the applying event's own instant (a route filed in
+   the past) is clamped to that instant, so the log's `t_us` never runs
+   backwards inside one cause.
+8. **Re-filing a queued ship** gives up its place first (`route_filed` result
+   `left_queue`), then forecasts against the queue without its old entry. Abort
+   does the same (§5.4).
+9. **Payloads** (§9.1 `result`): `comm_arrival` → `{position, mass_t, ready_us,
+   forecast_transit_us}`; `phantom_arrival` → `{position, mass_t, draw,
+   next_us}`; `transit_start` → `{entrant, mass_t, interval_s, busy_until_us,
+   waited_s}` plus, for a real ship, `{next_junction, committed_end_us}`;
+   `junction_free` → `{busy_until_us, queue}`. The log's `junction` column is
+   filled for the four junction kinds.
+10. **Stub termini.** A junction whose far end is a stub (Warner, Zunker,
+    SGC-902-36-G, Epsilon Virginis, Dickerson, Mascot) queues and transits like
+    any other. The ship arrives at the stub's centre (the origin of a frame
+    with no position) and holds there. That is the slice-8 rule for a route
+    ending at a terminus. A route cannot be filed *from* a stub, because the
+    compiler refuses an unplaceable origin.
+11. **Non-host terminus side** (§6.1, korg #77 deferred): `comm_arrival` =
+    `ready` = the queue's start, and the ship holds at the system centre.

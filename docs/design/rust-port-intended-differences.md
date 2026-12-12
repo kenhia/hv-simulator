@@ -12,15 +12,52 @@ that made it and the ruling that accepted it.
 
 | # | Where | Python | Rust | Since | Ruling |
 |---|---|---|---|---|---|
-| 1 | Junction queue depth | per-ship phantom draw | junction-owned arrival process (spec §6.6) | slice 9 | spec 043; golden marks it `intended-break` |
-| 2 | Junction fairness | filing-order reservation calendar | comm-range arrival order (spec §6.2) | slice 9 | spec 043; golden marks it `intended-break` |
+| 1 | Junction queue depth | each arriving ship draws its own Poisson(`L`) phantoms ahead of it, on stream `junction:<id>/ship:<tp>`, so the mean wait is about `L x 300 s`. A junction with no real ship has no queue | each junction runs one Poisson arrival process on `junction:<id>`, calibrated by M/D/1 so the **time-averaged depth is `L`** (measured over 10 sim-years: within 2.6 % at every junction, within 1.2 % for `L <= 3`). The mean wait of a phantom-only queue is `Wq = L * s / rho`: 410 s at L = 1, 1031 s at L = 3, 1939 s at L = 6 (`s` = 300 s). A real ship joins at comm range, about 7–12 min before it reaches the nexus. The queue ahead drains during that approach, so its wait *from the nexus* is shorter by up to the approach time | slice 9 (sprint 054) | spec §6.6; golden `intended-break` |
+| 2 | Junction fairness | filing-order reservation calendar (Sprint 039): a later filing never moves an earlier filer's slot | strict FIFO by comm-range arrival (spec §6.2). Filing order is only the tie-break for crossings in the same microsecond, earlier filing first (pinned by `simultaneous_comm_arrivals_order_by_filing`). A later filer that arrives first is served first | slice 9 (sprint 054) | spec §6.2; golden `intended-break` |
 | 3 | A moon whose artifact row precedes its parent's | skipped (row-order loop in `body_positions`) | placed (parent-chain walk in hv-universe) | slice 7 (sprint 051) | overseer, korg:5307 comment 5536 — correctness fix; no such moon in the artifact as of contract 0.9.0 |
 | 4 | `inter_system_distance` (frame method) | rounded to 3 dp inside the universe layer | unrounded in hv-universe; rounding belongs at the API boundary | slice 7 (sprint 051) | overseer, korg:5307 comment 5536 — carried to korg:5317, which must round at the boundary so the wire value matches |
 | 5 | Missing data in a filed route | warns and papers over it: an unplaceable body is flown to the star centre, a star with no hyper limit gets a zero-length run-out | refuses the route (`CompileError::Unplaceable` / `NoHyperLimit`), naming what is missing; a command is rejected at receipt | slice 8 (sprint 052) | korg #5301 details, "fix while porting: silent zero fallbacks — make them errors". No golden case had a warning |
 | 6 | Repeating routes | a cycle walk on every query (`route/repeat.py`), each junction-crossing cycle's boundary resolved in isolation | the first policy (spec §8): on `route_complete` at the origin the policy files the next cycle at that instant. Layovers keep Python's `sha256("{seed}\|{cycle}\|{stop}")` value, so **junction-free repeating routes match Python on every cycle** (golden: all four sampled cycles of both repeating cases, bit-exact). Diverges only for a repeating route through a junction (its queue wait is live — #1/#2) and in dropping Python's `MAX_CYCLE_WALK` guard | slice 8 (sprint 052) | spec §8; layover source flagged for a ruling on korg:5315 (comment 5539) |
 | 7 | Arrived position when the last leg names no body (a route ending at a hyper limit or a terminus) | the last leg *with* a body, resolved in the final system (often an earlier system's body, so the zero fallback) | where the last segment leaves the ship, at rest | slice 8 (sprint 052) | correctness fix; no golden case ends without a body |
 | 8 | Aborting a route | `DELETE /fleet/{tp}/route` removes the route; the ship has no location | `route_aborted` truncates the committed route at T and the ship holds there (at a body if it was at rest at one, else at its position at T), reported `arrived`, `idle` (spec §5.4) | slice 8 (sprint 052) | spec §5.4 |
-| 9 | A route through a junction, before slice 9 | the queue is resolved at query time by the fleet fold | the route is committed up to the open queue segment; the ship waits there (`queued`, no ETA); later legs are a forecast at zero wait. Python's arrival minus Rust's provisional one is exactly the phantom wait in every golden case (1800 s, 2100 s, 4500 s, 3900 s, 5100 s) | slice 8 (sprint 052) | spec §5.1; covered by #1/#2 once slice 9 lands |
+| 9 | A route through a junction | the queue is resolved at query time by the fleet fold; every segment after it is fixed | the route is committed up to the first uncleared junction's open queue and the rest is a **forecast**. The ship joins the live queue at comm range (§6.1) and transits when served. Its route is then recommitted to the next junction (§5.2). A query beyond now inside the open queue holds the ship at the nexus until the forecast transit. Slice 8 left the ship waiting in the queue forever; slice 9 closed that | slice 8 (sprint 052); live since slice 9 (sprint 054) | spec §5.1–§5.3 |
+| 10 | Legs after a junction wait | every later segment **shifted** by the wait (`route/plan.py` `_shift`), so intercepts keep their geometry at the wrong instant | **recompiled** from the transit instant: each later intercept is solved against where its target actually is then, so geometry and duration both change | slice 9 (sprint 054) | spec §5.2 ("recompile S's remaining legs") |
+| 11 | A junction with `traffic_intensity` null | no queue: transits are instant | a queue with no phantoms. Real ships still serve one `interval(M)` apart. No such junction exists in the artifact (0.10.0) | slice 9 (sprint 054) | spec §6 (one queue per junction) |
+| 12 | `queue_position` and the transit ETA | computed per query from resolved transit instants (`queue_ahead`); the ETA is a fixed time | the live queue's index, which changes only at events (§6.5). The transit time is a **forecast** with an `as_of`, refreshed only at the ship's own events (filing, comm arrival, transit) | slice 9 (sprint 054) | spec §5.3, §6.5, §10.4 |
+
+## For slice 10's shadow comparison: junction routes
+
+Routes without a live junction must still match exactly (#1–#12 do not touch
+them). For a route through a junction, expect a difference, and report it
+rather than fail on it:
+
+- **Where it starts.** The committed prefix (run-out to the nexus, queue start)
+  is identical. Everything from the queue on differs.
+- **How big.** Per ship the difference is a draw from two different random
+  processes, so one route proves nothing. Compare **means over many crossings
+  per junction**. Python's mean wait is about `L x 300 s`. Rust's mean wait
+  from the nexus is roughly `L * 300 / rho` minus the time the queue drains
+  while the ship approaches from comm range, floored at zero:
+
+  | L | Python ≈ | Rust phantom-only Wq | rho |
+  |---|---|---|---|
+  | 0.5 | 150 s | 243 s | 0.618 |
+  | 1 | 300 s | 410 s | 0.732 |
+  | 2 | 600 s | 724 s | 0.828 |
+  | 3 | 900 s | 1031 s | 0.873 |
+  | 6 | 1800 s | 1939 s | 0.928 |
+
+  Rust's per-ship waits are far more spread out (the M/D/1 waiting-time tail),
+  so single routes differ by tens of minutes either way. Golden, one route
+  each, phantoms on: `wormhole-host-originating-manticore-basilisk` (L = 6)
+  waited 1647 s in Rust against Python's 2100 s, arriving 453 s earlier.
+  `wormhole-canonical-sol-beowulf-manticore-grayson` waited 61 s against
+  1800 s, arriving 1739 s earlier.
+- **Downstream.** After the wait, Rust recompiles the later legs (#10), so
+  their durations differ slightly from Python's shifted ones. The difference
+  is not just the wait.
+- **Fairness cases** (`fleet-fairness-*`). Order differs by design (#2).
+  Compare only that every ship eventually transits.
 
 ## Not differences
 

@@ -12,7 +12,7 @@ use hv_core::time::SimTime;
 use hv_sim::iso;
 use hv_sim::runner::Runner;
 use hv_sim::store::Store;
-use hv_sim::world::DEFAULT_WORLD_SEED;
+use hv_sim::world::{DEFAULT_WORLD_SEED, WorldConfig};
 use hv_sim::{Command, LogSink, Sim, SimError, SnapshotPolicy};
 use hv_universe::Universe;
 use serde_json::json;
@@ -69,9 +69,11 @@ fn seeded(u: &Arc<Universe>, db: &Path, every: u64) -> Sim {
         real_epoch: WALL,
     };
     let store = Store::open(db).unwrap();
+    // Real ships only: restart through live phantom traffic, mid-queue, is
+    // tests/junction.rs's.
     let mut s = Sim::new(
         Arc::clone(u),
-        DEFAULT_WORLD_SEED,
+        WorldConfig::quiet(DEFAULT_WORLD_SEED),
         clock,
         LogSink::Store(Box::new(store)),
         policy(every),
@@ -210,6 +212,9 @@ fn a_killed_process_restarts_to_the_same_log() {
             "240",
         ])
         .args(["--step-hours", "24", "--snapshot-every", "300"])
+        // Every fourth ship loops through the Manticore Junction's live queue;
+        // phantom traffic off keeps the debug-build run short.
+        .args(["--junction-every", "4", "--phantom-scale", "0"])
         .args(["--artifact", artifact_path().to_str().unwrap()]);
         c
     };
