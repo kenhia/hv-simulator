@@ -386,6 +386,19 @@ five crates and in the HTTP path parameters, and an internal `BodyRef { system,
 body }` replaces the `(system, body)` pairs. The stored, wire and feed shapes keep
 their flat string fields, and no stored byte changed. Construction refuses nothing:
 a name is validated by its lookup, which keeps its frozen refusal wording.
+Sprint 060 (korg #5359; #5362 and part of #5357) dealt with **map overload**. The
+galaxy map's labels are laid out by one pure module, `ui/src/lib/galaxyLayout.ts`
+(a unit test holds "no two labels overlap" on the real galaxy at every zoom
+step). Systems crowded together on screen become a **zone** that names only its
+**key systems**; the **Systems panel** (`s`) pins more (default Sol + the
+junction hosts, kept in `localStorage`). **Ships are not drawn on the galaxy map
+by default**: count pills, zone totals and motes hint at traffic (layers
+`traffic` / `galaxyShips`). Both maps share a dirty-flag render loop
+(`frameLoop.ts`) and the label index; zoom-to-enter needs the cursor on a system
+that stands alone; the galaxy camera survives a system visit; the system view
+frames the primary star's system with edge pointers to the rest.
+`just deploy-preview` puts a checkout on **kubsdb:4668** on a copy of the live
+database (`deploy/preview/`, `just preview-down`).
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `place` (fan-map bearing guide + out-of-plane Y, fill-only) + `frame` (fabricated orbits

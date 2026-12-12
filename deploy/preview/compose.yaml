@@ -1,0 +1,37 @@
+# A PREVIEW of hv-engine on kubsdb (Sprint 060): a branch's build, on its own port
+# and in its own compose project (~/hvsim-preview), running on a COPY of the live
+# database, so a UI change can be looked at with the real fleet without touching
+# the service on 4667. Brought up by `just deploy-preview`, removed by
+# `just preview-down`. It is not the service: nothing scrapes it, nothing backs it
+# up, and its world diverges from the live one from the moment of the copy.
+#
+# HVSIM_PREVIEW_IMAGE is pinned by deploy/preview/remote-up.sh, which writes it to
+# the .env beside this file.
+services:
+  hvsim-preview:
+    image: ${HVSIM_PREVIEW_IMAGE:?set by remote-up.sh}
+    container_name: hvsim-preview
+    user: "1000:1000"          # the host's ken, so ./data stays ken-owned
+    ports:
+      # host 4668 -> container 8000. Loopback + LAN only, like the service on
+      # 4667; no tailscale serve entry (that is host config, not this repo).
+      - "127.0.0.1:4668:8000"
+      - "${HVSIM_LAN_IP:-192.168.1.60}:4668:8000"
+    volumes:
+      - ./data:/data           # the copy of the live database; deleted with the preview
+    environment:
+      - HVSIM_ENGINE_DB=/data/hv-engine.db
+      - HVSIM_UNIVERSE_DB=/app/universe.db
+      # The UI shows this label as a badge, so the preview is told apart at a glance.
+      - HVSIM_INSTANCE=preview
+      - HVSIM_LOG_RETAIN_DAYS=${HVSIM_LOG_RETAIN_DAYS:-7}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    # The default network, NOT kubsdb-net: Prometheus must not find a second engine.
+    healthcheck:
+      test: ["CMD", "/hv-engine", "healthcheck"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s

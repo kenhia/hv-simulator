@@ -11,6 +11,7 @@ export type Action =
   | 'layers' // layer toggles
   | 'menu' // the Flight Planner
   | 'meters' // the frame / feed meters overlay (spec §12.2)
+  | 'systems' // the galaxy map's pinned-systems panel
   | 'playPause' // dev time scrubber
   | 'stepBack'
   | 'stepForward';
@@ -33,14 +34,21 @@ export const KEYMAP: Binding[] = [
     sprint: '022',
     active: true
   },
-  { key: 'f', action: 'fit', label: 'fit / reset view', sprint: '022', active: true },
+  {
+    key: 'f',
+    action: 'fit',
+    label: 'fit / reset view (twice in a system: the whole system)',
+    sprint: '022',
+    active: true
+  },
   { key: '?', action: 'help', label: 'show shortcuts', sprint: '025', active: true },
   { key: 'l', action: 'layers', label: 'layer toggles', sprint: '025', active: true },
   { key: ' ', action: 'playPause', label: 'play/pause clock (dev)', sprint: '025', active: true },
   { key: ',', action: 'stepBack', label: 'step clock back (dev)', sprint: '025', active: true },
   { key: '.', action: 'stepForward', label: 'step clock fwd (dev)', sprint: '025', active: true },
   { key: 'm', action: 'menu', label: 'flight planner', sprint: '027', active: true },
-  { key: 'p', action: 'meters', label: 'frame and feed meters', sprint: '056', active: true }
+  { key: 'p', action: 'meters', label: 'frame and feed meters', sprint: '056', active: true },
+  { key: 's', action: 'systems', label: 'pinned systems (galaxy)', sprint: '060', active: true }
 ];
 
 // Minimal shape so this is unit-testable without a DOM KeyboardEvent.

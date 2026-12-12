@@ -199,4 +199,15 @@ convention.
 - **`wormhole_queue` / `wormhole_transit`** `[sim]` — segment kinds: waiting in a
   junction's queue (open-ended, resolver-fixed) then the instant translation.
 - **zone mode** `[ui]` — a hotkey (`z`) that recenters + clamps the system view to a
-  system (vs free zoom). "Zones" also = LOD clustering of crowded objects (later).
+  system (vs free zoom). Not the same thing as a **zone** on the galaxy map.
+- **zone** `[ui]` — on the galaxy map, a group of four or more systems that sit
+  within 30 px of each other at the current zoom, drawn as one outlined region
+  with a count caption (Sprint 060). Only its **key systems** are named. A zone
+  is a property of the view: zooming in pulls it apart. Click it to open it.
+- **key system / pinned system** `[ui]` — a system the galaxy map names even
+  inside a zone: the selected one, the **pinned** ones (the Systems panel, `s`;
+  default Sol + the junction hosts, kept in `localStorage`), or a zone's one
+  automatic key (its best-connected member).
+- **traffic hints** `[ui]` — how the galaxy map shows ships when it does not draw
+  them (the default): a count pill after a system's name, a ship total on a
+  zone's caption, and unnamed motes for ships in hyper.

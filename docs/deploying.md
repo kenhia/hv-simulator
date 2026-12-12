@@ -47,6 +47,28 @@ rows after its newest snapshot. The engine then replays them verified. If the ne
 artifact derives them differently, it migrates the tail instead of refusing to
 start (spec §19). The startup log (`just logs`) says which happened.
 
+## Preview a change beside the service
+
+For a change that has to be looked at with the real fleet before it ships (a UI
+slice), `just deploy-preview` brings the current checkout up on
+**`kubsdb:4668`**, in its own compose project (`~/hvsim-preview`, container
+`hvsim-preview`), labelled **PREVIEW** in the UI:
+
+- The same gates as a deploy: clean tree, `just check`, and `hv-engine
+  route-check` against the database it will run on.
+- It runs on a **copy** of the live database, taken through SQLite's backup API
+  from a read-only connection (a plain file copy of a WAL database under a
+  writer can be torn). From that moment the preview's world is its own.
+- It pushes only the commit's own image tag. `:latest` is the service's and is
+  not moved.
+- It is on the default docker network, not `kubsdb-net`, so Prometheus does not
+  scrape it. It publishes on loopback and the LAN address, like the service:
+  `http://192.168.1.60:4668/ui/`.
+
+`just preview-health` asks it for health, clock and fleet size.
+**`just preview-down` removes it** (container, compose project, database copy);
+do that when the change ships. The files are `deploy/preview/`.
+
 ## Roll back
 
 **To an earlier hv-engine build:**
