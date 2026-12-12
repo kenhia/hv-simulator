@@ -1,0 +1,102 @@
+//! Writes the pre-058 fixture database (see tests/fixtures/README.md).
+//! Usage: cargo run -p hv-sim --example pre058_fixture -- build/universe.db OUT.db
+use std::sync::Arc;
+
+use hv_core::clock::SimClock;
+use hv_core::time::SimTime;
+use hv_sim::iso;
+use hv_sim::store::Store;
+use hv_sim::world::{DEFAULT_WORLD_SEED, WorldConfig};
+use hv_sim::{Command, LogSink, Sim, SnapshotPolicy};
+use hv_universe::Universe;
+use serde_json::{Value, json};
+
+const T0: SimTime = SimTime(1_796_083_200_000_000);
+const WALL: SimTime = SimTime(0);
+const HOUR: i64 = 3_600_000_000;
+const DAY: i64 = 24 * HOUR;
+
+fn one_shot(ship: &str, depart: SimTime, origin: (&str, &str), legs: Value) -> Value {
+    json!({"schema": "hvsim.filed-route/v1", "ship": ship,
+        "origin": {"system": origin.0, "body": origin.1},
+        "depart_at": iso::format(depart), "legs": legs})
+}
+
+fn to_basilisk(ship: &str, depart: SimTime) -> Value {
+    one_shot(ship, depart, ("manticore", "manticore:sphinx"), json!([
+        {"mode": "wormhole", "to_system": "basilisk", "to_body": null, "layover_s": 0.0},
+        {"mode": "nspace", "to_system": "basilisk", "to_body": "basilisk:medusa", "layover_s": 7200},
+    ]))
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let u = Arc::new(Universe::load(&args[1]).unwrap());
+    let _ = std::fs::remove_file(&args[2]);
+    let store = Store::open(&args[2]).unwrap();
+    let clock = SimClock { rate: 0.0, sim_epoch: SimTime(T0.0 - DAY), real_epoch: WALL };
+    let config = WorldConfig { world_seed: DEFAULT_WORLD_SEED, phantom_scale: 0.0001 };
+    let policy = SnapshotPolicy { every_events: 1_000_000, ..SnapshotPolicy::default() };
+    let mut s = Sim::new(Arc::clone(&u), config, clock, LogSink::Store(Box::new(store)), policy, WALL).unwrap();
+    let file = |s: &mut Sim, doc: Value| { s.submit(Command::FileRoute { doc }, WALL).unwrap(); };
+    let jump = |s: &mut Sim, t: i64| {
+        s.submit(Command::SetClock { rate: 0.0, jump_to: Some(SimTime(T0.0 + t)) }, WALL).unwrap();
+    };
+    let tps: Vec<String> = u.ships.iter().filter_map(|x| x.transponder.clone()).take(6).collect();
+
+    // Phase 1 (ends in the snapshot): queued ships, a held ship, policies.
+    file(&mut s, to_basilisk("347.13.1", T0));
+    file(&mut s, to_basilisk("347.13.2", T0));
+    file(&mut s, to_basilisk("347.13.3", SimTime(T0.0 + HOUR)));
+    // A repeating shuttle in Sol, with a rule, an extra key and an integer layover.
+    file(&mut s, json!({"schema": "hvsim.repeating-route/v1", "ship": tps[0], "note": "verbatim",
+        "origin": {"system": "sol", "body": "earth"}, "start_at": iso::format(T0),
+        "legs": [{"mode": "nspace", "to_system": "sol", "to_body": "mars"},
+                 {"mode": "nspace", "to_system": "sol", "to_body": "earth"}],
+        "repeat": {"layovers": [{"min_s": 600, "max_s": 7200.0}, {"min_s": 600.0}], "seed": 3,
+                   "cycles": 4, "rules": [{"every": 2, "stop": 1, "layover_s": 5400.0}]}}));
+    // A repeating round trip through the junction, forever.
+    file(&mut s, json!({"schema": "hvsim.repeating-route/v1", "ship": tps[1],
+        "origin": {"system": "manticore", "body": "manticore:sphinx"}, "start_at": iso::format(T0),
+        "legs": [{"mode": "wormhole", "to_system": "basilisk", "to_body": null},
+                 {"mode": "nspace", "to_system": "basilisk", "to_body": "basilisk:medusa"},
+                 {"mode": "wormhole", "to_system": "manticore", "to_body": null},
+                 {"mode": "nspace", "to_system": "manticore", "to_body": "manticore:sphinx"}],
+        "repeat": {"layovers": [{"min_s": 0.0, "max_s": 0.0}, {"min_s": 3600.0, "max_s": 7200.0},
+                                {"min_s": 0.0, "max_s": 0.0}, {"min_s": 3600.0, "max_s": 3600.0}], "seed": 11}}));
+    // A hyper trip, aborted mid-cruise later (a galactic hold).
+    file(&mut s, one_shot(&tps[2], T0, ("sol", "earth"), json!([
+        {"mode": "hyper", "to_system": "manticore", "to_body": "manticore:sphinx", "layover_s": 0.0}])));
+    file(&mut s, one_shot(&tps[3], T0, ("sol", "earth"), json!([
+        {"mode": "nspace", "to_system": "sol", "to_body": "mars", "layover_s": 86400.0},
+        {"mode": "nspace", "to_system": "sol", "to_body": "earth"}])));
+    jump(&mut s, 6 * HOUR);
+    s.submit(Command::AbortRoute { ship: "347.13.3".into() }, WALL).unwrap();
+    // 347.13.2 is queued behind 347.13.1 for one interval: re-file it there.
+    jump(&mut s, 47_700 * 1_000_000);
+    file(&mut s, to_basilisk("347.13.2", SimTime(T0.0 + 47_700 * 1_000_000)));
+    // No-ops: a ship with no record, and a ship already held.
+    s.submit(Command::AbortRoute { ship: tps[5].clone() }, WALL).unwrap();
+    s.submit(Command::AbortRoute { ship: "347.13.3".into() }, WALL).unwrap();
+    jump(&mut s, 27 * HOUR);
+    s.snapshot(WALL).unwrap();
+
+    // Phase 2 (the tail): everything again, plus the knobs.
+    s.submit(Command::SetPhantomScale { factor: 0.0002 }, WALL).unwrap();
+    file(&mut s, to_basilisk("347.13.3", SimTime(T0.0 + 27 * HOUR)));
+    jump(&mut s, 40 * HOUR);
+    s.submit(Command::AbortRoute { ship: tps[2].clone() }, WALL).unwrap();
+    s.submit(Command::AbortRoute { ship: tps[3].clone() }, WALL).unwrap();
+    file(&mut s, to_basilisk("347.13.2", SimTime(T0.0 + 40 * HOUR)));
+    s.submit(Command::SetClock { rate: 2.0, jump_to: None }, WALL).unwrap();
+    jump(&mut s, 60 * HOUR);
+    s.submit(Command::AbortRoute { ship: "347.13.3".into() }, WALL).unwrap();
+    s.submit(Command::AbortRoute { ship: "347.13.3".into() }, WALL).unwrap();
+    s.submit(Command::AbortRoute { ship: tps[5].clone() }, WALL).unwrap();
+    jump(&mut s, 4 * DAY);
+    let st = s.stats().clone();
+    eprintln!("applied {} by_kind {:?} last_log_seq {}", st.applied, st.by_kind, s.world().last_log_seq());
+    for (tp, r) in &s.world().ships {
+        eprintln!("{tp} {:?} held={} policy={}", r.status, r.route.as_ref().is_some_and(|r| r.held.is_some()), r.policy.is_some());
+    }
+}
