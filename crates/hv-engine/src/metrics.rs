@@ -408,7 +408,7 @@ pub fn render(engine: &Engine) -> String {
         let span_days = ls
             .first_t_us
             .zip(ls.last_t_us)
-            .map_or(0.0, |(a, b)| (b - a) as f64 / 86_400e6);
+            .map_or(0.0, |(a, b)| (b - a).max(0) as f64 / 86_400e6);
         o.gauge(
             "hvsim_event_log_sim_days",
             "Sim days the retained log spans",
