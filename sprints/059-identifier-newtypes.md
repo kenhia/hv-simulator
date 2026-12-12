@@ -196,3 +196,29 @@ Nothing.
   - That is a wording change to a refusal that can be logged, so it is a
     decision, not a repair.
   - It is listed here, not filed. Raise it if automation wants it.
+
+## Deployed
+
+`just deploy` from merged `main` (`a94108e`), as the overseer cleared it.
+Probes ran from kai.
+
+- **2026-12-12 06:33 UTC** (22:33 PST 12-11): `hv-engine:a94108e03ef5` is live
+  on kubsdb:4667, replacing `e1d447d9e1d9`.
+  - Deploy gate, run by the new build on the live database: route-check passed
+    18 routes against contract 0.10.0 (snapshot at log_seq 2087 + 28 rows
+    after).
+  - The old container stopped cleanly and wrote a snapshot at log_seq 2115.
+    The new one **restored from snapshot 2115 and replayed 0 rows**: a
+    snapshot written by the 058 build, read by this one. A replay of live rows
+    under the new code was shown on copies before the ship (251 rows), and the
+    reverse direction by the rollback test (`docs/deploying.md`).
+- **Verified live:**
+  - `/health` reads `ok`, `catching_up: false`, `backlog: 0`.
+  - `/fleet` has the same 18 ships in the same phases as before the deploy.
+  - The container runs the new image with 0 restarts, and `/ui/` answers 200.
+  - Typed path parameters answer as before: `/systems/sol`,
+    `/junctions/manticore-junction/queue` and `/fleet/1.1.1/state` return 200.
+    `/fleet/9.9.9/state` and `/systems/nope` return 404, and the first reads
+    `no active route for "9.9.9"`, the same wording as before.
+- **Rollback target:** `just rollback e1d447d9e1d9`. The database goes back as
+  is, and the rollback was tested on a copy before the ship.
