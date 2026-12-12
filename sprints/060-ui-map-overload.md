@@ -129,6 +129,20 @@ live database, labelled PREVIEW in the UI. Same gates as a deploy: clean tree,
 `just check`, `hv-engine route-check`. It pushes only the commit's tag, never
 `:latest`. `just preview-health`, `just preview-down`. Files in `deploy/preview/`.
 
+### The preview as it stands (2026-12-11 23:39 PST)
+
+- **http://192.168.1.60:4668/ui/** (from cleo), badge PREVIEW. Image
+  `hv-engine:ec3f1e68bf26` (commit `ec3f1e6`; later commits on the branch are
+  documents only). 18 ships, real-time clock, no dev controls.
+- Gates passed: clean tree, `just check`, `route-check: active routes OK (18
+  against contract 0.10.0; snapshot at log_seq 2377 + 13 rows after)`.
+- The database is a copy taken at bring-up; the preview's world has been its own
+  since.
+- The service on 4667 was only read: still `hv-engine:a94108e03ef5`, same
+  container, healthy, 18 ships. Checked on kubsdb itself, before and after.
+- Synthetic load was run on local engines on kai, not on the preview or live.
+- **At ship: `just preview-down`.**
+
 ## Choices that are taste (each built one way; the alternative in a sentence)
 
 1. **What defines a zone: on-screen density.** Rejected: zones by polity from the
@@ -229,7 +243,7 @@ and the first two are DOM work better judged at the fleet sizes automation
   re-derived `7191244.2300891625`: the last bit, musl's libm against glibc's.
   The deployed image and its replay are both musl, so the service is not
   affected. It does mean the event log is only bit-reproducible on the libc that
-  wrote it. Filed, with the decision it needs, as a work item (see the handoff).
+  wrote it. Filed as **#5374**, which names the decision it needs.
 - **In the system view, ships in flight that share a pixel are one dot.** At
   3,003 ships Manticore has 159, and those leaving a planet together draw on top
   of each other with one tag. Nothing overlaps, but the count is not visible. A
