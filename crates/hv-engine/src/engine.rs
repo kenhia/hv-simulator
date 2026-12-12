@@ -1068,9 +1068,21 @@ impl Engine {
     /// Send a fresh snapshot to every subscriber if catch-up ended (§9.3).
     pub fn resync_if_owed(&self) {
         use std::sync::atomic::Ordering;
-        if self.feed.resync.swap(false, Ordering::Relaxed) {
-            let sim = self.lock();
-            let now = sim.now((self.wall)());
+        let mut owed = self.feed.resync.swap(false, Ordering::Relaxed);
+        if !owed && !self.feed.catching_up.load(Ordering::Relaxed) {
+            return;
+        }
+        let sim = self.lock();
+        let now = sim.now((self.wall)());
+        // The flag is cleared by the next event applied on time, but once the
+        // backlog is drained there may be no such event for a while (at the live
+        // rate about one every ten seconds; with phantoms off, none until a ship's
+        // next boundary). Caught up is a fact about the backlog, so read it there
+        // (§9.3.4): clear the flag and send the snapshot the catch-up owed.
+        if sim.backlog(now) == 0 && self.feed.catching_up.swap(false, Ordering::Relaxed) {
+            owed = true;
+        }
+        if owed {
             self.feed.broadcast_snapshot(feed::snapshot(&sim, now));
         }
     }

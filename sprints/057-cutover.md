@@ -198,7 +198,17 @@ The Python engine can come back at any time. Its image and data are kept:
 
 ## Repaired in passing
 
-None yet.
+- **`catching_up` stayed true after the backlog drained** (found on the cutover
+  deploy).
+  - Symptom: `/health` read `catching_up: true, backlog: 0` for 46 s after the
+    start.
+  - Cause: the flag was cleared only when a *later* event applied on time.
+    Until then, a feed client that connected during catch-up got no resync
+    snapshot. At the live rate that is seconds to a minute; with phantoms off,
+    hours.
+  - Fix: `Engine::resync_if_owed`, the 1 s housekeeping tick, now clears the flag
+    when the backlog is empty and broadcasts the owed snapshot.
+  - Gate: `tests/catch_up.rs`, which fails without the fix.
 
 ## Follow-ups
 
