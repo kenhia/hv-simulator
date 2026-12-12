@@ -32,6 +32,8 @@ hv-universe = { path = "crates/hv-universe" }
 schemars = "1"
 rusqlite = { version = "0.37", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
+# float_roundtrip: the event log stores f64 results as text and a restart
+# compares the re-derived value with the parsed one, so parsing must be exact.
 serde_json = { version = "1", features = ["float_roundtrip"] }
 sha2 = { version = "0.10", default-features = false }
 

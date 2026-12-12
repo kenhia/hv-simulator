@@ -21,6 +21,10 @@ use crate::doc::{FiledRoute, RepeatingDoc};
 
 /// The layover at `stop` on `cycle` (0-based): a matching every-N rule wins;
 /// otherwise `min + frac(sha256("{seed}|{cycle}|{stop}")) * (max - min)`.
+///
+/// A second draw scheme beside the §4 stream, kept on purpose: every live
+/// repeating route's future layovers are this function of its filed seed, so
+/// changing it changes ships already flying (review 2026-12-11, K2).
 pub fn layover_for(rep: &RepeatingDoc, cycle: u64, stop: usize) -> SimDuration {
     for rule in &rep.rules {
         if rule.stop == stop && rule.every > 0 && (cycle as i64 + 1) % rule.every == 0 {

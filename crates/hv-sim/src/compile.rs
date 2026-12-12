@@ -89,6 +89,9 @@ pub struct ShipSpec {
     pub mass_tons: Option<f64>,
 }
 
+// Zero reads as "missing" here (`max_g`, the band, the cruise velocity), as
+// Python's `x or default` did. Kept: which routes compile, and at what speed,
+// depends on it; the fix is to refuse zeros in the data (review 2026-12-11, K4).
 impl ShipSpec {
     /// Python's `_ship_from_effective`: a missing (or zero) `max_g` is 200 g.
     pub fn from_effective(eff: &EffectiveShip) -> Self {

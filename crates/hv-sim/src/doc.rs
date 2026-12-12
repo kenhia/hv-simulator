@@ -9,6 +9,12 @@
 //! `layover_s` is zero, a missing `to_body` is none, a missing `max_s` is `min_s`)
 //! and as strict about what makes a document meaningless (an unknown schema, a
 //! repeating route that does not return to its origin).
+//!
+//! That leniency is why this is a hand-written reader over [`Value`] and not a
+//! `#[derive(Deserialize)]`: the schemas are `v1` formats with documents already
+//! in the log, and a stricter reader is a format decision (review 2026-12-11, K3).
+//! The parsed types are what the engine holds; only a command's document, which
+//! the log keeps verbatim, stays JSON.
 
 use hv_core::time::{SimDuration, SimTime};
 use serde_json::{Value, json};

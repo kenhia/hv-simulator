@@ -10,7 +10,10 @@
 //! The tag is a zero-sized marker, so `Vec3<Heliocentric>` and `Vec3<Galactic>`
 //! are distinct types with identical layout and cost. Arithmetic is defined only
 //! within one frame. The component arithmetic is written out in the same order as
-//! the Python `Vec3`, so results match it bit for bit.
+//! the Python `Vec3`, so results match it bit for bit. That order now pins the
+//! golden file and every logged result: reordering (or `mul_add`, `hypot`) moves
+//! last bits, so it is a deliberate, golden-regenerating change — here and in
+//! `kepler` and `kinematics` (review 2026-12-11, K5).
 
 use core::fmt;
 use core::marker::PhantomData;
