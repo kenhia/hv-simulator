@@ -9,6 +9,35 @@ Maintained by the `expand-galaxy` skill: every expansion appends an entry.
 
 ---
 
+## 2026-12-11 — The one-time re-fit to the map (Sprint 053)
+
+No systems, ships or junctions added; positions only, so the contract stays
+**v0.10.0**. Ken ruled on korg #5340 for a one-time re-fit, with every non-canon
+choice made to fit hv-sim becoming the **hv-simulator source of truth**:
+[`docs/placement-source-of-truth.md`](placement-source-of-truth.md) lists the
+rules and every choice. Read it before placing anything.
+
+- **The target is the fan map scaled to canon** (×512/546, Sol–Manticore): the
+  canon anchors land on their dots (Manticore 0 ly, Matapan 3, Lynx 7).
+- **20 systems' knobs re-chosen** (`bearing_source: "refit"`), 66 systems moved.
+  Erewhon's 250 ly from Manticore was ours, not canon: now 365.3, which brings
+  the Maya cluster, Congo and the southern belt ~115 ly east onto the map. Durandel
+  moved so Asgard (canon 332 ly from it) sits on its dot: the Asgard junction is
+  no longer a short cut into the Talbott Cluster. Barnett's 91.6 ly out-of-plane
+  draw was re-drawn on the ±10 spread, which straightens the Haven/Alliance front.
+  The Talbott/Quadrant chain kept every canon distance and had its bearings
+  re-aimed (Spindle 108 → 16 ly from its dot).
+- **Mean distance from the scaled map**, 156 mapped systems: 39.6 → 21.2 ly.
+- **All 116 canon checks** recorded in Sprints 046–049 hold.
+- **Routes:** Manticore → Nuncio via the Lynx Terminus; → Celebrant via Matapan
+  (the scaled map's own answer); → Spindle 29.2 → 20.4 d.
+- `place` and `author` now measure from the reference's framed position to the
+  scaled map, so the drift does not return.
+- The PD calendar anchor moved: 2026-01-01 is now **1905 PD** (#5347).
+
+The golden dump was regenerated and is byte-identical: no golden case touches a
+moved system's galactic position.
+
 ## 2026-12-11 — The comm range at a junction (Sprint 052, contract v0.10.0)
 
 No systems, ships or junctions changed. The wormhole network's `transit_model`

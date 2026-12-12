@@ -54,9 +54,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -477.416,
+    "x_ly": -436.589,
     "y_ly": 58.61,
-    "z_ly": 276.968,
+    "z_ly": 279.22,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to new-tuscany; Sol origin, +Z galactic north, +X galactic east."
   }
 }

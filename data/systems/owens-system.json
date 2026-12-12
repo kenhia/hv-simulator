@@ -57,9 +57,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": 210.873,
-    "y_ly": 68.59,
-    "z_ly": 591.518,
+    "x_ly": 198.229,
+    "y_ly": 14.45,
+    "z_ly": 580.133,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to barnett; Sol origin, +Z galactic north, +X galactic east."
   }
 }

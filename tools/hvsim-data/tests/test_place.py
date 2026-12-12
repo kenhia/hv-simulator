@@ -122,3 +122,65 @@ def test_fan_map_rows_must_match_their_pixels(tmp_path: pathlib.Path) -> None:
     assert "do not follow from px" in text
     assert "fan-map name" in text
     assert "'atlantis' is not a built system" in text
+
+
+# --- Sprint 053: the scaled map, measured from where the reference is framed ---
+
+
+def test_map_scale_puts_manticore_at_its_canon_distance() -> None:
+    fan = {"manticore": (30.0, 546.0)}
+    k = place.map_scale(fan)
+    assert math.hypot(*place.map_target(fan, "manticore")) == pytest.approx(512.0)
+    assert place.map_scale({}) == 1.0 and k < 1.0
+
+
+def test_plan_measures_from_the_framed_reference_to_the_scaled_dot() -> None:
+    # The reference's map dot is 100 ly west of where it is framed. Dot to dot the
+    # new system is due north of it; from the framed reference it is north-west.
+    fan = {"ref": (-100.0, 0.0), "new": (-100.0, 100.0)}
+    locs = {"new": {"reference": "ref", "distance_ly": 100, "direction": "north"}}
+    dot, _ = place.plan(dict(locs), fan, refresh=False, y_spread="existing")
+    framed, _ = place.plan(
+        dict(locs), fan, refresh=False, y_spread="existing", framed={"ref": (0.0, 0.0)}
+    )
+    assert dot["new"]["bearing_offset_deg"] == 3.0  # map says due north: the floor
+    assert framed["new"]["bearing_offset_deg"] == 22.5  # map says 135 deg: clamped
+
+
+def test_refresh_never_touches_a_refit_bearing() -> None:
+    fan = {"sol": (0.0, 0.0), "a": (40.0, 500.0)}
+    locs = {
+        "a": {
+            "reference": "sol",
+            "direction": "north",
+            "bearing_offset_deg": -9.0,
+            "bearing_source": "refit",
+            "y_offset_ly": 1,
+        }
+    }
+    assert place.plan(locs, fan, refresh=True, y_spread="new")[0] == {}
+
+
+def test_committed_refit_lands_the_drifted_roots_on_the_scaled_map() -> None:
+    """The Sprint 053 re-fit: the group roots whose drift was ours sit on their
+    scaled-map dots, and the canon distances they hang off still hold."""
+    fan = place.load_fan_map(DATA)
+    docs = {(d := json.loads(p.read_text()))["id"]: d for p in (DATA / "systems").glob("*.json")}
+    pos = {k: d["coordinates"] for k, d in docs.items()}
+
+    def off(sid: str) -> float:
+        c = pos[sid]
+        return math.dist((c["x_ly"], c["z_ly"]), place.map_target(fan, sid))
+
+    for sid in ("erewhon", "maya", "congo", "kay", "asgard"):
+        assert off(sid) < 2.0, sid
+    assert docs["erewhon"]["location"]["canon"] is False  # 250 ly was ours, not canon
+
+    def dist(a: str, b: str) -> float:
+        ca, cb = pos[a], pos[b]
+        return math.dist((ca["x_ly"], ca["y_ly"], ca["z_ly"]), (cb["x_ly"], cb["y_ly"], cb["z_ly"]))
+
+    assert dist("asgard", "durandel") == pytest.approx(332, abs=0.01)
+    assert dist("barnett", "haven") == pytest.approx(127, abs=0.01)
+    assert dist("celebrant", "tillerman") == pytest.approx(400, abs=0.01)
+    assert dist("new-tuscany", "meyers") == pytest.approx(360, abs=0.01)

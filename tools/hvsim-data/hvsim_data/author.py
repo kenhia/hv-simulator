@@ -10,11 +10,12 @@ treats it like any other system.
 It writes:
 
 - ``data/systems/<id>-system.json`` per spec system. A system with no explicit
-  ``location`` is **map-placed**: distance and compass word from the fan map,
-  measured from the nearest system that was already built (has coordinates)
-  before this run, the batch rule since Sprint 048. Measuring off pre-existing
-  systems only keeps a cluster's shape -- every member shares the same
-  reference error -- and stops the out-of-plane draws chaining into a walk.
+  ``location`` is **map-placed**: distance and compass word measured from where
+  the nearest system that was already built (has coordinates) before this run
+  *is framed* to where the *scaled* fan map puts the new one (Sprint 053; the
+  batch rule since Sprint 048 measured dot to dot, which carried every
+  reference's own error into its whole cluster). Measuring off pre-existing
+  systems only stops the out-of-plane draws chaining into a walk.
 - the fan-map row's ``system_id`` tag (and ``notes`` on rows the spec lists as
   unmatched, saying why).
 - single-system nation records the spec declares, and the spec's systems
@@ -40,6 +41,7 @@ import pathlib
 from typing import Any
 
 from hvsim_data import author_ships
+from hvsim_data.place import SCALE_ANCHOR, SCALE_ANCHOR_LY
 
 WIKI = "https://honorverse.fandom.com/wiki/"
 LICENSE = "Text adapted from the Honorverse Wiki (Fandom), CC BY-SA."
@@ -107,13 +109,32 @@ def map_position(fan: dict, key: str) -> tuple[float, float]:
     raise SpecError(f"{key!r} is not a fan-map row or tagged system")
 
 
+def map_scale(fan: dict) -> float:
+    """canon Sol-Manticore / the map's (see ``place.map_scale``); 1.0 with no Manticore row."""
+    try:
+        x, z = map_position(fan, SCALE_ANCHOR)
+    except SpecError:
+        return 1.0
+    return SCALE_ANCHOR_LY / math.hypot(x, z)
+
+
+def map_target(fan: dict, key: str) -> tuple[float, float]:
+    """Where the scaled fan map puts ``key`` in the frame (x_ly, z_ly)."""
+    k = map_scale(fan)
+    x, z = map_position(fan, key)
+    return (x * k, z * k)
+
+
 def built_positions(fan: dict, systems: dict[str, dict]) -> dict[str, tuple[float, float]]:
-    """Map positions of systems that are already built (have coordinates)."""
+    """Framed (x_ly, z_ly) of the systems that are built and tagged on the fan map.
+
+    The framed position, not the map dot: a new system is measured from where its
+    reference actually is (Sprint 053)."""
     out: dict[str, tuple[float, float]] = {}
     for r in fan["systems"]:
         sid = r.get("system_id")
-        if sid and sid in systems and systems[sid].get("coordinates"):
-            out[sid] = (float(r["x_ly"]), float(r["z_ly"]))
+        if sid and sid in systems and (c := systems[sid].get("coordinates")):
+            out[sid] = (float(c["x_ly"]), float(c["z_ly"]))
     return out
 
 
@@ -123,7 +144,7 @@ def build_location(
     loc = spec.get("location")
     if loc is None or "map_from" in loc:  # map-placed
         row = spec["map_row"]
-        pos = map_position(fan, row)
+        pos = map_target(fan, row)
         conf = _fan_rows(fan)[row]["confidence"]
         if loc is None:  # off the nearest pre-existing built system
             ref, dist, word = nearest_reference(pos, built)
@@ -136,7 +157,7 @@ def build_location(
             word = wind(bearing_deg(built[ref], pos))
             why = loc["why"]
         note = (
-            f"Canon gives no location. Distance and compass word from the fan map "
+            f"Canon gives no location. Distance and compass word from the scaled fan map "
             f"(row '{row}', {conf} confidence), measured from {ref}, {why} (canon:false)."
         )
         if spec.get("location_note"):
@@ -157,7 +178,10 @@ def build_location(
     }
     if loc.get("direction_from_map"):
         out["direction"] = wind(
-            bearing_deg(map_position(fan, loc["reference"]), map_position(fan, spec["map_row"]))
+            bearing_deg(
+                built.get(loc["reference"]) or map_target(fan, loc["reference"]),
+                map_target(fan, spec["map_row"]),
+            )
         )
     else:
         out["direction"] = loc["direction"]
@@ -307,9 +331,14 @@ def merge_existing(new: dict, old: dict) -> dict:
     The bearing offset belongs to a (reference, direction) pair: when the spec
     moves a system to a new reference or compass word, the old offset would
     point somewhere else, so it is dropped and ``place`` derives a fresh one.
-    The out-of-plane Y is the system's own and always kept.
+    The out-of-plane Y is the system's own and always kept, and a location the
+    Sprint 053 re-fit chose (``bearing_source: refit``) is kept whole.
     """
     old_loc = old.get("location", {})
+    if old_loc.get("bearing_source") == "refit":
+        # The Sprint 053 re-fit is the source of truth for this location
+        # (docs/placement-source-of-truth.md): an older spec must not undo it.
+        new["location"] = old_loc
     same_bearing = all(old_loc.get(k) == new["location"].get(k) for k in ("reference", "direction"))
     for k in _KEPT_LOCATION:
         if k == "y_offset_ly" or same_bearing:

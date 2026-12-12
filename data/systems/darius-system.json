@@ -99,9 +99,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": 414.365,
+    "x_ly": 524.344,
     "y_ly": 22.8,
-    "z_ly": -227.121,
+    "z_ly": -266.768,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to felix; Sol origin, +Z galactic north, +X galactic east."
   }
 }

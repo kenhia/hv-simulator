@@ -131,3 +131,22 @@ def wormhole_links(network: dict) -> list[dict]:
             }
         )
     return out
+
+
+def write_json_like(path: pathlib.Path, doc: dict) -> None:
+    """Rewrite ``path`` with ``doc`` in the file's own escaping style.
+
+    The dataset mixes two plain indent-2 styles: the hand-scribed files escape
+    non-ASCII (``\\u2013``) and ``hvsim-data author`` writes raw UTF-8. A tool that
+    rewrites a file to fill one field must not flip every other line, so keep
+    whichever ``ensure_ascii`` setting reproduces the file as it is on disk
+    (raw UTF-8 for a new or hand-laid-out file).
+    """
+    ascii_ = False
+    if path.exists():
+        raw = path.read_text()
+        before = json.loads(raw)
+        ascii_ = json.dumps(before, indent=2, ensure_ascii=True) + "\n" == raw and (
+            json.dumps(before, indent=2, ensure_ascii=False) + "\n" != raw
+        )
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=ascii_) + "\n")

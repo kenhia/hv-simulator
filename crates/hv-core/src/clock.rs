@@ -17,13 +17,13 @@ pub const T_YEAR: SimDuration = SimDuration(31_557_600_000_000);
 
 /// The absolute instant labelled [`PD_EPOCH_YEAR`]: 2026-01-01T00:00:00Z.
 ///
-/// **The one place this anchor lives in the Rust engine.** Which real instant
-/// should be 1890 PD is an open question with Ken (program korg:5320); change it
-/// here and nowhere else.
+/// **The one place this anchor lives in the Rust engine.** Ken decided on
+/// 2026-12-11 (korg #5347) that this instant is 1905 PD (it was 1890 PD before
+/// Sprint 053); change it here and nowhere else.
 pub const PD_ANCHOR: SimTime = SimTime(1_767_225_600_000_000);
 
 /// The PD year [`PD_ANCHOR`] represents.
-pub const PD_EPOCH_YEAR: f64 = 1890.0;
+pub const PD_EPOCH_YEAR: f64 = 1905.0;
 
 /// Maps real time to sim time.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -90,17 +90,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_anchor_is_1890() {
-        assert_eq!(to_pd(PD_ANCHOR), 1890.0);
-        assert_eq!(to_pd(PD_ANCHOR + T_YEAR), 1891.0);
+    fn the_anchor_is_1905() {
+        assert_eq!(to_pd(PD_ANCHOR), 1905.0);
+        assert_eq!(to_pd(PD_ANCHOR + T_YEAR), 1906.0);
         assert_eq!(
-            from_pd(1890.5),
+            from_pd(1905.5),
             PD_ANCHOR + SimDuration(T_YEAR.micros() / 2)
         );
         // Pinned against the Python engine: the float PD year does not round-trip
         // to the microsecond, there or here.
         let t = SimTime(1_796_083_200_000_000);
-        assert_eq!(to_pd(t), 1890.914442162902);
+        assert_eq!(to_pd(t), 1905.914442162902);
         assert_eq!(from_pd(to_pd(t)).micros(), 1_796_083_199_999_999);
     }
 

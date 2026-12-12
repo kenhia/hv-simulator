@@ -25,10 +25,10 @@
     "direction": "galactic south-west",
     "galactic_coordinates": null,
     "source": "HH3, HH9",
-    "notes": "Distance canon: 127 ly from Haven (HH3, HH9). Canon puts it in the galactic west of the Republic; the compass word is the fan map's bearing (canon:false).",
+    "notes": "Distance canon: 127 ly from Haven (HH3, HH9). Canon puts it in the galactic west of the Republic; the compass word is the fan map's bearing (canon:false). Re-fit (Sprint 053, hv-simulator source of truth; see docs/placement-source-of-truth.md): the sd-35 draw (91.6 ly) hit the d/2 cap and shrank the canon 127 ly to 110 in plane; re-drawn on the +/-10 heartland spread; canon 127 ly from Haven kept; bearing aimed at the scaled map.",
     "bearing_offset_deg": -3.0,
-    "bearing_source": "fan-map",
-    "y_offset_ly": 91.6
+    "bearing_source": "refit",
+    "y_offset_ly": 9.95
   },
   "stars": [
     {
@@ -101,9 +101,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": 218.357,
-    "y_ly": 73.09,
-    "z_ly": 589.344,
+    "x_ly": 205.713,
+    "y_ly": 9.95,
+    "z_ly": 577.959,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to haven; Sol origin, +Z galactic north, +X galactic east."
   }
 }

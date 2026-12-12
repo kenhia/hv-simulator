@@ -303,6 +303,15 @@ instead of flying to the star centre. Contract **v0.10.0** adds
 `transit_model.comm_range_ls` (N = 2 light-seconds) for slice 9's live junction
 queue. Intended differences from Python are listed in
 `docs/design/rust-port-intended-differences.md`.
+Sprint 053 (korg #5348, slice 7.5) did Ken's **one-time galaxy re-fit** (#5340)
+while Python could still regenerate the golden dump: the target is the fan map
+**scaled to canon** (×512/546), 20 systems' non-canon knobs were re-chosen
+(`bearing_source: "refit"`; Erewhon's invented 250 ly, Durandel so Asgard sits on
+its dot, Barnett's Y, the Talbott bearings), every canon check holds, and every
+non-canon fitting choice is recorded in **`docs/placement-source-of-truth.md`** —
+the hv source of truth; read it before placing anything. `place`/`author` now
+measure from the reference's framed position to the scaled map. The PD anchor
+moved to **1905 PD** (#5347). The golden dump came out byte-identical.
 
 **Galaxy data flow:** `data/` JSON (source of truth, CC BY-SA) → `just
 compile-data`, which runs `derive-orbits` (fill-only) + `place` (fan-map bearing guide + out-of-plane Y, fill-only) + `frame` (fabricated orbits
@@ -449,8 +458,9 @@ boundary; there is still no per-tick physics loop) while structurally admitting
 the resolver-fixed, open-ended boundaries the Phase 2c wormhole queue needs.
 `flightplan.state_at` delegates to it. The segment kinds are a closed set with
 exhaustive dispatch (`des/model.py`) — the seam new travel modes plug into.
-`SimClock` also carries the **PD calendar** (PD ↔ T-year ↔ epoch, anchored at
-1890 PD); it labels the sim timeline without changing `now()`.
+`SimClock` also carries the **PD calendar** (PD ↔ T-year ↔ epoch: 2026-01-01 is
+1905 PD since Sprint 053, korg #5347; it was 1890 PD); it labels the sim timeline
+without changing `now()`.
 
 **`route/` is multi-mode interstellar travel** (Sprint 014). A filed `Route` of
 mode-tagged legs (`nspace` / `hyper` / `wormhole`) compiles via `compile_route`

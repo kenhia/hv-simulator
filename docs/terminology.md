@@ -119,8 +119,20 @@ convention.
 - **OpenEndedSegment** `[sim]` — a segment with no fixed end time, resolved at
   arrival by a stateful resolver (the seam the wormhole queue uses).
 - **PD (Post Diaspora)** `[lore]` — the Honorverse calendar. `SimClock` carries a
-  PD ↔ T-year ↔ epoch mapping (timeline anchored ~1890 PD); it labels the clock
-  without changing real time.
+  PD ↔ T-year ↔ epoch mapping: **2026-01-01T00:00:00Z is 1905 PD** (Ken,
+  2026-12-11, korg #5347; it was 1890 PD before Sprint 053), and each Terran year
+  (365.25 days) after it is one more PD year. It labels the clock without changing
+  real time. The anchor is one constant per engine (`hvsim.clock.PD_ANCHOR` +
+  `SimClock.pd_epoch_year`; `hv_core::clock::PD_ANCHOR` + `PD_EPOCH_YEAR`).
+  - **Ships "from the future" are allowed.** A ship whose class postdates the
+    current PD date still flies: the non-canon Treecat class dates from late
+    1922 PD, and other such ships are already in the registry. A "canon" setting
+    that would refuse ships not yet built at the current PD date is an idea, not
+    a feature, and how it should work is to be thought about later. What exists
+    today (checked in Sprint 053): `ALLOW_ANACHRONISMS` is named only in the
+    artifact contract's notes (`contracts/universe-artifact/README.md`,
+    `schema.sql`), and `ship_classes.date_introduced_pd` is carried in the
+    artifact, but neither engine reads or enforces either.
 - **phantom traffic / `traffic_intensity`** `[sim][proj]` — fabricated background
   ships that give a junction queue depth. `traffic_intensity` is a per-junction
   mean-queue-depth knob; the draw is seeded (deterministic).

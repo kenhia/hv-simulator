@@ -55,9 +55,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -552.332,
+    "x_ly": -475.033,
     "y_ly": 23.21,
-    "z_ly": 40.638,
+    "z_ly": 116.939,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to montana; Sol origin, +Z galactic north, +X galactic east."
   }
 }

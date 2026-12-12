@@ -55,9 +55,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -453.086,
+    "x_ly": -336.242,
     "y_ly": -2.38,
-    "z_ly": 118.88,
+    "z_ly": 158.369,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to split; Sol origin, +Z galactic north, +X galactic east."
   }
 }

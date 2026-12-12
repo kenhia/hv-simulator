@@ -93,9 +93,10 @@
         "bearing_source": {
           "enum": [
             "fan-map",
-            "hand"
+            "hand",
+            "refit"
           ],
-          "description": "Where bearing_offset_deg came from: `fan-map` = derived by `hvsim-data place` from data/placement/fan-map.json (refreshable); `hand` = chosen by an author (place never overwrites it). Absent = a legacy pick."
+          "description": "Where bearing_offset_deg came from: `fan-map` = derived by `hvsim-data place` from data/placement/fan-map.json (refreshable); `hand` = chosen by an author (place never overwrites it); `refit` = chosen by the Sprint 053 one-time re-fit, recorded in docs/placement-source-of-truth.md (place never overwrites it). Absent = a legacy pick."
         },
         "y_offset_ly": {
           "type": "number",

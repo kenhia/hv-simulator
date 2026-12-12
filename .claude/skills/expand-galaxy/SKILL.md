@@ -72,6 +72,11 @@ the scribe's job, not this skill's.
     Prefer a **specific** canon bearing (an intercardinal like `north-east`, or a
     terminus direction) over a bare cardinal when canon supports it — the more
     specific, the less the frame has to fabricate.
+  - **Read `docs/placement-source-of-truth.md` first.** It is the hv-simulator
+    source of truth for placement (Ken, korg #5340): the rules, and every
+    non-canon fitting choice already made (the Sprint 053 re-fit included).
+    Those are decided; do not re-derive or move them without a new ruling, and
+    record any new fitting choice you make there.
   - **Placement knobs (canon:false) come from `just place`, not from you.**
     Canon gives only a coarse compass bearing, so the frame spreads systems within
     a wedge about it (`location.bearing_offset_deg`: deflection from the
@@ -83,15 +88,21 @@ the scribe's job, not this skill's.
       by starfleet. If the new system and its reference are both in it (match by
       `system_id`; add the `system_id` to the row when you author a system the
       map names), `place` sets the offset toward the map's bearing **inside the
-      direction's arc** and writes `bearing_source: "fan-map"`. When the map
+      direction's arc** and writes `bearing_source: "fan-map"`. The bearing is
+      measured from where the reference **is framed** to the system's dot on the
+      map **scaled to canon** (×512/546, Sol–Manticore), never dot to dot — a
+      reference that sits off its own dot would otherwise drag everything
+      measured from it (Sprint 053). When the map
       disagrees with a canon direction it reports a CLASH and canon wins. When
       the direction itself is fabricated (canon:false), prefer the compass word
       the map fits. For a system not yet authored, `just place --suggest
-      <Name> --reference <ref>` prints the map's distance, nearest compass word
-      and offset as a starting point — **use canon distances over the map's**.
+      <Name> --reference <ref>` prints the scaled map's distance, nearest compass
+      word and offset from the framed reference as a starting point — **use
+      canon distances over the map's**.
     - Off the map, pick `bearing_offset_deg` yourself, varied per system (never
       ~0°, never a repeated constant; e.g. `+7.4`, `-16.2`) and mark it
-      `bearing_source: "hand"` — `place --refresh` never overwrites `hand`. The
+      `bearing_source: "hand"` — `place --refresh` never overwrites `hand` (or
+      `refit`, the Sprint 053 re-fit's choices). The
       UI-driven rules (no collinear stacks, nothing on a cardinal) beat the map:
       if a map-derived offset reads wrong, set a `hand` value.
     - **Y (out of plane):** leave `y_offset_ly` out; `place` draws it once
@@ -138,7 +149,8 @@ the scribe's job, not this skill's.
 > authoring spec and run `hvsim-data author <spec> --data ../../data` (from
 > `tools/hvsim-data`; `--dry-run` first). It writes ordinary system files, map-places
 > a system with no `location` off the nearest system already built (or off
-> `location.map_from` when canon relates it to a named one), tags the fan-map row,
+> `location.map_from` when canon relates it to a named one) — measured from that
+> system's framed position to the scaled map, as `place` does — tags the fan-map row,
 > appends nation members in the file's own layout, and adds the wiki pages to
 > `ATTRIBUTION.md`. It is idempotent and keeps what `place`/`frame` filled. Commit
 > the spec under `data/authoring/` (Sprint 049's is the worked example).

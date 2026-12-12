@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import pathlib
 import shutil
 
@@ -440,3 +441,44 @@ def test_a_ship_homed_in_a_stub_is_refused(tmp_path: pathlib.Path) -> None:
     spec["ships"][0]["home_system_id"] = "zunker"
     with pytest.raises(author.SpecError, match="zunker"):
         author.run(spec, data)
+
+
+def test_map_placed_system_is_measured_from_the_framed_reference() -> None:
+    """Sprint 053: from where the reference is framed to the scaled map dot."""
+    fan = _fan(
+        {"name": "Manticore", "system_id": "manticore", "x_ly": 0.0, "z_ly": 1024.0},
+        {"name": "Ref", "system_id": "ref", "x_ly": 0.0, "z_ly": 0.0},
+        {"name": "Newt", "x_ly": 0.0, "z_ly": 100.0},
+    )
+    spec = {
+        "id": "newt",
+        "name": "Newt System",
+        "map_row": "Newt",
+        "sources": ["HH6"],
+        "pages": ["Newt System"],
+        "lore": "x",
+    }
+    # The map is drawn at twice canon scale; Ref is framed 30 ly east of its dot.
+    loc = author.build_system(spec, fan, {"ref": (30.0, 0.0)}, "2026-12-11")["location"]
+    assert loc["reference"] == "ref"
+    assert loc["distance_ly"] == pytest.approx(math.hypot(30.0, 50.0), abs=0.1)
+    assert loc["direction"] == "galactic north-west"
+    assert "scaled fan map" in loc["notes"]
+
+
+def test_merge_existing_keeps_a_refit_location_whole() -> None:
+    new = {
+        "location": {"reference": "elsewhere", "distance_ly": 9, "direction": "north"},
+        "bodies": [],
+    }
+    old_loc = {
+        "reference": "ref",
+        "distance_ly": 50,
+        "direction": "south",
+        "bearing_offset_deg": 7.0,
+        "bearing_source": "refit",
+        "y_offset_ly": 2.0,
+        "notes": "Re-fit (Sprint 053)",
+    }
+    out = author.merge_existing(new, {"location": old_loc, "bodies": []})
+    assert out["location"] == old_loc

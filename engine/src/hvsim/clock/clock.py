@@ -10,12 +10,13 @@ Minimal for Sprint 002 (the ephemeris CLI's "now" goes through it); jump/rate
 mutation helpers arrive with the flight-plan sprint that needs them.
 
 Since Sprint 013 the clock also carries the **Post Diaspora (PD) calendar**: a
-fixed absolute instant, :data:`PD_ANCHOR`, is labelled a PD year (default **1890
-PD**, the decided sim epoch), and PD years are counted in Terran years (365.25
-days). The anchor is a constant, not the process start: until Sprint 044 it was
-``sim_epoch``, so every restart (and every dev jump) reset the date to 1890.0. This is a pure
-labelling of the sim timeline — it does not change ``now()``; it lets the engine
-report and accept times in PD. Sol still tracks the real JPL ephemeris (artistic
+fixed absolute instant, :data:`PD_ANCHOR`, is labelled a PD year (default **1905
+PD**, Ken's decision of 2026-12-11, korg #5347; 1890 PD before Sprint 053), and PD
+years are counted in Terran years (365.25 days). The anchor is a constant, not the
+process start: until Sprint 044 it was ``sim_epoch``, so every restart (and every dev
+jump) reset the date to the epoch year. This is a pure labelling of the sim
+timeline — it does not change ``now()``; it lets the engine report and accept times
+in PD. Sol still tracks the real JPL ephemeris (artistic
 license), so the wall-clock instant and its PD label are deliberately decoupled.
 """
 
@@ -27,7 +28,7 @@ from datetime import UTC, datetime, timedelta
 # A Terran year — the unit PD years are counted in.
 T_YEAR = timedelta(days=365.25)
 
-# The absolute instant labelled ``pd_epoch_year`` (1890.0 PD by default).
+# The absolute instant labelled ``pd_epoch_year`` (1905.0 PD by default; 1890.0 before Sprint 053).
 PD_ANCHOR = datetime(2026, 1, 1, tzinfo=UTC)
 
 
@@ -46,7 +47,7 @@ class SimClock:
     rate: float = 1.0
     sim_epoch: datetime | None = None
     real_epoch: datetime | None = None
-    pd_epoch_year: float = 1890.0  # PD year that ``pd_anchor`` represents
+    pd_epoch_year: float = 1905.0  # PD year that ``pd_anchor`` represents (korg #5347)
     pd_anchor: datetime = PD_ANCHOR
 
     def __post_init__(self) -> None:

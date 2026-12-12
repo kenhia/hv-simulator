@@ -18,13 +18,13 @@
   "location": {
     "canon": false,
     "reference": "tiberian",
-    "distance_ly": 56.3,
+    "distance_ly": 46.9,
     "direction": "galactic north",
     "galactic_coordinates": null,
     "source": "Infodump",
-    "notes": "Canon: galactic north-west of the Maya Sector, between Tiberian and Torch (Infodump). Placed halfway from Tiberian to Congo in the frame, which is north-west of Maya; the fan map's dot (off Tiberian) lands east of the framed Maya, breaking the canon direction. Position canon:false.",
-    "bearing_offset_deg": 18.1,
-    "bearing_source": "hand",
+    "notes": "Canon: galactic north-west of the Maya Sector, between Tiberian and Torch (Infodump). Placed from the fan map off Tiberian (canon:false). Re-fit (Sprint 053, hv-simulator source of truth; see docs/placement-source-of-truth.md): back on the map (off Tiberian): the hand placement existed only because Maya was framed ~135 ly west.",
+    "bearing_offset_deg": -14.1,
+    "bearing_source": "refit",
     "y_offset_ly": -25.7
   },
   "stars": [
@@ -55,9 +55,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": 270.796,
+    "x_ly": 299.693,
     "y_ly": -25.7,
-    "z_ly": 395.096,
+    "z_ly": 387.062,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to tiberian; Sol origin, +Z galactic north, +X galactic east."
   }
 }

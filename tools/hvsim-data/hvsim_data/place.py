@@ -32,6 +32,7 @@ import json
 import math
 import pathlib
 
+from hvsim_data.dataset import write_json_like
 from hvsim_data.frame import (
     _ARC_MAX_DEG,
     _ARC_MIN_DEG,
@@ -41,6 +42,27 @@ from hvsim_data.frame import (
 )
 
 FAN_MAP = pathlib.Path("placement") / "fan-map.json"
+
+# The fan map's own scale is ~6% long: it draws Manticore ~546 ly from Sol, canon
+# says 512. Scaled by canon/map, the canon anchors land on their dots (Manticore 0,
+# Matapan 3, Lynx 7, Basilisk 1 ly off), so the *scaled* map is the placement target
+# (Sprint 053 re-fit, docs/placement-source-of-truth.md).
+SCALE_ANCHOR = "manticore"
+SCALE_ANCHOR_LY = 512.0
+
+
+def map_scale(fan: dict[str, tuple[float, float]]) -> float:
+    """canon Sol-Manticore / the map's; 1.0 when the map has no Manticore row."""
+    pos = fan.get(SCALE_ANCHOR)
+    return SCALE_ANCHOR_LY / math.hypot(*pos) if pos else 1.0
+
+
+def map_target(fan: dict[str, tuple[float, float]], key: str) -> tuple[float, float]:
+    """Where the scaled map puts ``key`` in the frame (x_ly, z_ly)."""
+    k = map_scale(fan)
+    x, z = fan[key]
+    return (x * k, z * k)
+
 
 # 8-wind compass, angle CCW from +X (east) in the X-Z plane (+Z north).
 _WINDS = {
@@ -67,6 +89,15 @@ def load_fan_map(data_dir: pathlib.Path) -> dict[str, tuple[float, float]]:
         out[row["name"].lower()] = pos
         if sid := row.get("system_id"):
             out[sid] = pos
+    return out
+
+
+def framed_positions(docs) -> dict[str, tuple[float, float]]:
+    """Framed (x_ly, z_ly) of every system document that has coordinates."""
+    out: dict[str, tuple[float, float]] = {}
+    for d in docs:
+        if c := d.get("coordinates"):
+            out[d["id"]] = (float(c["x_ly"]), float(c["z_ly"]))
     return out
 
 
@@ -106,12 +137,24 @@ def nearest_wind(bearing: float) -> str:
 
 
 def plan(
-    systems: dict[str, dict], fan: dict[str, tuple[float, float]], *, refresh: bool, y_spread: str
+    systems: dict[str, dict],
+    fan: dict[str, tuple[float, float]],
+    *,
+    refresh: bool,
+    y_spread: str,
+    framed: dict[str, tuple[float, float]] | None = None,
 ) -> tuple[dict[str, dict], list[str]]:
     """Work out the knob changes. Pure: ``systems`` maps id -> location block.
 
+    The map bearing is measured from where the reference *is* (``framed``: id ->
+    framed (x_ly, z_ly)) to where the scaled map puts the system. Measuring between
+    two map dots instead is how whole groups drifted: a reference that sits off its
+    own dot carries every system measured from it off too (Sprint 053). A reference
+    with no framed position falls back to its map dot.
+
     Returns ``({id: {field: value}}, [report lines])``.
     """
+    framed = framed or {}
     draw = y_draw_existing if y_spread == "existing" else y_draw_new
     changes: dict[str, dict] = {}
     report: list[str] = []
@@ -121,9 +164,10 @@ def plan(
         upd: dict = {}
         ref = (loc.get("reference") or "sol").lower()
         source = loc.get("bearing_source")
-        may_set = loc.get("bearing_offset_deg") is None or (refresh and source != "hand")
-        if may_set and sid in fan and ref in fan and loc.get("direction"):
-            mb = bearing_deg(fan[ref], fan[sid])
+        may_set = loc.get("bearing_offset_deg") is None or (refresh and source in (None, "fan-map"))
+        if may_set and sid in fan and (ref in framed or ref in fan) and loc.get("direction"):
+            origin = framed[ref] if ref in framed else map_target(fan, ref)
+            mb = bearing_deg(origin, map_target(fan, sid))
             off, clamped = in_arc_offset(mb, loc["direction"])
             if loc.get("bearing_offset_deg") != off or source != "fan-map":
                 upd["bearing_offset_deg"] = off
@@ -145,18 +189,28 @@ def plan(
     return changes, report
 
 
-def suggest(fan: dict[str, tuple[float, float]], name: str, reference: str) -> str:
+def suggest(
+    fan: dict[str, tuple[float, float]],
+    name: str,
+    reference: str,
+    framed: dict[str, tuple[float, float]] | None = None,
+) -> str:
+    """A starting location for ``name``: from where ``reference`` is framed (its map
+    dot if it is not built) to where the scaled map puts ``name``."""
+    framed = framed or {}
     key, ref = name.lower(), reference.lower()
-    for k in (key, ref):
-        if k not in fan:
-            raise KeyError(f"{k!r} is not on the fan map")
-    mb = bearing_deg(fan[ref], fan[key])
+    if key not in fan:
+        raise KeyError(f"{key!r} is not on the fan map")
+    if ref not in framed and ref not in fan:
+        raise KeyError(f"{ref!r} is neither built nor on the fan map")
+    origin = framed[ref] if ref in framed else map_target(fan, ref)
+    target = map_target(fan, key)
+    mb = bearing_deg(origin, target)
     wind = nearest_wind(mb)
     off, _ = in_arc_offset(mb, wind)
-    (x0, z0), (x1, z1) = fan[ref], fan[key]
-    dist = math.hypot(x1 - x0, z1 - z0)
+    dist = math.dist(origin, target)
     return (
-        f"{name} from {reference} on the fan map: ~{dist:.0f} ly, bearing {mb:.1f} deg\n"
+        f"{name} from {reference} on the scaled fan map: ~{dist:.0f} ly, bearing {mb:.1f} deg\n"
         f'  location: "reference": "{ref}", "direction": "{wind}", '
         f'"bearing_offset_deg": {off}, "bearing_source": "fan-map"\n'
         "  (map distance is a prior only: use a canon distance when one exists)"
@@ -182,17 +236,18 @@ def main(argv: list[str] | None = None) -> int:
 
     data_dir = pathlib.Path(args.data)
     fan = load_fan_map(data_dir)
+    docs = {p: json.loads(p.read_text()) for p in sorted((data_dir / "systems").glob("*.json"))}
+    framed = framed_positions(docs.values())
     if args.suggest:
         try:
-            print(suggest(fan, args.suggest, args.reference))
+            print(suggest(fan, args.suggest, args.reference, framed))
         except KeyError as e:
             print(f"place: {e.args[0]}")
             return 1
         return 0
 
-    docs = {p: json.loads(p.read_text()) for p in sorted((data_dir / "systems").glob("*.json"))}
     locs = {d["id"]: (d.get("location") or {}) for d in docs.values()}
-    changes, report = plan(locs, fan, refresh=args.refresh, y_spread=args.y_spread)
+    changes, report = plan(locs, fan, refresh=args.refresh, y_spread=args.y_spread, framed=framed)
     for line in report:
         print(f"  {line}")
     if args.check:
@@ -204,7 +259,7 @@ def main(argv: list[str] | None = None) -> int:
     for path, doc in docs.items():
         if upd := changes.get(doc["id"]):
             doc["location"].update(upd)
-            path.write_text(json.dumps(doc, indent=2) + "\n")
+            write_json_like(path, doc)
     print(f"placed knobs for {len(changes)} system(s)")
     return 0
 

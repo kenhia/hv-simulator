@@ -19,13 +19,13 @@
   "location": {
     "canon": false,
     "reference": "asgard",
-    "distance_ly": 301.0,
+    "distance_ly": 282.4,
     "direction": "galactic north",
     "galactic_coordinates": null,
     "source": null,
-    "notes": "No canon distance: the value is the fan map's (canon:false). Direction from canon: Asgard is bordered by the Midgard Federation to the north (Asgard System page); the map draws it north-west, so place keeps north and clamps toward the map.",
+    "notes": "No canon distance: the value is the fan map's (canon:false). Direction from canon: Asgard is bordered by the Midgard Federation to the north (Asgard System page); the map draws it north-west, so place keeps north and clamps toward the map. Re-fit (Sprint 053, hv-simulator source of truth; see docs/placement-source-of-truth.md): map-derived distance; canon direction north kept (clamped toward the map).",
     "bearing_offset_deg": 22.5,
-    "bearing_source": "fan-map",
+    "bearing_source": "refit",
     "y_offset_ly": -15.76
   },
   "stars": [
@@ -72,9 +72,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -497.044,
+    "x_ly": -383.55,
     "y_ly": -15.76,
-    "z_ly": 558.574,
+    "z_ly": 635.599,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to asgard; Sol origin, +Z galactic north, +X galactic east."
   }
 }

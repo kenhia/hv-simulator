@@ -55,9 +55,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": -500.894,
+    "x_ly": -502.328,
     "y_ly": 25.33,
-    "z_ly": -78.043,
+    "z_ly": -69.742,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to monica; Sol origin, +Z galactic north, +X galactic east."
   }
 }

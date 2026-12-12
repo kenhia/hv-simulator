@@ -28,6 +28,13 @@ data/
                                       map image itself is never committed)
 ```
 
+**Before placing or moving any system, read
+[`docs/placement-source-of-truth.md`](../docs/placement-source-of-truth.md).** It
+holds the placement rules (canon first, then the fan map scaled to canon's
+Sol–Manticore 512 ly, measured from where the reference is framed) and every
+non-canon fitting choice the dataset has made, including the Sprint 053 re-fit.
+Those choices are decided: change one only with a new ruling, recorded there.
+
 Adding a system touches its system file, its nation file (new nation only),
 `ATTRIBUTION.md`, and `docs/galaxy-changelog.md`; then `just compile-data`
 fills orbits and coordinates, validates and compiles in one step. The tooling

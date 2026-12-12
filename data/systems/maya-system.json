@@ -18,13 +18,13 @@
   "location": {
     "canon": false,
     "reference": "erewhon",
-    "distance_ly": 64.5,
+    "distance_ly": 68.2,
     "direction": "galactic south",
     "galactic_coordinates": null,
     "source": null,
-    "notes": "No canon distance or direction. Placed from the fan map relative to Erewhon (distance and compass word both from the map, canon:false). The Maya Sector systems below hang off it by canon distance and direction. Map distance 64.5 ly.",
+    "notes": "No canon distance or direction. Placed from the fan map relative to Erewhon (canon:false). The Maya Sector systems hang off it by canon distance and direction, and the southern belt by map distance. Re-fit (Sprint 053, hv-simulator source of truth; see docs/placement-source-of-truth.md): map-derived: re-aimed at the scaled map from the re-fitted Erewhon.",
     "bearing_offset_deg": 3.0,
-    "bearing_source": "fan-map",
+    "bearing_source": "refit",
     "y_offset_ly": -37.6
   },
   "stars": [
@@ -153,9 +153,9 @@
   "coordinates": {
     "canon": false,
     "frame": "sol-galactic-north",
-    "x_ly": 282.671,
+    "x_ly": 392.65,
     "y_ly": -37.6,
-    "z_ly": 377.229,
+    "z_ly": 337.582,
     "notes": "Fabricated (canon:false) from canon distance+bearing relative to erewhon; Sol origin, +Z galactic north, +X galactic east."
   }
 }
