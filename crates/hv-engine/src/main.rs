@@ -22,6 +22,7 @@
 //! | `HVSIM_WORLD_SEED` | a new world's seed | `HONR` |
 //! | `HVSIM_PHANTOM_SCALE` | a new world's phantom-traffic scale | `1` |
 
+use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::path::PathBuf;
@@ -39,6 +40,7 @@ use hv_sim::runner::system_wall;
 use hv_sim::store::Store;
 use hv_sim::world::route_for;
 use hv_universe::Universe;
+use serde_json::Value;
 
 fn env(key: &str) -> Option<String> {
     std::env::var(key).ok().filter(|v| !v.trim().is_empty())
@@ -191,24 +193,54 @@ fn route_check() -> Result<(), String> {
         return Ok(());
     }
     let world = Sim::latest_snapshot_world(&u, &store).map_err(|e| e.to_string())?;
-    let (mut ok, mut bad) = (0, Vec::new());
+    let snap = store
+        .latest_snapshot(&u.contract)
+        .map_err(|e| e.to_string())?
+        .ok_or("route-check: the snapshot vanished while reading it")?;
+
+    // The active set at the snapshot: each ship's filed doc, cycle and departure.
+    let mut active: BTreeMap<String, (Value, u64, i64)> = BTreeMap::new();
     for (tp, rec) in &world.ships {
-        let Some(route) = rec.route.as_ref().filter(|r| r.held.is_none()) else {
+        let (Some(route), Some(doc)) = (rec.route.as_ref().filter(|r| r.held.is_none()), &rec.doc)
+        else {
             continue;
         };
-        let Some(doc) = &rec.doc else {
+        let cycle = route.cycle.unwrap_or(0);
+        active.insert(tp.clone(), (doc.clone(), cycle, route.compiled.depart_at.0));
+    }
+    // A snapshot can be old: overlay the route events logged since, so a route
+    // filed after it is checked too, and one aborted since is not. An arrived
+    // route stays filed, as it does in Python's gate (#5289), so it is checked.
+    let rows = store.rows_after(snap.log_seq).map_err(|e| e.to_string())?;
+    for row in &rows {
+        let Some(ship) = row.ship.clone() else {
             continue;
         };
+        let payload: Value = serde_json::from_str(&row.payload).map_err(|e| e.to_string())?;
+        let result = &payload["result"];
+        match row.kind.as_str() {
+            "route_filed" if result.get("route_gen").is_some() => {
+                let cycle = result["cycle"].as_u64().unwrap_or(0);
+                let depart = result["depart_us"].as_i64().unwrap_or(row.t_us);
+                active.insert(ship, (payload["input"]["doc"].clone(), cycle, depart));
+            }
+            "route_filed" | "route_aborted" => {
+                active.remove(&ship);
+            }
+            _ => {}
+        }
+    }
+
+    let (mut ok, mut bad) = (0, Vec::new());
+    for (tp, (doc, cycle, depart)) in &active {
         let result = FiledDoc::from_json(doc)
             .map_err(|e| e.to_string())
             .and_then(|d| {
                 let first = match d {
                     FiledDoc::OneShot(r) => r,
-                    FiledDoc::Repeating(rep) => repeat::cycle_route(
-                        &rep,
-                        route.cycle.unwrap_or(0),
-                        route.compiled.depart_at,
-                    ),
+                    FiledDoc::Repeating(rep) => {
+                        repeat::cycle_route(&rep, *cycle, hv_core::time::SimTime(*depart))
+                    }
                 };
                 let r = route_for(&u, &first).map_err(|e| e.to_string())?;
                 compile_route(&r, &u).map(|_| ()).map_err(|e| e.to_string())
@@ -220,8 +252,10 @@ fn route_check() -> Result<(), String> {
     }
     if bad.is_empty() {
         println!(
-            "route-check: active routes OK ({ok} against contract {})",
-            u.contract
+            "route-check: active routes OK ({ok} against contract {}; snapshot at log_seq {} + {} rows after)",
+            u.contract,
+            snap.log_seq,
+            rows.len()
         );
         Ok(())
     } else {
