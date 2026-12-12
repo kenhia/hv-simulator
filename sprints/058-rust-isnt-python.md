@@ -95,3 +95,34 @@ change.
 Deploy is now planned at ship, from `main`, so the service runs this refactor
 on its own.
 
+
+## Shipped
+
+PR #65, squash-merged as `e1d447d`. The first CI run failed: the pre-058
+fixture database had never been committed, because `.gitignore`'s `*.db` rule
+excluded it, and the local gate passed on the untracked file. It is committed
+now (`f702478` on the branch) with an exception for `crates/*/tests/fixtures/*.db`,
+and CI passed on the rerun.
+
+## Deployed
+
+`just deploy` from merged `main`, as the overseer directed, so the service
+runs this refactor on its own. Probes ran from kai.
+
+- **2026-12-12 05:28 UTC** (21:28 PST 12-11): `hv-engine:e1d447d9e1d9` is live
+  on kubsdb:4667, replacing `0e10572ccb20`.
+  - Deploy gate, run by the new build on the live database: route-check passed
+    18 routes against contract 0.10.0 (snapshot at log_seq 1542 + 267 rows
+    after).
+  - The old container stopped cleanly and wrote a snapshot at log_seq 1809.
+    The new one **restored from snapshot 1809 and replayed 0 rows**. So this
+    restart read a snapshot written by the pre-058 build and had no tail to
+    replay. The verified replay of live rows under the new code was shown on
+    copies of this database before the ship (142 rows), not by this restart.
+- **Verified live:**
+  - `/health` reads `ok`, `catching_up: false`, `backlog: 0`.
+  - `/fleet` has 18 ships, the same as before the deploy.
+  - The container runs the new image with 0 restarts; `/ui/` answers 200;
+    `/metrics` serves `hvsim_ships` by phase.
+- **Rollback target:** `just rollback 0e10572ccb20`. The database goes back as
+  is (`docs/deploying.md`).
