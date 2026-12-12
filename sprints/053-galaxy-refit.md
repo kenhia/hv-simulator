@@ -179,3 +179,21 @@ context (ships from the future stay allowed; Treecat is late 1922 PD) is in
   route-check is the gate (Ken allows resetting travel). A route only fails to
   compile on missing data, and no system or body was removed or renamed, so it
   is expected to pass.
+
+## Deployed
+
+2026-12-11 16:22 PST, `just deploy` from merged `main` (82bd97a, PR #60) to kubsdb:
+image `kubsdb.encke-wahoo.ts.net:5000/hvsim:82bd97a533e8`, container healthy, revision
+label asserted by `deploy/remote-up.sh`.
+
+- **Route-check gate:** `active routes OK`. All 18 live routes compiled against the
+  re-fitted artifact, so none were reset or re-filed.
+- **Fleet:** `GET /fleet` lists 18 ships.
+- **New positions live:** `GET /systems` shows Asgard at (-275.6, -5.2, 374.9), Maya at
+  (392.7, -37.6, 337.6), Erewhon at (389.5, -6.2, 398.0), Durandel at (-28.8, -2.6, 597.0)
+  and Barnett at Y 9.95. `GET /systems/asgard/distance/durandel` returns 332.0
+  (wormhole-canon).
+- **UI:** `/ui/` returns 200.
+- **PD date:** the running container's `SimClock` reports `pd_epoch_year` 1905.0, and now
+  reads as 1905.945 PD. The HTTP API does not expose a PD date, so this was read inside the
+  container.
