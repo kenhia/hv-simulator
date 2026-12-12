@@ -81,8 +81,12 @@ pub struct LogStats {
     /// The newest `t_us` in the log. Not the last row's: apply order is not
     /// always time order (see [`Store::prune`]).
     pub last_t_us: Option<i64>,
-    /// The database file plus its WAL, bytes.
+    /// The database file plus its WAL, bytes: what the disk holds.
     pub db_bytes: u64,
+    /// Pages in use in the main file (not free, not WAL), bytes: what the
+    /// content takes once checkpointed. The WAL is bounded scratch (SQLite
+    /// recycles it at each checkpoint), so growth is measured on this.
+    pub used_bytes: u64,
     /// Bytes SQLite has allocated and not yet reused (pruned pages).
     pub free_bytes: u64,
 }
@@ -151,7 +155,9 @@ impl Store {
                 .map(|v| v as u64)
         };
         let page = pragma("page_size")?;
+        let free_bytes = pragma("freelist_count")? * page;
         let mut db_bytes = pragma("page_count")? * page;
+        let used_bytes = db_bytes.saturating_sub(free_bytes);
         if let Some(p) = &self.path {
             let mut wal = p.clone().into_os_string();
             wal.push("-wal");
@@ -166,7 +172,8 @@ impl Store {
             first_t_us: first_t,
             last_t_us: last_t,
             db_bytes,
-            free_bytes: pragma("freelist_count")? * page,
+            used_bytes,
+            free_bytes,
         })
     }
 

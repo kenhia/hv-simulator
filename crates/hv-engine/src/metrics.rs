@@ -414,10 +414,10 @@ pub fn render(engine: &Engine) -> String {
             "Sim days the retained log spans",
             span_days,
         );
-        let used = ls.db_bytes.saturating_sub(ls.free_bytes) as f64;
+        let used = ls.used_bytes as f64;
         o.gauge(
             "hvsim_event_log_bytes_per_sim_day",
-            "Database bytes in use per sim day of retained log",
+            "Main-file bytes in use (WAL excluded) per sim day of retained log",
             if span_days > 0.0 {
                 used / span_days
             } else {
