@@ -18,6 +18,9 @@ Early development. Phase 1 (the in-system Sol ship simulator) is complete and
 has been folded into the galaxy engine: since Sprint 044 Sol is an ordinary
 system in the universe artifact, and every route goes through one compiler.
 
+The engine is **Rust** (`crates/`), the service since the Sprint 057 cutover; the
+Python engine it replaced is tagged `python-engine-final`.
+
 - Design: [`sprints/planning/004-project-plan.md`](sprints/planning/004-project-plan.md) is the
   authoritative plan. (`001`–`003` are earlier exploratory transcripts.)
 - Execution: [`sprints/`](sprints/) — one short spec + task list per sprint.
@@ -33,20 +36,19 @@ just derive-orbits   # fill first-pass (fabricated, canon:false) orbits into dat
 just frame           # fabricate the Sol-origin galactic coordinate frame into data/
 just compile-data    # data/ JSON -> build/universe.db (the universe artifact)
 
-# Query any system (set HVSIM_UNIVERSE_DB or pass --universe):
-cd engine && uv run where-is --system manticore --universe ../build/universe.db
+# Query any system from a running engine:
+curl -s localhost:4667/systems/manticore/bodies | jq
 ```
 
 The compiled artifact also carries the **wormhole route graph**, the
 **hyperspace bands + hyper-limit** model, and a galactic coordinate frame, so the
 engine can answer inter-system distances (`GET /systems/{a}/distance/{b}` — the
 canon wormhole span when two systems are directly linked, else frame-derived) and
-expose the network (`GET /wormholes`, `GET /junctions`). No *travel* yet — that's
-Phase 2b.
+expose the network (`GET /wormholes`, `GET /junctions`).
 
 **Sol is special, on purpose.** Canon fixes Honorverse planet *order* but almost
 no *geometry*, so fictional systems use **fabricated** orbits (flagged
-`canon:false`). Sol, by contrast, keeps its real JPL ephemeris in the engine —
+`canon:false`). Sol, by contrast, keeps its real JPL ephemeris in its data file —
 we take the artistic license of tying **Sol to the actual current positions of
 the real planets** rather than inventing them. So a query for Earth shows where
 Earth genuinely is today; a query for Manticore shows a plausible-but-invented
@@ -54,30 +56,26 @@ placement.
 
 ## Toolchain
 
-- Python 3.12+, managed with [`uv`](https://docs.astral.sh/uv/).
-- [`ruff`](https://docs.astral.sh/ruff/) for lint/format, `pytest` for tests.
+- The engine: Rust, a cargo workspace at the root (toolchain pinned in
+  `rust-toolchain.toml`). `cargo test --workspace` after `just artifact`.
+- The tools: Python 3.12+ under [`uv`](https://docs.astral.sh/uv/), linted with
+  [`ruff`](https://docs.astral.sh/ruff/), tested with `pytest`.
+- The UI: SvelteKit under `ui/` (`npm`).
 
-```sh
-cd engine
-uv sync              # create the env and install dev dependencies
-uv run pytest        # run the test suite
-uv run ruff check .  # lint
-```
-
-(Or from the repo root: `just check`.)
+The whole gate, from the repo root: `just check`.
 
 ## Layout
 
 Monorepo (since Phase 2.0):
 
 ```
-engine/      hvsim engine — package + FastAPI service (MIT)
-  src/hvsim/   ephemeris · kinematics · flightplan · clock · api
-  tests/
-tools/       hvsim-data (validate/orbits/frame/compile), nav-planner, scribe helpers
+crates/      the engine (MIT): hv-core (pure maths) · hv-universe (artifact) ·
+             hv-sim (route compiler/finder, event queue + log) · hv-engine (axum
+             service + SSE feed) · hv-wasm (hv-core for the browser)
+tools/       hvsim-data (validate/orbits/frame/compile), nav-planner (POST /plan client), scribe helpers
 data/        Honorverse dataset, JSON source of truth — CC BY-SA 3.0 (own LICENSE)
 contracts/   universe-artifact SQL DDL + engine OpenAPI (the language-agnostic seam)
-ui/          Phase 2.5 front-end (placeholder)
+ui/          the galaxy app — SvelteKit + Canvas-2D, served by the engine at /ui/
 sprints/     sprint records + `planning/` (design docs) + `review/`
 deploy/ grafana/                      ops, observability
 justfile     workspace orchestration
@@ -86,15 +84,19 @@ justfile     workspace orchestration
 ## Running the service
 
 The service listens on port **4667** ("HONR"). The root URL redirects to the
-galaxy app at `/ui/` (when the UI is built); API docs are at `/docs`. The service
+galaxy app at `/ui/` (when the UI is built). The API is described by
+[`contracts/engine-openapi.json`](contracts/engine-openapi.json). The service
 needs the universe artifact (`HVSIM_UNIVERSE_DB`, built by `just artifact`).
 
 ```sh
 # Local (dev): enable the clock controls so you can fast-forward a multi-hour trip.
-HVSIM_DEV_CLOCK=1 uv run uvicorn --factory hvsim.api.app:create_app --reload --port 4667
+just artifact ui-build
+HVSIM_UNIVERSE_DB=build/universe.db HVSIM_ENGINE_DB=.scratch/dev.db \
+  HVSIM_UI_DIST=ui/build HVSIM_DEV_CLOCK=1 HVSIM_BIND=127.0.0.1:4667 \
+  cargo run --release -p hv-engine -- serve
 
 # Or in Docker (maps host 4667 → container 8000):
-docker compose up --build      # serves on http://localhost:4667
+just artifact && docker compose up --build      # serves on http://localhost:4667
 ```
 
 The canonical merchant run over HTTP — Earth → Titan Station (6 h) → Earth,
@@ -115,8 +117,9 @@ curl -s localhost:4667/systems/sol/bodies | jq
 ```
 
 With `HVSIM_DEV_CLOCK=1` you can fast-forward: `PUT /clock` with
-`{"rate": 3600}` (1 real second = 1 sim hour) or `{"jump_to": "<iso8601>"}`.
-Interactive API docs are at `/docs`.
+`{"rate": 3600}` (1 real second = 1 sim hour) or `{"jump_to": "<iso8601>"}`
+(forward only). `GET /feed` is the live push feed (server-sent events) the UI
+runs on.
 
 ## Deploying
 
@@ -142,16 +145,20 @@ log in to and no `insecure-registries` entry. Each build is pushed under its
 12-char git short SHA *and* `:latest` — the SHA tag is what `just rollback`
 reverts to, and it survives the host pruning its local images. A dirty working
 tree refuses to deploy, because the image carries the commit as a label and a
-build nothing can name is one nothing can roll back.
+build nothing can name is one nothing can roll back. Before the swap the host
+runs `hv-engine route-check`: every active route must compile against the new
+artifact.
 
-SQLite lives on a named volume and the container is `restart: unless-stopped`,
-so flight plans survive restarts and host reboots.
+The event log and snapshots live in SQLite on a named volume and the container
+is `restart: unless-stopped`, so the world survives restarts and host reboots.
+Details, and the rollback to the Python engine, are in
+[`docs/deploying.md`](docs/deploying.md).
 
 ## Observability
 
 The API exposes Prometheus metrics at `GET /metrics` (per-ship speed, distance,
-percent-complete, ETA, phase, and fleet counts) — computed on each scrape, no
-background loop. On the homelab, Prometheus scrapes it and a Grafana **"Ship
+percent-complete, ETA, phase, fleet counts, junction queues, and the event log's
+growth) — computed on each scrape, no background loop. On the homelab, Prometheus scrapes it and a Grafana **"Ship
 Status"** dashboard (`grafana/ship-status.json`) visualizes the fleet. Wiring
 details are in [`grafana/DEPLOY.md`](grafana/DEPLOY.md).
 

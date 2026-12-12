@@ -1,14 +1,26 @@
 # Rust port — intended differences from the Python engine
 
-The Rust engine (`crates/`) is held to the Python engine by the golden-state
-dump (`engine/tests/golden/parity.json`) and, from slice 10, by a shadow run
-beside the deployed Python service. This file is the list of places where the
-two are **meant** to differ. The shadow comparison reads it: a difference listed
-here is reported, not failed. A difference that is not listed is a port bug
-until shown otherwise.
+**Closed at the cutover (Sprint 057, korg:5355).** The Python engine is deleted
+(tag `python-engine-final`); hv-engine is the service. This file is now the
+record of where the Rust engine deliberately departs from the Python one it
+replaced. Nothing compares the two any more, so no new entries are added.
 
-Add an entry in the same change that introduces the difference, with the slice
-that made it and the ruling that accepted it.
+How the two were held together until then, and what replaced it:
+
+- **The golden-state file.** It was written by the Python engine
+  (`engine/tests/golden/parity.json`) and the port was verified against it. It
+  is now written by hv-sim (`hv_sim::golden`, `just golden`) at
+  `crates/hv-sim/tests/golden/parity.json`. When it was moved, every `exact` case
+  regenerated value-for-value from the Python file. The `intended-break` cases
+  were rewritten with hv-sim's own live-queue answer: the two junction routes,
+  the fairness case, and the four plans' zero-wait `arrival_us` (#1, #2, #19).
+  The `parity` labels are kept as the record of where the engines differed. A
+  test (`the_golden_file_is_current`) fails when the committed file is stale.
+- **The shadow run** (slices 10–11, kubsdb:4668) compared the two live. It is
+  retired, and its world became the live service's at the cutover.
+- **The contract** (#18): `engine/openapi.json` and its `hvsim-openapi --check`
+  are deleted. `contracts/engine-openapi.json`, generated from Rust, is the only
+  contract.
 
 | # | Where | Python | Rust | Since | Ruling |
 |---|---|---|---|---|---|
@@ -29,9 +41,13 @@ that made it and the ruling that accepted it.
 | 15 | `FleetEntry.filed_at` | a naive timestamp (no `Z`), the only one in the API | `Z`-suffixed like every other time | slice 10 (sprint 055) | correctness fix |
 | 16 | `?at=` on `GET /fleet/{tp}/route` and `GET /junctions/{id}/queue` | re-resolves the route/queue as of `at` | the route is the current one and the queue is the live one; `at` only labels the queue's `when`. Past state is the event log's, future state the forecast's | slice 10 (sprint 055) | spec §10.4 |
 | 17 | `GET /health` | `{status}` | `{status, catching_up, backlog}` (spec §9.3.4); the contract's `HealthOut` allows extra fields | slice 10 (sprint 055) | spec §9.3.4 |
-| 18 | The contract itself | `engine/openapi.json` (frozen; `hvsim-openapi --check`) | `contracts/engine-openapi.json`, generated from Rust. Adds `eta_as_of` / `arrival_as_of` / `JunctionQueue.as_of` (forecast instants, §10.4), `HealthOut.instance` (`HVSIM_INSTANCE`), `POST /dev/ui-metrics`, `GET /feed`; `HealthOut` now requires `catching_up`, `backlog` and `instance`; `Phase`/`SegmentKind`/`Frame` are hv-core enums | slice 11 (sprint 056) | overseer, korg:5318 comment 5560 item 1 |
+| 18 | The contract itself | `engine/openapi.json` (frozen; `hvsim-openapi --check`) | `contracts/engine-openapi.json`, generated from Rust. Adds `eta_as_of` / `arrival_as_of` / `JunctionQueue.as_of` (forecast instants, §10.4), `HealthOut.instance` (`HVSIM_INSTANCE`), `POST /dev/ui-metrics`, `GET /feed`; `HealthOut` now requires `catching_up`, `backlog` and `instance`; `Phase`/`SegmentKind`/`Frame` are hv-core enums. **Closed at the cutover:** the Python contract and its check are deleted | slice 11 (sprint 056); closed sprint 057 | overseer, korg:5318 comment 5560 item 1 |
+| 19 | A plan through a junction (`POST /plan`, golden `plans[*].arrival_us`) | the arrival with the queue resolved by the fleet fold | the **zero-wait provisional** arrival: a plan is a preview, and the live queue resolves the wait in flight (#9). The legs are identical | slice 8 (sprint 052); recorded at the cutover (sprint 057), when the golden file took Rust's value | follows #9 |
+| 20 | Restart when the artifact changed under a crash tail | n/a (Python recompiled every route per query) | the tail is verified first; if it no longer re-derives under the new artifact, its commands are re-applied and the rest re-derived (spec §19) | sprint 057 | korg:5317 comment 5556 item 2; the choice is spec §19 |
 
-## For slice 10's shadow comparison: junction routes
+## For slice 10's shadow comparison: junction routes (historical)
+
+Kept as the record of how the shadow run was judged; the shadow is retired.
 
 Routes without a live junction must still match exactly (#1–#12 do not touch
 them). For a route through a junction, expect a difference, and report it

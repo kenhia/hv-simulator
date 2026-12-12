@@ -1,8 +1,14 @@
 # Grafana / Prometheus wiring (kubsdb)
 
-How the hv-simulator metrics reach Grafana. Source of truth for the homelab
-deployment is `~/src/config-src/ansible-k` (roles `prometheus`, `grafana`); this
-note captures just what's needed to wire and re-wire the "Ship Status" dashboard.
+How the hv-simulator metrics reach Grafana. The homelab side is managed by
+k-homelab (`recipes/docker-services/files/prometheus/prometheus.yml` for the
+scrape job, `recipes/docker-services/files/grafana/dashboards/ship-status.json`
+for the dashboard; `ship-status.json` here is a copy of it). This note captures
+what's needed to wire and re-wire the "Ship Status" dashboard.
+
+Since the Sprint 057 cutover the scraped service is hv-engine (Rust). It keeps
+the container name `hvsim` on `kubsdb-net` and every metric name the Python
+service exported, so the scrape job and the dashboard did not change.
 
 ## Topology
 

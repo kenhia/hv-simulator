@@ -9,8 +9,9 @@
 //! exponential: -ln(1 - uniform)
 //! ```
 //!
-//! `world_seed` and `n` are formatted as decimal integers. The pinned vectors in
-//! `engine/tests/test_rng.py` are reproduced bit for bit by this module's tests.
+//! `world_seed` and `n` are formatted as decimal integers. The pinned vectors of
+//! the Python engine's `tests/test_rng.py` (tag `python-engine-final`) are
+//! reproduced bit for bit by this module's tests.
 //!
 //! `normal`, `exponential` and `poisson` call `ln`, `cos`, `sqrt` and `exp`. On a
 //! native target those are the platform libm, the same one CPython uses, so the
@@ -112,7 +113,7 @@ impl Stream {
 
 #[cfg(test)]
 mod tests {
-    //! The pinned vectors of `engine/tests/test_rng.py` (spec §4's cross-language
+    //! The pinned vectors of the Python `tests/test_rng.py` (spec §4's cross-language
     //! contract). Change them only together with the spec.
     use super::*;
 

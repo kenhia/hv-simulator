@@ -1,8 +1,10 @@
 //! hv-core — the pure maths under the Honorverse simulator.
 //!
-//! A port of the Python engine's pure modules (`kinematics`, `ephemeris`,
-//! `api/units.py`, `clock`, `rng`, the segment model in `des/model.py`), held to
-//! the golden-state parity dump (`engine/tests/golden/parity.json`).
+//! Ported from the Python engine's pure modules (`kinematics`, `ephemeris`,
+//! `api/units.py`, `clock`, `rng`, the segment model in `des/model.py`; deleted at
+//! the Sprint 057 cutover, tag `python-engine-final`) and held to the golden-state
+//! file (`crates/hv-sim/tests/golden/parity.json`), whose exact cases are still the
+//! Python engine's values.
 //!
 //! Rules this crate keeps, because the UI will build it for `wasm32` and the
 //! simulation must be deterministic:

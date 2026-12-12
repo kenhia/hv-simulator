@@ -92,7 +92,7 @@ just galaxy-summary | grep -i ships           # count went up by one
 ## 5. Gate + ship
 
 ```sh
-just check        # engine pytest + ruff + UI; must be green
+just check        # Rust engine + tools + data + contracts + UI; must be green
 ```
 
 Then ship it like any sprint change — branch, commit, PR, squash-merge (use the

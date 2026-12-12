@@ -1,4 +1,4 @@
-//! `hv-engine route-check`, the deploy gate (the Rust twin of Python's
+//! `hv-engine route-check`, the deploy gate (it replaced the Python
 //! `hvsim-route-check`, #5289): it must see routes filed after the newest
 //! snapshot, and fail a deploy whose artifact no longer compiles one.
 

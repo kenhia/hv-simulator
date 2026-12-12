@@ -67,8 +67,11 @@ status, every subsystem). Same facts, more detail — keep the two in step.
 
 ### Layout
 
-Monorepo: `engine/` (the hvsim Python package + FastAPI service, MIT),
-`tools/` (standalone tools, each its own pyproject), `data/` (Honorverse
+Monorepo: `crates/` (the Rust engine, MIT — `hv-core` pure maths, `hv-universe`
+the artifact, `hv-sim` route compiler/finder + event queue + log, `hv-engine` the
+axum service + SSE feed, `hv-wasm` hv-core for the browser; the Python engine was
+deleted at the Sprint 057 cutover, tag `python-engine-final`),
+`tools/` (standalone Python tools, each its own pyproject), `data/` (Honorverse
 dataset, JSON source of truth — **separate CC BY-SA 3.0 license**),
 `contracts/` (the versioned language-agnostic seam: universe-artifact SQL DDL
 + engine OpenAPI), `ui/` (SvelteKit + Canvas-2D galaxy app), plus `deploy/`
@@ -76,11 +79,12 @@ and `grafana/`.
 
 ### Build / run / test
 
-- **Gate: `just check` from the repo root** — engine pytest + `ruff check` +
-  `ruff format --check`, the four tools' test suites, `validate-data`, and
-  `just ui-check`. Extend it; don't replace it.
-- Engine commands run **in `engine/`** under `uv` (`uv sync`, `uv run pytest`,
-  `uv run where-is saturn`). Python `>=3.12`.
+- **Gate: `just check` from the repo root** — `just rust` (cargo fmt, clippy,
+  tests incl. the golden-state file, the wasm32 build), the tools' test suites
+  + ruff, `validate-data`, `just contracts` and `just ui-check`. Extend it;
+  don't replace it.
+- The engine is a cargo workspace at the root (toolchain pinned in
+  `rust-toolchain.toml`); the tools are Python `>=3.12` under `uv`.
 - `just deploy` / `health` / `fleet` target the host in `.env`
   (`HVSIM_HOST`/`HVSIM_PORT`, default `kubsdb:4667`).
 
@@ -94,12 +98,12 @@ and `grafana/`.
 ### Invariants (don't design against these)
 
 - **No game loop and no background physics tick.** Filed plans compile to
-  absolute-time `Segment` rows; `des/` replays sparse boundary events and
-  evaluates the active segment analytically. Zero drift, fully cacheable.
+  absolute-time segments; hv-sim applies sparse events from one pending queue
+  and evaluates the active segment analytically. Zero drift, fully cacheable.
 - **`SimClock` is the only time source** — never hardcode `now()` in domain
   code. Production runs at rate 1.0; rate/jump exist for dev and tests.
-- **Physics never mixes with world-building.** `ephemeris/` and `kinematics/`
-  stay pure functions, testable without the service running.
+- **Physics never mixes with world-building.** `hv-core` (kinematics, Kepler,
+  the segment model) stays pure — no I/O — testable without the service running.
 - Universe data flows `data/` JSON → `just compile-data` (fills orbits +
   frame, then validates as a hard gate, then compiles) → `build/universe.db`,
   which the engine loads via `HVSIM_UNIVERSE_DB`. The contract version lives

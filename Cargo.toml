@@ -1,4 +1,4 @@
-# The Rust engine workspace (program korg:5320, port in place beside engine/).
+# The Rust engine workspace (program korg:5320; the only engine since the Sprint 057 cutover).
 #
 # Crates, in dependency order:
 #   hv-core      pure maths: time, units, frame-typed vectors, kinematics, Kepler,

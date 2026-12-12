@@ -189,7 +189,7 @@ fn serve() -> Result<(), String> {
     Ok(())
 }
 
-/// The deploy gate (the Python `hvsim-route-check`'s equivalent): load the NEW
+/// The deploy gate (it replaced the Python `hvsim-route-check`, #5289): load the NEW
 /// artifact, read the LIVE database's newest snapshot, and recompile every
 /// active ship's current route against it. Also refuses a snapshot taken
 /// against another contract, which the new engine would refuse to start on.
