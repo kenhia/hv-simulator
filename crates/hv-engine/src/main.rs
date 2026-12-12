@@ -32,6 +32,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Duration;
 
+use hv_core::id::Transponder;
 use hv_core::time::{SimDuration, SimTime};
 use hv_engine::{Config, Engine, Started};
 use hv_sim::compile::compile_route;
@@ -220,7 +221,7 @@ fn route_check() -> CliResult {
         .ok_or("route-check: the snapshot vanished while reading it")?;
 
     // The active set at the snapshot: each ship's filed doc, cycle and departure.
-    let mut active: BTreeMap<String, Filed> = BTreeMap::new();
+    let mut active: BTreeMap<Transponder, Filed> = BTreeMap::new();
     for (tp, rec) in &world.ships {
         let (Some(route), Some(doc)) = (rec.route.as_ref().filter(|r| r.held.is_none()), &rec.doc)
         else {

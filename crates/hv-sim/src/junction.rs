@@ -7,6 +7,7 @@
 //! applied in [`crate::world`]. Everything here is a pure function of world state
 //! and the artifact.
 
+use hv_core::id::{JunctionId, Transponder};
 use hv_core::rng::Stream;
 use hv_core::time::{SimDuration, SimTime};
 use hv_core::units::SPEED_OF_LIGHT;
@@ -24,7 +25,7 @@ pub const PHANTOM_MASS_SIGMA: f64 = 0.6;
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Entrant {
     /// A real ship, by transponder.
-    Ship { transponder: String },
+    Ship { transponder: Transponder },
     /// The junction's `n`-th background ship (0-based).
     Phantom { n: u64 },
 }
@@ -33,7 +34,7 @@ impl Entrant {
     /// The spec's spelling (§3): a transponder, or `phantom:<n>`.
     pub fn label(&self) -> String {
         match self {
-            Self::Ship { transponder } => transponder.clone(),
+            Self::Ship { transponder } => transponder.to_string(),
             Self::Phantom { n } => format!("phantom:{n}"),
         }
     }
@@ -43,12 +44,12 @@ impl Entrant {
         match label.strip_prefix("phantom:").and_then(|n| n.parse().ok()) {
             Some(n) => Self::Phantom { n },
             None => Self::Ship {
-                transponder: label.to_string(),
+                transponder: label.into(),
             },
         }
     }
 
-    pub fn ship(&self) -> Option<&str> {
+    pub fn ship(&self) -> Option<&Transponder> {
         match self {
             Self::Ship { transponder } => Some(transponder),
             Self::Phantom { .. } => None,
@@ -115,7 +116,7 @@ impl JunctionState {
     }
 
     /// 1-based position of `ship` in the queue.
-    pub fn position_of(&self, ship: &str) -> Option<usize> {
+    pub fn position_of(&self, ship: &Transponder) -> Option<usize> {
         self.queue
             .iter()
             .position(|e| e.entrant.ship() == Some(ship))
@@ -200,12 +201,12 @@ impl Service {
 }
 
 /// The stream a junction's draws come from (§4).
-pub fn stream_name(junction_id: &str) -> String {
+pub fn stream_name(junction_id: &JunctionId) -> String {
     format!("junction:{junction_id}")
 }
 
 /// A junction's stream, positioned at its counter.
-pub fn stream(world_seed: u64, junction_id: &str, n: u64) -> Stream {
+pub fn stream(world_seed: u64, junction_id: &JunctionId, n: u64) -> Stream {
     Stream::at(stream_name(junction_id), world_seed, n)
 }
 
@@ -234,7 +235,7 @@ pub fn phantom_gap(s: &mut Stream, lambda: f64) -> SimDuration {
 pub fn forecast_transit(
     j: &JunctionState,
     svc: &Service,
-    ship: &str,
+    ship: &Transponder,
     ready: SimTime,
     as_of: SimTime,
 ) -> SimTime {
@@ -301,23 +302,23 @@ mod tests {
         let at = SimTime(0);
         // b has a ahead: the rest of the interval (100 s) + one interval.
         assert_eq!(
-            forecast_transit(&j, &s, "b", SimTime(0), at),
+            forecast_transit(&j, &s, &"b".into(), SimTime(0), at),
             SimTime(400_000_000)
         );
         // An outsider counts all three.
         assert_eq!(
-            forecast_transit(&j, &s, "x", SimTime(0), at),
+            forecast_transit(&j, &s, &"x".into(), SimTime(0), at),
             SimTime(1_000_000_000)
         );
         // Ready later than the drain: ready wins.
         assert_eq!(
-            forecast_transit(&j, &s, "a", SimTime(500_000_000), at),
+            forecast_transit(&j, &s, &"a".into(), SimTime(500_000_000), at),
             SimTime(500_000_000)
         );
         // A head not yet at the nexus holds everyone behind it (§6.4).
         j.queue[0].ready = SimTime(2_000_000_000);
         assert_eq!(
-            forecast_transit(&j, &s, "b", SimTime(0), at),
+            forecast_transit(&j, &s, &"b".into(), SimTime(0), at),
             SimTime(2_300_000_000)
         );
     }

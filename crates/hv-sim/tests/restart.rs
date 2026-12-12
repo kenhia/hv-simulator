@@ -8,6 +8,7 @@ use std::process::{Command as Proc, Stdio};
 use std::sync::Arc;
 
 use hv_core::clock::SimClock;
+use hv_core::id::Transponder;
 use hv_core::time::SimTime;
 use hv_sim::iso;
 use hv_sim::runner::Runner;
@@ -80,7 +81,7 @@ fn seeded(u: &Arc<Universe>, db: &Path, every: u64) -> Sim {
         WALL,
     )
     .unwrap();
-    let ships: Vec<String> = u
+    let ships: Vec<Transponder> = u
         .ships
         .iter()
         .filter_map(|s| s.transponder.clone())
@@ -89,7 +90,7 @@ fn seeded(u: &Arc<Universe>, db: &Path, every: u64) -> Sim {
     for (i, tp) in ships.iter().enumerate() {
         s.submit(
             Command::FileRoute {
-                doc: shuttle(tp, i),
+                doc: shuttle(tp.as_str(), i),
             },
             WALL,
         )

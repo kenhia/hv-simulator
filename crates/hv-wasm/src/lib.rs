@@ -34,6 +34,7 @@
 use std::cell::RefCell;
 
 use hv_core::clock::SimClock;
+use hv_core::id::{BodyId, SystemId};
 use hv_core::kinematics::{Profile, Trajectory};
 use hv_core::segment::{Band, Phase, Placed, Segment, SegmentData};
 use hv_core::time::SimTime;
@@ -81,20 +82,20 @@ fn trajectory<F: Frame>(r: &[f64]) -> Trajectory<F> {
 }
 
 /// The segment an input record describes. System and body names do not take
-/// part in the maths, so they are left empty (no allocation).
+/// part in the maths, so they are left empty (a shared id, no allocation).
 pub fn segment(r: &[f64]) -> Segment {
     let data = match r[0] as u32 {
         0 => SegmentData::Transit {
-            system: String::new(),
+            system: SystemId::empty(),
             trajectory: trajectory(r),
         },
         1 => SegmentData::Layover {
-            system: String::new(),
-            body: String::new(),
+            system: SystemId::empty(),
+            body: BodyId::empty(),
         },
         2 => SegmentData::HyperCruise {
-            from_system: String::new(),
-            to_system: String::new(),
+            from_system: SystemId::empty(),
+            to_system: SystemId::empty(),
             trajectory: trajectory(r),
             band: Band {
                 band_order: 0,
@@ -103,15 +104,15 @@ pub fn segment(r: &[f64]) -> Segment {
             },
         },
         3 => SegmentData::WormholeQueue {
-            from_system: String::new(),
-            to_system: String::new(),
+            from_system: SystemId::empty(),
+            to_system: SystemId::empty(),
             junction: None,
             nexus: (r[16] != 0.0).then(|| vec3(r, 3)),
             queue_ahead: None,
         },
         _ => SegmentData::WormholeTransit {
-            from_system: String::new(),
-            to_system: String::new(),
+            from_system: SystemId::empty(),
+            to_system: SystemId::empty(),
         },
     };
     Segment {

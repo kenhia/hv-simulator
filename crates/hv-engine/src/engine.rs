@@ -12,6 +12,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use hv_core::clock::SimClock;
+use hv_core::id::{BodyId, BodyRef, JunctionId, SystemId, Transponder};
 use hv_core::segment::{FrameKind, Phase, Segment, SegmentData};
 use hv_core::time::{SimDuration, SimTime, round_half_even};
 use hv_core::units::{AU_M, LMIN_M};
@@ -360,7 +361,7 @@ impl Engine {
         self.u
             .systems()
             .map(|s| SystemOut {
-                id: s.id.clone(),
+                id: s.id.to_string(),
                 name: s.name.clone(),
                 star_nation_id: s.star_nation_id.clone(),
                 is_binary: s.is_binary,
@@ -370,7 +371,7 @@ impl Engine {
             .collect()
     }
 
-    pub fn system_detail(&self, id: &str, at: Option<&str>) -> ApiResult<SystemDetail> {
+    pub fn system_detail(&self, id: &SystemId, at: Option<&str>) -> ApiResult<SystemDetail> {
         let s = self
             .u
             .system(id)
@@ -379,7 +380,7 @@ impl Engine {
         let hl = self.u.hyper_limit_lmin(id);
         let spos = self.u.star_positions(id, when);
         Ok(SystemDetail {
-            id: s.id.clone(),
+            id: s.id.to_string(),
             name: s.name.clone(),
             star_nation_id: s.star_nation_id.clone(),
             is_binary: s.is_binary,
@@ -404,7 +405,7 @@ impl Engine {
                 })
                 .collect(),
             binary: s.binary.as_ref().map(|b| BinaryOut {
-                system_id: s.id.clone(),
+                system_id: s.id.to_string(),
                 eccentricity: b.eccentricity,
                 barycenter_a_lmin: b.barycenter_a_lmin,
                 barycenter_b_lmin: b.barycenter_b_lmin,
@@ -416,7 +417,7 @@ impl Engine {
         })
     }
 
-    pub fn places(&self, id: &str, at: Option<&str>) -> ApiResult<Vec<PlaceOut>> {
+    pub fn places(&self, id: &SystemId, at: Option<&str>) -> ApiResult<Vec<PlaceOut>> {
         let s = self
             .u
             .system(id)
@@ -426,10 +427,10 @@ impl Engine {
         Ok(s.places
             .iter()
             .map(|p| PlaceOut {
-                id: p.id.clone(),
+                id: p.id.to_string(),
                 name: Some(p.name.clone()),
                 place_type: Some(p.place_type.clone()),
-                rides_on_body_id: p.rides_on_body_id.clone(),
+                rides_on_body_id: p.rides_on_body_id.as_ref().map(BodyId::to_string),
                 position: p
                     .rides_on_body_id
                     .as_ref()
@@ -439,7 +440,7 @@ impl Engine {
             .collect())
     }
 
-    pub fn bodies(&self, id: &str, at: Option<&str>) -> ApiResult<Vec<BodyOut>> {
+    pub fn bodies(&self, id: &SystemId, at: Option<&str>) -> ApiResult<Vec<BodyOut>> {
         let s = self
             .u
             .system(id)
@@ -452,11 +453,11 @@ impl Engine {
             .map(|(bid, v)| {
                 let b = s.bodies.iter().find(|b| b.id == bid);
                 BodyOut {
-                    name: b.map_or_else(|| bid.clone(), |b| b.name.clone()),
+                    name: b.map_or_else(|| bid.to_string(), |b| b.name.clone()),
                     body_type: b.map(|b| b.body_type.clone()),
                     parent_star_id: b.and_then(|b| b.parent_star_id.clone()),
                     position: wire::position(v.to_array()),
-                    id: bid,
+                    id: bid.to_string(),
                 }
             })
             .collect())
@@ -467,9 +468,9 @@ impl Engine {
             .junctions
             .iter()
             .map(|j| JunctionOut {
-                id: j.id.clone(),
+                id: j.id.to_string(),
                 name: j.name.clone(),
-                host_system_id: j.host_system_id.clone(),
+                host_system_id: j.host_system_id.as_ref().map(SystemId::to_string),
                 traffic_intensity: j.traffic_intensity,
                 nexus_dist_lmin: j.nexus_dist_lmin,
                 nexus_bearing_deg: j.nexus_bearing_deg,
@@ -502,9 +503,9 @@ impl Engine {
             .iter()
             .map(|l| WormholeLinkOut {
                 id: l.id.clone(),
-                junction_id: l.junction_id.clone(),
-                from_system_id: l.from_system_id.clone(),
-                to_system_id: l.to_system_id.clone(),
+                junction_id: l.junction_id.as_ref().map(JunctionId::to_string),
+                from_system_id: l.from_system_id.to_string(),
+                to_system_id: l.to_system_id.as_ref().map(SystemId::to_string),
                 to_terminus_name: l.to_terminus_name.clone(),
                 distance_ly: l.distance_ly,
                 transit: l.transit.clone(),
@@ -517,7 +518,7 @@ impl Engine {
     /// Canon wormhole span if linked, else the frame distance rounded to 3
     /// places as the Python API does. hv-universe keeps it unrounded (intended
     /// difference #4); the API boundary rounds.
-    pub fn distance(&self, a: &str, b: &str) -> DistanceOut {
+    pub fn distance(&self, a: &SystemId, b: &SystemId) -> DistanceOut {
         let (distance_ly, method) = match self.u.inter_system_distance(a, b) {
             Some((d, DistanceMethod::WormholeCanon)) => (Some(d), "wormhole-canon"),
             Some((d, DistanceMethod::Frame)) => {
@@ -537,7 +538,7 @@ impl Engine {
 
     /// A ship's active route: it has one and it has not been aborted. (An
     /// aborted route is off the board, as in Python; the ship holds.)
-    fn active<'s>(sim: &'s Sim, tp: &str) -> ApiResult<&'s ActiveRoute> {
+    fn active<'s>(sim: &'s Sim, tp: &Transponder) -> ApiResult<&'s ActiveRoute> {
         sim.world()
             .ships
             .get(tp)
@@ -546,24 +547,36 @@ impl Engine {
             .ok_or_else(|| ApiError::NotFound(format!("no active route for {tp:?}")))
     }
 
-    fn state_of(&self, sim: &Sim, tp: &str, when: SimTime) -> ApiResult<(StateOut, ShipState)> {
+    fn state_of(
+        &self,
+        sim: &Sim,
+        tp: &Transponder,
+        when: SimTime,
+    ) -> ApiResult<(StateOut, ShipState)> {
         let route = Self::active(sim, tp)?;
         let now = sim.now((self.wall)());
         let st = evaluate_route(&self.u, route, when, now);
         Ok((self.state_out(sim, tp, route, &st), st))
     }
 
-    fn state_out(&self, sim: &Sim, tp: &str, route: &ActiveRoute, st: &ShipState) -> StateOut {
+    fn state_out(
+        &self,
+        sim: &Sim,
+        tp: &Transponder,
+        route: &ActiveRoute,
+        st: &ShipState,
+    ) -> StateOut {
         let c = &route.compiled;
         let when = st.when;
         let (depart, arrival) = (c.depart_at, c.arrival());
         let span = wire::secs(depart, arrival);
         let pct = (span > 0.0).then(|| (wire::secs(depart, when) / span).clamp(0.0, 1.0));
-        let dist_km = |system: &str, body: Option<&str>| -> Option<f64> {
-            if st.frame != FrameKind::Heliocentric || st.system.as_deref() != Some(system) {
+        let dist_km = |at: Option<BodyRef>| -> Option<f64> {
+            let at = at?;
+            if st.frame != FrameKind::Heliocentric || st.system.as_ref() != Some(&at.system) {
                 return None;
             }
-            let p = self.u.resolve_position(system, body?, when)?.to_array();
+            let p = self.u.resolve_position(&at, when)?.to_array();
             let d = [
                 st.position[0] - p[0],
                 st.position[1] - p[1],
@@ -589,12 +602,12 @@ impl Engine {
             eta: Some(wire::time(arrival)),
             eta_as_of: Self::forecast_as_of(route),
             percent_complete: pct,
-            destination: c.final_body.clone(),
-            distance_to_destination_km: dist_km(&c.final_system, c.final_body.as_deref()),
-            distance_from_origin_km: dist_km(&c.origin_system, Some(&c.origin_body)),
+            destination: c.final_body.as_ref().map(BodyId::to_string),
+            distance_to_destination_km: dist_km(c.final_ref()),
+            distance_from_origin_km: dist_km(Some(c.origin())),
             acceleration: (st.acceleration_m_s2 > 1e-9).then(|| wire::accel(st.acceleration_m_s2)),
             subjective_time_delta_s: None,
-            system: st.system.clone(),
+            system: st.system.as_ref().map(SystemId::to_string),
             frame: st.frame,
             transponder: Some(tp.to_string()),
             queue_position: (st.phase == Phase::Queued)
@@ -606,7 +619,7 @@ impl Engine {
         }
     }
 
-    pub fn ship_state(&self, tp: &str, at: Option<&str>) -> ApiResult<StateOut> {
+    pub fn ship_state(&self, tp: &Transponder, at: Option<&str>) -> ApiResult<StateOut> {
         let sim = self.lock();
         let when = self.when(&sim, at)?;
         Ok(self.state_of(&sim, tp, when)?.0)
@@ -616,7 +629,7 @@ impl Engine {
     /// forecast transit (§10.4: a forecast, not a resolved time).
     #[allow(clippy::too_many_arguments)]
     fn route_out(
-        tp: &str,
+        tp: &Transponder,
         status: &'static str,
         compiled: &CompiledRoute,
         open: Option<usize>,
@@ -653,8 +666,8 @@ impl Engine {
             transponder: tp.to_string(),
             status,
             origin: FiledOriginIn {
-                system: compiled.origin_system.clone(),
-                body: compiled.origin_body.clone(),
+                system: compiled.origin_system.to_string(),
+                body: compiled.origin_body.to_string(),
             },
             depart_at: wire::time(depart),
             arrival: wire::time(arrival),
@@ -668,7 +681,7 @@ impl Engine {
         }
     }
 
-    fn active_route_out(tp: &str, route: &ActiveRoute) -> RouteOut {
+    fn active_route_out(tp: &Transponder, route: &ActiveRoute) -> RouteOut {
         Self::route_out(
             tp,
             "active",
@@ -692,7 +705,7 @@ impl Engine {
     /// `GET /fleet/{tp}/route`. The route the world holds now: a repeating
     /// route's current cycle (the `at` of the Python API selected a cycle by
     /// time; here the world has one route per ship, so `at` is not needed).
-    pub fn ship_route(&self, tp: &str) -> ApiResult<RouteOut> {
+    pub fn ship_route(&self, tp: &Transponder) -> ApiResult<RouteOut> {
         let sim = self.lock();
         Ok(Self::active_route_out(tp, Self::active(&sim, tp)?))
     }
@@ -700,11 +713,14 @@ impl Engine {
     /// Where a ship at rest can file from (`navigable_location`): its origin
     /// before departure, its layover body, or its destination once arrived; none
     /// while it is moving.
-    fn navigable<'a>(route: &'a ActiveRoute, st: &ShipState) -> Option<(&'a str, Option<&'a str>)> {
+    fn navigable<'a>(
+        route: &'a ActiveRoute,
+        st: &ShipState,
+    ) -> Option<(&'a SystemId, Option<&'a BodyId>)> {
         let c = &route.compiled;
         match st.phase {
             Phase::Predeparture => Some((&c.origin_system, Some(&c.origin_body))),
-            Phase::Arrived => Some((&c.final_system, c.final_body.as_deref())),
+            Phase::Arrived => Some((&c.final_system, c.final_body.as_ref())),
             Phase::Layover => match st
                 .segment_seq
                 .and_then(|i| c.segments.get(i as usize))
@@ -732,14 +748,19 @@ impl Engine {
                     Self::navigable(r, &st)
                 });
                 Some(ShipCatalogEntry {
-                    transponder: tp.clone(),
+                    transponder: tp.to_string(),
                     name: s.name.clone(),
-                    nation_code: tp.split('.').next().unwrap_or_default().to_string(),
+                    nation_code: tp
+                        .as_str()
+                        .split('.')
+                        .next()
+                        .unwrap_or_default()
+                        .to_string(),
                     ship_class: class.map(|c| c.name.clone()),
                     military: class.is_some_and(|c| c.warship),
                     under_way: active.is_some() && loc.is_none(),
                     location_system: loc.map(|l| l.0.to_string()),
-                    location_body: loc.and_then(|l| l.1).map(str::to_string),
+                    location_body: loc.and_then(|l| l.1).map(BodyId::to_string),
                 })
             })
             .collect()
@@ -757,9 +778,9 @@ impl Engine {
             let st = evaluate_route(&self.u, route, when, now);
             let s = self.state_out(&sim, tp, route, &st);
             ships.push(FleetEntry {
-                transponder: tp.clone(),
+                transponder: tp.to_string(),
                 ship: synthetic::effective_ship(&self.u, tp)
-                    .map_or_else(|| tp.clone(), |e| e.name.clone()),
+                    .map_or_else(|| tp.to_string(), |e| e.name.clone()),
                 phase: s.phase,
                 system: s.system,
                 eta: s.eta,
@@ -779,7 +800,7 @@ impl Engine {
 
     /// `GET /junctions/{id}/queue`: the live queue (§10.4), each entry with its
     /// forecast transit.
-    pub fn junction_queue(&self, id: &str, at: Option<&str>) -> ApiResult<JunctionQueue> {
+    pub fn junction_queue(&self, id: &JunctionId, at: Option<&str>) -> ApiResult<JunctionQueue> {
         let spec = self
             .u
             .junction(id)
@@ -792,7 +813,7 @@ impl Engine {
                 .into_iter()
                 .zip(&j.queue)
                 .map(|(w, e)| JunctionQueueEntry {
-                    transponder: e.entrant.ship().map(String::from),
+                    transponder: e.entrant.ship().map(Transponder::to_string),
                     position: w.position,
                     mass_tons: w.mass_t,
                     transit_eta: wire::time(SimTime(w.forecast_transit_us)),
@@ -814,7 +835,8 @@ impl Engine {
     /// `POST /plan`: plan and compile a preview against the live queues. Computed,
     /// not filed.
     pub fn plan(&self, body: &PlanRequest) -> ApiResult<PlanOut> {
-        if synthetic::effective_ship(&self.u, &body.ship).is_none() {
+        let ship = Transponder::from(body.ship.as_str());
+        if synthetic::effective_ship(&self.u, &ship).is_none() {
             return Err(ApiError::NotFound(format!(
                 "no ship with transponder {:?}",
                 body.ship
@@ -831,48 +853,31 @@ impl Engine {
             Some(s) => wire::parse_time(s)?,
             None => now,
         };
-        let spec =
-            ship_spec(&self.u, &body.ship).map_err(|e| ApiError::Unprocessable(e.to_string()))?;
+        let spec = ship_spec(&self.u, &ship).map_err(|e| ApiError::Unprocessable(e.to_string()))?;
         let wps: Vec<Waypoint> = body
             .waypoints
             .iter()
             .map(|w| Waypoint {
-                system: w.system.clone(),
-                body: w.body.clone(),
+                at: BodyRef::new(w.system.as_str(), w.body.as_str()),
                 layover: SimDuration::from_secs_f64(w.layover_s),
             })
             .collect();
-        let route = plan_route_multi(
-            &self.u,
-            &self.graph,
-            &spec,
-            &body.origin.system,
-            &body.origin.body,
-            &wps,
-            depart,
-        )
-        .map_err(|e| ApiError::Unprocessable(e.to_string()))?;
+        let origin = BodyRef::new(body.origin.system.as_str(), body.origin.body.as_str());
+        let route = plan_route_multi(&self.u, &self.graph, &spec, &origin, &wps, depart)
+            .map_err(|e| ApiError::Unprocessable(e.to_string()))?;
         let filed = FiledRoute {
-            ship: body.ship.clone(),
-            origin_system: route.origin_system.clone(),
-            origin_body: route.origin_body.clone(),
+            ship: ship.clone(),
+            origin: route.origin.clone(),
             depart_at: route.depart_at,
             legs: route.legs.clone(),
         };
-        let built = build_route(
-            &self.u,
-            &sim.world().junctions,
-            &body.ship,
-            &filed,
-            &[],
-            now,
-        )
-        .map_err(|e| ApiError::Unprocessable(e.to_string()))?;
+        let built = build_route(&self.u, &sim.world().junctions, &ship, &filed, &[], now)
+            .map_err(|e| ApiError::Unprocessable(e.to_string()))?;
         let open = built.compiled.open_queue();
         Ok(PlanOut {
             filed: filed.to_json(),
             route: Self::route_out(
-                &body.ship,
+                &ship,
                 "planned",
                 &built.compiled,
                 open,
@@ -901,16 +906,15 @@ impl Engine {
                         Ok(RouteLeg {
                             mode: Mode::parse(&l.mode)
                                 .map_err(|e| ApiError::Unprocessable(e.to_string()))?,
-                            to_system: l.to_system.clone(),
-                            to_body: l.to_body.clone(),
+                            to_system: l.to_system.as_str().into(),
+                            to_body: l.to_body.as_deref().map(BodyId::from),
                             layover: SimDuration::from_secs_f64(l.layover_s),
                         })
                     })
                     .collect::<ApiResult<Vec<_>>>()?;
                 FiledRoute {
-                    ship: body.ship.clone(),
-                    origin_system: body.origin.system.clone(),
-                    origin_body: body.origin.body.clone(),
+                    ship: body.ship.as_str().into(),
+                    origin: BodyRef::new(body.origin.system.as_str(), body.origin.body.as_str()),
                     depart_at: depart,
                     legs,
                 }
@@ -952,7 +956,8 @@ impl Engine {
     /// `POST /fleet/routes`: file (or re-file) a ship's route. Unless dev, a ship
     /// with an active route must be at rest at the new route's origin.
     pub fn file_route(&self, body: &FiledRouteIn) -> ApiResult<RouteOut> {
-        if synthetic::effective_ship(&self.u, &body.ship).is_none() {
+        let ship = Transponder::from(body.ship.as_str());
+        if synthetic::effective_ship(&self.u, &ship).is_none() {
             return Err(ApiError::NotFound(format!(
                 "no ship with transponder {:?}",
                 body.ship
@@ -966,13 +971,15 @@ impl Engine {
         let doc = Self::filed_doc(body, depart)?;
         if !self.dev {
             let sim = self.lock();
-            if let Ok(route) = Self::active(&sim, &body.ship) {
+            if let Ok(route) = Self::active(&sim, &ship) {
                 let st = evaluate_route(&self.u, route, now, now);
                 let loc = Self::navigable(route, &st);
-                let origin = (body.origin.system.as_str(), Some(body.origin.body.as_str()));
-                if loc != Some(origin) {
+                let at_origin = loc.is_some_and(|(s, b)| {
+                    *s == *body.origin.system && b.is_some_and(|b| *b == *body.origin.body)
+                });
+                if !at_origin {
                     let at = match loc {
-                        Some((s, b)) => format!("{s}/{}", b.unwrap_or_default()),
+                        Some((s, b)) => format!("{s}/{}", b.map_or("", BodyId::as_str)),
                         None => "under way".into(),
                     };
                     return Err(ApiError::Conflict(format!(
@@ -985,18 +992,15 @@ impl Engine {
         FiledDoc::from_json(&doc).map_err(|e| ApiError::Unprocessable(e.to_string()))?;
         self.submit(Command::FileRoute { doc })?;
         let sim = self.lock();
-        Ok(Self::active_route_out(
-            &body.ship,
-            Self::active(&sim, &body.ship)?,
-        ))
+        Ok(Self::active_route_out(&ship, Self::active(&sim, &ship)?))
     }
 
-    pub fn abort_route(&self, tp: &str) -> ApiResult<AbortOut> {
+    pub fn abort_route(&self, tp: &Transponder) -> ApiResult<AbortOut> {
         {
             let sim = self.lock();
             Self::active(&sim, tp)?;
         }
-        self.submit(Command::AbortRoute { ship: tp.into() })?;
+        self.submit(Command::AbortRoute { ship: tp.clone() })?;
         Ok(AbortOut {
             transponder: tp.to_string(),
             status: "aborted",
@@ -1047,7 +1051,7 @@ impl Engine {
 
     pub fn remove_synthetic(&self) -> ApiResult<Value> {
         self.require_dev("dev knobs")?;
-        let ships: Vec<String> = {
+        let ships: Vec<Transponder> = {
             let sim = self.lock();
             sim.world()
                 .ships
@@ -1120,10 +1124,10 @@ impl Engine {
 /// `SegmentOut.body`: Python's `s.body or s.system or s.to_system`.
 fn segment_body(s: &Segment) -> Option<String> {
     Some(match &s.data {
-        SegmentData::Layover { body, .. } => body.clone(),
-        SegmentData::Transit { system, .. } => system.clone(),
+        SegmentData::Layover { body, .. } => body.to_string(),
+        SegmentData::Transit { system, .. } => system.to_string(),
         SegmentData::HyperCruise { to_system, .. }
         | SegmentData::WormholeQueue { to_system, .. }
-        | SegmentData::WormholeTransit { to_system, .. } => to_system.clone(),
+        | SegmentData::WormholeTransit { to_system, .. } => to_system.to_string(),
     })
 }

@@ -88,9 +88,10 @@ string before).
    other the log column; they are tested equal.
 3. `queue_position -> Option<(&str, usize)>`, `navigable`'s pair,
    `parse_transponder`'s triple, `inter_system_distance`'s pair. Each has one
-   or two callers that destructure at once.
+   or two callers that destructure at once. (Sprint 059 typed their ids:
+   `Option<(&JunctionId, usize)>`, and the triple is `Transponder::parts`.)
 4. `plan_route(from: (&str, &str), to: (&str, &str))`. The pair is a body
-   reference; see K7.
+   reference; see K7. (Sprint 059: it takes two `&BodyRef`s.)
 5. `solve_intercept`'s positional `tol` and `max_iter`. Two callers, both pass
    the constants.
 6. Wire types carry `*_us: i64` and `status: &'static str`. That is the HTTP
@@ -162,7 +163,8 @@ owns the data, or because Python passed objects around freely.
 8. Config and contract strings copied once at start.
 
 K6 would change the picture for 1, 2 and 5: an id newtype over `Arc<str>` makes
-those copies a reference count.
+those copies a reference count. (Sprint 059 landed it: those copies are now
+reference counts.)
 
 ## Python-shaped, needs a decision (7): proposed, not landed
 
@@ -199,10 +201,15 @@ K5), #5367 (K3, K4) and #5368 (K6, K7).
   one being passed for another. It serialises the same, so it is safe, but it
   touches every crate and most signatures. *Decision: priority. It is a sprint
   of its own; worth doing before the engine gains more callers.*
+  **Landed in Sprint 059** (korg #5368, proposal #5372), before automation:
+  `hv_core::id`, used across all five crates. See
+  `sprints/059-identifier-newtypes.md`.
 - **K7. Flat `origin_system` / `origin_body` pairs** and `(&str, &str)`
   arguments. A `BodyRef { system, body }` would replace both, but the flat
   fields are in the serialised `CompiledRoute` and the HTTP contract.
   *Decision: do it internally only (with K6), or change the contract.*
+  **Landed internally in Sprint 059**: `BodyRef` is what code passes; the
+  stored, wire and feed shapes keep their flat fields.
 
 ## The inverse list: where Rust mirrors Python on purpose
 

@@ -6,6 +6,7 @@
 //! the log's `log_seq` is assigned when it is *applied*, and replay follows
 //! `log_seq` only (§2.1).
 
+use hv_core::id::{JunctionId, Transponder};
 use hv_core::time::SimTime;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -117,8 +118,12 @@ impl TieKey {
         Self(seq, String::new(), 0)
     }
 
-    pub fn ship(transponder: &str) -> Self {
-        Self(0, transponder.into(), 0)
+    pub fn ship(transponder: &Transponder) -> Self {
+        Self(0, transponder.to_string(), 0)
+    }
+
+    pub fn junction(junction: &JunctionId) -> Self {
+        Self(0, junction.to_string(), 0)
     }
 }
 
@@ -165,32 +170,38 @@ pub enum EventBody {
     /// was received: the log keeps the input verbatim, so it stays JSON here and
     /// is parsed ([`crate::doc::FiledDoc`]) where it is applied.
     RouteFiled {
-        ship: String,
+        ship: Transponder,
         doc: Value,
         source: Source,
     },
     /// Truncate the ship's route here; it holds where it is (§5.4).
-    RouteAborted { ship: String },
+    RouteAborted { ship: Transponder },
     /// The last committed segment of generation `route_gen` has ended.
-    RouteComplete { ship: String, route_gen: u64 },
+    RouteComplete { ship: Transponder, route_gen: u64 },
     /// The ship crosses comm range of `junction`'s nexus and takes its place in
     /// the queue (§6.1). `filed_log_seq` is its route's filing (the tie-break).
     CommArrival {
-        ship: String,
+        ship: Transponder,
         route_gen: u64,
-        junction: String,
+        junction: JunctionId,
         filed_log_seq: u64,
     },
     /// The junction's `n`-th background ship arrives (§6.6).
     PhantomArrival {
-        junction: String,
+        junction: JunctionId,
         junction_gen: u64,
         n: u64,
     },
     /// The head transits (§6.4).
-    TransitStart { junction: String, junction_gen: u64 },
+    TransitStart {
+        junction: JunctionId,
+        junction_gen: u64,
+    },
     /// The interval after the last transit has elapsed (§6.4).
-    JunctionFree { junction: String, junction_gen: u64 },
+    JunctionFree {
+        junction: JunctionId,
+        junction_gen: u64,
+    },
 }
 
 impl EventBody {
@@ -209,7 +220,7 @@ impl EventBody {
     }
 
     /// The log's `ship` column.
-    pub fn ship(&self) -> Option<&str> {
+    pub fn ship(&self) -> Option<&Transponder> {
         match self {
             Self::RouteFiled { ship, .. }
             | Self::RouteAborted { ship }
@@ -224,7 +235,7 @@ impl EventBody {
     }
 
     /// The log's `junction` column.
-    pub fn junction(&self) -> Option<&str> {
+    pub fn junction(&self) -> Option<&JunctionId> {
         match self {
             Self::CommArrival { junction, .. }
             | Self::PhantomArrival { junction, .. }
@@ -263,10 +274,10 @@ impl EventBody {
                 ship,
                 filed_log_seq,
                 ..
-            } => TieKey(*filed_log_seq, ship.clone(), 0),
-            Self::PhantomArrival { junction, n, .. } => TieKey(u64::MAX, junction.clone(), *n),
+            } => TieKey(*filed_log_seq, ship.to_string(), 0),
+            Self::PhantomArrival { junction, n, .. } => TieKey(u64::MAX, junction.to_string(), *n),
             Self::TransitStart { junction, .. } | Self::JunctionFree { junction, .. } => {
-                TieKey(0, junction.clone(), 0)
+                TieKey::junction(junction)
             }
             Self::ClockSet { .. }
             | Self::PhantomScaleSet { .. }
@@ -300,10 +311,10 @@ mod tests {
             seq,
         };
         // Time first, then rank, then the tie key, then seq.
-        assert!(k(1, 6, TieKey::ship("z"), 9) < k(2, 0, TieKey::receipt(0), 0));
-        assert!(k(1, 1, TieKey::receipt(9), 9) < k(1, 6, TieKey::ship("a"), 0));
-        assert!(k(1, 6, TieKey::ship("a"), 9) < k(1, 6, TieKey::ship("b"), 0));
-        assert!(k(1, 6, TieKey::ship("a"), 1) < k(1, 6, TieKey::ship("a"), 2));
+        assert!(k(1, 6, TieKey::ship(&"z".into()), 9) < k(2, 0, TieKey::receipt(0), 0));
+        assert!(k(1, 1, TieKey::receipt(9), 9) < k(1, 6, TieKey::ship(&"a".into()), 0));
+        assert!(k(1, 6, TieKey::ship(&"a".into()), 9) < k(1, 6, TieKey::ship(&"b".into()), 0));
+        assert!(k(1, 6, TieKey::ship(&"a".into()), 1) < k(1, 6, TieKey::ship(&"a".into()), 2));
         // A phantom sorts after every real ship at the same instant (§2.4).
         let real = TieKey(123, "9.9.9".into(), 0);
         let phantom = TieKey(u64::MAX, "manticore-junction".into(), 0);

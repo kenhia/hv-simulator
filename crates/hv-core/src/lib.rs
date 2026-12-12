@@ -17,6 +17,7 @@
 #![forbid(unsafe_code)]
 
 pub mod clock;
+pub mod id;
 pub mod kepler;
 pub mod kinematics;
 pub mod rng;
@@ -25,5 +26,6 @@ pub mod time;
 pub mod units;
 pub mod vec;
 
+pub use id::{BodyId, BodyRef, JunctionId, SystemId, Transponder};
 pub use time::{SimDuration, SimTime};
 pub use vec::{Frame, Galactic, Heliocentric, Vec3};

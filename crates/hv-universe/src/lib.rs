@@ -18,6 +18,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use hv_core::id::{BodyId, BodyRef, JunctionId, SystemId, Transponder};
 use hv_core::kepler::{BinaryOrbit, Orbit, Rates};
 use hv_core::time::SimTime;
 use hv_core::units::{Degrees, LMIN_M, LY_M};
@@ -71,7 +72,7 @@ pub struct Nation {
     pub id: String,
     pub name: String,
     pub government: Option<String>,
-    pub capital_system_id: Option<String>,
+    pub capital_system_id: Option<SystemId>,
     pub short_name: Option<String>,
     pub color: Option<String>,
     /// The transponder nation code.
@@ -134,11 +135,11 @@ pub struct Binary {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Body {
     /// Artifact id, `system:body`.
-    pub id: String,
+    pub id: BodyId,
     pub name: String,
     pub body_type: String,
     pub parent_star_id: Option<String>,
-    pub parent_body_id: Option<String>,
+    pub parent_body_id: Option<BodyId>,
     pub habitable: bool,
     pub capital: bool,
     pub canon: bool,
@@ -149,10 +150,10 @@ pub struct Body {
 /// A station, fort or other place. One that rides on a body sits at the body.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Place {
-    pub id: String,
+    pub id: BodyId,
     pub name: String,
     pub place_type: String,
-    pub rides_on_body_id: Option<String>,
+    pub rides_on_body_id: Option<BodyId>,
     pub parent_star_id: Option<String>,
     pub status: Option<String>,
     pub canon: bool,
@@ -160,7 +161,7 @@ pub struct Place {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct System {
-    pub id: String,
+    pub id: SystemId,
     pub name: String,
     pub star_nation_id: Option<String>,
     pub canon: bool,
@@ -178,15 +179,15 @@ pub struct System {
     pub bodies: Vec<Body>,
     /// Ordered by id.
     pub places: Vec<Place>,
-    body_index: BTreeMap<String, usize>,
+    body_index: BTreeMap<BodyId, usize>,
 }
 
 /// A wormhole junction (a bridge is stored as a junction too, and queues like one).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Junction {
-    pub id: String,
+    pub id: JunctionId,
     pub name: String,
-    pub host_system_id: Option<String>,
+    pub host_system_id: Option<SystemId>,
     /// Phantom-traffic mean queue depth; `None` means no queue is modelled.
     pub traffic_intensity: Option<f64>,
     pub nexus_dist_lmin: Option<f64>,
@@ -197,10 +198,10 @@ pub struct Junction {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Link {
     pub id: String,
-    pub junction_id: Option<String>,
-    pub from_system_id: String,
+    pub junction_id: Option<JunctionId>,
+    pub from_system_id: SystemId,
     /// `None` for a terminus whose system is not yet identified.
-    pub to_system_id: Option<String>,
+    pub to_system_id: Option<SystemId>,
     pub to_terminus_name: Option<String>,
     pub distance_ly: Option<f64>,
     /// `"instant"` for a true junction link; the table also carries hyper-leg and
@@ -284,8 +285,8 @@ pub struct Ship {
     pub hull_code: Option<i64>,
     pub modified: bool,
     /// Display transponder `nation.class.hull`.
-    pub transponder: Option<String>,
-    pub home_system_id: Option<String>,
+    pub transponder: Option<Transponder>,
+    pub home_system_id: Option<SystemId>,
     pub canon: bool,
 }
 
@@ -295,7 +296,7 @@ pub struct EffectiveShip {
     pub id: String,
     pub name: String,
     pub class_id: String,
-    pub transponder: Option<String>,
+    pub transponder: Option<Transponder>,
     pub modified: bool,
     pub max_g: Option<f64>,
     pub normal_g: Option<f64>,
@@ -326,7 +327,7 @@ pub struct Universe {
     pub digest: Option<String>,
     /// Ordered by nation code.
     pub nations: Vec<Nation>,
-    systems: BTreeMap<String, System>,
+    systems: BTreeMap<SystemId, System>,
     /// Ordered by id.
     pub junctions: Vec<Junction>,
     /// Ordered by id.
@@ -341,11 +342,21 @@ pub struct Universe {
     /// Parallel to `ships`.
     effective: Vec<EffectiveShip>,
     ship_by_id: BTreeMap<String, usize>,
-    ship_by_transponder: BTreeMap<String, usize>,
+    ship_by_transponder: BTreeMap<Transponder, usize>,
 }
 
 fn b(v: i64) -> bool {
     v != 0
+}
+
+/// An id column.
+fn id<T: From<String>>(r: &Row<'_>, i: usize) -> rusqlite::Result<T> {
+    r.get::<_, String>(i).map(T::from)
+}
+
+/// A nullable id column.
+fn opt_id<T: From<String>>(r: &Row<'_>, i: usize) -> rusqlite::Result<Option<T>> {
+    Ok(r.get::<_, Option<String>>(i)?.map(T::from))
 }
 
 fn rows<T>(
@@ -396,7 +407,7 @@ impl Universe {
                     id: r.get(0)?,
                     name: r.get(1)?,
                     government: r.get(2)?,
-                    capital_system_id: r.get(3)?,
+                    capital_system_id: opt_id(r, 3)?,
                     short_name: r.get(4)?,
                     color: r.get(5)?,
                     code: r.get(6)?,
@@ -405,7 +416,7 @@ impl Universe {
             },
         )?;
 
-        let mut systems: BTreeMap<String, System> = rows(
+        let mut systems: BTreeMap<SystemId, System> = rows(
             con,
             "SELECT id, name, star_nation_id, canon, distance_ly, coord_x_ly, coord_y_ly, \
              coord_z_ly, coord_canon, is_binary, population FROM star_systems ORDER BY id",
@@ -414,7 +425,7 @@ impl Universe {
                 let y: Option<f64> = r.get(6)?;
                 let z: Option<f64> = r.get(7)?;
                 Ok(System {
-                    id: r.get(0)?,
+                    id: id(r, 0)?,
                     name: r.get(1)?,
                     star_nation_id: r.get(2)?,
                     canon: b(r.get(3)?),
@@ -524,11 +535,11 @@ impl Universe {
                 Ok((
                     r.get::<_, String>(0)?,
                     Body {
-                        id: r.get(1)?,
+                        id: id(r, 1)?,
                         name: r.get(2)?,
                         body_type: r.get(3)?,
                         parent_star_id: r.get(4)?,
-                        parent_body_id: r.get(5)?,
+                        parent_body_id: opt_id(r, 5)?,
                         habitable: b(r.get(6)?),
                         capital: b(r.get(7)?),
                         canon: b(r.get(8)?),
@@ -550,10 +561,10 @@ impl Universe {
                 Ok((
                     r.get::<_, String>(0)?,
                     Place {
-                        id: r.get(1)?,
+                        id: id(r, 1)?,
                         name: r.get(2)?,
                         place_type: r.get(3)?,
-                        rides_on_body_id: r.get(4)?,
+                        rides_on_body_id: opt_id(r, 4)?,
                         parent_star_id: r.get(5)?,
                         status: r.get(6)?,
                         canon: b(r.get(7)?),
@@ -570,9 +581,9 @@ impl Universe {
              nexus_bearing_deg, canon FROM wormhole_junctions ORDER BY id",
             |r| {
                 Ok(Junction {
-                    id: r.get(0)?,
+                    id: id(r, 0)?,
                     name: r.get(1)?,
-                    host_system_id: r.get(2)?,
+                    host_system_id: opt_id(r, 2)?,
                     traffic_intensity: r.get(3)?,
                     nexus_dist_lmin: r.get(4)?,
                     nexus_bearing_deg: r.get(5)?,
@@ -588,9 +599,9 @@ impl Universe {
             |r| {
                 Ok(Link {
                     id: r.get(0)?,
-                    junction_id: r.get(1)?,
-                    from_system_id: r.get(2)?,
-                    to_system_id: r.get(3)?,
+                    junction_id: opt_id(r, 1)?,
+                    from_system_id: id(r, 2)?,
+                    to_system_id: opt_id(r, 3)?,
                     to_terminus_name: r.get(4)?,
                     distance_ly: r.get(5)?,
                     transit: r.get(6)?,
@@ -698,8 +709,8 @@ impl Universe {
                     ovr_real_cruise_velocity_c: r.get(10)?,
                     hull_code: r.get(11)?,
                     modified: b(r.get(12)?),
-                    transponder: r.get(13)?,
-                    home_system_id: r.get(14)?,
+                    transponder: opt_id(r, 13)?,
+                    home_system_id: opt_id(r, 14)?,
                     canon: b(r.get(15)?),
                 })
             },
@@ -763,12 +774,12 @@ impl Universe {
         self.systems.values()
     }
 
-    pub fn system(&self, id: &str) -> Option<&System> {
+    pub fn system(&self, id: &SystemId) -> Option<&System> {
         self.systems.get(id)
     }
 
     /// A system's galactic-frame position in metres (Sol is the origin).
-    pub fn galactic_position(&self, system_id: &str) -> Option<Vec3<Galactic>> {
+    pub fn galactic_position(&self, system_id: &SystemId) -> Option<Vec3<Galactic>> {
         let [x, y, z] = self.system(system_id)?.coords_ly?;
         Some(Vec3::new(x * LY_M, y * LY_M, z * LY_M))
     }
@@ -776,7 +787,7 @@ impl Universe {
     /// The primary star's hyper limit in light-minutes. Python's
     /// `ORDER BY (role='primary') DESC LIMIT 1`: the first primary, else the first
     /// star; a primary with no limit gives `None`, not the secondary's.
-    pub fn hyper_limit_lmin(&self, system_id: &str) -> Option<f64> {
+    pub fn hyper_limit_lmin(&self, system_id: &SystemId) -> Option<f64> {
         let stars = &self.system(system_id)?.stars;
         let star = stars
             .iter()
@@ -788,7 +799,11 @@ impl Universe {
     /// Distance between two systems in light-years: the canon span of a wormhole
     /// link joining them if there is one, else the galactic-frame distance.
     /// Unrounded — rounding for display is the API boundary's job.
-    pub fn inter_system_distance(&self, a: &str, b: &str) -> Option<(f64, DistanceMethod)> {
+    pub fn inter_system_distance(
+        &self,
+        a: &SystemId,
+        b: &SystemId,
+    ) -> Option<(f64, DistanceMethod)> {
         if let Some(d) = self.link_between(a, b).and_then(|l| l.distance_ly) {
             return Some((d, DistanceMethod::WormholeCanon));
         }
@@ -806,7 +821,7 @@ impl Universe {
     /// by mass; anything else sits at the origin.
     pub fn star_positions(
         &self,
-        system_id: &str,
+        system_id: &SystemId,
         when: SimTime,
     ) -> Vec<(&str, Vec3<Heliocentric>)> {
         let Some(sys) = self.system(system_id) else {
@@ -844,7 +859,12 @@ impl Universe {
         }
     }
 
-    fn star_position(&self, system_id: &str, star_id: &str, when: SimTime) -> Vec3<Heliocentric> {
+    fn star_position(
+        &self,
+        system_id: &SystemId,
+        star_id: &str,
+        when: SimTime,
+    ) -> Vec3<Heliocentric> {
         self.star_positions(system_id, when)
             .into_iter()
             .find(|(id, _)| *id == star_id)
@@ -853,18 +873,22 @@ impl Universe {
 
     /// One body's position at `when` (metres, system frame), by walking its parent
     /// chain. `None` when it — or anything it orbits — has no determined orbit.
-    /// `body_id` is the artifact id (`system:body`).
-    pub fn body_position(
+    /// `at.body` is the artifact id (`system:body`).
+    pub fn body_position(&self, at: &BodyRef, when: SimTime) -> Option<Vec3<Heliocentric>> {
+        self.body_position_in(&at.system, &at.body, when)
+    }
+
+    fn body_position_in(
         &self,
-        system_id: &str,
-        body_id: &str,
+        system_id: &SystemId,
+        body_id: &BodyId,
         when: SimTime,
     ) -> Option<Vec3<Heliocentric>> {
         let sys = self.system(system_id)?;
         let body = &sys.bodies[*sys.body_index.get(body_id)?];
         let offset = body.orbit?.offset_m(when);
         let base = match (&body.parent_body_id, &body.parent_star_id) {
-            (Some(parent), _) => self.body_position(system_id, parent, when)?,
+            (Some(parent), _) => self.body_position_in(system_id, parent, when)?,
             (None, Some(star)) => self.star_position(system_id, star, when),
             (None, None) => Vec3::ZERO,
         };
@@ -874,44 +898,39 @@ impl Universe {
     /// Every placeable body's position at `when`, keyed by artifact id.
     pub fn body_positions(
         &self,
-        system_id: &str,
+        system_id: &SystemId,
         when: SimTime,
-    ) -> BTreeMap<String, Vec3<Heliocentric>> {
+    ) -> BTreeMap<BodyId, Vec3<Heliocentric>> {
         let Some(sys) = self.system(system_id) else {
             return BTreeMap::new();
         };
         sys.bodies
             .iter()
-            .filter_map(|b| Some((b.id.clone(), self.body_position(system_id, &b.id, when)?)))
+            .filter_map(|b| Some((b.id.clone(), self.body_position_in(system_id, &b.id, when)?)))
             .collect()
     }
 
     /// The position of a body — or of a place riding one — at `when`. A bare id
-    /// (`earth`) is read as a body of `system_id` (see [`qualify_body`]).
-    pub fn resolve_position(
-        &self,
-        system_id: &str,
-        body_or_place: &str,
-        when: SimTime,
-    ) -> Option<Vec3<Heliocentric>> {
-        let key = qualify_body(system_id, body_or_place);
-        let sys = self.system(system_id)?;
-        if sys.body_index.contains_key(key.as_str()) {
-            return self.body_position(system_id, &key, when);
+    /// (`earth`) is read as a body of `at.system` (see [`qualify_body`]).
+    pub fn resolve_position(&self, at: &BodyRef, when: SimTime) -> Option<Vec3<Heliocentric>> {
+        let key = qualify_body(&at.system, &at.body);
+        let sys = self.system(&at.system)?;
+        if sys.body_index.contains_key(&key) {
+            return self.body_position_in(&at.system, &key, when);
         }
         let place = sys.places.iter().find(|p| p.id == key)?;
-        self.body_position(system_id, place.rides_on_body_id.as_deref()?, when)
+        self.body_position_in(&at.system, place.rides_on_body_id.as_ref()?, when)
     }
 
     // -- Wormholes and hyperspace --------------------------------------------------
 
-    pub fn junction(&self, id: &str) -> Option<&Junction> {
-        self.junctions.iter().find(|j| j.id == id)
+    pub fn junction(&self, id: &JunctionId) -> Option<&Junction> {
+        self.junctions.iter().find(|j| j.id == *id)
     }
 
     /// The junction's nexus in its host system's frame (metres): `nexus_dist_lmin`
     /// along the bearing, in the XY plane. `None` without a nexus distance.
-    pub fn junction_nexus_position(&self, junction_id: &str) -> Option<Vec3<Heliocentric>> {
+    pub fn junction_nexus_position(&self, junction_id: &JunctionId) -> Option<Vec3<Heliocentric>> {
         let j = self.junction(junction_id)?;
         let dist_m = j.nexus_dist_lmin? * LMIN_M;
         let bearing = Degrees(j.nexus_bearing_deg.unwrap_or(0.0)).to_radians();
@@ -923,10 +942,10 @@ impl Universe {
     }
 
     /// The link directly joining `a` and `b`, in either direction (first by id).
-    pub fn link_between(&self, a: &str, b: &str) -> Option<&Link> {
+    pub fn link_between(&self, a: &SystemId, b: &SystemId) -> Option<&Link> {
         self.links.iter().find(|l| {
-            let to = l.to_system_id.as_deref();
-            (l.from_system_id == a && to == Some(b)) || (l.from_system_id == b && to == Some(a))
+            let to = l.to_system_id.as_ref();
+            (l.from_system_id == *a && to == Some(b)) || (l.from_system_id == *b && to == Some(a))
         })
     }
 
@@ -949,7 +968,7 @@ impl Universe {
         self.ship_by_id.get(id).map(|&i| &self.ships[i])
     }
 
-    pub fn ship_by_transponder(&self, transponder: &str) -> Option<&Ship> {
+    pub fn ship_by_transponder(&self, transponder: &Transponder) -> Option<&Ship> {
         self.ship_by_transponder
             .get(transponder)
             .map(|&i| &self.ships[i])
@@ -959,7 +978,10 @@ impl Universe {
         self.ship_by_id.get(id).map(|&i| &self.effective[i])
     }
 
-    pub fn effective_ship_by_transponder(&self, transponder: &str) -> Option<&EffectiveShip> {
+    pub fn effective_ship_by_transponder(
+        &self,
+        transponder: &Transponder,
+    ) -> Option<&EffectiveShip> {
         self.ship_by_transponder
             .get(transponder)
             .map(|&i| &self.effective[i])
@@ -967,7 +989,7 @@ impl Universe {
 }
 
 fn attach<'a>(
-    systems: &'a mut BTreeMap<String, System>,
+    systems: &'a mut BTreeMap<SystemId, System>,
     system_id: &str,
     what: &str,
 ) -> Result<&'a mut System, LoadError> {
@@ -985,28 +1007,12 @@ fn nonzero_or_one(m: Option<f64>) -> f64 {
 }
 
 /// The artifact id for a body: `system:body`. A bare id is qualified by `system_id`.
-pub fn qualify_body(system_id: &str, body_id: &str) -> String {
-    if body_id.contains(':') {
-        body_id.to_string()
+pub fn qualify_body(system_id: &SystemId, body_id: &BodyId) -> BodyId {
+    if body_id.as_str().contains(':') {
+        body_id.clone()
     } else {
-        format!("{system_id}:{body_id}")
+        BodyId::from(format!("{system_id}:{body_id}"))
     }
-}
-
-/// The display transponder `nation.class.hull`.
-pub fn format_transponder(nation: i64, ship_class: i64, hull: i64) -> String {
-    format!("{nation}.{ship_class}.{hull}")
-}
-
-/// Parse `nation.class.hull`.
-pub fn parse_transponder(transponder: &str) -> Option<(i64, i64, i64)> {
-    let mut parts = transponder.split('.');
-    let out = (
-        parts.next()?.parse().ok()?,
-        parts.next()?.parse().ok()?,
-        parts.next()?.parse().ok()?,
-    );
-    parts.next().is_none().then_some(out)
 }
 
 #[cfg(test)]
@@ -1024,18 +1030,13 @@ mod tests {
     }
 
     #[test]
-    fn transponders_round_trip() {
-        assert_eq!(parse_transponder("347.5.3"), Some((347, 5, 3)));
-        assert_eq!(format_transponder(347, 5, 3), "347.5.3");
-        assert_eq!(parse_transponder("1.2"), None);
-        assert_eq!(parse_transponder("1.2.3.4"), None);
-        assert_eq!(parse_transponder("a.2.3"), None);
-    }
-
-    #[test]
     fn qualify() {
-        assert_eq!(qualify_body("sol", "earth"), "sol:earth");
-        assert_eq!(qualify_body("sol", "manticore:sphinx"), "manticore:sphinx");
+        let sol = SystemId::from("sol");
+        assert_eq!(qualify_body(&sol, &"earth".into()), "sol:earth");
+        assert_eq!(
+            qualify_body(&sol, &"manticore:sphinx".into()),
+            "manticore:sphinx"
+        );
     }
 
     #[test]

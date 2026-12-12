@@ -29,6 +29,7 @@ use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
 
 use hv_core::clock::T_YEAR;
+use hv_core::id::{BodyRef, SystemId};
 use hv_core::time::{SimDuration, SimTime};
 use hv_universe::Universe;
 
@@ -42,19 +43,19 @@ pub const HYPER_LEG_OVERHEAD_S: f64 = 6.0 * 3600.0;
 #[derive(Clone, Debug)]
 pub struct RouteGraph {
     /// Placed systems' galactic coordinates (ly).
-    coords: BTreeMap<String, [f64; 3]>,
+    coords: BTreeMap<SystemId, [f64; 3]>,
     /// True junction links ([`hv_universe::Link::is_wormhole`]), both directions.
-    wormhole_adj: BTreeMap<String, BTreeSet<String>>,
+    wormhole_adj: BTreeMap<SystemId, BTreeSet<SystemId>>,
     /// Wormhole endpoints that are placed (the hyper-reachable waypoints).
-    portals: Vec<String>,
+    portals: Vec<SystemId>,
     buffer_s: f64,
 }
 
 /// Why no route was found.
 #[derive(Clone, Debug, PartialEq)]
 pub enum FindError {
-    NotPlaced(String),
-    Unreachable { from: String, to: String },
+    NotPlaced(SystemId),
+    Unreachable { from: SystemId, to: SystemId },
     Ship(CompileError),
 }
 
@@ -74,12 +75,12 @@ impl std::error::Error for FindError {}
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Hop {
     pub mode: Mode,
-    pub to_system: String,
+    pub to_system: SystemId,
 }
 
 /// A Dijkstra frontier entry, min-ordered by `(cost, node)` like Python's heapq.
 #[derive(PartialEq)]
-struct Entry<'a>(f64, &'a str);
+struct Entry<'a>(f64, &'a SystemId);
 
 impl Eq for Entry<'_> {}
 
@@ -98,11 +99,11 @@ impl PartialOrd for Entry<'_> {
 impl RouteGraph {
     /// Read the artifact's navigable topology.
     pub fn build(u: &Universe) -> Self {
-        let coords: BTreeMap<String, [f64; 3]> = u
+        let coords: BTreeMap<SystemId, [f64; 3]> = u
             .systems()
             .filter_map(|s| Some((s.id.clone(), s.coords_ly?)))
             .collect();
-        let mut wormhole_adj: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        let mut wormhole_adj: BTreeMap<SystemId, BTreeSet<SystemId>> = BTreeMap::new();
         for link in &u.links {
             if let Some(to) = link.to_system_id.as_ref().filter(|_| link.is_wormhole()) {
                 let from = &link.from_system_id;
@@ -129,12 +130,12 @@ impl RouteGraph {
         }
     }
 
-    pub fn is_placed(&self, system: &str) -> bool {
+    pub fn is_placed(&self, system: &SystemId) -> bool {
         self.coords.contains_key(system)
     }
 
     /// Galactic-frame distance between two placed systems, light-years.
-    pub fn distance_ly(&self, a: &str, b: &str) -> Option<f64> {
+    pub fn distance_ly(&self, a: &SystemId, b: &SystemId) -> Option<f64> {
         let (ca, cb) = (self.coords.get(a)?, self.coords.get(b)?);
         let sq: f64 = ca.iter().zip(cb).map(|(x, y)| (x - y) * (x - y)).sum();
         Some(sq.sqrt())
@@ -142,21 +143,21 @@ impl RouteGraph {
 
     /// Min-time hops `origin -> dest` for speed class `k`.
     ///
-    /// The search borrows every node name from the graph (or the two
-    /// arguments); only the returned hops own their strings.
+    /// The search borrows every node id from the graph (or the two arguments);
+    /// only the returned hops hold their own (a reference count).
     pub fn hops<'a>(
         &'a self,
         k: f64,
-        origin: &'a str,
-        dest: &'a str,
+        origin: &'a SystemId,
+        dest: &'a SystemId,
     ) -> Result<Vec<Hop>, FindError> {
         for s in [origin, dest] {
             if !self.is_placed(s) {
-                return Err(FindError::NotPlaced(s.into()));
+                return Err(FindError::NotPlaced(s.clone()));
             }
         }
-        let mut dist: BTreeMap<&str, f64> = BTreeMap::from([(origin, 0.0)]);
-        let mut prev: BTreeMap<&str, (&str, Mode)> = BTreeMap::new();
+        let mut dist: BTreeMap<&SystemId, f64> = BTreeMap::from([(origin, 0.0)]);
+        let mut prev: BTreeMap<&SystemId, (&SystemId, Mode)> = BTreeMap::new();
         let mut pq = BinaryHeap::from([Entry(0.0, origin)]);
         while let Some(Entry(d, node)) = pq.pop() {
             if d > dist.get(node).copied().unwrap_or(f64::INFINITY) {
@@ -165,12 +166,12 @@ impl RouteGraph {
             if node == dest {
                 break;
             }
-            let mut edges: Vec<(&str, Mode, f64)> = Vec::new();
+            let mut edges: Vec<(&SystemId, Mode, f64)> = Vec::new();
             for nb in self.wormhole_adj.get(node).into_iter().flatten() {
                 edges.push((nb, Mode::Wormhole, self.buffer_s));
             }
             if self.is_placed(node) {
-                let targets = self.portals.iter().map(String::as_str).chain([dest]);
+                let targets = self.portals.iter().chain([dest]);
                 for nb in targets {
                     if nb != node
                         && let Some(d_ly) = self.distance_ly(node, nb)
@@ -190,8 +191,8 @@ impl RouteGraph {
         }
         if dest != origin && !prev.contains_key(dest) {
             return Err(FindError::Unreachable {
-                from: origin.into(),
-                to: dest.into(),
+                from: origin.clone(),
+                to: dest.clone(),
             });
         }
         let mut out = Vec::new();
@@ -200,7 +201,7 @@ impl RouteGraph {
             let (from, mode) = prev[node];
             out.push(Hop {
                 mode,
-                to_system: node.to_string(),
+                to_system: node.clone(),
             });
             node = from;
         }
@@ -216,7 +217,7 @@ pub fn speed_class(u: &Universe, ship: &ShipSpec) -> Result<f64, FindError> {
 }
 
 /// Turn hops into legs that end at the destination body.
-fn legs(path: Vec<Hop>, dest_system: &str, dest_body: &str) -> Vec<RouteLeg> {
+fn legs(path: Vec<Hop>, dest: &BodyRef) -> Vec<RouteLeg> {
     let mut legs: Vec<RouteLeg> = path
         .into_iter()
         .map(|hop| RouteLeg {
@@ -230,17 +231,17 @@ fn legs(path: Vec<Hop>, dest_system: &str, dest_body: &str) -> Vec<RouteLeg> {
         // A same-system trip: one n-space hop.
         None => legs.push(RouteLeg {
             mode: Mode::NSpace,
-            to_system: dest_system.into(),
-            to_body: Some(dest_body.into()),
+            to_system: dest.system.clone(),
+            to_body: Some(dest.body.clone()),
             layover: SimDuration::ZERO,
         }),
         // The final hyper leg's approach targets the destination body.
-        Some(last) if last.mode == Mode::Hyper => last.to_body = Some(dest_body.into()),
+        Some(last) if last.mode == Mode::Hyper => last.to_body = Some(dest.body.clone()),
         // Arrived by wormhole: add the in-system hop.
         Some(_) => legs.push(RouteLeg {
             mode: Mode::NSpace,
-            to_system: dest_system.into(),
-            to_body: Some(dest_body.into()),
+            to_system: dest.system.clone(),
+            to_body: Some(dest.body.clone()),
             layover: SimDuration::ZERO,
         }),
     }
@@ -250,8 +251,7 @@ fn legs(path: Vec<Hop>, dest_system: &str, dest_body: &str) -> Vec<RouteLeg> {
 /// One stop of a multi-destination plan.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Waypoint {
-    pub system: String,
-    pub body: String,
+    pub at: BodyRef,
     pub layover: SimDuration,
 }
 
@@ -260,28 +260,26 @@ pub fn plan_route_multi(
     u: &Universe,
     graph: &RouteGraph,
     ship: &ShipSpec,
-    origin_system: &str,
-    origin_body: &str,
+    origin: &BodyRef,
     waypoints: &[Waypoint],
     depart_at: SimTime,
 ) -> Result<Route, FindError> {
     let k = speed_class(u, ship)?;
     let mut out = Vec::new();
-    let mut cursor = origin_system.to_string();
+    let mut cursor = &origin.system;
     for wp in waypoints {
-        let mut hop = legs(graph.hops(k, &cursor, &wp.system)?, &wp.system, &wp.body);
+        let mut hop = legs(graph.hops(k, cursor, &wp.at.system)?, &wp.at);
         if wp.layover > SimDuration::ZERO
             && let Some(last) = hop.last_mut()
         {
             last.layover = wp.layover;
         }
         out.extend(hop);
-        cursor = wp.system.clone();
+        cursor = &wp.at.system;
     }
     Ok(Route {
         ship: ship.clone(),
-        origin_system: origin_system.into(),
-        origin_body: origin_body.into(),
+        origin: origin.clone(),
         legs: out,
         depart_at,
     })
@@ -292,19 +290,17 @@ pub fn plan_route(
     u: &Universe,
     graph: &RouteGraph,
     ship: &ShipSpec,
-    origin: (&str, &str),
-    dest: (&str, &str),
+    origin: &BodyRef,
+    dest: &BodyRef,
     depart_at: SimTime,
 ) -> Result<Route, FindError> {
     plan_route_multi(
         u,
         graph,
         ship,
-        origin.0,
-        origin.1,
+        origin,
         &[Waypoint {
-            system: dest.0.into(),
-            body: dest.1.into(),
+            at: dest.clone(),
             layover: SimDuration::ZERO,
         }],
         depart_at,

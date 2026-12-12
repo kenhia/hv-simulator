@@ -23,6 +23,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use hv_core::clock::SimClock;
+use hv_core::id::{BodyRef, Transponder};
 use hv_core::segment::{Segment, SegmentData};
 use hv_core::time::SimTime;
 use hv_sim::compile::{compile_route, ship_spec};
@@ -187,22 +188,21 @@ fn planner_matches_the_python_engine() {
     let mut t = Tally::default();
     let (mut exact, mut breaks) = (0, 0);
     for plan in g["plans"].as_array().unwrap() {
-        let tp = plan["ship"].as_str().unwrap();
-        let from = (
+        let tp = Transponder::from(plan["ship"].as_str().unwrap());
+        let from = BodyRef::new(
             plan["from"][0].as_str().unwrap(),
             plan["from"][1].as_str().unwrap(),
         );
-        let to = (
+        let to = BodyRef::new(
             plan["to"][0].as_str().unwrap(),
             plan["to"][1].as_str().unwrap(),
         );
         let filed = FiledRoute::from_json(&plan["filed"]).unwrap();
-        let ship = ship_spec(&u, tp).unwrap();
-        let route = plan_route(&u, &graph, &ship, from, to, filed.depart_at).unwrap();
+        let ship = ship_spec(&u, &tp).unwrap();
+        let route = plan_route(&u, &graph, &ship, &from, &to, filed.depart_at).unwrap();
         let ours = FiledRoute {
-            ship: tp.into(),
-            origin_system: route.origin_system.clone(),
-            origin_body: route.origin_body.clone(),
+            ship: tp.clone(),
+            origin: route.origin.clone(),
             depart_at: route.depart_at,
             legs: route.legs.clone(),
         }
@@ -239,7 +239,7 @@ fn u_ref(u: &Arc<Universe>) -> &Arc<Universe> {
 }
 
 /// File `doc` on a frozen-clock Sim a day before it departs.
-fn sim_with(u: &Arc<Universe>, doc: &Value) -> (Sim, String) {
+fn sim_with(u: &Arc<Universe>, doc: &Value) -> (Sim, Transponder) {
     let start = match FiledDoc::from_json(doc).unwrap() {
         FiledDoc::OneShot(r) => r.depart_at,
         FiledDoc::Repeating(r) => r.start_at,
@@ -262,7 +262,7 @@ fn sim_with(u: &Arc<Universe>, doc: &Value) -> (Sim, String) {
     sim.submit(Command::FileRoute { doc: doc.clone() }, SimTime(0))
         .unwrap();
     let ship = doc["ship"].as_str().unwrap().to_string();
-    (sim, ship)
+    (sim, ship.into())
 }
 
 #[test]
@@ -321,7 +321,7 @@ fn exact_routes_match_in_full() {
             t.exact(
                 &format!("{what} system"),
                 st["system"].as_str(),
-                got.system.as_deref(),
+                got.system.as_ref().map(|s| s.as_str()),
             );
             t.exact(
                 &format!("{what} frame"),

@@ -16,6 +16,7 @@
 //! The parsed types are what the engine holds; only a command's document, which
 //! the log keeps verbatim, stays JSON.
 
+use hv_core::id::{BodyRef, Transponder};
 use hv_core::time::{SimDuration, SimTime};
 use serde_json::{Value, json};
 
@@ -101,16 +102,16 @@ fn f64_or_zero(v: Option<&Value>) -> f64 {
     v.and_then(Value::as_f64).unwrap_or(0.0)
 }
 
-fn origin(doc: &Value) -> Result<(String, String), DocError> {
+fn origin(doc: &Value) -> Result<BodyRef, DocError> {
     let o = doc.get("origin").ok_or(DocError::Missing("origin"))?;
-    Ok((str_at(o, "system")?.into(), str_at(o, "body")?.into()))
+    Ok(BodyRef::new(str_at(o, "system")?, str_at(o, "body")?))
 }
 
 fn leg(v: &Value, layover: SimDuration) -> Result<RouteLeg, DocError> {
     Ok(RouteLeg {
         mode: Mode::parse(str_at(v, "mode")?)?,
         to_system: str_at(v, "to_system")?.into(),
-        to_body: v.get("to_body").and_then(Value::as_str).map(String::from),
+        to_body: v.get("to_body").and_then(Value::as_str).map(Into::into),
         layover,
     })
 }
@@ -118,9 +119,9 @@ fn leg(v: &Value, layover: SimDuration) -> Result<RouteLeg, DocError> {
 /// A one-shot filed route.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FiledRoute {
-    pub ship: String,
-    pub origin_system: String,
-    pub origin_body: String,
+    pub ship: Transponder,
+    /// Written flat (`origin.system`, `origin.body`), as filed.
+    pub origin: BodyRef,
     pub depart_at: SimTime,
     pub legs: Vec<RouteLeg>,
 }
@@ -128,7 +129,7 @@ pub struct FiledRoute {
 impl FiledRoute {
     pub fn from_json(doc: &Value) -> Result<Self, DocError> {
         schema_is(doc, FILED_ROUTE_SCHEMA, "filed-route")?;
-        let (origin_system, origin_body) = origin(doc)?;
+        let origin = origin(doc)?;
         let legs = doc
             .get("legs")
             .and_then(Value::as_array)
@@ -143,8 +144,7 @@ impl FiledRoute {
             .collect::<Result<Vec<_>, _>>()?;
         Ok(Self {
             ship: str_at(doc, "ship")?.into(),
-            origin_system,
-            origin_body,
+            origin,
             depart_at: iso::parse(str_at(doc, "depart_at")?)?,
             legs,
         })
@@ -155,7 +155,7 @@ impl FiledRoute {
         json!({
             "schema": FILED_ROUTE_SCHEMA,
             "ship": self.ship,
-            "origin": {"system": self.origin_system, "body": self.origin_body},
+            "origin": {"system": self.origin.system, "body": self.origin.body},
             "depart_at": iso::format(self.depart_at),
             "legs": self.legs.iter().map(|l| json!({
                 "mode": l.mode.as_str(),
@@ -207,9 +207,9 @@ pub struct CycleRule {
 /// A repeating route: one cycle's legs plus the rules for repeating them.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RepeatingDoc {
-    pub ship: String,
-    pub origin_system: String,
-    pub origin_body: String,
+    pub ship: Transponder,
+    /// Written flat (`origin.system`, `origin.body`), as filed.
+    pub origin: BodyRef,
     pub start_at: SimTime,
     /// One cycle; must return to the origin. Layovers come from `layovers`/`rules`.
     pub legs: Vec<RouteLeg>,
@@ -223,7 +223,7 @@ pub struct RepeatingDoc {
 impl RepeatingDoc {
     pub fn from_json(doc: &Value) -> Result<Self, DocError> {
         schema_is(doc, REPEATING_ROUTE_SCHEMA, "repeating-route")?;
-        let (origin_system, origin_body) = origin(doc)?;
+        let origin = origin(doc)?;
         let empty = json!({});
         let rep = doc.get("repeat").filter(|v| !v.is_null()).unwrap_or(&empty);
         let legs = doc
@@ -236,8 +236,7 @@ impl RepeatingDoc {
         let Some(last) = legs.last() else {
             return Err(DocError::NoLegs);
         };
-        if last.to_system != origin_system || last.to_body.as_deref() != Some(origin_body.as_str())
-        {
+        if last.to_system != origin.system || last.to_body.as_ref() != Some(&origin.body) {
             return Err(DocError::NotARoundTrip);
         }
         let layovers = rep
@@ -290,8 +289,7 @@ impl RepeatingDoc {
             .unwrap_or_default();
         Ok(Self {
             ship: str_at(doc, "ship")?.into(),
-            origin_system,
-            origin_body,
+            origin,
             start_at: iso::parse(str_at(doc, "start_at")?)?,
             legs,
             layovers,
@@ -309,7 +307,7 @@ impl RepeatingDoc {
         json!({
             "schema": REPEATING_ROUTE_SCHEMA,
             "ship": self.ship,
-            "origin": {"system": self.origin_system, "body": self.origin_body},
+            "origin": {"system": self.origin.system, "body": self.origin.body},
             "start_at": iso::format(self.start_at),
             "legs": self.legs.iter().map(|l| json!({
                 "mode": l.mode.as_str(),
@@ -348,7 +346,7 @@ impl FiledDoc {
         }
     }
 
-    pub fn ship(&self) -> &str {
+    pub fn ship(&self) -> &Transponder {
         match self {
             Self::OneShot(r) => &r.ship,
             Self::Repeating(r) => &r.ship,

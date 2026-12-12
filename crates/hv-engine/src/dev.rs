@@ -8,6 +8,7 @@
 //! state: what it files is logged as ordinary `route_filed` commands, and a
 //! replay never re-runs it.
 
+use hv_core::id::BodyRef;
 use hv_core::rng::Stream;
 use hv_core::time::{SimDuration, SimTime};
 use hv_sim::compile::ship_spec;
@@ -119,14 +120,15 @@ pub fn generate(
     }
     let u = sim.universe();
     // Stops: planets with a position now, in systems a route can reach.
-    let mut stops: Vec<(String, String)> = Vec::new();
+    let mut stops: Vec<BodyRef> = Vec::new();
     for s in u.systems() {
         if !graph.is_placed(&s.id) || u.hyper_limit_lmin(&s.id).is_none() {
             continue;
         }
         for b in &s.bodies {
-            if b.body_type == "planet" && u.resolve_position(&s.id, &b.id, now).is_some() {
-                stops.push((s.id.clone(), b.id.clone()));
+            let at = BodyRef::new(s.id.clone(), b.id.clone());
+            if b.body_type == "planet" && u.resolve_position(&at, now).is_some() {
+                stops.push(at);
             }
         }
     }
@@ -150,7 +152,7 @@ pub fn generate(
         .ships
         .keys()
         .filter(|tp| synthetic::is_synthetic(tp))
-        .filter_map(|tp| tp.rsplit('.').next()?.parse::<u64>().ok())
+        .filter_map(|tp| tp.as_str().rsplit('.').next()?.parse::<u64>().ok())
         .max()
         .map_or(1, |h| h + 1);
     let mut s = Stream::at(format!("synthetic:{}", req.seed), sim.world().world_seed, 0);
@@ -163,16 +165,16 @@ pub fn generate(
             let tp = synthetic::transponder(k, next_hull);
             let origin = pick(&mut s, &stops).ok_or("no stops")?.clone();
             let local = s.uniform() * total_w < req.mix.local;
-            let candidates: Vec<&(String, String)> = stops
+            let candidates: Vec<&BodyRef> = stops
                 .iter()
-                .filter(|(sys, body)| {
+                .filter(|d| {
                     if local {
-                        *sys == origin.0 && *body != origin.1
+                        d.system == origin.system && d.body != origin.body
                     } else {
-                        *sys != origin.0
+                        d.system != origin.system
                             && graph
-                                .distance_ly(&origin.0, sys)
-                                .is_some_and(|d| d <= req.mix.max_ly)
+                                .distance_ly(&origin.system, &d.system)
+                                .is_some_and(|ly| ly <= req.mix.max_ly)
                     }
                 })
                 .collect();
@@ -191,24 +193,21 @@ pub fn generate(
             };
             let wps = [
                 Waypoint {
-                    system: dest.0.clone(),
-                    body: dest.1.clone(),
+                    at: dest.clone(),
                     layover: SimDuration::ZERO,
                 },
                 Waypoint {
-                    system: origin.0.clone(),
-                    body: origin.1.clone(),
+                    at: origin.clone(),
                     layover: SimDuration::ZERO,
                 },
             ];
-            let Ok(route) = plan_route_multi(u, graph, &spec, &origin.0, &origin.1, &wps, now)
-            else {
+            let Ok(route) = plan_route_multi(u, graph, &spec, &origin, &wps, now) else {
                 continue;
             };
             let first_hop_end = route
                 .legs
                 .iter()
-                .position(|l| l.to_system == dest.0 && l.to_body.as_deref() == Some(&dest.1));
+                .position(|l| l.to_system == dest.system && l.to_body.as_ref() == Some(&dest.body));
             let last = route.legs.len().saturating_sub(1);
             let layovers: Vec<Value> = (0..route.legs.len())
                 .map(|i| {
@@ -224,7 +223,7 @@ pub fn generate(
             doc = Some(json!({
                 "schema": REPEATING_ROUTE_SCHEMA,
                 "ship": tp,
-                "origin": {"system": origin.0, "body": origin.1},
+                "origin": {"system": origin.system, "body": origin.body},
                 "start_at": hv_sim::iso::format(now),
                 "legs": route.legs.iter().map(|l| json!({
                     "mode": l.mode.as_str(), "to_system": l.to_system, "to_body": l.to_body,
