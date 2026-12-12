@@ -1,0 +1,789 @@
+{
+  "_note": "Derived from the universe artifact (data/, CC BY-SA 3.0; see data/LICENSE): the placed systems' names, nations and X-Z galactic coordinates, the junction hosts and the instant wormhole links. Regenerate from GET /systems, /junctions, /wormholes.",
+  "systems": [
+    {
+      "id": "adler",
+      "name": "Adler System",
+      "nation": "republic-of-haven",
+      "x": 144.37,
+      "z": 541.08
+    },
+    { "id": "ajax", "name": "Ajax System", "nation": null, "x": 168.11, "z": 138.22 },
+    {
+      "id": "alizon",
+      "name": "Alizon System",
+      "nation": "princedom-of-alizon",
+      "x": 37.01,
+      "z": 531.36
+    },
+    {
+      "id": "all-the-vibes",
+      "name": "All-The-Vibes System",
+      "nation": "all-the-vibes",
+      "x": 139.8,
+      "z": 207.26
+    },
+    { "id": "allman", "name": "Allman System", "nation": null, "x": 193.23, "z": 534.15 },
+    { "id": "aphid", "name": "Aphid System", "nation": null, "x": 83.44, "z": 647.91 },
+    { "id": "aral", "name": "Aral System", "nation": null, "x": 329.53, "z": 137.4 },
+    {
+      "id": "arendscheldt",
+      "name": "Arendscheldt System",
+      "nation": "silesia",
+      "x": -104.63,
+      "z": 663.29
+    },
+    {
+      "id": "asgard",
+      "name": "Asgard System",
+      "nation": "asgard-association",
+      "x": -275.56,
+      "z": 374.88
+    },
+    {
+      "id": "barnett",
+      "name": "Barnett System",
+      "nation": "republic-of-haven",
+      "x": 205.71,
+      "z": 577.96
+    },
+    {
+      "id": "basilisk",
+      "name": "Basilisk System",
+      "nation": "star-kingdom-of-manticore",
+      "x": 62.44,
+      "z": 719.26
+    },
+    { "id": "breslau", "name": "Breslau System", "nation": "silesia", "x": -151.92, "z": 679.79 },
+    { "id": "brinkman", "name": "Brinkman System", "nation": "silesia", "x": -124.59, "z": 694.55 },
+    {
+      "id": "candor",
+      "name": "Candor System",
+      "nation": "republic-of-candor",
+      "x": 88.49,
+      "z": 503.49
+    },
+    { "id": "carlton", "name": "Carlton System", "nation": "silesia", "x": -131.7, "z": 727.35 },
+    { "id": "casca", "name": "Casca System", "nation": null, "x": 91.69, "z": 523.04 },
+    {
+      "id": "celebrant",
+      "name": "Celebrant System",
+      "nation": "star-empire-of-manticore",
+      "x": -359.12,
+      "z": 239.93
+    },
+    {
+      "id": "cerberus",
+      "name": "Cerberus System",
+      "nation": "republic-of-haven",
+      "x": 246.91,
+      "z": 741.95
+    },
+    { "id": "chelsea", "name": "Chelsea System", "nation": null, "x": 97.91, "z": 553.06 },
+    {
+      "id": "clairmont",
+      "name": "Clairmont System",
+      "nation": "republic-of-haven",
+      "x": 109.32,
+      "z": 538.92
+    },
+    { "id": "clearaway", "name": "Clearaway System", "nation": null, "x": 60.62, "z": 515.27 },
+    {
+      "id": "congo",
+      "name": "Congo System",
+      "nation": "kingdom-of-torch",
+      "x": 360.77,
+      "z": 414.47
+    },
+    {
+      "id": "corrigan",
+      "name": "Corrigan System",
+      "nation": "republic-of-haven",
+      "x": 164.06,
+      "z": 559.41
+    },
+    {
+      "id": "cresswell",
+      "name": "Cresswell System",
+      "nation": "silesia",
+      "x": -120.3,
+      "z": 647.12
+    },
+    { "id": "darius", "name": "Darius System", "nation": "mesa", "x": 524.34, "z": -266.77 },
+    { "id": "degenhart", "name": "Degenhart System", "nation": null, "x": 244.63, "z": 316.41 },
+    { "id": "dockhorn", "name": "Dockhorn System", "nation": null, "x": 402.3, "z": 153.44 },
+    { "id": "doreas", "name": "Doreas System", "nation": null, "x": 85.64, "z": 490.28 },
+    {
+      "id": "dresden",
+      "name": "Dresden System",
+      "nation": "star-empire-of-manticore",
+      "x": -419.32,
+      "z": 101.91
+    },
+    {
+      "id": "durandel",
+      "name": "Durandel System",
+      "nation": "andermani-empire",
+      "x": -28.84,
+      "z": 597.02
+    },
+    { "id": "elric", "name": "Elric System", "nation": null, "x": 139.97, "z": 495.79 },
+    { "id": "endicott", "name": "Endicott System", "nation": "masada", "x": 75.37, "z": 527.82 },
+    {
+      "id": "erewhon",
+      "name": "Erewhon System",
+      "nation": "republic-of-erewhon",
+      "x": 389.48,
+      "z": 398.02
+    },
+    {
+      "id": "felix",
+      "name": "Felix System",
+      "nation": "republic-of-mannerheim",
+      "x": 498.22,
+      "z": -141.0
+    },
+    {
+      "id": "gaston",
+      "name": "Gaston System",
+      "nation": "republic-of-haven",
+      "x": 267.04,
+      "z": 661.83
+    },
+    { "id": "gemini", "name": "Gemini System", "nation": null, "x": 47.83, "z": 613.93 },
+    { "id": "gosset", "name": "Gosset System", "nation": "silesia", "x": -147.12, "z": 684.26 },
+    {
+      "id": "gregor",
+      "name": "Gregor System",
+      "nation": "star-kingdom-of-manticore",
+      "x": -129.56,
+      "z": 564.68
+    },
+    {
+      "id": "grendelsbane",
+      "name": "Grendelsbane System",
+      "nation": null,
+      "x": 96.96,
+      "z": 478.74
+    },
+    {
+      "id": "gualt",
+      "name": "Gualt System",
+      "nation": "republic-of-haven",
+      "x": 238.18,
+      "z": 571.15
+    },
+    {
+      "id": "hallman",
+      "name": "Hallman System",
+      "nation": "republic-of-haven",
+      "x": 272.0,
+      "z": 635.01
+    },
+    { "id": "hancock", "name": "Hancock System", "nation": null, "x": 53.4, "z": 552.52 },
+    {
+      "id": "hannahs-star",
+      "name": "Hannah's Star System",
+      "nation": null,
+      "x": 43.26,
+      "z": 600.32
+    },
+    {
+      "id": "haven",
+      "name": "Haven System",
+      "nation": "republic-of-haven",
+      "x": 300.09,
+      "z": 662.94
+    },
+    {
+      "id": "hendrickson",
+      "name": "Hendrickson System",
+      "nation": "silesia",
+      "x": -66.09,
+      "z": 726.0
+    },
+    {
+      "id": "hennesy",
+      "name": "Hennesy System",
+      "nation": "phoenix-republic",
+      "x": 636.98,
+      "z": 119.41
+    },
+    { "id": "hillman", "name": "Hillman System", "nation": "silesia", "x": -64.94, "z": 672.25 },
+    {
+      "id": "howard",
+      "name": "Howard System",
+      "nation": "solarian-league",
+      "x": -502.33,
+      "z": -69.74
+    },
+    { "id": "hume", "name": "Hume System", "nation": "silesia", "x": -142.53, "z": 680.83 },
+    { "id": "idaho", "name": "Idaho System", "nation": null, "x": -31.02, "z": 184.94 },
+    { "id": "isaac", "name": "Isaac System", "nation": "solarian-league", "x": 467.2, "z": 384.89 },
+    { "id": "jarmon", "name": "Jarmon System", "nation": "silesia", "x": -70.61, "z": 726.23 },
+    { "id": "johanson", "name": "Johanson System", "nation": null, "x": 296.74, "z": 172.79 },
+    {
+      "id": "joshua",
+      "name": "Joshua System",
+      "nation": "solarian-league",
+      "x": 217.51,
+      "z": 83.91
+    },
+    {
+      "id": "joust",
+      "name": "Joust System",
+      "nation": "republic-of-haven",
+      "x": 258.08,
+      "z": 648.87
+    },
+    { "id": "kay", "name": "Kay System", "nation": null, "x": 299.69, "z": 387.06 },
+    {
+      "id": "kumang",
+      "name": "Kumang System",
+      "nation": "chotebor-republika",
+      "x": -377.23,
+      "z": 48.9
+    },
+    { "id": "libau", "name": "Libau System", "nation": "silesia", "x": -154.08, "z": 673.91 },
+    { "id": "lima", "name": "Lima System", "nation": "solarian-league", "x": 135.74, "z": 117.39 },
+    { "id": "limbo", "name": "Limbo System", "nation": "limbo", "x": 235.85, "z": 163.44 },
+    {
+      "id": "lowell",
+      "name": "Lowell System",
+      "nation": "republic-of-haven",
+      "x": 190.12,
+      "z": 604.89
+    },
+    { "id": "lutrell", "name": "Lutrell System", "nation": "silesia", "x": -79.13, "z": 660.08 },
+    {
+      "id": "lynx",
+      "name": "Lynx System",
+      "nation": "star-kingdom-of-manticore",
+      "x": -296.15,
+      "z": 0.91
+    },
+    { "id": "lytton", "name": "Lytton System", "nation": null, "x": 184.82, "z": -432.0 },
+    {
+      "id": "maastricht",
+      "name": "Maastricht System",
+      "nation": "republic-of-haven",
+      "x": 224.94,
+      "z": 604.93
+    },
+    {
+      "id": "macgregor",
+      "name": "MacGregor System",
+      "nation": "republic-of-haven",
+      "x": 213.5,
+      "z": 583.15
+    },
+    {
+      "id": "madras",
+      "name": "Madras System",
+      "nation": "republic-of-haven",
+      "x": 168.01,
+      "z": 580.07
+    },
+    {
+      "id": "mainwaring",
+      "name": "Mainwaring System",
+      "nation": "star-empire-of-manticore",
+      "x": -336.24,
+      "z": 158.37
+    },
+    {
+      "id": "mannerheim",
+      "name": "Mannerheim System",
+      "nation": "republic-of-mannerheim",
+      "x": 500.19,
+      "z": -149.43
+    },
+    {
+      "id": "manticore",
+      "name": "Manticore System",
+      "nation": "star-kingdom-of-manticore",
+      "x": 41.95,
+      "z": 510.27
+    },
+    {
+      "id": "marian",
+      "name": "Marian System",
+      "nation": "star-empire-of-manticore",
+      "x": -474.4,
+      "z": 97.45
+    },
+    {
+      "id": "marsh",
+      "name": "Marsh System",
+      "nation": "republic-of-sidemore",
+      "x": -160.57,
+      "z": 646.05
+    },
+    { "id": "matapan", "name": "Matapan System", "nation": null, "x": -420.19, "z": 415.41 },
+    {
+      "id": "mathias",
+      "name": "Mathias System",
+      "nation": "republic-of-haven",
+      "x": 182.05,
+      "z": 546.78
+    },
+    { "id": "maya", "name": "Maya System", "nation": "solarian-league", "x": 392.65, "z": 337.58 },
+    {
+      "id": "mcintosh",
+      "name": "McIntosh System",
+      "nation": "solarian-league",
+      "x": -533.32,
+      "z": -139.0
+    },
+    { "id": "mendoza", "name": "Mendoza System", "nation": null, "x": 75.1, "z": 549.92 },
+    { "id": "meroa", "name": "Meroa System", "nation": null, "x": 350.34, "z": 205.8 },
+    { "id": "mesa", "name": "Mesa System", "nation": "mesa", "x": -349.68, "z": -103.6 },
+    {
+      "id": "meyers",
+      "name": "Meyers System",
+      "nation": "solarian-league",
+      "x": -548.04,
+      "z": -97.52
+    },
+    {
+      "id": "micah",
+      "name": "Micah System",
+      "nation": "republic-of-haven",
+      "x": 141.79,
+      "z": 532.15
+    },
+    {
+      "id": "michael",
+      "name": "Michael System",
+      "nation": "republic-of-haven",
+      "x": 274.23,
+      "z": 623.61
+    },
+    {
+      "id": "midgard",
+      "name": "Midgard System",
+      "nation": "midgard-federation",
+      "x": -383.55,
+      "z": 635.6
+    },
+    { "id": "minette", "name": "Minette System", "nation": null, "x": 96.83, "z": 496.71 },
+    { "id": "minorca", "name": "Minorca System", "nation": null, "x": -28.55, "z": 542.7 },
+    { "id": "mobius", "name": "Mobius System", "nation": "mobius", "x": -510.38, "z": 245.69 },
+    {
+      "id": "monica",
+      "name": "Monica System",
+      "nation": "republic-of-monica",
+      "x": -561.09,
+      "z": -40.57
+    },
+    {
+      "id": "montana",
+      "name": "Montana System",
+      "nation": "star-empire-of-manticore",
+      "x": -429.4,
+      "z": 83.29
+    },
+    {
+      "id": "mq-l-1792-46a",
+      "name": "MQ-L-1792-46A System",
+      "nation": "star-kingdom-of-manticore",
+      "x": -298.94,
+      "z": 2.97
+    },
+    {
+      "id": "murray",
+      "name": "Murray System",
+      "nation": "solarian-league",
+      "x": 506.43,
+      "z": 278.1
+    },
+    {
+      "id": "mylar",
+      "name": "Mylar System",
+      "nation": "republic-of-haven",
+      "x": 198.89,
+      "z": 572.35
+    },
+    {
+      "id": "new-berlin",
+      "name": "New Berlin System",
+      "nation": "andermani-empire",
+      "x": -164.83,
+      "z": 596.43
+    },
+    {
+      "id": "new-tuscany",
+      "name": "New Tuscany System",
+      "nation": "new-tuscany",
+      "x": -448.2,
+      "z": 235.26
+    },
+    { "id": "nuada", "name": "Nuada System", "nation": null, "x": 67.58, "z": 613.6 },
+    {
+      "id": "nuncio",
+      "name": "Nuncio System",
+      "nation": "star-empire-of-manticore",
+      "x": -312.95,
+      "z": 181.46
+    },
+    { "id": "okada", "name": "Okada System", "nation": null, "x": 150.69, "z": 217.73 },
+    {
+      "id": "owens",
+      "name": "Owens System",
+      "nation": "republic-of-haven",
+      "x": 198.23,
+      "z": 580.13
+    },
+    {
+      "id": "pequod",
+      "name": "Pequod System",
+      "nation": "star-empire-of-manticore",
+      "x": -436.59,
+      "z": 279.22
+    },
+    { "id": "poicters", "name": "Poicters System", "nation": null, "x": 82.46, "z": 561.55 },
+    { "id": "posnan", "name": "Posnan System", "nation": "silesia", "x": -114.64, "z": 660.45 },
+    { "id": "poul", "name": "Poul System", "nation": "solarian-league", "x": 356.61, "z": 352.51 },
+    {
+      "id": "prairie",
+      "name": "Prairie System",
+      "nation": "star-empire-of-manticore",
+      "x": -385.3,
+      "z": 182.5
+    },
+    { "id": "psyche", "name": "Psyche System", "nation": "silesia", "x": -102.9, "z": 636.5 },
+    { "id": "quentin", "name": "Quentin System", "nation": null, "x": 75.1, "z": 478.51 },
+    {
+      "id": "quest",
+      "name": "Quest System",
+      "nation": "republic-of-haven",
+      "x": 114.12,
+      "z": 529.35
+    },
+    {
+      "id": "redoubt",
+      "name": "Redoubt System",
+      "nation": "star-empire-of-manticore",
+      "x": -415.46,
+      "z": 212.42
+    },
+    { "id": "reevesport", "name": "Reevesport System", "nation": null, "x": -52.23, "z": 584.83 },
+    { "id": "reiko", "name": "Reiko System", "nation": null, "x": 39.82, "z": 570.52 },
+    {
+      "id": "rembrandt",
+      "name": "Rembrandt System",
+      "nation": "star-empire-of-manticore",
+      "x": -358.92,
+      "z": 160.79
+    },
+    {
+      "id": "robert",
+      "name": "Robert System",
+      "nation": "solarian-league",
+      "x": 424.14,
+      "z": 296.25
+    },
+    { "id": "roulette", "name": "Roulette System", "nation": "roulette", "x": 12.6, "z": 99.74 },
+    { "id": "sachsen", "name": "Sachsen System", "nation": "silesia", "x": -142.88, "z": 652.45 },
+    { "id": "saginaw", "name": "Saginaw System", "nation": "silesia", "x": -87.6, "z": 634.24 },
+    { "id": "sallah", "name": "Sallah System", "nation": null, "x": 136.51, "z": 563.4 },
+    { "id": "saltash", "name": "Saltash System", "nation": null, "x": -328.21, "z": -102.0 },
+    {
+      "id": "samson",
+      "name": "Samson System",
+      "nation": "republic-of-haven",
+      "x": 191.36,
+      "z": 589.13
+    },
+    {
+      "id": "san-miguel",
+      "name": "San Miguel System",
+      "nation": "star-empire-of-manticore",
+      "x": -385.12,
+      "z": 207.04
+    },
+    {
+      "id": "sankar",
+      "name": "Sankar System",
+      "nation": "solarian-league",
+      "x": 73.92,
+      "z": 149.83
+    },
+    {
+      "id": "santander",
+      "name": "Santander System",
+      "nation": "republic-of-haven",
+      "x": 79.35,
+      "z": 584.3
+    },
+    { "id": "sarah", "name": "Sarah System", "nation": "silesia", "x": -113.81, "z": 730.02 },
+    { "id": "sasebo", "name": "Sasebo System", "nation": null, "x": 186.39, "z": -435.09 },
+    {
+      "id": "scarlet",
+      "name": "Scarlet System",
+      "nation": "star-empire-of-manticore",
+      "x": -496.58,
+      "z": 114.78
+    },
+    {
+      "id": "seabring",
+      "name": "Seabring System",
+      "nation": "republic-of-haven",
+      "x": 250.79,
+      "z": 598.87
+    },
+    {
+      "id": "seaford-nine",
+      "name": "Seaford Nine System",
+      "nation": "republic-of-haven",
+      "x": 59.44,
+      "z": 559.56
+    },
+    {
+      "id": "secour",
+      "name": "Secour System",
+      "nation": "republic-of-haven",
+      "x": 195.03,
+      "z": 628.6
+    },
+    {
+      "id": "seljuk",
+      "name": "Seljuk System",
+      "nation": "republic-of-haven",
+      "x": 160.79,
+      "z": 591.27
+    },
+    { "id": "sherkhan", "name": "Sherkhan System", "nation": null, "x": 199.71, "z": 199.45 },
+    { "id": "sigma", "name": "Sigma System", "nation": "silesia", "x": -98.81, "z": 655.88 },
+    {
+      "id": "sigma-draconis",
+      "name": "Sigma Draconis System",
+      "nation": "solarian-league",
+      "x": 4.89,
+      "z": 38.73
+    },
+    { "id": "silesia", "name": "Silesia System", "nation": "silesia", "x": -103.48, "z": 681.18 },
+    {
+      "id": "slocum-haven",
+      "name": "Slocum System",
+      "nation": "republic-of-haven",
+      "x": 222.39,
+      "z": 570.71
+    },
+    {
+      "id": "slocum-silesia",
+      "name": "Slocum System (Silesia)",
+      "nation": "silesia",
+      "x": -128.33,
+      "z": 640.09
+    },
+    { "id": "sol", "name": "Sol System", "nation": "solarian-league", "x": 0.0, "z": 0.0 },
+    {
+      "id": "solan",
+      "name": "Solan System",
+      "nation": "republic-of-haven",
+      "x": 226.94,
+      "z": 576.52
+    },
+    {
+      "id": "solway",
+      "name": "Solway System",
+      "nation": "republic-of-haven",
+      "x": 141.63,
+      "z": 478.93
+    },
+    {
+      "id": "spindle",
+      "name": "Spindle System",
+      "nation": "star-empire-of-manticore",
+      "x": -361.55,
+      "z": 116.53
+    },
+    {
+      "id": "split",
+      "name": "Split System",
+      "nation": "star-empire-of-manticore",
+      "x": -303.48,
+      "z": 128.87
+    },
+    {
+      "id": "sprague",
+      "name": "Sprague System",
+      "nation": "solarian-league",
+      "x": 363.56,
+      "z": 356.4
+    },
+    { "id": "suchien", "name": "Suchien System", "nation": null, "x": 63.6, "z": 581.97 },
+    {
+      "id": "sun-yat",
+      "name": "Sun-Yat System",
+      "nation": "republic-of-haven",
+      "x": 180.36,
+      "z": 600.79
+    },
+    {
+      "id": "tahlman",
+      "name": "Tahlman System",
+      "nation": "republic-of-haven",
+      "x": 241.02,
+      "z": 600.77
+    },
+    { "id": "talbot", "name": "Talbot System", "nation": null, "x": 103.03, "z": 559.76 },
+    {
+      "id": "talbott",
+      "name": "Talbott System",
+      "nation": "star-empire-of-manticore",
+      "x": -475.03,
+      "z": 116.94
+    },
+    { "id": "talisman", "name": "Talisman System", "nation": null, "x": 82.72, "z": 542.44 },
+    {
+      "id": "tambourin",
+      "name": "Tambourin System",
+      "nation": "republic-of-haven",
+      "x": 286.38,
+      "z": 650.6
+    },
+    {
+      "id": "taylor",
+      "name": "Taylor System",
+      "nation": "republic-of-monica",
+      "x": -571.11,
+      "z": -52.96
+    },
+    { "id": "telmach", "name": "Telmach System", "nation": "silesia", "x": -135.05, "z": 671.27 },
+    {
+      "id": "templar",
+      "name": "Templar System",
+      "nation": "solarian-league",
+      "x": -3.78,
+      "z": 60.07
+    },
+    {
+      "id": "tequila",
+      "name": "Tequila System",
+      "nation": "republic-of-haven",
+      "x": 268.8,
+      "z": 628.18
+    },
+    {
+      "id": "terra-haute",
+      "name": "Terra Haute System",
+      "nation": "phoenix-republic",
+      "x": 656.54,
+      "z": 110.13
+    },
+    { "id": "terrance", "name": "Terrance System", "nation": "silesia", "x": -49.11, "z": 706.94 },
+    {
+      "id": "thetis",
+      "name": "Thetis System",
+      "nation": "republic-of-haven",
+      "x": 217.67,
+      "z": 589.63
+    },
+    { "id": "tiberian", "name": "Tiberian System", "nation": null, "x": 288.28, "z": 341.61 },
+    {
+      "id": "tillerman",
+      "name": "Tillerman System",
+      "nation": "star-empire-of-manticore",
+      "x": -616.19,
+      "z": -66.43
+    },
+    {
+      "id": "treadway",
+      "name": "Treadway System",
+      "nation": "republic-of-haven",
+      "x": 143.92,
+      "z": 520.12
+    },
+    { "id": "trellis", "name": "Trellis System", "nation": "silesia", "x": -136.27, "z": 645.9 },
+    {
+      "id": "trevors-star",
+      "name": "Trevor's Star System",
+      "nation": "star-kingdom-of-manticore",
+      "x": 235.83,
+      "z": 590.58
+    },
+    { "id": "tumult", "name": "Tumult System", "nation": "silesia", "x": -89.96, "z": 716.24 },
+    {
+      "id": "tylers-star",
+      "name": "Tyler's Star System",
+      "nation": "silesia",
+      "x": -115.06,
+      "z": 670.77
+    },
+    { "id": "visigoth", "name": "Visigoth System", "nation": "visigoth", "x": 52.1, "z": 60.45 },
+    { "id": "walther", "name": "Walther System", "nation": "silesia", "x": -139.01, "z": 666.61 },
+    {
+      "id": "welladay",
+      "name": "Welladay System",
+      "nation": "republic-of-haven",
+      "x": 208.56,
+      "z": 556.62
+    },
+    { "id": "willis", "name": "Willis System", "nation": "silesia", "x": -72.32, "z": 727.74 },
+    { "id": "yalta", "name": "Yalta System", "nation": "yalta", "x": 77.01, "z": 605.47 },
+    {
+      "id": "yeltsins-star",
+      "name": "Yeltsin's Star System",
+      "nation": "protectorate-of-grayson",
+      "x": 70.04,
+      "z": 521.91
+    },
+    {
+      "id": "yildun",
+      "name": "Yildun System",
+      "nation": "solarian-league",
+      "x": -115.09,
+      "z": 136.24
+    },
+    { "id": "yorik", "name": "Yorik System", "nation": null, "x": 31.22, "z": 550.7 },
+    { "id": "zale", "name": "Zale System", "nation": "solarian-league", "x": -623.74, "z": -23.2 },
+    {
+      "id": "zanzibar",
+      "name": "Zanzibar System",
+      "nation": "caliphate-of-zanzibar",
+      "x": 54.86,
+      "z": 542.23
+    },
+    { "id": "zoraster", "name": "Zoraster System", "nation": "silesia", "x": -140.27, "z": 650.51 },
+    { "id": "zuckerman", "name": "Zuckerman System", "nation": null, "x": 68.22, "z": 507.56 }
+  ],
+  "hosts": [
+    "asgard",
+    "congo",
+    "erewhon",
+    "felix",
+    "idaho",
+    "mannerheim",
+    "manticore",
+    "roulette",
+    "visigoth",
+    "yildun"
+  ],
+  "links": [
+    ["asgard", "durandel"],
+    ["asgard", "midgard"],
+    ["congo", "sgc-902-36-g"],
+    ["erewhon", "joshua"],
+    ["erewhon", "sasebo"],
+    ["erewhon", "terra-haute"],
+    ["felix", "darius"],
+    ["felix", "sgc-902-36-g"],
+    ["idaho", "zunker"],
+    ["mannerheim", "warner"],
+    ["manticore", "basilisk"],
+    ["manticore", "sigma-draconis"],
+    ["manticore", "gregor"],
+    ["manticore", "hennesy"],
+    ["manticore", "mq-l-1792-46a"],
+    ["manticore", "matapan"],
+    ["manticore", "trevors-star"],
+    ["roulette", "limbo"],
+    ["visigoth", "epsilon-virgo"],
+    ["visigoth", "mesa"],
+    ["yildun", "dickerson"],
+    ["yildun", "mascot"],
+    ["yildun", "templar"]
+  ]
+}

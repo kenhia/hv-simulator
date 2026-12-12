@@ -20,6 +20,8 @@
   import { shipRows, shipStateRows, systemRows, type Detail } from '$lib/detail';
   import { kmToAu, kmToLy } from '$lib/units';
   import { DEFAULT_LAYERS, type Layers } from '$lib/layers';
+  import { defaultPinned, loadPinned, savePinned } from '$lib/pinned';
+  import SystemsPanel from '$lib/SystemsPanel.svelte';
   import { FeedFleet } from '$lib/fleet';
   import { timelineFromWire, type TimelineRoute } from '$lib/timeline';
   import MetersOverlay from '$lib/MetersOverlay.svelte';
@@ -73,6 +75,22 @@
 
   let layers = $state<Layers>({ ...DEFAULT_LAYERS });
   let showHelp = $state(false);
+  // Pinned systems (#5362): named on the galaxy map even inside a zone. The default
+  // is Sol + the junction hosts; a changed set is kept in localStorage.
+  const pinnedDefault = $derived(defaultPinned(galaxy.systems, galaxy.junctions));
+  let pinnedCustom = $state<Set<string> | null>(null);
+  const pinned = $derived(pinnedCustom ?? pinnedDefault);
+  let showSystems = $state(false); // the Systems panel, collapsed by default
+  function setPinned(next: Set<string> | null) {
+    pinnedCustom = next;
+    savePinned(localStorage, next ?? pinnedDefault, pinnedDefault);
+  }
+  function togglePinned(id: string) {
+    const next = new Set(pinned);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setPinned(next);
+  }
   let showLayers = $state(false);
   let dev = $state(false); // /clock dev_controls_enabled -> show the time scrubber
   let clockRate = $state(1);
@@ -250,7 +268,15 @@
     const t = e.target as HTMLElement | null;
     // Typing into a form control is not a shortcut: a planner <select>'s type-ahead
     // 'm' used to close the planner (#5293 bug 8).
-    if (t && (['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) || t.isContentEditable)) return;
+    // A checkbox or a button is not typing: after ticking a layer the shortcuts
+    // must still work.
+    const typing =
+      t &&
+      (['TEXTAREA', 'SELECT'].includes(t.tagName) ||
+        (t.tagName === 'INPUT' &&
+          !['checkbox', 'radio', 'button'].includes((t as HTMLInputElement).type)) ||
+        t.isContentEditable);
+    if (typing) return;
     const action = actionForKey(e);
     if (!action) return;
     if (action === 'enter' && scene.kind === 'galaxy' && selectedSystem) {
@@ -298,6 +324,9 @@
     } else if (action === 'meters') {
       e.preventDefault();
       showMeters = !showMeters;
+    } else if (action === 'systems') {
+      e.preventDefault();
+      showSystems = !showSystems;
     } else if (action === 'menu') {
       e.preventDefault();
       showPlanner = !showPlanner;
@@ -316,6 +345,7 @@
   let instance = $state<string | null>(null);
 
   onMount(() => {
+    pinnedCustom = loadPinned(localStorage);
     fetchHealth()
       .then((h) => (instance = h.instance ?? null))
       .catch(() => {});
@@ -356,6 +386,10 @@
       links={galaxy.links}
       junctions={galaxy.junctions}
       selectedId={selectedSystem?.id ?? null}
+      {selectedShip}
+      {pinned}
+      continuous={clockRate > 1}
+      tick={meterTick}
       {fitSignal}
       focus={focusTarget}
       {focusSignal}
@@ -382,6 +416,9 @@
         {fitSignal}
         focus={focusTarget}
         {focusSignal}
+        {selectedShip}
+        continuous={clockRate > 1}
+        tick={meterTick}
         {ships}
         {layers}
         onframe={(ms, n) => live.frameDrawn(ms, n)}
@@ -429,7 +466,8 @@
       {#if galaxyLock}
         <kbd>Esc</kbd> release follow · <kbd>f</kbd> fit · 🔒 following ship
       {:else}
-        dbl-click / <kbd>Enter</kbd> a system · <kbd>z</kbd> lock · <kbd>f</kbd> fit
+        dbl-click / <kbd>Enter</kbd> a system · click a zone to open it · <kbd>s</kbd> systems ·
+        <kbd>f</kbd> fit
       {/if}
     {:else}
       <kbd>Esc</kbd> back · <kbd>z</kbd> zone{zoneMode ? ' ✓' : ''} · <kbd>f</kbd> fit
@@ -504,6 +542,20 @@
       <LayersPanel {layers} ontoggle={toggleLayer} />
     {/if}
     {#if systemId === null}
+      <SystemsPanel
+        systems={galaxy.systems}
+        {pinned}
+        isDefault={pinnedCustom === null}
+        open={showSystems}
+        ontoggleopen={() => (showSystems = !showSystems)}
+        ontoggle={togglePinned}
+        onreset={() => setPinned(null)}
+        onpick={(s) => {
+          selectedSystem = s;
+          selectedShip = null;
+          panel = systemRows(s);
+        }}
+      />
       <Legend />
     {/if}
   </div>
