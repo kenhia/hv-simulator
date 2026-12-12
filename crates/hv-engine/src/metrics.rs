@@ -9,7 +9,7 @@
 use std::fmt::Write as _;
 use std::sync::atomic::Ordering;
 
-use hv_core::segment::{Phase, SegmentData};
+use hv_core::segment::{FrameKind, Phase, SegmentData};
 use hv_sim::junction::Service;
 use hv_sim::sim::APPLY_BUCKETS;
 use hv_sim::synthetic;
@@ -119,7 +119,7 @@ pub fn render(engine: &Engine) -> String {
             0.0
         };
         let dist_km = match (&c.final_body, st.frame, st.system.as_deref()) {
-            (Some(b), "heliocentric", Some(sys)) if sys == c.final_system => u
+            (Some(b), FrameKind::Heliocentric, Some(sys)) if sys == c.final_system => u
                 .resolve_position(sys, b, now)
                 .map(|p| {
                     let p = p.to_array();
@@ -282,6 +282,7 @@ pub fn render(engine: &Engine) -> String {
         "Events applied, by kind",
     );
     for (kind, n) in &stats.by_kind {
+        let kind = kind.as_str();
         o.val("hvsim_events_applied_total", &[("kind", kind)], *n as f64);
     }
     o.counter(
@@ -295,6 +296,7 @@ pub fn render(engine: &Engine) -> String {
         "Wall cost of applying one event, by kind",
     );
     for (kind, h) in &stats.apply_seconds {
+        let kind = kind.as_str();
         for (le, n) in APPLY_BUCKETS.iter().zip(&h.buckets) {
             let le = format!("{le:?}");
             o.val(

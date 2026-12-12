@@ -11,20 +11,21 @@
 use std::collections::BTreeMap;
 
 use hv_core::clock::SimClock;
-use hv_core::segment::{Phase, Placed, Segment, SegmentData};
+use hv_core::segment::{FrameKind, Phase, Placed, Segment, SegmentData};
 use hv_core::time::SimTime;
-use hv_core::vec::Vec3;
+use hv_core::vec::{Galactic, Heliocentric, Vec3};
 use hv_universe::Universe;
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::Value;
 
 use crate::compile::{
     CompileError, CompiledRoute, QueueEnd, Route, comm_crossing, compile_route_with, ship_spec,
 };
-use crate::doc::{FiledDoc, FiledRoute, RepeatingDoc};
+use crate::doc::{DocError, FiledDoc, FiledRoute, RepeatingDoc};
 use crate::event::{EventBody, EventKind, SortKey, Source};
 use crate::junction::{self, DEFAULT_SHIP_MASS_T, Entrant, JunctionState, QueueEntry, Service};
 use crate::repeat;
+use crate::result::{self, Child, EventResult, LogPayload, Noop};
 
 /// The default world seed, "HONR" (spec §4).
 pub const DEFAULT_WORLD_SEED: u64 = hv_core::rng::WORLD_SEED;
@@ -48,7 +49,7 @@ pub enum ShipStatus {
 pub enum Policy {
     /// Fly the template's cycles. `template` is the filed
     /// `hvsim.repeating-route/v1` document; `cycle` the one now flying (0-based).
-    Repeating { template: Value, cycle: u64 },
+    Repeating { template: RepeatingDoc, cycle: u64 },
 }
 
 /// Where an aborted route left a ship (§5.4).
@@ -59,9 +60,33 @@ pub enum Hold {
     /// after arrival.
     Body { system: String, body: String },
     /// At rest at a point in a system's frame.
-    Heliocentric { system: String, position: [f64; 3] },
+    Heliocentric {
+        system: String,
+        position: Vec3<Heliocentric>,
+    },
     /// At rest in the galactic frame (aborted mid hyper cruise).
-    Galactic { position: [f64; 3] },
+    Galactic { position: Vec3<Galactic> },
+}
+
+/// An aborted route: when it was cut, and where the ship holds from then on.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(from = "(SimTime, Hold)", into = "(SimTime, Hold)")]
+pub struct Held {
+    pub since: SimTime,
+    pub hold: Hold,
+}
+
+// In a snapshot a held route is the pair `[since_us, hold]`.
+impl From<(SimTime, Hold)> for Held {
+    fn from((since, hold): (SimTime, Hold)) -> Self {
+        Self { since, hold }
+    }
+}
+
+impl From<Held> for (SimTime, Hold) {
+    fn from(h: Held) -> Self {
+        (h.since, h.hold)
+    }
 }
 
 /// The forecast at one uncleared junction (§5.3, §10.1).
@@ -69,15 +94,17 @@ pub enum Hold {
 pub struct QueueForecast {
     pub junction: String,
     /// When the ship is at the head's position, ready (its queue segment's start).
-    pub ready_us: i64,
+    #[serde(rename = "ready_us")]
+    pub ready: SimTime,
     /// The transit instant the forecast assumes.
-    pub transit_us: i64,
+    #[serde(rename = "transit_us")]
+    pub transit: SimTime,
 }
 
 impl QueueForecast {
     /// The assumed wait, seconds (`assumed_wait_s` on the wire).
     pub fn wait_s(&self) -> f64 {
-        (self.transit_us - self.ready_us) as f64 / 1e6
+        (self.transit - self.ready).as_secs_f64()
     }
 }
 
@@ -92,46 +119,49 @@ pub struct ActiveRoute {
     /// `Some(committed)` when the route stops at an uncleared junction's queue.
     pub open: Option<usize>,
     /// When the forecast suffix was computed (§5.3).
-    pub forecast_as_of_us: i64,
+    #[serde(rename = "forecast_as_of_us")]
+    pub forecast_as_of: SimTime,
     /// Cycle (0-based) of a repeating route.
     pub cycle: Option<u64>,
     pub cycles: Option<u64>,
-    /// Set by `route_aborted`: the instant the route was cut, and where it holds.
-    pub held: Option<(i64, Hold)>,
+    /// Set by `route_aborted`.
+    pub held: Option<Held>,
     /// The one-shot document this route was compiled from (a repeating route's
     /// current cycle), kept so a transit can recompile what follows (§5.2).
-    /// Null for a route with no live junction, which is never recompiled.
+    /// `None` for a route with no live junction, which is never recompiled.
     #[serde(default)]
-    pub doc: Value,
+    pub doc: Option<FiledRoute>,
     /// Actual transit instants at the live junctions already cleared, in route
     /// order. Its length is the `cursor` of §3.
     #[serde(default)]
-    pub transits: Vec<i64>,
+    pub transits: Vec<SimTime>,
     /// The forecast at every live junction not yet cleared, in route order.
     #[serde(default)]
     pub forecasts: Vec<QueueForecast>,
 }
 
 impl ActiveRoute {
+    /// The route `built` describes, as of `as_of`. It keeps `doc` only when it
+    /// crosses a live junction: no other route is ever recompiled (§5.2).
     fn new(
         built: Built,
         as_of: SimTime,
         cycle: Option<u64>,
         cycles: Option<u64>,
-        doc: Value,
-        transits: Vec<i64>,
+        doc: FiledRoute,
+        transits: Vec<SimTime>,
     ) -> Self {
         let compiled = built.compiled;
         let open = compiled.open_queue();
         Self {
             committed: open.unwrap_or(compiled.segments.len()),
             open,
+            doc: (!compiled.queues.is_empty()).then_some(doc),
             compiled,
-            forecast_as_of_us: as_of.0,
+            forecast_as_of: as_of,
             cycle,
             cycles,
             held: None,
-            doc,
             transits,
             forecasts: built.forecasts,
         }
@@ -177,8 +207,8 @@ impl ActiveRoute {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ShipRecord {
     pub route_gen: u64,
-    /// The document of the latest *command* filing (a repeating template stays
-    /// here while its cycles are filed by the policy).
+    /// The document of the latest *command* filing, as received (a repeating
+    /// template stays here while its cycles are filed by the policy).
     pub doc: Option<Value>,
     /// `log_seq` of the `route_filed` that produced the current route (the
     /// `comm_arrival` tie-break, §2.4).
@@ -191,8 +221,78 @@ pub struct ShipRecord {
     pub policy: Option<Policy>,
     /// Sim time of the latest *command* filing (`/fleet`'s `filed_at`, the
     /// board's sort). Absent in snapshots older than slice 10.
-    #[serde(default)]
-    pub filed_us: Option<i64>,
+    #[serde(default, rename = "filed_us")]
+    pub filed: Option<SimTime>,
+}
+
+impl ShipRecord {
+    /// A ship the world has not heard of before: no route, never filed.
+    fn new() -> Self {
+        Self {
+            route_gen: 0,
+            doc: None,
+            route_filed_log_seq: 0,
+            status: ShipStatus::Idle,
+            route: None,
+            rng_draws: 0,
+            policy: None,
+            filed: None,
+        }
+    }
+}
+
+/// Why a filing could not become a ship's route, or a route could not be
+/// recompiled. The messages are logged (`rejected`, `refresh_error`).
+#[derive(Clone, Debug, PartialEq)]
+pub enum RouteError {
+    Doc(DocError),
+    Compile(CompileError),
+    /// A policy's filing for a ship that has no policy.
+    NoPolicy,
+    /// A policy filed a whole repeating document instead of one cycle.
+    PolicyFiledTemplate,
+    NoRoute,
+    /// The route kept no document to recompile from.
+    NoDocument,
+}
+
+impl core::fmt::Display for RouteError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::Doc(e) => write!(f, "{e}"),
+            Self::Compile(e) => write!(f, "{e}"),
+            Self::NoPolicy => f.write_str("a policy filing for a ship with no policy"),
+            Self::PolicyFiledTemplate => f.write_str("a policy files one cycle at a time"),
+            Self::NoRoute => f.write_str("no route"),
+            // What parsing the absent document used to report.
+            Self::NoDocument => {
+                f.write_str("bad filed document: unexpected filed-route schema: None")
+            }
+        }
+    }
+}
+
+impl std::error::Error for RouteError {}
+
+impl From<DocError> for RouteError {
+    fn from(e: DocError) -> Self {
+        Self::Doc(e)
+    }
+}
+
+impl From<CompileError> for RouteError {
+    fn from(e: CompileError) -> Self {
+        Self::Compile(e)
+    }
+}
+
+/// A filing resolved against the ship's policy: the one-shot route to fly now
+/// and the automation that goes with it.
+struct Filing {
+    route: FiledRoute,
+    cycle: Option<u64>,
+    cycles: Option<u64>,
+    policy: Option<Policy>,
 }
 
 /// A compiled route and the forecasts its uncleared junctions assumed.
@@ -210,7 +310,7 @@ pub fn build_route(
     junctions: &BTreeMap<String, JunctionState>,
     ship: &str,
     doc: &FiledRoute,
-    transits: &[i64],
+    transits: &[SimTime],
     as_of: SimTime,
 ) -> Result<Built, CompileError> {
     let svc = Service::of(u);
@@ -220,7 +320,7 @@ pub fn build_route(
     let compiled = compile_route_with(&route, u, |q| {
         if let Some(t) = transits.get(q.ordinal) {
             return QueueEnd {
-                transit_at: SimTime(*t),
+                transit_at: *t,
                 open: false,
             };
         }
@@ -228,8 +328,8 @@ pub fn build_route(
         let at = junction::forecast_transit(j, &svc, ship, q.ready, as_of);
         forecasts.push(QueueForecast {
             junction: q.junction.to_string(),
-            ready_us: q.ready.0,
-            transit_us: at.0,
+            ready: q.ready,
+            transit: at,
         });
         QueueEnd {
             transit_at: at,
@@ -286,9 +386,18 @@ pub struct Pending {
 pub struct Applied {
     pub log_seq: u64,
     pub key: SortKey,
-    pub body: EventBody,
-    /// `{"input", "result", "children"}` — the log row's payload (§9.1).
-    pub payload: Value,
+    /// The log row's payload (§9.1): the event, its result, what it scheduled.
+    pub payload: LogPayload,
+}
+
+impl Applied {
+    pub fn body(&self) -> &EventBody {
+        &self.payload.input
+    }
+
+    pub fn result(&self) -> &EventResult {
+        &self.payload.result
+    }
 }
 
 /// Everything the drain reads and writes (§3).
@@ -310,8 +419,9 @@ pub struct World {
     by_seq: BTreeMap<u64, SortKey>,
     next_seq: u64,
     next_log_seq: u64,
-    /// `t_us` of the last applied event (diagnostics; the drain lag meter).
-    pub last_applied_us: Option<i64>,
+    /// Time of the last applied event (diagnostics; the drain lag meter).
+    #[serde(rename = "last_applied_us")]
+    pub last_applied: Option<SimTime>,
 }
 
 mod pending_serde {
@@ -374,7 +484,7 @@ impl World {
             by_seq: BTreeMap::new(),
             next_seq: 1,
             next_log_seq: 1,
-            last_applied_us: None,
+            last_applied: None,
         }
     }
 
@@ -391,7 +501,7 @@ impl World {
                 let mut stream = junction::stream(self.world_seed, &j.id, 0);
                 let first = at + junction::phantom_gap(&mut stream, lambda);
                 state.rng_draws = stream.n;
-                state.next_phantom_us = Some(first.0);
+                state.next_phantom = Some(first);
                 self.schedule(
                     first,
                     EventBody::PhantomArrival {
@@ -443,7 +553,7 @@ impl World {
 
     /// The head's due time.
     pub fn next_due(&self) -> Option<SimTime> {
-        self.pending.keys().next().map(|k| SimTime(k.t_us))
+        self.pending.keys().next().map(|k| k.t)
     }
 
     /// Schedule `body` at `t`; returns its seq.
@@ -451,7 +561,7 @@ impl World {
         let seq = self.next_seq;
         self.next_seq += 1;
         let key = SortKey {
-            t_us: t.0,
+            t,
             rank: body.kind().rank(),
             tie: body.tie(seq),
             seq,
@@ -464,7 +574,7 @@ impl World {
     /// Pop the head if it is due at `now`.
     pub fn pop_due(&mut self, now: SimTime) -> Option<(SortKey, EventBody)> {
         let key = self.pending.keys().next()?.clone();
-        if key.t_us > now.0 {
+        if key.t > now {
             return None;
         }
         self.by_seq.remove(&key.seq);
@@ -541,21 +651,25 @@ impl World {
     pub fn apply(&mut self, u: &Universe, key: SortKey, body: EventBody) -> Applied {
         let log_seq = self.next_log_seq;
         self.next_log_seq += 1;
-        self.last_applied_us = Some(key.t_us);
-        let t = SimTime(key.t_us);
+        self.last_applied = Some(key.t);
+        let t = key.t;
         let first_child = self.next_seq;
         let result = match &body {
             EventBody::ClockSet {
                 rate,
-                jump_to_us,
-                wall_us,
+                jump_to,
+                wall,
             } => {
                 self.clock = SimClock {
                     rate: *rate,
-                    sim_epoch: SimTime(jump_to_us.unwrap_or(key.t_us)),
-                    real_epoch: SimTime(*wall_us),
+                    sim_epoch: jump_to.unwrap_or(t),
+                    real_epoch: *wall,
                 };
-                json!({"rate": rate, "sim_epoch_us": self.clock.sim_epoch.0, "wall_epoch_us": wall_us})
+                EventResult::ClockSet(result::ClockSet {
+                    rate: *rate,
+                    sim_epoch: self.clock.sim_epoch,
+                    wall_epoch: *wall,
+                })
             }
             EventBody::PhantomScaleSet { factor } => self.apply_phantom_scale(u, t, *factor),
             EventBody::RouteFiled { ship, doc, source } => {
@@ -572,21 +686,70 @@ impl World {
             EventBody::TransitStart { junction, .. } => self.apply_transit_start(u, t, junction),
             EventBody::JunctionFree { junction, .. } => self.apply_junction_free(t, junction),
         };
-        let children: Vec<Value> = (first_child..self.next_seq)
+        let children = (first_child..self.next_seq)
             .filter_map(|seq| self.by_seq.get(&seq))
-            .map(|k| json!({"seq": k.seq, "t_us": k.t_us, "kind": self.pending[k].kind().as_str()}))
+            .map(|k| Child {
+                seq: k.seq,
+                t: k.t,
+                kind: self.pending[k].kind(),
+            })
             .collect();
-        let payload = json!({
-            "input": body,
-            "result": result,
-            "children": children,
-        });
         Applied {
             log_seq,
             key,
-            body,
-            payload,
+            payload: LogPayload {
+                input: body,
+                result,
+                children,
+            },
         }
+    }
+
+    /// Resolve a filing against the ship's policy (§8): a command's repeating
+    /// document starts its policy at cycle 0; a policy's filing is one cycle of
+    /// the template the ship already carries.
+    fn resolve_filing(
+        &self,
+        ship: &str,
+        doc: &Value,
+        source: &Source,
+    ) -> Result<Filing, RouteError> {
+        Ok(match (FiledDoc::from_json(doc)?, source) {
+            (FiledDoc::Repeating(rep), Source::Command) => Filing {
+                route: repeat::cycle_route(&rep, 0, rep.start_at),
+                cycle: Some(0),
+                cycles: rep.cycles,
+                policy: Some(Policy::Repeating {
+                    template: rep,
+                    cycle: 0,
+                }),
+            },
+            (FiledDoc::OneShot(route), Source::Command) => Filing {
+                route,
+                cycle: None,
+                cycles: None,
+                policy: None,
+            },
+            (FiledDoc::OneShot(route), Source::Policy { cycle }) => {
+                let Some(Policy::Repeating { template, .. }) =
+                    self.ships.get(ship).and_then(|s| s.policy.as_ref())
+                else {
+                    return Err(RouteError::NoPolicy);
+                };
+                Filing {
+                    route,
+                    cycle: Some(*cycle),
+                    cycles: template.cycles,
+                    policy: Some(Policy::Repeating {
+                        template: template.clone(),
+                        cycle: *cycle,
+                    }),
+                }
+            }
+            (FiledDoc::Repeating(_), Source::Policy { .. }) => {
+                return Err(RouteError::PolicyFiledTemplate);
+            }
+        })
     }
 
     fn apply_route_filed(
@@ -597,104 +760,62 @@ impl World {
         ship: &str,
         doc: &Value,
         source: &Source,
-    ) -> Value {
+    ) -> EventResult {
         // A ship re-filed while queued gives up its place first, so its old entry
         // does not count against its new forecast.
-        let left = self.leave_queues(t, ship);
-        let compiled = (|| {
-            let parsed = FiledDoc::from_json(doc).map_err(|e| e.to_string())?;
-            let (route_doc, cycle, cycles, policy) = match (&parsed, source) {
-                (FiledDoc::Repeating(rep), Source::Command) => (
-                    repeat::cycle_route(rep, 0, rep.start_at),
-                    Some(0),
-                    rep.cycles,
-                    Some(Policy::Repeating {
-                        template: doc.clone(),
-                        cycle: 0,
-                    }),
-                ),
-                (FiledDoc::OneShot(r), Source::Command) => (r.clone(), None, None, None),
-                (FiledDoc::OneShot(r), Source::Policy { cycle }) => {
-                    let template = match self.ships.get(ship).and_then(|s| s.policy.clone()) {
-                        Some(Policy::Repeating { template, .. }) => template,
-                        None => return Err("a policy filing for a ship with no policy".into()),
-                    };
-                    let cycles = RepeatingDoc::from_json(&template)
-                        .map_err(|e| e.to_string())?
-                        .cycles;
-                    (
-                        r.clone(),
-                        Some(*cycle),
-                        cycles,
-                        Some(Policy::Repeating {
-                            template,
-                            cycle: *cycle,
-                        }),
-                    )
-                }
-                (FiledDoc::Repeating(_), Source::Policy { .. }) => {
-                    return Err("a policy files one cycle at a time".into());
-                }
-            };
-            let built = build_route(u, &self.junctions, ship, &route_doc, &[], t)
-                .map_err(|e| e.to_string())?;
-            // Only a route through a live junction is ever recompiled (§5.2), so
-            // only it keeps its document.
-            let kept = if built.compiled.queues.is_empty() {
-                Value::Null
-            } else {
-                route_doc.to_json()
-            };
-            Ok::<_, String>((built, kept, cycle, cycles, policy))
-        })();
-
-        let rec = self.ships.entry(ship.to_string()).or_insert(ShipRecord {
-            route_gen: 0,
-            doc: None,
-            route_filed_log_seq: 0,
-            status: ShipStatus::Idle,
-            route: None,
-            rng_draws: 0,
-            policy: None,
-            filed_us: None,
+        let left_queue = self.leave_queues(t, ship);
+        let compiled = self.resolve_filing(ship, doc, source).and_then(|filing| {
+            let built = build_route(u, &self.junctions, ship, &filing.route, &[], t)?;
+            Ok((filing, built))
         });
-        let (built, route_doc, cycle, cycles, policy) = match compiled {
+
+        let rec = self
+            .ships
+            .entry(ship.to_string())
+            .or_insert_with(ShipRecord::new);
+        let (filing, built) = match compiled {
             Ok(c) => c,
-            Err(msg) => {
+            Err(e) => {
                 // A command was validated at submit, so this is a policy filing
                 // the artifact no longer supports: the ship stops where it is.
                 rec.policy = None;
                 rec.status = ShipStatus::Idle;
-                return json!({"rejected": msg});
+                return EventResult::RouteRejected(result::RouteRejected {
+                    rejected: e.to_string(),
+                });
             }
         };
         rec.route_gen += 1;
         if *source == Source::Command {
             rec.doc = Some(doc.clone());
-            rec.filed_us = Some(t.0);
+            rec.filed = Some(t);
         }
         rec.route_filed_log_seq = log_seq;
-        rec.policy = policy;
+        rec.policy = filing.policy;
         rec.status = ShipStatus::Underway;
-        let route = ActiveRoute::new(built, t, cycle, cycles, route_doc, Vec::new());
-        let gen_ = rec.route_gen;
-        let mut result = json!({
-            "route_gen": gen_,
-            "cycle": cycle,
-            "segments": route.compiled.segments.len(),
-            "committed": route.committed,
-            "open_junction": route.open_mark().map(|m| m.junction.clone()),
-            "depart_us": route.compiled.depart_at.0,
-            "committed_end_us": route.committed_end().map(|e| e.0),
-            "queue_at_us": route.open_segment().map(|s| s.t_start.0),
-            "forecast_arrival_us": route.compiled.arrival().0,
-        });
-        if let Some(j) = left {
-            result["left_queue"] = Value::from(j);
-        }
+        let route = ActiveRoute::new(
+            built,
+            t,
+            filing.cycle,
+            filing.cycles,
+            filing.route,
+            Vec::new(),
+        );
+        let result = result::RouteFiled {
+            route_gen: rec.route_gen,
+            cycle: filing.cycle,
+            segments: route.compiled.segments.len(),
+            committed: route.committed,
+            open_junction: route.open_mark().map(|m| m.junction.clone()),
+            depart: route.compiled.depart_at,
+            committed_end: route.committed_end(),
+            queue_at: route.open_segment().map(|s| s.t_start),
+            forecast_arrival: route.compiled.arrival(),
+            left_queue,
+        };
         rec.route = Some(route);
         self.schedule_next(u, t, ship);
-        result
+        EventResult::RouteFiled(result)
     }
 
     /// Schedule a ship's next decision event (§5.2 step 3): its arrival at the
@@ -730,22 +851,21 @@ impl World {
     /// Recompile `ship`'s route against the queues as they stand at `t` (its
     /// cleared transits unchanged), keeping its cycle. The committed prefix is
     /// the same by purity; the forecast moves.
-    fn refresh_route(&mut self, u: &Universe, t: SimTime, ship: &str) -> Result<(), String> {
-        let Some(route) = self.ships.get(ship).and_then(|r| r.route.as_ref()) else {
-            return Err("no route".into());
-        };
-        let doc = FiledRoute::from_json(&route.doc).map_err(|e| e.to_string())?;
-        let built = build_route(u, &self.junctions, ship, &doc, &route.transits, t)
-            .map_err(|e| e.to_string())?;
-        let (cycle, cycles, doc, transits) = (
-            route.cycle,
-            route.cycles,
-            route.doc.clone(),
-            route.transits.clone(),
-        );
-        if let Some(rec) = self.ships.get_mut(ship) {
-            rec.route = Some(ActiveRoute::new(built, t, cycle, cycles, doc, transits));
-        }
+    fn refresh_route(&mut self, u: &Universe, t: SimTime, ship: &str) -> Result<(), RouteError> {
+        let rec = self.ships.get_mut(ship).ok_or(RouteError::NoRoute)?;
+        let route = rec.route.as_ref().ok_or(RouteError::NoRoute)?;
+        let doc = route.doc.as_ref().ok_or(RouteError::NoDocument)?;
+        let built = build_route(u, &self.junctions, ship, doc, &route.transits, t)?;
+        let old = rec.route.take().ok_or(RouteError::NoRoute)?;
+        let doc = old.doc.ok_or(RouteError::NoDocument)?;
+        rec.route = Some(ActiveRoute::new(
+            built,
+            t,
+            old.cycle,
+            old.cycles,
+            doc,
+            old.transits,
+        ));
         Ok(())
     }
 
@@ -785,7 +905,7 @@ impl World {
         };
         let gen_ = j.junction_gen;
         let seq = self.schedule(
-            SimTime(at.max(t.0)),
+            at.max(t),
             EventBody::TransitStart {
                 junction: id.to_string(),
                 junction_gen: gen_,
@@ -796,12 +916,18 @@ impl World {
         }
     }
 
-    fn apply_comm_arrival(&mut self, u: &Universe, t: SimTime, ship: &str, id: &str) -> Value {
+    fn apply_comm_arrival(
+        &mut self,
+        u: &Universe,
+        t: SimTime,
+        ship: &str,
+        id: &str,
+    ) -> EventResult {
         let Some(route) = self.ships.get(ship).and_then(|r| r.route.as_ref()) else {
-            return json!({"noop": "no route"});
+            return Noop::NoRoute.into();
         };
         let Some(mark) = route.open_mark().filter(|m| m.junction == id) else {
-            return json!({"noop": "not bound for this junction"});
+            return Noop::NotBound.into();
         };
         let ready = route.compiled.segments[mark.segment].t_start;
         let mass_t = crate::synthetic::effective_ship(u, ship)
@@ -809,15 +935,15 @@ impl World {
             .filter(|m| *m > 0.0)
             .unwrap_or(DEFAULT_SHIP_MASS_T);
         let Some(j) = self.junctions.get_mut(id) else {
-            return json!({"noop": "unknown junction"});
+            return Noop::UnknownJunction.into();
         };
         j.queue.push(QueueEntry {
             entrant: Entrant::Ship {
                 transponder: ship.to_string(),
             },
             mass_t,
-            arrived_us: t.0,
-            ready_us: ready.0,
+            arrived: t,
+            ready,
             priority: false,
         });
         let position = j.queue.len();
@@ -828,22 +954,22 @@ impl World {
         // has just joined (§5.3).
         let refreshed = self.refresh_route(u, t, ship);
         self.serve(t, id);
-        let forecast = self
+        let forecast_transit = self
             .ships
             .get(ship)
             .and_then(|r| r.route.as_ref())
             .and_then(|r| r.forecasts.first())
-            .map(|f| f.transit_us);
-        json!({
-            "position": position,
-            "mass_t": mass_t,
-            "ready_us": ready.0,
-            "forecast_transit_us": forecast,
-            "refresh_error": refreshed.err(),
+            .map(|f| f.transit);
+        EventResult::CommArrival(result::CommArrival {
+            position,
+            mass_t,
+            ready,
+            forecast_transit,
+            refresh_error: refreshed.err().map(|e| e.to_string()),
         })
     }
 
-    fn apply_phantom_arrival(&mut self, u: &Universe, t: SimTime, id: &str, n: u64) -> Value {
+    fn apply_phantom_arrival(&mut self, u: &Universe, t: SimTime, id: &str, n: u64) -> EventResult {
         let svc = Service::of(u);
         let intensity = u
             .junction(id)
@@ -852,7 +978,7 @@ impl World {
         let lambda = svc.phantom_rate(intensity * self.phantom_scale);
         let seed = self.world_seed;
         let Some(j) = self.junctions.get_mut(id) else {
-            return json!({"noop": "unknown junction"});
+            return Noop::UnknownJunction.into();
         };
         let draw = j.rng_draws;
         let mut stream = junction::stream(seed, id, draw);
@@ -860,15 +986,15 @@ impl World {
         j.queue.push(QueueEntry {
             entrant: Entrant::Phantom { n },
             mass_t,
-            arrived_us: t.0,
-            ready_us: t.0,
+            arrived: t,
+            ready: t,
             priority: false,
         });
         j.phantoms = n + 1;
         let position = j.queue.len();
         let next = (lambda > 0.0).then(|| t + junction::phantom_gap(&mut stream, lambda));
         j.rng_draws = stream.n;
-        j.next_phantom_us = next.map(|n| n.0);
+        j.next_phantom = next;
         let gen_ = j.junction_gen;
         if let Some(next) = next {
             self.schedule(
@@ -881,11 +1007,11 @@ impl World {
             );
         }
         self.serve(t, id);
-        json!({
-            "position": position,
-            "mass_t": mass_t,
-            "draw": draw,
-            "next_us": next.map(|n| n.0),
+        EventResult::PhantomArrival(result::PhantomArrival {
+            position,
+            mass_t,
+            draw,
+            next,
         })
     }
 
@@ -893,11 +1019,11 @@ impl World {
     /// the new rate. The pending arrival (drawn at the old rate) is withdrawn and
     /// the next is drawn from `t` — the gaps are exponential, so a fresh draw from
     /// the change is the same process from here on. Queues are untouched.
-    fn apply_phantom_scale(&mut self, u: &Universe, t: SimTime, factor: f64) -> Value {
+    fn apply_phantom_scale(&mut self, u: &Universe, t: SimTime, factor: f64) -> EventResult {
         self.phantom_scale = factor;
         let svc = Service::of(u);
         let seed = self.world_seed;
-        let mut next = serde_json::Map::new();
+        let mut next_phantom = BTreeMap::new();
         for spec in &u.junctions {
             let id = spec.id.as_str();
             self.unschedule(
@@ -913,7 +1039,7 @@ impl World {
                 j.rng_draws = stream.n;
                 at
             });
-            j.next_phantom_us = at.map(|a| a.0);
+            j.next_phantom = at;
             let (gen_, n) = (j.junction_gen, j.phantoms);
             if let Some(at) = at {
                 self.schedule(
@@ -925,24 +1051,27 @@ impl World {
                     },
                 );
             }
-            next.insert(id.to_string(), json!(at.map(|a| a.0)));
+            next_phantom.insert(id.to_string(), at);
         }
-        json!({"factor": factor, "next_phantom_us": next})
+        EventResult::PhantomScaleSet(result::PhantomScaleSet {
+            factor,
+            next_phantom,
+        })
     }
 
-    fn apply_transit_start(&mut self, u: &Universe, t: SimTime, id: &str) -> Value {
+    fn apply_transit_start(&mut self, u: &Universe, t: SimTime, id: &str) -> EventResult {
         let svc = Service::of(u);
         let Some(j) = self.junctions.get_mut(id) else {
-            return json!({"noop": "unknown junction"});
+            return Noop::UnknownJunction.into();
         };
         j.pending_transit = None;
         if j.queue.is_empty() {
-            return json!({"noop": "empty queue"});
+            return Noop::EmptyQueue.into();
         }
         let head = j.queue.remove(0);
         let interval = svc.interval(head.mass_t);
         let busy = t + interval;
-        j.busy_until_us = Some(busy.0);
+        j.busy_until = Some(busy);
         j.transits += 1;
         let gen_ = j.junction_gen;
         self.schedule(
@@ -952,52 +1081,60 @@ impl World {
                 junction_gen: gen_,
             },
         );
-        let mut result = json!({
-            "entrant": head.entrant.label(),
-            "mass_t": head.mass_t,
-            "interval_s": interval.as_secs_f64(),
-            "busy_until_us": busy.0,
-            "waited_s": (t.0 - head.ready_us.min(t.0)) as f64 / 1e6,
-        });
-        if let Some(ship) = head.entrant.ship() {
+        let ship = head.entrant.ship().map(|ship| {
             // §5.2: close the queue at t, recompile what follows from the far
             // side, commit through the next uncleared junction's run-out.
-            if let Some(route) = self.ships.get_mut(ship).and_then(|r| r.route.as_mut()) {
-                route.transits.push(t.0);
-            }
             if let Some(rec) = self.ships.get_mut(ship) {
                 rec.status = ShipStatus::Underway;
+                if let Some(route) = rec.route.as_mut() {
+                    route.transits.push(t);
+                }
             }
-            match self.refresh_route(u, t, ship) {
-                Ok(()) => self.schedule_next(u, t, ship),
-                Err(e) => result["refresh_error"] = Value::from(e),
+            let refreshed = self.refresh_route(u, t, ship);
+            if refreshed.is_ok() {
+                self.schedule_next(u, t, ship);
             }
             let route = self.ships.get(ship).and_then(|r| r.route.as_ref());
-            result["next_junction"] = json!(route.and_then(|r| r.open_mark()).map(|m| &m.junction));
-            result["committed_end_us"] = json!(route.and_then(|r| r.committed_end()).map(|e| e.0));
-        }
+            result::ShipTransit {
+                next_junction: route
+                    .and_then(|r| r.open_mark())
+                    .map(|m| m.junction.clone()),
+                committed_end: route.and_then(|r| r.committed_end()),
+                refresh_error: refreshed.err().map(|e| e.to_string()),
+            }
+        });
         self.serve(t, id);
-        result
+        EventResult::TransitStart(result::TransitStart {
+            waited_s: (t - head.ready.min(t)).as_secs_f64(),
+            entrant: head.entrant,
+            mass_t: head.mass_t,
+            interval_s: interval.as_secs_f64(),
+            busy_until: busy,
+            ship,
+        })
     }
 
-    fn apply_junction_free(&mut self, t: SimTime, id: &str) -> Value {
+    fn apply_junction_free(&mut self, t: SimTime, id: &str) -> EventResult {
         let Some(j) = self.junctions.get(id) else {
-            return json!({"noop": "unknown junction"});
+            return Noop::UnknownJunction.into();
         };
-        let out = json!({"busy_until_us": j.busy_until_us, "queue": j.queue.len()});
+        let out = result::JunctionFree {
+            busy_until: j.busy_until,
+            queue: j.queue.len(),
+        };
         // The head's transit was scheduled when it became the head; the serve
         // check here is the spec's backstop and is idempotent.
         self.serve(t, id);
-        out
+        EventResult::JunctionFree(out)
     }
 
-    fn apply_route_aborted(&mut self, u: &Universe, t: SimTime, ship: &str) -> Value {
-        let left = self.leave_queues(t, ship);
+    fn apply_route_aborted(&mut self, u: &Universe, t: SimTime, ship: &str) -> EventResult {
+        let left_queue = self.leave_queues(t, ship);
         let Some(rec) = self.ships.get_mut(ship) else {
-            return json!({"noop": "unknown ship"});
+            return Noop::UnknownShip.into();
         };
         let Some(route) = rec.route.as_mut().filter(|r| r.held.is_none()) else {
-            return json!({"noop": "no route"});
+            return Noop::NoRoute.into();
         };
         let hold = hold_at(u, route, t);
         // Truncate the committed segments at t (§5.4); drop the open and forecast.
@@ -1012,48 +1149,48 @@ impl World {
         route.committed = segs.len();
         route.open = None;
         route.forecasts.clear();
-        route.held = Some((t.0, hold.clone()));
+        route.held = Some(Held {
+            since: t,
+            hold: hold.clone(),
+        });
         rec.route_gen += 1;
         rec.status = ShipStatus::Idle;
         rec.policy = None;
-        json!({"route_gen": rec.route_gen, "hold": hold, "left_queue": left})
+        EventResult::RouteAborted(result::RouteAborted {
+            route_gen: rec.route_gen,
+            hold,
+            left_queue,
+        })
     }
 
-    fn apply_route_complete(&mut self, t: SimTime, ship: &str) -> Value {
+    fn apply_route_complete(&mut self, t: SimTime, ship: &str) -> EventResult {
         let Some(rec) = self.ships.get_mut(ship) else {
-            return json!({"noop": "unknown ship"});
+            return Noop::UnknownShip.into();
         };
         rec.status = ShipStatus::Idle;
         let next = match &rec.policy {
-            Some(Policy::Repeating { template, cycle }) => {
-                match RepeatingDoc::from_json(template) {
-                    Ok(rep) if repeat::has_next(&rep, *cycle) => {
-                        Some((repeat::cycle_route(&rep, cycle + 1, t), cycle + 1))
-                    }
-                    _ => None,
-                }
+            Some(Policy::Repeating { template, cycle }) if repeat::has_next(template, *cycle) => {
+                Some((repeat::cycle_route(template, cycle + 1, t), cycle + 1))
             }
-            None => None,
+            _ => None,
         };
-        match next {
-            Some((route, cycle)) => {
-                // The policy's answer is a route_filed at this same instant (§8):
-                // scheduled, applied after this event.
-                self.schedule(
-                    t,
-                    EventBody::RouteFiled {
-                        ship: ship.to_string(),
-                        doc: route.to_json(),
-                        source: Source::Policy { cycle },
-                    },
-                );
-                json!({"next_cycle": cycle})
-            }
-            None => {
-                rec.policy = None;
-                json!({"next_cycle": null})
-            }
-        }
+        let Some((route, cycle)) = next else {
+            rec.policy = None;
+            return EventResult::RouteComplete(result::RouteComplete { next_cycle: None });
+        };
+        // The policy's answer is a route_filed at this same instant (§8):
+        // scheduled, applied after this event.
+        self.schedule(
+            t,
+            EventBody::RouteFiled {
+                ship: ship.to_string(),
+                doc: route.to_json(),
+                source: Source::Policy { cycle },
+            },
+        );
+        EventResult::RouteComplete(result::RouteComplete {
+            next_cycle: Some(cycle),
+        })
     }
 }
 
@@ -1087,7 +1224,7 @@ fn hold_at(u: &Universe, route: &ActiveRoute, t: SimTime) -> Hold {
             },
             _ => Hold::Heliocentric {
                 system: st.system.clone().unwrap_or_default(),
-                position: st.position,
+                position: Vec3::from_array(st.position),
             },
         },
         Phase::Arrived => match &route.compiled.final_body {
@@ -1097,16 +1234,16 @@ fn hold_at(u: &Universe, route: &ActiveRoute, t: SimTime) -> Hold {
             },
             None => Hold::Heliocentric {
                 system: route.compiled.final_system.clone(),
-                position: st.position,
+                position: Vec3::from_array(st.position),
             },
         },
         _ => match st.frame {
-            "galactic" => Hold::Galactic {
-                position: st.position,
+            FrameKind::Galactic => Hold::Galactic {
+                position: Vec3::from_array(st.position),
             },
-            _ => Hold::Heliocentric {
+            FrameKind::Heliocentric => Hold::Heliocentric {
                 system: st.system.clone().unwrap_or_default(),
-                position: st.position,
+                position: Vec3::from_array(st.position),
             },
         },
     }
@@ -1122,8 +1259,8 @@ pub struct ShipState {
     /// arrived or while waiting in an open queue.
     pub eta: Option<SimTime>,
     pub system: Option<String>,
-    /// `"heliocentric"` (in `system`'s frame) or `"galactic"`.
-    pub frame: &'static str,
+    /// Heliocentric (in `system`'s frame) or galactic.
+    pub frame: FrameKind,
     pub position: [f64; 3],
     pub velocity: [f64; 3],
     pub acceleration_m_s2: f64,
@@ -1133,7 +1270,7 @@ pub struct ShipState {
     pub forecast: bool,
 }
 
-fn placed_parts(p: Placed) -> (Option<String>, &'static str, [f64; 3], [f64; 3]) {
+fn placed_parts(p: Placed) -> (Option<String>, FrameKind, [f64; 3], [f64; 3]) {
     match p {
         Placed::Heliocentric {
             system,
@@ -1141,13 +1278,16 @@ fn placed_parts(p: Placed) -> (Option<String>, &'static str, [f64; 3], [f64; 3])
             velocity,
         } => (
             Some(system),
-            "heliocentric",
+            FrameKind::Heliocentric,
             position.to_array(),
             velocity.to_array(),
         ),
-        Placed::Galactic { position, velocity } => {
-            (None, "galactic", position.to_array(), velocity.to_array())
-        }
+        Placed::Galactic { position, velocity } => (
+            None,
+            FrameKind::Galactic,
+            position.to_array(),
+            velocity.to_array(),
+        ),
     }
 }
 
@@ -1181,10 +1321,10 @@ pub fn evaluate_route(u: &Universe, route: &ActiveRoute, when: SimTime, now: Sim
         }
     };
 
-    if let Some((cut, hold)) = &route.held
-        && when.0 >= *cut
+    if let Some(held) = &route.held
+        && when >= held.since
     {
-        let placed = match hold {
+        let placed = match &held.hold {
             Hold::Body { system, body } => Placed::Heliocentric {
                 system: system.clone(),
                 position: body_at(system, body, when),
@@ -1192,11 +1332,11 @@ pub fn evaluate_route(u: &Universe, route: &ActiveRoute, when: SimTime, now: Sim
             },
             Hold::Heliocentric { system, position } => Placed::Heliocentric {
                 system: system.clone(),
-                position: Vec3::new(position[0], position[1], position[2]),
+                position: *position,
                 velocity: Vec3::ZERO,
             },
             Hold::Galactic { position } => Placed::Galactic {
-                position: Vec3::new(position[0], position[1], position[2]),
+                position: *position,
                 velocity: Vec3::ZERO,
             },
         };

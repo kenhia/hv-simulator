@@ -21,6 +21,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use hv_core::time::SimTime;
+use hv_sim::EventResult;
 use hv_sim::event::EventBody;
 use hv_sim::junction::{JunctionState, Service};
 use hv_sim::world::{Applied, World};
@@ -280,7 +281,7 @@ impl FeedHub {
         let hub = Arc::clone(self);
         Box::new(move |a: &Applied, world: &World, u: &Universe| {
             let now = world.clock.now(wall());
-            let lag_wall_s = (now.0 - a.key.t_us) as f64 / 1e6 / world.clock.rate.max(1e-9);
+            let lag_wall_s = (now - a.key.t).as_secs_f64() / world.clock.rate.max(1e-9);
             if lag_wall_s > CATCHUP_LAG_WALL_S {
                 hub.catching_up.store(true, Ordering::Relaxed);
                 return;
@@ -312,20 +313,20 @@ pub fn clock(world: &World) -> WireClock {
 /// A junction's queue with each entry's forecast transit: the head at
 /// `max(free, ready)`, each next one an interval later or at its own ready time.
 pub fn queue_entries(j: &JunctionState, svc: &Service, now: SimTime) -> Vec<WireQueueEntry> {
-    let mut free = j.busy_until_us.unwrap_or(i64::MIN).max(now.0);
+    let mut free = j.busy_until.map_or(now, |busy| busy.max(now));
     j.queue
         .iter()
         .enumerate()
         .map(|(i, e)| {
-            let at = free.max(e.ready_us);
-            free = at + svc.interval(e.mass_t).0;
+            let at = free.max(e.ready);
+            free = at + svc.interval(e.mass_t);
             WireQueueEntry {
                 entrant: e.entrant.label(),
                 position: i + 1,
                 mass_t: e.mass_t,
-                arrived_us: e.arrived_us,
-                ready_us: e.ready_us,
-                forecast_transit_us: at,
+                arrived_us: e.arrived.micros(),
+                ready_us: e.ready.micros(),
+                forecast_transit_us: at.micros(),
             }
         })
         .collect()
@@ -335,7 +336,7 @@ fn junction(id: &str, j: &JunctionState, svc: &Service, now: SimTime) -> WireJun
     WireJunction {
         id: id.to_string(),
         paused: j.paused,
-        busy_until_us: j.busy_until_us,
+        busy_until_us: j.busy_until.map(SimTime::micros),
         queue: queue_entries(j, svc, now),
     }
 }
@@ -347,9 +348,9 @@ fn route_changed(world: &World, u: &Universe, ship: &str) -> Option<FeedMessage>
 
 /// The messages one applied event produces (§10.3).
 pub fn messages(a: &Applied, world: &World, u: &Universe) -> Vec<FeedMessage> {
-    let at = SimTime(a.key.t_us);
+    let at = a.key.t;
     let svc = Service::of(u);
-    match &a.body {
+    match a.body() {
         EventBody::ClockSet { .. } => vec![FeedMessage::Clock(clock(world))],
         EventBody::PhantomScaleSet { factor } => {
             vec![FeedMessage::PhantomScale(PhantomScaleMsg {
@@ -364,15 +365,14 @@ pub fn messages(a: &Applied, world: &World, u: &Universe) -> Vec<FeedMessage> {
         EventBody::CommArrival {
             junction: id, ship, ..
         } => {
-            let result = &a.payload["result"];
-            if result.get("noop").is_some() {
+            let EventResult::CommArrival(joined) = a.result() else {
                 return Vec::new();
-            }
+            };
             let mut out = vec![FeedMessage::QueueJoined(QueueJoined {
                 junction: id.clone(),
                 entrant: ship.clone(),
-                position: result["position"].as_u64().unwrap_or(0) as usize,
-                forecast_transit_us: result["forecast_transit_us"].as_i64(),
+                position: joined.position,
+                forecast_transit_us: joined.forecast_transit.map(SimTime::micros),
             })];
             // The ship's forecast was refreshed against the queue it joined.
             out.extend(route_changed(world, u, ship));
@@ -381,12 +381,11 @@ pub fn messages(a: &Applied, world: &World, u: &Universe) -> Vec<FeedMessage> {
         EventBody::PhantomArrival {
             junction: id, n, ..
         } => {
-            let result = &a.payload["result"];
-            if result.get("noop").is_some() {
+            let EventResult::PhantomArrival(joined) = a.result() else {
                 return Vec::new();
-            }
+            };
             let j = world.junctions.get(id);
-            let position = result["position"].as_u64().unwrap_or(0) as usize;
+            let position = joined.position;
             let forecast = j
                 .and_then(|j| {
                     queue_entries(j, &svc, at)
@@ -407,12 +406,13 @@ pub fn messages(a: &Applied, world: &World, u: &Universe) -> Vec<FeedMessage> {
             };
             let mut out = vec![FeedMessage::QueueChanged(QueueChanged {
                 junction: id.clone(),
-                busy_until_us: j.busy_until_us,
+                busy_until_us: j.busy_until.map(SimTime::micros),
                 queue: queue_entries(j, &svc, at),
             })];
-            let entrant = a.payload["result"]["entrant"].as_str().unwrap_or_default();
-            if !entrant.starts_with("phantom:") && !entrant.is_empty() {
-                out.extend(route_changed(world, u, entrant));
+            if let EventResult::TransitStart(transit) = a.result()
+                && let Some(ship) = transit.entrant.ship()
+            {
+                out.extend(route_changed(world, u, ship));
             }
             out
         }
@@ -422,7 +422,7 @@ pub fn messages(a: &Applied, world: &World, u: &Universe) -> Vec<FeedMessage> {
             .map(|j| {
                 FeedMessage::JunctionState(JunctionStateMsg {
                     junction: id.clone(),
-                    busy_until_us: j.busy_until_us,
+                    busy_until_us: j.busy_until.map(SimTime::micros),
                     paused: j.paused,
                 })
             })

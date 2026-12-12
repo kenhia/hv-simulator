@@ -116,6 +116,42 @@ impl From<SimError> for ApiError {
 
 pub type ApiResult<T> = Result<T, ApiError>;
 
+/// Why the engine would not start.
+#[derive(Debug)]
+pub enum StartError {
+    /// The configured artifact file does not exist.
+    MissingArtifact(std::path::PathBuf),
+    Artifact(hv_universe::LoadError),
+    /// The engine database could not be opened, restored or created.
+    Sim(SimError),
+}
+
+impl std::fmt::Display for StartError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::MissingArtifact(p) => {
+                write!(f, "HVSIM_UNIVERSE_DB={} does not exist", p.display())
+            }
+            Self::Artifact(e) => write!(f, "{e}"),
+            Self::Sim(e) => write!(f, "engine database: {e}"),
+        }
+    }
+}
+
+impl std::error::Error for StartError {}
+
+impl From<hv_universe::LoadError> for StartError {
+    fn from(e: hv_universe::LoadError) -> Self {
+        Self::Artifact(e)
+    }
+}
+
+impl From<SimError> for StartError {
+    fn from(e: SimError) -> Self {
+        Self::Sim(e)
+    }
+}
+
 /// A wall clock: the host's, or a test's.
 pub type Wall = fn() -> SimTime;
 
@@ -156,14 +192,11 @@ impl Engine {
     /// failure (the review's E8: the Python service came up "healthy" and 503'd
     /// every galaxy call). So is a store whose snapshots were taken against
     /// another contract (§9.3: that needs a migration, decided then).
-    pub fn start(config: &Config, wall: Wall) -> Result<(Self, Started), String> {
+    pub fn start(config: &Config, wall: Wall) -> Result<(Self, Started), StartError> {
         if !config.universe_db.exists() {
-            return Err(format!(
-                "HVSIM_UNIVERSE_DB={} does not exist",
-                config.universe_db.display()
-            ));
+            return Err(StartError::MissingArtifact(config.universe_db.clone()));
         }
-        let u = Arc::new(Universe::load(&config.universe_db).map_err(|e| e.to_string())?);
+        let u = Arc::new(Universe::load(&config.universe_db)?);
         let graph = RouteGraph::build(&u);
         let policy = SnapshotPolicy {
             every_events: config.snapshot_every,
@@ -175,10 +208,9 @@ impl Engine {
             Some(p) => Store::open(p),
             None => Store::in_memory(),
         }
-        .map_err(|e| format!("engine database: {e}"))?;
-        let (mut sim, started) = if store.snapshot_count().map_err(|e| e.to_string())? > 0 {
-            let (sim, r) =
-                Sim::open(Arc::clone(&u), store, policy, w).map_err(|e| e.to_string())?;
+        .map_err(SimError::from)?;
+        let (mut sim, started) = if store.snapshot_count().map_err(SimError::from)? > 0 {
+            let (sim, r) = Sim::open(Arc::clone(&u), store, policy, w)?;
             (
                 sim,
                 Started::Restored {
@@ -199,8 +231,7 @@ impl Engine {
                 LogSink::Store(Box::new(store)),
                 policy,
                 w,
-            )
-            .map_err(|e| e.to_string())?;
+            )?;
             (sim, Started::New)
         };
         let feed = FeedHub::new();
@@ -242,7 +273,7 @@ impl Engine {
 
     fn when(&self, sim: &Sim, at: Option<&str>) -> ApiResult<SimTime> {
         match at {
-            Some(s) => wire::parse_time(s).map_err(ApiError::Unprocessable),
+            Some(s) => wire::parse_time(s),
             None => Ok(sim.now((self.wall)())),
         }
     }
@@ -302,7 +333,7 @@ impl Engine {
             return Err(ApiError::Unprocessable("rate must be >= 0".into()));
         }
         let mut target = match &body.jump_to {
-            Some(s) => Some(wire::parse_time(s).map_err(ApiError::Unprocessable)?),
+            Some(s) => Some(wire::parse_time(s)?),
             None => None,
         };
         if let Some(adv) = body.advance_seconds {
@@ -362,7 +393,7 @@ impl Engine {
                 .map(|st| StarOut {
                     id: st.id.clone(),
                     name: Some(st.name.clone()),
-                    role: st.role.clone(),
+                    role: st.role.map(|r| r.as_str().to_string()),
                     spectral_type: st.spectral_type.clone(),
                     mass_solar: st.mass_solar,
                     hyper_limit_lmin: st.hyper_limit_lmin,
@@ -529,7 +560,7 @@ impl Engine {
         let span = wire::secs(depart, arrival);
         let pct = (span > 0.0).then(|| (wire::secs(depart, when) / span).clamp(0.0, 1.0));
         let dist_km = |system: &str, body: Option<&str>| -> Option<f64> {
-            if st.frame != "heliocentric" || st.system.as_deref() != Some(system) {
+            if st.frame != FrameKind::Heliocentric || st.system.as_deref() != Some(system) {
                 return None;
             }
             let p = self.u.resolve_position(system, body?, when)?.to_array();
@@ -564,7 +595,7 @@ impl Engine {
             acceleration: (st.acceleration_m_s2 > 1e-9).then(|| wire::accel(st.acceleration_m_s2)),
             subjective_time_delta_s: None,
             system: st.system.clone(),
-            frame: FrameKind::from_name(st.frame).unwrap_or(FrameKind::Heliocentric),
+            frame: st.frame,
             transponder: Some(tp.to_string()),
             queue_position: (st.phase == Phase::Queued)
                 .then(|| sim.queue_position(tp).map(|(_, p)| p))
@@ -594,7 +625,7 @@ impl Engine {
         cycle: Option<u64>,
         cycles: Option<u64>,
     ) -> RouteOut {
-        let open_end = forecasts.first().map(|f| SimTime(f.transit_us));
+        let open_end = forecasts.first().map(|f| f.transit);
         let segments = compiled
             .segments
             .iter()
@@ -655,7 +686,7 @@ impl Engine {
     /// whole route is committed.
     fn forecast_as_of(route: &ActiveRoute) -> Option<String> {
         (route.open.is_some() || !route.forecasts.is_empty())
-            .then(|| wire::time(SimTime(route.forecast_as_of_us)))
+            .then(|| wire::time(route.forecast_as_of))
     }
 
     /// `GET /fleet/{tp}/route`. The route the world holds now: a repeating
@@ -737,7 +768,7 @@ impl Engine {
                 eta_as_of: s.eta_as_of,
                 percent_complete: s.percent_complete,
                 queue_position: s.queue_position,
-                filed_at: rec.filed_us.map(|t| wire::time(SimTime(t))),
+                filed_at: rec.filed.map(wire::time),
                 cycle: s.cycle,
                 cycles: s.cycles,
             });
@@ -799,7 +830,7 @@ impl Engine {
         let sim = self.lock();
         let now = sim.now((self.wall)());
         let depart = match &body.depart_at {
-            Some(s) => wire::parse_time(s).map_err(ApiError::Unprocessable)?,
+            Some(s) => wire::parse_time(s)?,
             None => now,
         };
         let spec =
@@ -931,7 +962,7 @@ impl Engine {
         }
         let now = self.now();
         let depart = match &body.depart_at {
-            Some(s) => wire::parse_time(s).map_err(ApiError::Unprocessable)?,
+            Some(s) => wire::parse_time(s)?,
             None => now,
         };
         let doc = Self::filed_doc(body, depart)?;

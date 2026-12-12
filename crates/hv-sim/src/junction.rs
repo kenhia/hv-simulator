@@ -38,6 +38,16 @@ impl Entrant {
         }
     }
 
+    /// The entrant a label names: `phantom:<n>`, else a transponder.
+    pub fn from_label(label: &str) -> Self {
+        match label.strip_prefix("phantom:").and_then(|n| n.parse().ok()) {
+            Some(n) => Self::Phantom { n },
+            None => Self::Ship {
+                transponder: label.to_string(),
+            },
+        }
+    }
+
     pub fn ship(&self) -> Option<&str> {
         match self {
             Self::Ship { transponder } => Some(transponder),
@@ -52,10 +62,12 @@ pub struct QueueEntry {
     pub entrant: Entrant,
     pub mass_t: f64,
     /// When it entered the queue (comm-range arrival, or the phantom's arrival).
-    pub arrived_us: i64,
+    #[serde(rename = "arrived_us")]
+    pub arrived: SimTime,
     /// When it can transit: a real ship once its run-out has ended (at the
     /// nexus), a phantom on arrival (§6.4).
-    pub ready_us: i64,
+    #[serde(rename = "ready_us")]
+    pub ready: SimTime,
     /// Reserved (§7.2): a military priority claim. Always false until built.
     pub priority: bool,
 }
@@ -69,7 +81,8 @@ pub struct JunctionState {
     /// Strict arrival order; the head is next to transit.
     pub queue: Vec<QueueEntry>,
     /// End of the interval after the last transit (§6.3), once one has happened.
-    pub busy_until_us: Option<i64>,
+    #[serde(rename = "busy_until_us")]
+    pub busy_until: Option<SimTime>,
     /// Reserved (§7.3): always false until junction orders are built.
     pub paused: bool,
     /// Draws made from this junction's stream (§4).
@@ -77,7 +90,8 @@ pub struct JunctionState {
     /// Phantoms generated so far (the next one's `n`).
     pub phantoms: u64,
     /// The pending `phantom_arrival`, if the process runs here.
-    pub next_phantom_us: Option<i64>,
+    #[serde(rename = "next_phantom_us")]
+    pub next_phantom: Option<SimTime>,
     /// `seq` of the one pending `transit_start` for the current head, so a
     /// superseded one (its head left the queue) is recognised as stale (§2.5).
     pub pending_transit: Option<u64>,
@@ -90,11 +104,11 @@ impl JunctionState {
         Self {
             junction_gen: 0,
             queue: Vec::new(),
-            busy_until_us: None,
+            busy_until: None,
             paused: false,
             rng_draws: 0,
             phantoms: 0,
-            next_phantom_us: None,
+            next_phantom: None,
             pending_transit: None,
             transits: 0,
         }
@@ -109,9 +123,12 @@ impl JunctionState {
     }
 
     /// When the head may transit (§6.4): the junction free and the head ready.
-    pub fn serve_at(&self) -> Option<i64> {
+    pub fn serve_at(&self) -> Option<SimTime> {
         let head = self.queue.first()?;
-        Some(head.ready_us.max(self.busy_until_us.unwrap_or(i64::MIN)))
+        Some(
+            self.busy_until
+                .map_or(head.ready, |busy| busy.max(head.ready)),
+        )
     }
 }
 
@@ -221,15 +238,14 @@ pub fn forecast_transit(
     ready: SimTime,
     as_of: SimTime,
 ) -> SimTime {
-    let mut free = as_of.0.max(j.busy_until_us.unwrap_or(i64::MIN));
+    let mut free = j.busy_until.map_or(as_of, |busy| busy.max(as_of));
     for e in &j.queue {
         if e.entrant.ship() == Some(ship) {
             break;
         }
-        let start = free.max(e.ready_us);
-        free = (SimTime(start) + svc.interval(e.mass_t)).0;
+        free = free.max(e.ready) + svc.interval(e.mass_t);
     }
-    SimTime(free.max(ready.0))
+    free.max(ready)
 }
 
 #[cfg(test)]
@@ -270,15 +286,15 @@ mod tests {
     fn forecast_counts_only_what_is_ahead() {
         let s = svc();
         let mut j = JunctionState::new();
-        j.busy_until_us = Some(100_000_000);
+        j.busy_until = Some(SimTime(100_000_000));
         for (i, who) in ["a", "b", "c"].iter().enumerate() {
             j.queue.push(QueueEntry {
                 entrant: Entrant::Ship {
                     transponder: (*who).into(),
                 },
                 mass_t: 3.0e6,
-                arrived_us: i as i64,
-                ready_us: 0,
+                arrived: SimTime(i as i64),
+                ready: SimTime(0),
                 priority: false,
             });
         }
@@ -299,7 +315,7 @@ mod tests {
             SimTime(500_000_000)
         );
         // A head not yet at the nexus holds everyone behind it (§6.4).
-        j.queue[0].ready_us = 2_000_000_000;
+        j.queue[0].ready = SimTime(2_000_000_000);
         assert_eq!(
             forecast_transit(&j, &s, "b", SimTime(0), at),
             SimTime(2_300_000_000)

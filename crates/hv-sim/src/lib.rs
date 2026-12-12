@@ -32,6 +32,7 @@ pub mod golden;
 pub mod iso;
 pub mod junction;
 pub mod repeat;
+pub mod result;
 pub mod runner;
 pub mod sim;
 pub mod store;
@@ -45,6 +46,7 @@ pub use compile::{
 pub use event::{EventBody, EventKind, SortKey, Source, TieKey};
 pub use find::{RouteGraph, plan_route, plan_route_multi};
 pub use junction::{Entrant, JunctionState, QueueEntry};
+pub use result::{EventResult, LogPayload};
 pub use sim::{
     ARTIFACT_DIGEST, Command, LogSink, Migrated, Observer, Restored, Sim, SimError, SnapshotPolicy,
     Stats,

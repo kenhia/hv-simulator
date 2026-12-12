@@ -25,8 +25,8 @@ pub fn time(t: SimTime) -> String {
 }
 
 /// Parse a request instant: ISO-8601 with an offset, `Z`, or naive (UTC).
-pub fn parse_time(s: &str) -> Result<SimTime, String> {
-    hv_sim::iso::parse(s).map_err(|e| e.to_string())
+pub fn parse_time(s: &str) -> crate::engine::ApiResult<SimTime> {
+    hv_sim::iso::parse(s).map_err(|e| crate::engine::ApiError::Unprocessable(e.to_string()))
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, JsonSchema)]
@@ -191,8 +191,8 @@ fn motion(data: &SegmentData) -> Value {
 /// Every segment of `route`, in order: committed, at most one open, forecast.
 pub fn segments(route: &ActiveRoute) -> Vec<WireSegment> {
     let basis = route.forecasts.first().map(|f| WireForecast {
-        as_of: time(SimTime(route.forecast_as_of_us)),
-        as_of_us: route.forecast_as_of_us,
+        as_of: time(route.forecast_as_of),
+        as_of_us: route.forecast_as_of.micros(),
         basis_junction: f.junction.clone(),
         assumed_wait_s: f.wait_s(),
     });
@@ -272,7 +272,7 @@ pub struct WireRoute {
 pub fn route_payload(u: &Universe, transponder: &str, rec: &ShipRecord) -> WireRoute {
     let route = rec.route.as_ref();
     let compiled = route.map(|r| &r.compiled);
-    let held = route.and_then(|r| r.held.as_ref()).map(|(t, _)| *t);
+    let held = route.and_then(|r| r.held.as_ref()).map(|h| h.since);
     let state = match (held, rec.status) {
         (Some(_), _) => WireShipState::Held,
         (None, ShipStatus::Idle) => WireShipState::Idle,
@@ -294,10 +294,10 @@ pub fn route_payload(u: &Universe, transponder: &str, rec: &ShipRecord) -> WireR
         final_body: compiled.and_then(|c| c.final_body.clone()),
         depart_us: compiled.map_or(0, |c| c.depart_at.0),
         arrival_us: compiled.map_or(0, |c| c.arrival().0),
-        filed_us: rec.filed_us,
+        filed_us: rec.filed.map(SimTime::micros),
         cycle: route.and_then(|r| r.cycle).map(|c| c + 1),
         cycles: route.and_then(|r| r.cycles),
-        held_us: held,
+        held_us: held.map(SimTime::micros),
         segments: route.map(segments).unwrap_or_default(),
     }
 }

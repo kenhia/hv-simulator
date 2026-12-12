@@ -278,7 +278,7 @@ fn a_wormhole_route_commits_up_to_the_queue_and_forecasts_the_rest() {
     let route = rec.route.clone().unwrap();
     assert_eq!(
         route.transits,
-        [queue_at.0],
+        [queue_at],
         "transited the moment it was ready"
     );
     assert!(route.open.is_none() && route.forecasts.is_empty());

@@ -69,6 +69,10 @@ impl<F: Frame> Vec3<F> {
         [self.x, self.y, self.z]
     }
 
+    pub const fn from_array([x, y, z]: [f64; 3]) -> Self {
+        Self::new(x, y, z)
+    }
+
     pub fn dot(self, other: Self) -> f64 {
         self.x * other.x + self.y * other.y + self.z * other.z
     }

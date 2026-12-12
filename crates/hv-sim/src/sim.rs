@@ -20,6 +20,7 @@ use crate::event::{EventBody, EventKind, SortKey, Source};
 use crate::iso;
 use crate::junction::JunctionState;
 use crate::repeat;
+use crate::result::LogPayload;
 use crate::store::{LogRow, SNAPSHOT_FORMAT, SnapshotRow, Store};
 use crate::world::{Applied, ApplyError, ShipState, World, WorldConfig, evaluate_route, route_for};
 
@@ -129,7 +130,7 @@ impl Default for SnapshotPolicy {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Histogram {
     /// Cumulative counts per [`APPLY_BUCKETS`] bound, `+Inf` excluded.
-    pub buckets: Vec<u64>,
+    pub buckets: [u64; APPLY_BUCKETS.len()],
     pub sum: f64,
     pub count: u64,
 }
@@ -141,9 +142,6 @@ pub const APPLY_BUCKETS: [f64; 10] = [
 
 impl Histogram {
     pub fn observe(&mut self, secs: f64) {
-        if self.buckets.is_empty() {
-            self.buckets = vec![0; APPLY_BUCKETS.len()];
-        }
         for (b, le) in self.buckets.iter_mut().zip(APPLY_BUCKETS) {
             if secs <= le {
                 *b += 1;
@@ -175,9 +173,9 @@ pub struct Stats {
     pub dropped_stale: u64,
     pub snapshots: u64,
     /// Applied events per kind (`hvsim_events_applied_total{kind}`).
-    pub by_kind: std::collections::BTreeMap<&'static str, u64>,
+    pub by_kind: std::collections::BTreeMap<EventKind, u64>,
     /// Wall cost of applying each event, per kind (`hvsim_event_apply_seconds`).
-    pub apply_seconds: std::collections::BTreeMap<&'static str, Histogram>,
+    pub apply_seconds: std::collections::BTreeMap<EventKind, Histogram>,
     /// The last snapshot's wall cost and compressed size.
     pub last_snapshot_seconds: f64,
     pub last_snapshot_bytes: u64,
@@ -244,9 +242,8 @@ fn replay_verified(u: &Universe, mut world: World, rows: &[LogRow]) -> Result<Wo
             expected: row.payload.clone(),
             got: why.to_string(),
         };
-        let logged: Value = serde_json::from_str(&row.payload).map_err(|e| bad(&e.to_string()))?;
-        let input: EventBody =
-            serde_json::from_value(logged["input"].clone()).map_err(|e| bad(&e.to_string()))?;
+        let logged = LogPayload::parse(&row.payload).map_err(|e| bad(&e.to_string()))?;
+        let input = logged.input.clone();
         if row.log_seq != world.next_log_seq() {
             return Err(bad("a gap in log_seq"));
         }
@@ -254,24 +251,26 @@ fn replay_verified(u: &Universe, mut world: World, rows: &[LogRow]) -> Result<Wo
             Some((key, body)) if body == input => key,
             Some(_) => return Err(bad("the pending event with this seq differs")),
             None if input.is_command() => SortKey {
-                t_us: row.t_us,
+                t: SimTime(row.t_us),
                 rank: input.kind().rank(),
                 tie: input.tie(row.seq),
                 seq: row.seq,
             },
             None => return Err(bad("a scheduled event that is not pending")),
         };
-        let children = logged["children"].as_array().cloned().unwrap_or_default();
-        if let Some(first) = children.first().and_then(|c| c["seq"].as_u64()) {
-            world.set_next_seq(first);
+        if let Some(first) = logged.children.first() {
+            world.set_next_seq(first.seq);
         }
         let applied = world.apply(u, key, input);
-        if applied.payload != logged {
-            return Err(bad(&applied.payload.to_string()));
+        // Compared as JSON, the form the log stores: any difference a restart
+        // could see on disk is a difference here.
+        if applied.payload.to_value() != logged.to_value() {
+            return Err(bad(&applied.payload.to_text()));
         }
-        max_seq = children
+        max_seq = logged
+            .children
             .iter()
-            .filter_map(|c| c["seq"].as_u64())
+            .map(|c| c.seq)
             .fold(max_seq.max(row.seq), u64::max);
     }
     world.bump_next_seq_past(max_seq);
@@ -297,11 +296,11 @@ fn row_of(a: &Applied, wall: SimTime) -> LogRow {
     LogRow {
         log_seq: a.log_seq,
         seq: a.key.seq,
-        t_us: a.key.t_us,
-        kind: a.body.kind().as_str().to_string(),
-        ship: a.body.ship().map(String::from),
-        junction: a.body.junction().map(String::from),
-        payload: a.payload.to_string(),
+        t_us: a.key.t.micros(),
+        kind: a.body().kind().as_str().to_string(),
+        ship: a.body().ship().map(String::from),
+        junction: a.body().junction().map(String::from),
+        payload: a.payload.to_text(),
         wall_applied: iso::format(wall),
     }
 }
@@ -429,21 +428,22 @@ impl Sim {
         wall: SimTime,
     ) -> Result<Migrated, SimError> {
         let mut commands = 0;
-        let mut until = self.world.last_applied_us.unwrap_or(i64::MIN);
+        let mut until = self.world.last_applied;
         for row in tail {
-            until = until.max(row.t_us);
-            let logged: Value = serde_json::from_str(&row.payload)
-                .map_err(|e| SimError::Snapshot(format!("tail log_seq {}: {e}", row.log_seq)))?;
-            let input: EventBody = serde_json::from_value(logged["input"].clone())
-                .map_err(|e| SimError::Snapshot(format!("tail log_seq {}: {e}", row.log_seq)))?;
+            let t = SimTime(row.t_us);
+            until = until.max(Some(t));
+            let input = LogPayload::parse(&row.payload)
+                .map_err(|e| SimError::Snapshot(format!("tail log_seq {}: {e}", row.log_seq)))?
+                .input;
             if input.is_command() {
-                self.world.schedule(SimTime(row.t_us), input);
+                self.world.schedule(t, input);
                 commands += 1;
             }
         }
+        let until = until.unwrap_or(SimTime(i64::MIN));
         // Re-derive into memory first, so the store never holds a half-swapped log.
         let store = std::mem::replace(&mut self.sink, LogSink::Memory(Vec::new()));
-        let drained = self.drain_until(SimTime(until), wall);
+        let drained = self.drain_until(until, wall);
         let LogSink::Memory(fresh) = std::mem::replace(&mut self.sink, store) else {
             unreachable!("the sink was memory for the re-derivation");
         };
@@ -532,10 +532,7 @@ impl Sim {
 
     /// Events due at `now` and not yet applied (the backlog, §9.3).
     pub fn backlog(&self, now: SimTime) -> usize {
-        self.world
-            .pending()
-            .take_while(|(k, _)| k.t_us <= now.0)
-            .count()
+        self.world.pending().take_while(|(k, _)| k.t <= now).count()
     }
 
     /// The in-memory log ([`LogSink::Memory`] only).
@@ -611,8 +608,8 @@ impl Sim {
                 }
                 EventBody::ClockSet {
                     rate,
-                    jump_to_us: jump_to.map(|j| j.0),
-                    wall_us: wall.0,
+                    jump_to,
+                    wall,
                 }
             }
         };
@@ -653,7 +650,7 @@ impl Sim {
             let started = std::time::Instant::now();
             let a = self.world.apply(&self.u, key, body);
             let cost = started.elapsed().as_secs_f64();
-            let kind = a.body.kind().as_str();
+            let kind = a.body().kind();
             self.stats
                 .apply_seconds
                 .entry(kind)
@@ -704,8 +701,8 @@ impl Sim {
         let prune_before = self
             .policy
             .retain
-            .zip(self.world.last_applied_us)
-            .map(|(keep, last)| last - keep.0);
+            .zip(self.world.last_applied)
+            .map(|(keep, last)| (last - keep).micros());
         if snapshot {
             self.since_snapshot = 0;
             self.last_snapshot_wall = wall;
@@ -746,7 +743,7 @@ impl Sim {
             zstd::encode_all(json.as_slice(), 3).map_err(|e| SimError::Snapshot(e.to_string()))?;
         Ok(SnapshotRow {
             log_seq: self.world.last_log_seq(),
-            t_us: self.world.last_applied_us.unwrap_or(0),
+            t_us: self.world.last_applied.map_or(0, SimTime::micros),
             format: SNAPSHOT_FORMAT,
             artifact_version: self.u.contract.clone(),
             world_seed: self.world.world_seed,

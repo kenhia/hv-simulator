@@ -43,7 +43,7 @@ pub const HYPER_LEG_OVERHEAD_S: f64 = 6.0 * 3600.0;
 pub struct RouteGraph {
     /// Placed systems' galactic coordinates (ly).
     coords: BTreeMap<String, [f64; 3]>,
-    /// True junction links (`transit == "instant"`), both directions.
+    /// True junction links ([`hv_universe::Link::is_wormhole`]), both directions.
     wormhole_adj: BTreeMap<String, BTreeSet<String>>,
     /// Wormhole endpoints that are placed (the hyper-reachable waypoints).
     portals: Vec<String>,
@@ -69,6 +69,13 @@ impl core::fmt::Display for FindError {
 }
 
 impl std::error::Error for FindError {}
+
+/// One step of a found path: reach `to_system` by `mode`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Hop {
+    pub mode: Mode,
+    pub to_system: String,
+}
 
 /// A Dijkstra frontier entry, min-ordered by `(cost, node)` like Python's heapq.
 #[derive(PartialEq)]
@@ -100,7 +107,7 @@ impl RouteGraph {
             .collect();
         let mut wormhole_adj: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for link in &u.links {
-            if let (Some(to), Some("instant")) = (&link.to_system_id, link.transit.as_deref()) {
+            if let Some(to) = link.to_system_id.as_ref().filter(|_| link.is_wormhole()) {
                 let from = &link.from_system_id;
                 wormhole_adj
                     .entry(from.clone())
@@ -136,8 +143,8 @@ impl RouteGraph {
         Some(sq.sqrt())
     }
 
-    /// Min-time hops `origin -> dest` as `(mode, to_system)` for speed class `k`.
-    pub fn hops(&self, k: f64, origin: &str, dest: &str) -> Result<Vec<(Mode, String)>, FindError> {
+    /// Min-time hops `origin -> dest` for speed class `k`.
+    pub fn hops(&self, k: f64, origin: &str, dest: &str) -> Result<Vec<Hop>, FindError> {
         for s in [origin, dest] {
             if !self.is_placed(s) {
                 return Err(FindError::NotPlaced(s.into()));
@@ -186,7 +193,10 @@ impl RouteGraph {
         let mut node = dest.to_string();
         while node != origin {
             let (from, mode) = prev[&node].clone();
-            out.push((mode, node));
+            out.push(Hop {
+                mode,
+                to_system: node,
+            });
             node = from;
         }
         out.reverse();
@@ -201,12 +211,12 @@ pub fn speed_class(u: &Universe, ship: &ShipSpec) -> Result<f64, FindError> {
 }
 
 /// Turn hops into legs that end at the destination body.
-fn legs(path: Vec<(Mode, String)>, dest_system: &str, dest_body: &str) -> Vec<RouteLeg> {
+fn legs(path: Vec<Hop>, dest_system: &str, dest_body: &str) -> Vec<RouteLeg> {
     let mut legs: Vec<RouteLeg> = path
         .into_iter()
-        .map(|(mode, to_system)| RouteLeg {
-            mode,
-            to_system,
+        .map(|hop| RouteLeg {
+            mode: hop.mode,
+            to_system: hop.to_system,
             to_body: None,
             layover: SimDuration::ZERO,
         })

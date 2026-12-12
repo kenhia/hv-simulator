@@ -6,6 +6,7 @@
 //! the log's `log_seq` is assigned when it is *applied*, and replay follows
 //! `log_seq` only (§2.1).
 
+use hv_core::time::SimTime;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -124,7 +125,8 @@ impl TieKey {
 /// The pending queue's order (§2.1).
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct SortKey {
-    pub t_us: i64,
+    #[serde(rename = "t_us")]
+    pub t: SimTime,
     pub rank: u8,
     pub tie: TieKey,
     pub seq: u64,
@@ -150,14 +152,18 @@ pub enum EventBody {
     /// sim time (or at `jump_to_us`, a forward jump) and the wall instant `wall_us`.
     ClockSet {
         rate: f64,
-        jump_to_us: Option<i64>,
-        wall_us: i64,
+        #[serde(rename = "jump_to_us")]
+        jump_to: Option<SimTime>,
+        #[serde(rename = "wall_us")]
+        wall: SimTime,
     },
     /// Multiply every junction's `traffic_intensity` by `factor` from here on
     /// (§12.1); 0 stops phantom traffic. Each junction's pending phantom arrival
     /// is redrawn at the new rate.
     PhantomScaleSet { factor: f64 },
-    /// File a route (`doc` is the filed document, either schema).
+    /// File a route. `doc` is the filed document (either schema) exactly as it
+    /// was received: the log keeps the input verbatim, so it stays JSON here and
+    /// is parsed ([`crate::doc::FiledDoc`]) where it is applied.
     RouteFiled {
         ship: String,
         doc: Value,
@@ -288,7 +294,7 @@ mod tests {
     #[test]
     fn sort_key_is_lexicographic() {
         let k = |t, rank, tie: TieKey, seq| SortKey {
-            t_us: t,
+            t: SimTime(t),
             rank,
             tie,
             seq,

@@ -217,7 +217,7 @@ fn main() {
     let applied0 = sim.stats().applied;
     let mut t = T0 + step;
     while t <= end {
-        if sim.world().last_applied_us.is_none_or(|last| t.0 >= last) {
+        if sim.world().last_applied.is_none_or(|last| t >= last) {
             sim.drain_until(t, wall).expect("drain");
             println!(
                 "progress t={} log_seq={} pending={}",
@@ -239,7 +239,7 @@ fn main() {
         .stats()
         .by_kind
         .iter()
-        .map(|(k, n)| format!("{k}={n}"))
+        .map(|(k, n)| format!("{}={n}", k.as_str()))
         .collect();
     println!("kinds {}", by_kind.join(" "));
     let by_junction: Vec<String> = sim

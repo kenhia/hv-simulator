@@ -326,7 +326,7 @@ fn exact_routes_match_in_full() {
             t.exact(
                 &format!("{what} frame"),
                 st["frame"].as_str(),
-                Some(got.frame),
+                Some(got.frame.as_str()),
             );
             t.exact(&format!("{what} cycle"), st["cycle"].as_u64(), got.cycle);
             t.exact(
@@ -405,7 +405,7 @@ fn intended_break_routes_share_the_committed_prefix() {
             .transits
             .iter()
             .zip(&active.compiled.queues)
-            .map(|(t, m)| (*t - active.compiled.segments[m.segment].t_start.0) as f64 / 1e6)
+            .map(|(t, m)| (*t - active.compiled.segments[m.segment].t_start).as_secs_f64())
             .collect();
         eprintln!(
             "intended break: {name}: committed prefix ({q} segments + queue start) matches; \

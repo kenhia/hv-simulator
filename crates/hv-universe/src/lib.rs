@@ -79,11 +79,40 @@ pub struct Nation {
     pub canon: bool,
 }
 
+/// A star's place in its system (the artifact's `stars.role`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StarRole {
+    Primary,
+    Secondary,
+}
+
+impl StarRole {
+    /// The artifact's (and the API's) spelling.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Primary => "primary",
+            Self::Secondary => "secondary",
+        }
+    }
+}
+
+impl rusqlite::types::FromSql for StarRole {
+    fn column_result(v: rusqlite::types::ValueRef<'_>) -> rusqlite::types::FromSqlResult<Self> {
+        match v.as_str()? {
+            "primary" => Ok(Self::Primary),
+            "secondary" => Ok(Self::Secondary),
+            other => Err(rusqlite::types::FromSqlError::Other(
+                format!("unknown star role {other:?}").into(),
+            )),
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Star {
     pub id: String,
     pub name: String,
-    pub role: Option<String>,
+    pub role: Option<StarRole>,
     pub spectral_type: Option<String>,
     pub mass_solar: Option<f64>,
     pub hyper_limit_lmin: Option<f64>,
@@ -179,6 +208,14 @@ pub struct Link {
     pub transit: Option<String>,
     pub discovered_pd: Option<i64>,
     pub canon: bool,
+}
+
+impl Link {
+    /// A true junction link, crossed in an instant. The table's other rows
+    /// (hyper-leg and transfer annotations) are not wormholes.
+    pub fn is_wormhole(&self) -> bool {
+        self.transit.as_deref() == Some("instant")
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -743,7 +780,7 @@ impl Universe {
         let stars = &self.system(system_id)?.stars;
         let star = stars
             .iter()
-            .find(|s| s.role.as_deref() == Some("primary"))
+            .find(|s| s.role == Some(StarRole::Primary))
             .or_else(|| stars.first())?;
         star.hyper_limit_lmin
     }
@@ -780,12 +817,12 @@ impl Universe {
                 let primary = sys
                     .stars
                     .iter()
-                    .find(|s| s.role.as_deref() == Some("primary"))
+                    .find(|s| s.role == Some(StarRole::Primary))
                     .unwrap_or(&sys.stars[0]);
                 let secondary = sys
                     .stars
                     .iter()
-                    .find(|s| s.role.as_deref() == Some("secondary"))
+                    .find(|s| s.role == Some(StarRole::Secondary))
                     .unwrap_or(&sys.stars[1]);
                 let orbit = BinaryOrbit {
                     separation_m: (bin.barycenter_a_lmin.unwrap_or(0.0)

@@ -38,27 +38,42 @@ fn civil_from_days(z: i64) -> (i64, i64, i64) {
 
 /// Why an ISO string was refused.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct IsoError(pub String);
+pub enum IsoError {
+    /// The text is not shaped like an instant.
+    Malformed(String),
+    /// One field is not a number.
+    Field { what: &'static str, text: String },
+}
 
 impl core::fmt::Display for IsoError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        write!(f, "not an ISO-8601 instant: {:?}", self.0)
+        f.write_str("not an ISO-8601 instant: ")?;
+        match self {
+            Self::Malformed(text) => write!(f, "{text:?}"),
+            // The field, then its text, quoted as one string (the wording every
+            // engine version has reported).
+            Self::Field { what, text } => write!(f, "{:?}", format!("{what} {text:?}")),
+        }
     }
 }
 
 impl std::error::Error for IsoError {}
 
-fn num(s: &str, what: &str) -> Result<i64, IsoError> {
+fn num(s: &str, what: &'static str) -> Result<i64, IsoError> {
+    let bad = || IsoError::Field {
+        what,
+        text: s.to_string(),
+    };
     if s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()) {
-        return Err(IsoError(format!("{what} {s:?}")));
+        return Err(bad());
     }
-    s.parse().map_err(|_| IsoError(format!("{what} {s:?}")))
+    s.parse().map_err(|_| bad())
 }
 
 /// Parse `YYYY-MM-DD[T ]HH:MM[:SS[.ffffff]][Z|+HH:MM|-HH:MM]`. An instant without
 /// an offset is read as UTC (the engine has no other zone).
 pub fn parse(text: &str) -> Result<SimTime, IsoError> {
-    let bad = || IsoError(text.to_string());
+    let bad = || IsoError::Malformed(text.to_string());
     let (date, rest) = text.split_at_checked(10).ok_or_else(bad)?;
     let mut dp = date.split('-');
     let (y, m, d) = (

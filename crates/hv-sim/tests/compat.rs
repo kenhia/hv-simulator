@@ -20,8 +20,10 @@ use std::sync::Arc;
 
 use hv_core::time::SimTime;
 use hv_sim::store::Store;
-use hv_sim::{ARTIFACT_DIGEST, Sim, SnapshotPolicy};
+use hv_sim::world::World;
+use hv_sim::{ARTIFACT_DIGEST, LogPayload, Sim, SnapshotPolicy};
 use hv_universe::Universe;
+use serde_json::Value;
 
 fn fixture() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/pre-058.db")
@@ -62,9 +64,72 @@ fn restart(db: &Path, name: &str) -> Option<(u64, u64)> {
     }
     let tail = store.log_len().unwrap();
     let (sim, restored) = Sim::open(u, store, SnapshotPolicy::default(), SimTime(0)).unwrap();
-    assert!(restored.migrated.is_none(), "a same-artifact restart never migrates");
-    assert_eq!(sim.world().last_log_seq(), tail.max(restored.snapshot_log_seq));
+    assert!(
+        restored.migrated.is_none(),
+        "a same-artifact restart never migrates"
+    );
+    assert_eq!(
+        sim.world().last_log_seq(),
+        tail.max(restored.snapshot_log_seq)
+    );
     Some((restored.snapshot_log_seq, restored.replayed))
+}
+
+/// Every stored payload reads into the typed [`LogPayload`] and writes back
+/// byte for byte. Needs no artifact.
+#[test]
+fn pre_058_payloads_round_trip_through_the_types() {
+    let rows = Store::open(copy_of(&fixture(), "payloads"))
+        .unwrap()
+        .rows_after(0)
+        .unwrap();
+    assert_eq!(rows.len(), 1019);
+    let mut kinds = std::collections::BTreeSet::new();
+    for row in &rows {
+        let typed = LogPayload::parse(&row.payload)
+            .unwrap_or_else(|e| panic!("log_seq {}: {e}\n{}", row.log_seq, row.payload));
+        assert_eq!(typed.to_text(), row.payload, "log_seq {}", row.log_seq);
+        assert_eq!(typed.input.kind().as_str(), row.kind);
+        kinds.insert(row.kind.clone());
+    }
+    assert_eq!(kinds.len(), 9, "every built event kind is in the fixture");
+}
+
+/// Both stored snapshots decode into today's [`World`], and encode back to the
+/// JSON they were stored as — except a repeating route's template, which is
+/// now held parsed and written in its canonical form (same route, every
+/// optional field spelled out).
+#[test]
+fn pre_058_snapshots_round_trip_through_the_types() {
+    let con = rusqlite::Connection::open(copy_of(&fixture(), "snapshots")).unwrap();
+    let mut stmt = con
+        .prepare("SELECT state FROM snapshot ORDER BY log_seq")
+        .unwrap();
+    let states: Vec<Vec<u8>> = stmt
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    assert_eq!(states.len(), 2);
+    let mut templates = 0;
+    for state in states {
+        let json = zstd::decode_all(state.as_slice()).unwrap();
+        let mut stored: Value = serde_json::from_slice(&json).unwrap();
+        let world: World = serde_json::from_slice(&json).unwrap();
+        let mut written = serde_json::to_value(&world).unwrap();
+        for v in [&mut stored, &mut written] {
+            for ship in v["ships"].as_object_mut().unwrap().values_mut() {
+                if let Some(t) = ship["policy"].get_mut("template") {
+                    // Compare templates as the routes they parse to.
+                    let parsed = hv_sim::doc::RepeatingDoc::from_json(t).unwrap();
+                    *t = parsed.to_json();
+                    templates += 1;
+                }
+            }
+        }
+        assert_eq!(written, stored);
+    }
+    assert!(templates >= 4, "the fixture holds repeating routes");
 }
 
 #[test]
@@ -87,5 +152,7 @@ fn an_external_database_restarts_verified() {
     };
     let (snapshot, replayed) =
         restart(Path::new(&db), "external").expect("written under another artifact");
-    eprintln!("external database: snapshot at log_seq {snapshot}, {replayed} rows replayed and verified");
+    eprintln!(
+        "external database: snapshot at log_seq {snapshot}, {replayed} rows replayed and verified"
+    );
 }
