@@ -4,10 +4,12 @@
   // "reset" returns to the default few (Sol and the junction hosts).
   import type { System } from './api';
   import { mapName } from './pinned';
+  import { SPOT, SPOT_TEXT } from './theme';
 
   let {
     systems,
     pinned,
+    selectedId = null,
     isDefault,
     open,
     ontoggleopen,
@@ -17,6 +19,7 @@
   }: {
     systems: System[];
     pinned: Set<string>;
+    selectedId?: string | null; // the system spotted on the map: its row is marked
     isDefault: boolean;
     open: boolean;
     ontoggleopen?: () => void;
@@ -39,7 +42,7 @@
   });
 </script>
 
-<div class="overlay systems">
+<div class="overlay systems" style:--spot={SPOT} style:--spot-text={SPOT_TEXT}>
   <button class="head" onclick={() => ontoggleopen?.()} aria-expanded={open}>
     <span class="caret">{open ? '▾' : '▸'}</span>
     <span class="title">SYSTEMS</span>
@@ -57,7 +60,12 @@
             onchange={() => ontoggle?.(r.s.id)}
             aria-label={`pin ${r.name}`}
           />
-          <button class="name" onclick={() => onpick?.(r.s)}>{r.name}</button>
+          <button
+            class="name"
+            class:spotted={r.s.id === selectedId}
+            aria-current={r.s.id === selectedId ? 'true' : undefined}
+            onclick={() => onpick?.(r.s)}>{r.name}</button
+          >
         </div>
       {/each}
       {#if rows.length === 0}
@@ -141,8 +149,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* The spotted system's row, and the row about to be: the map's spot green. */
   .name:hover {
-    color: var(--accent);
+    color: var(--spot-text);
+  }
+  .name.spotted {
+    color: var(--spot);
   }
   .reset {
     width: 100%;

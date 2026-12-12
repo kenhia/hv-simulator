@@ -545,6 +545,7 @@
       <SystemsPanel
         systems={galaxy.systems}
         {pinned}
+        selectedId={selectedSystem?.id ?? null}
         isDefault={pinnedCustom === null}
         open={showSystems}
         ontoggleopen={() => (showSystems = !showSystems)}

@@ -143,6 +143,30 @@ live database, labelled PREVIEW in the UI. Same gates as a deploy: clean tree,
 - Synthetic load was run on local engines on kai, not on the preview or live.
 - **At ship: `just preview-down`.**
 
+### Ken's feedback round (2026-12-12): the spotter is green
+
+Ken approved the slice from the preview with one change: the ring round a
+clicked ("spotted") system was the accent orange, too close to the yellow
+junction-host rings. It is now **green** (`#4cff7a`, `ui/src/lib/theme.ts`), and
+everything that marks the same selection follows it: the ring, the system's name
+on the map (a lightened `#b6ffc9`), its row in the Systems panel, and a legend
+row. A merely hovered system's name is now plain bright, so green means
+"selected" and nothing else.
+
+The palette had no green fit for this: its two greens are muted and mean
+something else (`#5aa06e` the layover glyph, `#3a5a44` the hyper-limit ring), so
+this is one new named colour, not a reuse. Checked against every other green on
+the map: those two, and the eight green-to-teal nation colours ships are drawn
+in (`#c0ff6b`, `#a3c27a`, `#8a9a5b`, `#7fd0a0`, `#6bb58f`, `#5f9e6e`, `#2e8b57`,
+`#4fd1c5`). None equals it; the nearest are the lime `#c0ff6b` and the mint
+`#7fd0a0`, both paler, and ships are small filled dots where the spotter is a
+10 px open ring, and are not drawn on the galaxy map by default. The selected
+**ship's** ring stays orange: it is a different selection.
+
+Ken's question about how count pills read at hundreds or thousands of ships is
+recorded by the overseer for a later look with a large fleet; the pills are
+unchanged.
+
 ## Choices that are taste (each built one way; the alternative in a sentence)
 
 1. **What defines a zone: on-screen density.** Rejected: zones by polity from the

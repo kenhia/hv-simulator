@@ -17,6 +17,7 @@
   import { drawScaleBar } from './overlays';
   import { startFrameLoop, type FrameLoop } from './frameLoop';
   import { mapName } from './pinned';
+  import { SPOT, SPOT_TEXT } from './theme';
   import {
     BoxIndex,
     LABEL_H,
@@ -277,7 +278,7 @@
       ctx.arc(p.x, p.y, key ? NODE_R : 2, 0, Math.PI * 2);
       ctx.fill();
       if (s.id === selectedId) {
-        ctx.strokeStyle = '#ff9d4d';
+        ctx.strokeStyle = SPOT;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(p.x, p.y, NODE_R + 6, 0, Math.PI * 2);
@@ -292,7 +293,9 @@
       for (const l of lay.labels) {
         const { x, y } = l.box;
         ctx.font = FONT;
-        ctx.fillStyle = l.tier === 0 ? '#ffd9b0' : l.tier === 1 ? '#b9c8e0' : '#8da2c0';
+        // The spotted system's name is the spot green; a hovered one is just bright.
+        if (l.id === selectedId) ctx.fillStyle = SPOT_TEXT;
+        else ctx.fillStyle = l.tier === 0 ? '#dfe6f0' : l.tier === 1 ? '#b9c8e0' : '#8da2c0';
         ctx.fillText(l.text, x, y + LABEL_H / 2);
         if (l.count > 0) drawPill(ctx, x + l.textW + 4, y, l.box.w - l.textW - 4, String(l.count));
       }
