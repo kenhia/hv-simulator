@@ -413,7 +413,8 @@
   }
 
   // A pointer at the edge of the view for each star or junction marker that is
-  // out of it: a chevron toward it, its name and how far it is. Click: go there.
+  // out of it: a chevron toward it, its name and its distance from the primary
+  // star. Click: go there.
   function drawPointers(ctx: CanvasRenderingContext2D, index: BoxIndex) {
     const centre = { x: width / 2, y: height / 2 };
     const targets: { world: Vec2; text: string; color: string }[] = [];
@@ -432,7 +433,9 @@
         dy ? (height / 2 - PAD - 16) / Math.abs(dy) : Infinity
       );
       const e = { x: centre.x + dx * k, y: centre.y + dy * k };
-      const au = Math.hypot(dx, dy) / cam.scale;
+      // How far it is from the primary star (not from wherever the view is).
+      const c = primaryWorld();
+      const au = Math.hypot(t.world.x - c.x, t.world.y - c.y);
       const text = `${t.text} · ${au >= 10 ? au.toFixed(0) : au.toFixed(1)} AU`;
       const w = ctx.measureText(text).width;
       // The text sits inside the view from the chevron.

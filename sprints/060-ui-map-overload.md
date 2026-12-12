@@ -115,8 +115,8 @@ points in, boxes out. The component only draws what it returns.
 - **System view framing.** `f` (and the first view) frames the **primary star's
   own system**: the star, its planets, its hyper-limit ring, inside the part of
   the view the left column does not cover. A companion star or a junction nexus
-  far outside that gets a **pointer at the edge** (`Manticore-B · 80 AU ▸`);
-  click it to go there. Pressing `f` twice frames the whole system, as before.
+  far outside that gets a **pointer at the edge** (`Manticore-B · 78 AU ▸`, the
+  distance from the primary star); click it to go there. Pressing `f` twice frames the whole system, as before.
 - **Galaxy collapsed to a point on first load.** The first fit ran against a pane
   that had no size yet. A pane under 50 px is no longer treated as a viewport,
   and until the user moves the camera a resize re-fits.
